@@ -1,5 +1,11 @@
 # Changelog
 
+- **v80**
+  - Coat of Cure heals twice as much once nobody has hit you for 5 seconds. A blow that you block does not count.
+  - Berserker's Blindness: the lower your health, the more damage you do, from nothing at full health to 50% at 1%. You no longer take more damage.
+  - Star of Evasion 20% (was 15%), The Count's Presence 5% (was 3%), Art of the Blade 20% damage and speed (was 15%).
+  - Weapons Training (Pack Training for Jaggy) also makes all attacks 5% faster.
+  - The owner's own texts for all twelve Fighters: descriptions, attacks and "Good to know". New names: Sword slash, Whirlwind slash, Golden slice, Air slash (John), Spinning kick, Golden Gun (Jane), Wolf's Howl (Jaggy), Elemental flask, It's in here somewhere (Jasper), Book slam, Healing chant (Jerome), Thunderstrike (Jupiter).
 - **v79**
   - The Mysterious Challenger always comes in the normal look of the Fighter, not in the Variant.
   - Jane's rifle turns to gold during her Ultimate, and bright blue in her Variant look. Her bullets are silver grey now, golden during her Ultimate and blue during the one of her Variant. A Ricochet Bullet glows.

@@ -88,18 +88,18 @@ A round takes about 35 seconds. Some fighters are easier to play than others: on
 
 | | Health | Melee | Ranged | Special melee | Special ranged | Ultimate ability | Dash attack | In the air |
 |---|---|---|---|---|---|---|---|---|
-| **John** | 174 | Sword 20, long reach | Crossbow 10, 10 bolts, about 635 px | Whirlwind: three full turns, 20 energy | Golden slash: one great cut and a row of flying blades, 30 energy | Sword flurry, 10 s; his sword is gold | Sword thrust | Rising slash going up: throws them into the air. A long cut down coming down: strikes them out of it |
-| **Jane** | 156 | Rifle 20 | Rifle 19, 50 bullets | Pole kick: whirls twice round the planted rifle, 20 energy | Grenade, no bullets, 30 energy | Machine gun, 10 s; her rifle is gold | Sliding kick, trips | Rifle swing, one flat shot |
+| **John** | 174 | Sword 20, long reach | Crossbow 10, 10 bolts, about 635 px | Whirlwind slash: three full turns, 20 energy | Golden slice: one great cut and a row of flying blades, 30 energy | Sword flurry, 10 s; his sword is gold | Sword thrust | Rising slash going up: throws them into the air. A long cut down coming down: strikes them out of it |
+| **Jane** | 156 | Rifle 20 | Rifle 19, 50 bullets | Spinning kick: whirls twice round the planted rifle, 20 energy | Grenade, no bullets, 30 energy | Golden Gun, 10 s; her rifle is gold | Sliding kick, trips | Rifle swing, one flat shot |
 | **Jones** | 170 | Staff 20 | Energy bolt 8, 5 energy | The gauntlet goes into the ground, then lightning, 25 energy | Tornado: a straight punch and a blast of wind over a third of the screen, 38 damage and a long way back for whoever stands close, 15 at the far end, 20 energy | Six spells, see below | Gauntlet punch | Staff arc, three bolts |
 | **Jaggy** | 89 | Claws 12, very fast; the last blow is a leap (as a wolf: a long lunge with both claws) | Command: the nearest wolf leaps at the closest enemy in front of him (behind him if there is none) and bites once, ready again after 0.5 s | Howl on all fours: the closer, the harder, 25 energy | Ravage: leaps at the closest enemy with both claws, and every wolf with him, 20 energy | Werewolf, 10 s, 1.95x speed, claws x2.3 | Flying pounce | Claw arc |
 | **Jracula** | 135 | Claws 17 at full health, 28 near death; costs health | A bat, 31, costs 3 health | Bat burst: bursts into bats and comes together in the same place, two bites of 18 for everybody around, whatever his thirst, 25 energy | Hold: drags the nearest minion over and drinks from it, 25 energy | A bat for every enemy on the screen: latches on for 10 s, 8 damage a second, sends 12% back as health | Swoop with both claws | Claw arc, bat |
-| **Jasper** | 130 | Clipboard 12, three slaps | One of six things at random, 5 energy: test tube and magnifying glass 16 (fast, 2/3 of a screen), round flask and beaker 25 (half a screen), magnet 38 (half a screen), microscope 38 (a quarter) | Explosive beaker: goes off in his face, 62 all round; nothing can hurt him until he has shaken it off, 20 energy | A flask, a third of a screen, 10 energy. One of five: explosion 44, fire 26 and 3 s of burning, poison 10 for 10 s, cold 10 and half speed for 10 s, shock 26 and 1 s of paralysis | The old box: for 3 s a flask every 0.2 s, each at another enemy | Clipboard first | Clipboard, one more thing thrown |
+| **Jasper** | 130 | Clipboard 12, three slaps | One of six things at random, 5 energy: test tube and magnifying glass 16 (fast, 2/3 of a screen), round flask and beaker 25 (half a screen), magnet 38 (half a screen), microscope 38 (a quarter) | Explosive beaker: goes off in his face, 62 all round; nothing can hurt him until he has shaken it off, 20 energy | A flask, a third of a screen, 10 energy. One of five: explosion 44, fire 26 and 3 s of burning, poison 10 for 10 s, cold 10 and half speed for 10 s, shock 26 and 1 s of paralysis | It’s in here somewhere: for 3 s a flask every 0.2 s, each at another enemy | Clipboard first | Clipboard, one more thing thrown |
 | **Jackson** | 150 | Hoe 17.5, four blows | Lasso 12, three lashes that reach 160 px and go through everybody, no energy | Whirling lasso: five lashes of 16 to everybody around him, 20 energy | Catch: the loop flies a third of a screen and hauls the first minion right up to him. Bosses are only hit. 20 energy | His horse, 10 s: twice the speed, twice the reach with the lasso | The hoe straight ahead | Hoe from above, one lash |
 | **Juno** | 109 | Kunai 14, six quick hits | Shuriken 20, 5 of them, 3/4 of a screen | Throws the kunai; melee then teleports her to it with a spinning slash, 10 energy | Blow dart: a poisoned needle, 1 shuriken and 20 energy | Vanish: ordinary enemies lose sight of her for 10 s, all her damage x1.5, 1.5x as fast | Running cut | Double jump with a somersault (three jumps with Feather Boots), kunai cut, shuriken |
 | **Jacques** | 148 | Rapier 15, four quick blows: two thrusts, a flat cut, a lunge | Throws the anchor off his back half a screen far and hauls it in again: 15 on the way out and on the way back. If he is hit meanwhile it comes straight home | Anchor swing: once round in front of him on its rope, 34, throws back, 15 energy | Anchor hook: 3/4 of a screen, hauls the first minion in and runs it through for 74. Bosses are only hit. 20 energy | Cursed Anchor, 10 s: the anchor comes loose, floats behind him and flies at whoever comes near in front of him, 28 to everybody around the one it hits, about 1.5 times a second. No throw, swing or hook meanwhile | A long lunge | A thrust, the anchor |
 | **Jragon** | 196 | Axe 22 | Fireball 16.8, 10 energy | Fire spin: one turn with the burning axe, throws everybody back, one stack of fire, 20 energy | Flamethrower, a stack of fire every half second, 50 energy | Lava wave from behind him over the whole stage, 90 | Burning shoulder charge | Axe arc, fireball |
-| **Jerome** | 136 | Holy book 17 | Holy bolt 9, 5 energy, half a screen | Chant: heals 6%, burns everyone nearby, 30 energy | Holy Spirit 17, goes through everyone, 15 energy | Holy army: five angels fight for 10 s | Charge behind the raised book, stuns | Book arc, holy bolt |
-| **Jupiter** | 140 | Fists 22.5, the third blow paralyses for 0.5 s | Lightning bolt 37, 10 energy; paralyses the one it hits and everybody next to him for 0.5 s | Thunderstroke: lightning on himself, 110 all round, 50 energy | Lightning beam: everything in its line at once, 60 and paralysed for 1 s, bosses too, 50 energy | Wrath of Heaven, 5 s: a bolt every 0.17 s, always on an enemy, 31 each | Both fists first | A punch, the bolt |
+| **Jerome** | 136 | Holy book 17 | Holy bolt 9, 5 energy, half a screen | Healing chant: heals 6%, burns everyone nearby, 30 energy | Holy Spirit 17, goes through everyone, 15 energy | Holy army: five angels fight for 10 s | Charge behind the raised book, stuns | Book arc, holy bolt |
+| **Jupiter** | 140 | Fists 22.5, the third blow paralyses for 0.5 s | Lightning bolt 37, 10 energy; paralyses the one it hits and everybody next to him for 0.5 s | Thunderstrike: lightning on himself, 110 all round, 50 energy | Lightning beam: everything in its line at once, 60 and paralysed for 1 s, bosses too, 50 energy | Wrath of Heaven, 5 s: a bolt every 0.17 s, always on an enemy, 31 each | Both fists first | A punch, the bolt |
 
 **Jacques' anchors** are shots of type `anchor` (`throwAnchor`, `updAnchor`, `updHook`, `updSwing` in `js/game.js`). While one is out he can do nothing else; when his act ends for any reason, it flies home. The rope and the tentacles are drawn dot by dot (`ropeDraw`, `armDraw`). During his Ultimate the anchors are `P.anc` (`unmoor`, `updAnc`, `ancItems`): each looks for the nearest enemy in front of him, three times the reach of the rapier away at most. Several of them share the enemies out, best in different lines; a single enemy gets them all. He is drawn from the sheet `jacques_free` then, which has no anchor on his back.
 
@@ -204,7 +204,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | | |
 |---|---|
 | Vitality | Max health +5%, 5% less damage taken (each one multiplies with the rest), and 1 more health back every 5 seconds |
-| Weapons Training | All damage +10% |
+| Weapons Training | All damage +10%, all attacks 5% faster |
 | Lasting Power (John, Jane, Jaggy, Juno, Jacques, Jackson) | Ultimate ability 2 s longer, energy comes in 10% faster |
 | Energy Boost (Jones, Jerome, Jragon, Jracula, Jasper, Jupiter) | Room for 10 more energy, and it comes in 15% faster |
 
@@ -212,7 +212,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 
 | | |
 |---|---|
-| John: Art of the Blade | Melee damage and melee speed +15% |
+| John: Art of the Blade | Melee damage and melee speed +20% |
 | Jane: Ricochet Bullet | Every 5th bullet bounces to a second enemy nearby; with every further copy every 4th, 3rd, 2nd, then every one. The bullet glows (`loaded`, `glanceOff` in `js/game.js`) |
 | Jones: Clear Mind | 2 more energy every second |
 | Jaggy: Wolf Pack | One more wolf, and all of them bite 20% harder (`packK`). Jaggy gets an Animal Companion only from the stray dog on the road |
@@ -232,13 +232,13 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | Feather Boots | 100% faster, a second jump whose puff of air shoves minions away |
 | Flamewalker | Embers follow his feet for 5 s |
 | Thunder Dashers | The dash goes 3x as far, 40 damage, paralyses for 0.5 s |
-| Coat of Cure | 0.5% of his health back every second |
+| Coat of Cure | 0.5% of his health back every second, twice as much once nobody has hit him for 5 s (a blow on his guard does not count) |
 | Demon's Fury | A burning ring round him |
 | Spirit Guard (from the Betrayed Baron) | Every 5th blow meets a shield: 80% less damage, no knockdown (`spiritBlock`) |
 | Animal Companion (not for Jaggy) | A dog |
-| Berserker's Blindness | 35% more damage dealt, 15% more taken; his eyes glow red (`perkEyes`) |
+| Berserker's Blindness | The lower his health, the more damage he does: nothing at full health, +50% at 1% (`rageK`); his eyes glow red (`perkEyes`) |
 | Grave Bell | Tolls every 10 s: all minions are stunned for 1 s (`updBell`) |
-| Star of Evasion | 15% chance that an attack misses him (`evades`) |
+| Star of Evasion | 20% chance that an attack misses him (`evades`) |
 | Mechanical Eye (not for Jaggy and Jackson) | Projectiles do up to 75% more damage the further they have flown (`farK`) |
 | Poison Touch | Every hit is a dose of poison: 2 damage a second and 10% slower, up to ten doses. Ten stop a minion altogether; a boss never gets slower than half speed (`touch`, `updTox`) |
 | The Monster's Hand (from the Professor's Monster) | The hand fetches minions one by one and holds them in front of him, 20 damage a second meanwhile (`updFriendHand`) |
@@ -250,7 +250,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | Necronomicon (from the Grave Hulk) | Every 7th enemy killed fights for him |
 | Holy Ankh (from the Cursed Pharaoh) | Every 4th enemy hit bursts, 25 damage |
 | Spirit Guardian | A ghost repeats the last blow of the combo at 225%, stuns for 1.5 s |
-| The Count's Presence (from the Count) | 3% of melee damage back as health |
+| The Count's Presence (from the Count) | 5% of melee damage back as health |
 | Icy Touch | Melee slows by 50% for 4 s and does 5 damage a second meanwhile, bosses too (`updIce`) |
 | Shinigami's Shroud (from the Shinigami) | Walks through everybody: 35 damage, 50% slower for 3 s, no stun |
 | Jack's Little Helper (from Jack the Reaper) | A tiny Jack throws a pumpkin bomb for every 2 seconds of full energy, 80 damage (`updHelper`) |

@@ -263,8 +263,8 @@ window.BALANCE = {
   perks: {
     minor: [
       { id: 'hp',  name: 'Vitality',         desc: 'Max health +5%, you take 5% less damage, and you slowly heal: 1 more health every 5 seconds.', hp: 0.05, reduce: 0.05, regen: 0.2 },
-      { id: 'dmg', name: 'Weapons Training', desc: 'All your damage +10%.', dmg: 0.10,
-        jaggy: { name: 'Pack Training', desc: 'All your damage +10%, your wolves included.' } },
+      { id: 'dmg', name: 'Weapons Training', desc: 'All your damage +10%, and you attack 5% faster.', dmg: 0.10, speed: 0.05,
+        jaggy: { name: 'Pack Training', desc: 'All your damage +10%, your wolves included, and you attack 5% faster.' } },
       { id: 'dur', name: 'Lasting Power',    desc: 'Your Ultimate ability lasts 2 seconds longer, and you gain energy 10% faster.', specDur: 2, charge: 0.1, only: ['john', 'jane', 'jaggy', 'juno', 'jacques', 'jackson'] },
       { id: 'energy', name: 'Energy Boost',  desc: 'Your maximum energy +10, and you gain energy 15% faster.', energy: 10, charge: 0.15, only: ['jones', 'jerome', 'jragon', 'jracula', 'jasper', 'jupiter'] }
     ],
@@ -273,7 +273,7 @@ window.BALANCE = {
                         juno: { desc: 'Move 100% faster and jump three times; the second jump blows away whoever is below you.' } },
       { id: 'flame',   name: 'Flamewalker',      desc: 'Embers follow your feet for 5 seconds and set Frighters on fire.' },
       { id: 'thunder',       name: 'Thunder Dashers',  desc: 'Your dash goes 3x as far and turns into a bolt of lightning: it paralyses Frighters for 0.5s and deals 40 damage (scales with your damage).' },
-      { id: 'heal',    name: 'Coat of Cure',     desc: 'Heal 0.5% of your max health every second.' },
+      { id: 'heal',    name: 'Coat of Cure',     desc: 'Heal 0.5% of your max health every second, and twice as much once nobody has hit you for 5 seconds.' },
       { id: 'flameA',  name: "Demon's Fury", desc: 'You burn with an aura of flame that does 3 damage per second to nearby Frighters (scales with your damage) and sets them on fire.' },
       { id: 'guard',   name: 'Spirit Guard', boss: 'baron', desc: 'Every 5th Frighter attack is blocked by a shield: 80% less damage, and it cannot knock you down.' },
       { id: 'dog',      name: 'Animal Companion', desc: 'A loyal dog follows you and bites Frighters for you (its damage grows with yours).' },
@@ -284,15 +284,15 @@ window.BALANCE = {
       { id: 'necro',   name: 'Necronomicon', boss: 'zombieBoss',     desc: 'Every 7th Frighter you kill rises again and fights for you for 8s, the way it fought when it was alive (its damage scales with your damage).' },
       { id: 'ankh',    name: 'Holy Ankh', boss: 'pharaohBoss',        desc: 'Every 4th Frighter you hit directly bursts with holy light: 25 damage to it and everyone close by (scales with your damage).' },
       { id: 'spirit',  name: 'Spirit Guardian',  desc: 'A ghost appears just ahead of you and repeats the last hit of your melee combo for 225% damage, stunning whoever it strikes for 1.5 seconds.' },
-      { id: 'vamp',    name: 'The Count\u2019s Presence', boss: 'vampireBoss', desc: 'Your melee attacks heal you for 3% of the damage they do.' },
+      { id: 'vamp',    name: 'The Count\u2019s Presence', boss: 'vampireBoss', desc: 'Your melee attacks heal you for 5% of the damage they do.' },
       { id: 'icy',     name: 'Icy Touch',        desc: 'Your melee attacks slow whoever they hit by 50% for 4 seconds and do 5 damage a second to them meanwhile (scales with your damage).' },
       { id: 'shroud',  name: 'Shinigami\u2019s Shroud', boss: 'shinigami',  desc: 'Nobody can stand in your way. Every Frighter you walk through takes 35 damage (scales with your damage) and is slowed by 50% for 3 seconds.' },
       { id: 'agility', name: 'Hands of the Wolf', boss: 'werewolfBoss', desc: 'Your melee attacks are 40% faster.' },
       { id: 'effic',   name: 'Energy Efficiency', desc: 'Everything that costs energy costs 25% less, your Ultimate too.' },
       { id: 'hammer',  name: 'Enchanted Hammer', desc: 'A holy hammer circles you. Every Frighter minion it hits takes 26 damage (scales with your damage) and is stunned for 0.75 seconds.' },
-      { id: 'berserk', name: 'Berserker\u2019s Blindness', desc: 'All your damage +35%, but you take 15% more damage.' },
+      { id: 'berserk', name: 'Berserker\u2019s Blindness', desc: 'The lower your health, the more damage you do: up to 50% more just before you die.' },
       { id: 'gravebell', name: 'Grave Bell', desc: 'Every 10 seconds a bell tolls and stuns all Frighter minions for 1 second.' },
-      { id: 'evade',   name: 'Star of Evasion', desc: '15% chance that a Frighter attack misses you completely.' },
+      { id: 'evade',   name: 'Star of Evasion', desc: '20% chance that a Frighter attack misses you completely.' },
       { id: 'mecheye', name: 'Mechanical Eye', not: ['jaggy', 'jackson'], desc: 'Your projectiles do up to 75% more damage the further away the target is.' },
       { id: 'poison',  name: 'Poison Touch', desc: 'Every hit poisons: 2 damage per second (scales with your damage) and 10% slower, up to 10 times over. At 10 a Frighter minion cannot move at all.' },
       { id: 'monhand', name: 'The Monster\u2019s Hand', boss: 'frankBoss', desc: 'The hand crawls after you. It runs at the first Frighter minion it finds, grabs it, drags it back to you and holds it still, squeezing it for 20 damage per second (scales with your damage).' },
@@ -314,7 +314,7 @@ window.BALANCE = {
     ],
     // the fourth choice after every boss: one perk that belongs to the fighter, always offered, and it stacks with itself. The numbers are for one copy; two copies do twice as much
     unique: {
-      john:    { id: 'blade',    name: 'Art of the Blade',     desc: 'Your melee attacks do 15% more damage and are 15% faster.', dmg: 0.15, speed: 0.15 },
+      john:    { id: 'blade',    name: 'Art of the Blade',     desc: 'Melee attacks do 20% more damage and are 20% faster.', dmg: 0.2, speed: 0.2 },
       jane:    { id: 'ricochet', name: 'Ricochet Bullet',      desc: 'Every 5th bullet bounces and hits a second nearby Frighter.', every: 5, range: 300, depth: 110 },      // taken again: every 4th, 3rd, 2nd, then every bullet. range / depth = how far away the second enemy may be, along the street and across it
       jones:   { id: 'clear',    name: 'Clear Mind',           desc: 'You regain 2 more energy every second.', regen: 2 },
       jaggy:   { id: 'wolf',     name: 'Wolf Pack',            desc: 'One more wolf joins your pack, and all of them bite 20% harder.', bite: 0.2 },
@@ -323,7 +323,7 @@ window.BALANCE = {
       jragon:  { id: 'hellfire', name: 'Hellfire',             desc: 'Frighters you set on fire burn 1 second longer and take 2 more damage per second.', time: 1, dps: 2 },
       jracula: { id: 'taste',    name: 'Taste for Blood',      desc: 'Your Bloodthirst also grows with every Frighter on the screen, as if you had lost 5 more health for each.', hp: 5 },
       jacques: { id: 'anchor2',  name: 'Another Anchor',       desc: 'One more anchor flies with every anchor attack, a step further up or down the street.', dmg: 0.45, gap: 24 },      // dmg = the damage of every anchor but the first, x the normal one. gap = px between their paths
-      jasper:  { id: 'lasting',  name: 'Lasting Reactions',    desc: 'Whatever your flasks do to somebody (fire, poison, cold, paralysis) lasts 50% longer, and all your damage is 10% higher.', more: 0.5, might: 0.1 },
+      jasper:  { id: 'lasting',  name: 'Lasting Reactions',    desc: 'Whenever your flasks apply a status effect (fire, poison, cold, paralysis), it lasts 50% longer, and all your damage is 10% higher.', more: 0.5, might: 0.1 },
       jackson: { id: 'chain',    name: 'Harvest Rhythm',       desc: 'From the 4th hit in a row on, every hit of the same combo does 5% more damage than the one before, up to 50% more.', from: 4, step: 0.05, max: 0.5, gap: 1.5 },      // step = what every further hit adds, max = the most it can add up to (both for one copy). gap = seconds between two hits after which the count starts again
       jupiter: { id: 'shock',    name: 'Lingering Shock',      desc: 'Every Frighter minion you paralyse stays paralysed 1 second longer, and all your damage is 10% higher.', time: 1, might: 0.1 }
     }
@@ -332,7 +332,7 @@ window.BALANCE = {
     boots:   { speedBonus: 1, jumpMult: 0.95, pushRadius: 84, pushDepth: 44, push: 330, stun: 0.45 },       // jumpMult = power of the second jump as a fraction of the first; its puff of air shoves grounded minions within pushRadius away and does no damage
     flame:   { life: 5, dropEvery: 26, radius: 24, depth: 17, maxEmbers: 60, tick: 0.25 },          // an ember every dropEvery px walked; whoever touches one is set on fire (see `fire`). Flamewalker and Demon's Fury share ONE stack of fire: touching them again only starts its clock anew
     thunder: { distMult: 3, time: 0.2, damage: 40, stun: 0.5, width: 36 },          // the dash (global.dash) goes distMult times as far, in `time` seconds
-    heal:    { pct: 0.005 },
+    heal:    { pct: 0.005, calm: 5, mult: 2 },      // after `calm` s without being hit (a blow on his guard does not count) it heals `mult` times as much
     flameA:  { dps: 3, radius: 78, depth: 44, tick: 0.25 },
     guard:   { every: 5 },               // every `every`-th blow that would have reached him is caught by a shield, as if he had blocked it (global.block.reduce)
     thorns:  { reflect: 2 },
@@ -341,15 +341,15 @@ window.BALANCE = {
     spirit:  { damageMult: 2.25, stun: 1.5, ahead: 74 },                                                            // the ghost's blow as a fraction of the real third hit; stun = seconds; ahead = how far in front it stands
     wings:   { jumpMult: 0.95, flap: 0.5 },      // the second jump, with one great beat of the wings: power as a fraction of the first, and how long the beat takes. Together with Feather Boots it is still one extra jump
     demon:   { dmg: 0.5 }, angel: { reduce: 0.75 }, celestial: { regen: 5 },
-    berserk: { dmg: 0.35, taken: 0.15 },
+    berserk: { dmg: 0.5 },      // the most it adds, at 1% health; nothing at full health, and evenly in between
     gravebell: { every: 10, stun: 1 },      // only counts down to 0 and then waits until somebody is there to hear it
-    evade:   { chance: 0.15 },
+    evade:   { chance: 0.2 },
     mecheye: { max: 0.75, at: 380 },      // the full bonus from `at` px of flight on
     poison:  { dps: 2, slow: 0.1, max: 10, time: 5, boss: 0.5 },      // every hit is one more dose, and all of them last `time` s from the last hit on. Ten doses stop a minion altogether; a boss never loses more than `boss` of his speed
     monhand: { speed: 460, pull: 400, gap: 58, hold: 6, rest: 0.9, squeeze: 20 },      // gap = how far from the fighter it holds somebody still, for `hold` s at most. squeeze = damage a second meanwhile
     hex:     { every: 5, time: 5 },
     ventdoll: { dmg: 0.4 },      // the doll copies ordinary shots and Special ranged attacks that throw or shoot something. Not Ultimates, not pets
-    vamp:    { steal: 0.03 },            // share of the damage of every melee attack (combo, in the air, dash attack) that comes back as health
+    vamp:    { steal: 0.05 },            // share of the damage of every melee attack (combo, in the air, dash attack) that comes back as health
     drake:   { damage: 20, speed: 430, gap: 0.3 },      // the Baby Drake's fireball: damage of the hit itself, px per second, and the least time between two (Jane's machine gun fires faster than a small dragon can breathe). It has a stack of fire of its own, which it can only renew
     icy:     { slow: 0.5, time: 4, dps: 5 },       // whoever a melee attack hits moves at `slow` x his speed for `time` s and takes `dps` damage a second, bosses too
     shroud:  { damage: 35, slow: 0.5, time: 3, again: 1.2 },      // the damage of walking through somebody, then slow x his speed for `time` s. again = seconds until the same enemy can be hurt like that once more
