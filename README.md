@@ -19,7 +19,7 @@ Everything can be changed under **Options > Controls** (also in the pause menu).
 | Action | Keyboard | Controller (Xbox / PlayStation) | Phone |
 |---|---|---|---|
 | Move | WASD or arrows | Left stick or D-pad | Drag anywhere on the left |
-| Dash, also up and down the street (1 s to recover, nothing can hit you meanwhile) | Double tap a direction, or hold Block and press one | Flick the stick twice, or hold Block and push it | Flick the stick twice, or hold BLOCK and push it |
+| Dash, also up and down the street (1 s to recover, nothing can hit you meanwhile) | O, or double tap a direction | B / Circle, or flick the stick twice | Flick the stick twice |
 | Jump | Space | Y / Triangle | JUMP |
 | Melee (tap 3 times for a combo) | J (or Z) | A / Cross | MELEE |
 | Ranged (Jaggy: Command) | K (or X) | X / Square | RANGED |
@@ -28,15 +28,15 @@ Everything can be changed under **Options > Controls** (also in the pause menu).
 | Special melee attack | Block + Melee | same | same |
 | Special ranged attack | Block + Ranged | same | same |
 | Recovery attack | Melee while lying on the ground | same | same |
-| Grab, right in front of him; then Melee = knee, a direction = throw | Melee + Ranged together | same | same, or the gap between the two buttons |
+| Grab, right in front of him; then Melee = knee, a direction = throw | Block + Left or Right, or Melee + Ranged together | same | same, or the gap between the two buttons |
 | Dash attack | Dash, then J | Dash, then A / Cross | Flick twice, then MELEE |
-| Ultimate ability (Jones: hold, then a direction, melee, ranged or block) | L (or C) | B / Circle | ULTIMATE |
+| Ultimate ability (Jones: hold, then a direction, melee, ranged or block) | L (or C) | LB / L1 | ULTIMATE |
 | Pause | Esc or P | Menu / Options | Button at the top |
 | Mute | M | View / Share | Button at the top |
 
 ## Local multiplayer
 
-Two players on one computer (hidden on phones). Choose keyboard + controller, two controllers, or one keyboard. A controller joins when any button on it is pressed. Sharing a keyboard:
+Two players on one computer (hidden on phones). Choose keyboard + controller, two controllers, or one keyboard. A controller joins when any button on it is pressed. Sharing a keyboard (no dash key unless you pick one under Controls; a direction twice always works):
 
 | | Move | Melee | Ranged | Jump | Ultimate | Block |
 |---|---|---|---|---|---|---|
@@ -109,7 +109,7 @@ A round takes about 35 seconds. Some fighters are easier to play than others: on
 
 **Jupiter** is meant to be about one and a half times as strong as the others in the campaign: whoever unlocks him has already won with everybody else. In Versus he is as strong as they are. `shock` is what paralyses; every dash of his does it too (`players.jupiter.dash`). Only the beam works on bosses.
 
-**Blocking** (`global.block`; `startBlock`, `guarding`, `guardHit` in `js/game.js`; row `block` in the sheets): he stands still for as long as the button is held and takes 80% less from everything that comes from the front. It takes 3 times as much to knock him off his feet. A crow at his throat, a bandage round his body and the blows that floor everybody are stopped by it too. From behind he is as open as ever. The Ultimate can be started out of the guard. A direction pressed **after** the guard went up is a dash that way (`blockDash`); one that was already held does not count. While the dash recharges it only turns him round.
+**Blocking** (`global.block`; `startBlock`, `guarding`, `guardHit` in `js/game.js`; row `block` in the sheets): he stands still for as long as the button is held and takes 80% less from everything that comes from the front. It takes 3 times as much to knock him off his feet. A crow at his throat, a bandage round his body and the blows that floor everybody are stopped by it too. From behind he is as open as ever. The Ultimate can be started out of the guard. Left or right pressed **after** the guard went up is a grab that way (`blockGrab`); a direction that was already held does not count. The dash button works out of the guard too.
 
 **Turning:** an enemy or boss keeps the side he faces as soon as his melee swing begins, wind-up included. Whoever gets behind him is safe.
 
@@ -117,7 +117,7 @@ A round takes about 35 seconds. Some fighters are easier to play than others: on
 
 **The Special attacks** (`smelee` and `srange` of each fighter; `trySpecial`, `startCombo`, `updCombo`): Block + Melee and Block + Ranged. Both cost energy and nothing else (Juno's dart also a shuriken); there are no waiting times. Pressed during a blow they cut the end of it short, and it does not matter which of the two buttons goes down first. `move` says which one it is. While an Ultimate that lasts is running (John, Jane, Jaggy, Juno) they are free (`spCost`).
 
-**Grabs** (`global.grab`; `wantGrab`, `updGrab`, `hurl`, `thrownAt`; rows `grab`, `ghit`, `throw`, `held` in the sheets, poses in `tools/r3d/grabs.py`): melee and ranged within 0.075 s of each other, right in front of a minion. It costs nothing, and what the first of the two buttons had already begun is taken back. While he holds somebody: melee = a knee (three at most), a direction = the throw, also up or down the street; the thrown one knocks over everybody in his way. Nothing can hurt the fighter during the throw. Bosses, everything that flies, the possessed armour, the spider woman and the biggest slime are too heavy (`noGrab`). Jracula's grip, Jacques' chain and Jackson's lasso are still there as their Special ranged attacks.
+**Grabs** (`global.grab`; `wantGrab`, `updGrab`, `hurl`, `thrownAt`; rows `grab`, `ghit`, `throw`, `held` in the sheets, poses in `tools/r3d/grabs.py`): left or right behind the guard, or melee and ranged within 0.075 s of each other, right in front of a minion. It costs nothing, and what the first of the two buttons had already begun is taken back. While he holds somebody: melee = a knee (three at most), a direction = the throw, also up or down the street; the thrown one knocks over everybody in his way. Nothing can hurt the fighter during the throw. Bosses, everything that flies, the possessed armour, the spider woman and the biggest slime are too heavy (`noGrab`). Jracula's grip, Jacques' chain and Jackson's lasso are still there as their Special ranged attacks.
 
 **Recovery attack** (`global.recover`; `riseUp`, `updGetup`): 0.3 s after he has fallen, melee gets him up into a crouch with one blow to the front and one behind him. Nothing can hit him for most of it.
 
@@ -276,7 +276,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | | |
 |---|---|
 | `ALL` | Unlocks all fighters and all Variant looks. This is saved |
-| `DEV` | Developer mode: no damage taken (he still flinches, is knocked down, grabbed and slowed like anybody else), endless energy, no waiting times. In a run P skips the wave and B brings in the boss at half health (both are also in the pause menu), O switches one-hit kills, H shows the hit boxes. Works in the campaign and in practice, never in Versus or online. It stays on until the code is entered again or the game is closed, and runs played with it unlock nothing (`devRuns` in `js/balance.js`) |
+| `DEV` | Developer mode: no damage taken (he still flinches, is knocked down, grabbed and slowed like anybody else), endless energy, no waiting times. In a run P skips the wave and B brings in the boss at half health (both are also in the pause menu), U switches one-hit kills, H shows the hit boxes. Works in the campaign and in practice, never in Versus or online. It stays on until the code is entered again or the game is closed, and runs played with it unlock nothing (`devRuns` in `js/balance.js`) |
 
 ## Files
 

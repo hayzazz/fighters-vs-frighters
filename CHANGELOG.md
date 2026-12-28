@@ -1,5 +1,10 @@
 # Changelog
 
+- **v82**
+  - A dash button: Circle (B on Xbox and Steam controllers), O on the keyboard. It dashes wherever the Fighter is heading, or forwards when he stands still, also out of his guard. The Ultimate moved from Circle to L1 (LB). A direction twice still dashes.
+  - Block + a direction no longer dashes. Block + Left or Right grabs that way. Melee + Ranged together still grabs too.
+  - Two players on one keyboard have no dash key until they pick one under Controls.
+  - Developer mode: one-hit kills moved from O to U.
 - **v81**
   - Controller: new default buttons. Jump is Triangle (Y on Xbox and Steam controllers), melee is Cross (A), ranged is Square (X). Whoever never changed his buttons gets them by himself; a layout of one's own stays.
   - Whoever is still hitting with a controller when a wave or a fight ends no longer picks something by accident: the menu waits until he stops for a moment.

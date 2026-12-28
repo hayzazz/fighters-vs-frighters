@@ -6,7 +6,7 @@
   const P = window.BALANCE.players, U = window.BALANCE.perks.unique, own = id => ['', 'Own perk: ' + U[id].name, U[id].desc + ' Offered after every boss, stacks.'], pc = v => Math.round(v * 100) + '%', F = window.BALANCE.fire, s = v => v + ' s', G = window.BALANCE.global, en = (id, k) => ` ${P[id][k].energy} energy.`;
   window.GUIDE_ALL = [
     ['block', 'Block', `Takes ${pc(G.block.reduce)} less from the front.`],
-    ['blockdash', 'Quick dash', 'While blocking: a dash that way.'],
+    ['dashbtn', 'Dash', 'In any direction. Nothing can hit you meanwhile.'],
     ['grab', 'Grab', 'Up close, then melee for a knee or a direction to throw.'],
     ['getup', 'Recovery attack', 'On the ground: up with two blows.']
   ];

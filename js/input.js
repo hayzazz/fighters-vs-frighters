@@ -2,15 +2,15 @@
    window.NBInput. game.js asks it two things: "is this action held?" and "which action is this key?" */
 (function () {
   // every action the player can assign, in the order the Controls screen lists them
-  const ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['melee', 'Melee'], ['range', 'Ranged / Command'], ['jump', 'Jump'], ['block', 'Block'], ['special', 'Ultimate ability'], ['pause', 'Pause'], ['mute', 'Mute']];
-  const KEYS0 = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], melee: ['KeyJ', 'KeyZ'], range: ['KeyK', 'KeyX'], jump: ['Space', null], block: ['KeyI', 'KeyE'], special: ['KeyL', 'KeyC'], pause: ['KeyP', null], mute: ['KeyM', null] };
-  // LOCAL MULTIPLAYER on one keyboard: each player has a side of it. (No Shift keys: Windows pops up a message when they are tapped a lot.) Pause and mute stay where they are
+  const ACTIONS = [['up', 'Move up'], ['down', 'Move down'], ['left', 'Move left'], ['right', 'Move right'], ['melee', 'Melee'], ['range', 'Ranged / Command'], ['jump', 'Jump'], ['dash', 'Dash'], ['block', 'Block'], ['special', 'Ultimate ability'], ['pause', 'Pause'], ['mute', 'Mute']];
+  const KEYS0 = { up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'], melee: ['KeyJ', 'KeyZ'], range: ['KeyK', 'KeyX'], jump: ['Space', null], dash: ['KeyO', null], block: ['KeyI', 'KeyE'], special: ['KeyL', 'KeyC'], pause: ['KeyP', null], mute: ['KeyM', null] };
+  // LOCAL MULTIPLAYER on one keyboard: each player has a side of it. (No Shift keys: Windows pops up a message when they are tapped a lot. No key for the dash either, unless somebody picks one: a direction twice does it.) Pause and mute stay where they are
   const DUO0 = {
-    k1: { up: ['KeyW', null], down: ['KeyS', null], left: ['KeyA', null], right: ['KeyD', null], melee: ['KeyF', null], range: ['KeyG', null], jump: ['Space', null], block: ['KeyE', null], special: ['KeyT', null] },
-    k2: { up: ['ArrowUp', null], down: ['ArrowDown', null], left: ['ArrowLeft', null], right: ['ArrowRight', null], melee: ['KeyK', 'Numpad1'], range: ['KeyL', 'Numpad2'], jump: ['KeyJ', 'Numpad0'], block: ['KeyU', 'NumpadDecimal'], special: ['Semicolon', 'Numpad3'] }
+    k1: { up: ['KeyW', null], down: ['KeyS', null], left: ['KeyA', null], right: ['KeyD', null], melee: ['KeyF', null], range: ['KeyG', null], jump: ['Space', null], dash: [null, null], block: ['KeyE', null], special: ['KeyT', null] },
+    k2: { up: ['ArrowUp', null], down: ['ArrowDown', null], left: ['ArrowLeft', null], right: ['ArrowRight', null], melee: ['KeyK', 'Numpad1'], range: ['KeyL', 'Numpad2'], jump: ['KeyJ', 'Numpad0'], dash: [null, null], block: ['KeyU', 'NumpadDecimal'], special: ['Semicolon', 'Numpad3'] }
   };
-  const PAD0 = { up: 12, down: 13, left: 14, right: 15, melee: 0, range: 2, jump: 3, special: 1, block: 5, pause: 9, mute: 8 };      // numbers of the browser's "standard" controller layout: 0-3 face buttons, 4-7 shoulders, 8-9 back/start, 10-11 sticks, 12-15 d-pad
-  const PAD80 = { ...PAD0, melee: 2, range: 3, jump: 0 }, PADV = 2;      // the defaults before v81. A saved layout carries the number PADV, so that somebody who picks the old layout himself keeps it
+  const PAD0 = { up: 12, down: 13, left: 14, right: 15, melee: 0, range: 2, jump: 3, dash: 1, special: 4, block: 5, pause: 9, mute: 8 };      // numbers of the browser's "standard" controller layout: 0-3 face buttons, 4-7 shoulders, 8-9 back/start, 10-11 sticks, 12-15 d-pad
+  const PAD80 = { ...PAD0, melee: 2, range: 3, jump: 0, special: 1 }, PAD81 = { ...PAD0, special: 1 }, PADV = 3;      // the defaults up to v80 and in v81. A saved layout carries the number PADV, so that somebody who picks an old layout himself keeps it
   const NAMES = {
     xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L stick', 'R stick', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Xbox'],
     ps: ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'PS', 'Touchpad'],
@@ -21,12 +21,16 @@
   const copy = o => JSON.parse(JSON.stringify(o)), get = k => { try { return JSON.parse(window.NBSave.get(k, 'null')); } catch (e) { return null; } }, put = (k, v) => window.NBSave.set(k, JSON.stringify(v));
   let keys = copy(KEYS0), pad = copy(PAD0);
   { const k = get('keys'), p = get('pad'); for (const [a] of ACTIONS) { if (k && Array.isArray(k[a])) keys[a] = [0, 1].map(i => typeof k[a][i] === 'string' && !BANNED.test(k[a][i]) ? k[a][i] : null); if (p && a in p) pad[a] = Number.isInteger(p[a]) ? p[a] : null; } }
+  { const k = get('keys'), p = get('pad'); if (k && !k.dash && ACTIONS.some(([a]) => a !== 'dash' && keys[a].includes('KeyO'))) keys.dash = [null, null]; if (p && !('dash' in p)) pad.dash = null; }      // saved before there was a dash button (the controller: see below)
   if (keys.block[0] === 'KeyE' && keys.block[1] === 'KeyV' && !Object.keys(keys).some(a => a !== 'block' && keys[a].includes('KeyI'))) keys.block = copy(KEYS0.block);      // (v71: whoever never touched the Block keys gets the new ones)
   const duo = copy(DUO0); for (const s of ['k1', 'k2']) { const k = get(s); if (k) for (const a in DUO0[s]) if (Array.isArray(k[a])) duo[s][a] = [0, 1].map(i => typeof k[a][i] === 'string' && !BANNED.test(k[a][i]) ? k[a][i] : null); }
   // somebody who changed his controls before there was a Block button: it takes whatever is still free
   { const used = c => Object.keys(keys).some(a => a !== 'block' && keys[a].includes(c)); keys.block = keys.block.map((c, i) => c && used(c) ? i ? null : ['KeyI', 'KeyE', 'KeyQ', 'KeyU', 'KeyF', 'KeyV'].find(q => !used(q)) || null : c); }
   if (pad.block != null && Object.keys(pad).some(a => a !== 'block' && pad[a] === pad.block)) { const f = [5, 4, 7, 6].find(i => !Object.keys(pad).some(a => a !== 'block' && pad[a] === i)); pad.block = f == null ? null : f; }
-  { const p = get('pad'); if (p && !(p.v >= PADV) && ACTIONS.every(([a]) => pad[a] === PAD80[a])) pad = copy(PAD0); }      // (v81: whoever never changed his controller gets the new buttons)
+  {      // whoever never changed his controller gets the new buttons; whoever did keeps his, and the dash takes one that is free
+    const p = get('pad'), v = p && p.v || 1, was = o => ACTIONS.every(([a]) => a === 'dash' || pad[a] === o[a]);
+    if (p && v < PADV) { if (v < 2 && was(PAD80) || was(PAD81)) pad = copy(PAD0); else if (pad.dash == null) { const f = [1, 4, 7, 6, 10, 11].find(i => !Object.keys(pad).some(a => pad[a] === i)); pad.dash = f == null ? null : f; } }
+  }
   const putPad = () => put('pad', { ...pad, v: PADV });
   const setOf = s => s && duo[s] || keys;      // 'k1' and 'k2' are the two sides of a shared keyboard, anything else is the normal set
   const label = a => ACTIONS.find(q => q[0] === a)[1];
