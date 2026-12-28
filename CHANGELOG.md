@@ -2,7 +2,7 @@
 
 - **v79**
   - The Mysterious Challenger always comes in the normal look of the Fighter, not in the Variant.
-  - Jane's rifle turns to gold during her Ultimate, and bright blue in her Variant look.
+  - Jane's rifle turns to gold during her Ultimate, and bright blue in her Variant look. Her bullets are silver grey now, golden during her Ultimate and blue during the one of her Variant. A Ricochet Bullet glows.
   - Compendium: the attacks in the air and out of a dash are no longer listed, and two lines under "Good to know" are gone (Juno's shuriken, Jragon being hard to push back).
 - **v78**
   - Developer mode: F2 writes a note, with a picture and everything that was going on at that moment. All notes can be downloaded as one file.

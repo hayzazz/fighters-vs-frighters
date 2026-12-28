@@ -16,7 +16,7 @@ def fx(name, size, rows):
 def solid(size, cols, build, yaw=0, pitch=0, S=1.0, ss=5):
     s = Scene(S, yaw, pitch); m = Mats(cols); build(s, m); return render(s, m.l, *size, ss)
 # ------------------------------------------------------------------------------------------------ bands
-FIRE = [(92, 18, 16), (196, 44, 20), (255, 120, 30), (255, 196, 64), (255, 246, 196)]; ICE = [(24, 40, 110), (52, 96, 214), (96, 176, 255), (178, 228, 255), (255, 255, 255)]; GOLD = [(110, 62, 14), (206, 130, 30), (255, 200, 70), (255, 236, 150), (255, 255, 240)]
+FIRE = [(92, 18, 16), (196, 44, 20), (255, 120, 30), (255, 196, 64), (255, 246, 196)]; ICE = [(24, 40, 110), (52, 96, 214), (96, 176, 255), (178, 228, 255), (255, 255, 255)]; GOLD = [(110, 62, 14), (206, 130, 30), (255, 200, 70), (255, 236, 150), (255, 255, 240)]; BGREY = [(44, 48, 58), (84, 91, 105), (126, 134, 150), (168, 176, 190), (218, 224, 234)]; BBLUE = [(12, 58, 168), (20, 112, 238), (56, 176, 255), (140, 220, 255), (240, 252, 255)]
 def bands(F, ramp, th=(.12, .28, .46, .64, .82), al=(255,) * 5):
     a = np.zeros((*F.shape, 4), np.uint8)
     for t, c, q in zip(th, ramp, al): a[F > t] = (*c, q)
@@ -190,8 +190,12 @@ def kunaiground(a, i, n):      # stuck in the ground at a slant, ring up; the po
     def B(s, m): import juno; v = norm(V(.62, -.78, 0)); juno.kunai(s, m, V(0, 0, 0) - v * 21, v, norm(V(.78, .62, .35)), 30)
     im = solid((52, 44, 30, 37), KN, B); A = np.array(im); A[38:] = 0; return Image.fromarray(A, 'RGBA')
 @fx('bullet', (30, 12, 20, 6), [('fly', 1, 1, True)])
-def bullet(a, i, n):
-    X, Y = grid(30, 12); F = np.clip(1.25 - np.hypot((X - 21) / np.where(X < 21, 19, 6), (Y - 6) / 4.2), 0, 1) * 1.1; return bands(F, GOLD, (.2, .34, .5, .68, .84))
+def bullet(a, i, n, pal=None):
+    X, Y = grid(30, 12); F = np.clip(1.25 - np.hypot((X - 21) / np.where(X < 21, 19, 6), (Y - 6) / 4.2), 0, 1) * 1.1; return bands(F, pal or GOLD, (.2, .34, .5, .68, .84))
+@fx('bullet_grey', (30, 12, 20, 6), [('fly', 1, 1, True)])      # Jane's bullets: grey, golden during her Ultimate (`bullet`), blue during the one of her other look
+def bulletgrey(a, i, n): return bullet(a, i, n, BGREY)
+@fx('bullet_blue', (30, 12, 20, 6), [('fly', 1, 1, True)])
+def bulletblue(a, i, n): return bullet(a, i, n, BBLUE)
 def rockm(s, m):
     s.group(1.4); s.ell(m('rock'), V(0, 0, 0), (7.4, 6.2, 6.8)); s.ell(m('rock'), V(3.4, 2.6, -2.6), (4.6, 4.2, 4.6)); s.ell(m('rock'), V(-3.6, 1.6, -1.4), (4.2, 5, 4)); s.ell(m('rock'), V(1, -3.4, -2), (5, 3.4, 4))
 @fx('rock', (24, 24, 12, 12), [('fly', 1, 1, True)])

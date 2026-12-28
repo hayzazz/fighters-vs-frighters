@@ -18,7 +18,7 @@ const artOf = (id, skin) => { const L = id === 'jracula' ? LOOKS : id === 'john'
 const useArt = () => ART.use(stageArt(stageIdx).concat(...players.map(q => artOf(q.id, q.skin))));
 // ---- SKINS: a second look for every fighter. Only the picture changes: sizes, reach and numbers are the normal ones. Some of them also change the colour of their effects: green fire for Jragon, red instead of gold for Jerome, purple instead of red for Juno, and John's Ultimate is magic blue instead of gold
 const palOf = q => q && q.skin ? q.id === 'john' ? q.buff > 0 ? 'b' : null : { jragon: 'g', jerome: 'r', juno: 'p' }[q.id] || null : null, firePal = q => { const p = palOf(q); return p === 'g' || p === 'r' ? p : null; };      // firePal: for what his perks and his fire look like
-const ultPal = q => palOf(q) || (q && q.skin && q.id === 'jane' && q.buff > 0 ? 'b' : null);      // the light of an Ultimate: Jane's other look has a blue rifle, but keeps her red bullets
+const ultPal = q => palOf(q) || (q && q.skin && q.id === 'jane' && q.buff > 0 ? 'b' : null);      // the light of an Ultimate: Jane's other look has a blue rifle
 let SH = null, DH = null;      // the colours that new effects are born with, and the colours everything is being drawn in right now
 const withHue = (h, f) => { const o = DH; DH = h; try { return f(); } finally { DH = o; } }, spawnHue = (h, f) => { const o = SH; SH = h; try { return f(); } finally { SH = o; } }, tinted = f => spawnHue(palOf(P), f);
 const HUED = new Map();
@@ -848,13 +848,13 @@ function jumpRange(dmg) {   // every jump shot flies flat, to deal with flyers
   if (P.id === 'jragon') { shots.push({ x: P.x + f * 40, z: P.z, y, vx: f * r.speed, vy: 0, g: 0, dmg: r.damage * might(), type: 'fireball_big', sc: .7, splash: r.splash, life: 4, t: 0 }); AU.sfx('fireball', 1.2, .8); return; }
   if (P.id === 'jane') { shots.push(loaded({ x: P.x + f * 58, z: P.z, y, vx: f * r.speed, vy: 0, g: 0, dmg, type: 'bullet', life: 2 })); AU.sfx(P.buff > 0 ? 'machinegun' : 'rifle', 1.05); return; }
 }
-// RICOCHET BULLET (Jane's own perk): every 5th bullet, then every 4th, 3rd ... is a silver one. It glances off the first enemy it hits and finds a second one nearby
-function loaded(s) { if (uniq('jane') && s.type === 'bullet' && ++P.shotN >= bounceEvery(P.uniq)) { P.shotN = 0; s.silver = true; } return s; }
+// RICOCHET BULLET (Jane's own perk): every 5th bullet, then every 4th, 3rd ... is a glowing one. It glances off the first enemy it hits and finds a second one nearby
+function loaded(s) { if (P.id === 'jane' && P.buff > 0) s.lit = true; if (uniq('jane') && s.type === 'bullet' && ++P.shotN >= bounceEvery(P.uniq)) { P.shotN = 0; s.silver = true; } return s; }
 function glanceOff(s, e) {
   const Q = UQ('jane'); let b = null, bd = 1e9; for (const o of enemies) { if (o === e || o.dead || o.spawnT > 0 || o.air || o.cut) continue; const dx = Math.abs(o.x - e.x), dz = Math.abs(o.z - e.z), d = Math.hypot(dx, dz * 1.4, (o.y - e.y) * .8); if (dx < Q.range && dz < Q.depth && o.x > cam.x - 10 && o.x < cam.x + W + 10 && d < bd) { bd = d; b = o; } }
   AU.sfx('ricochet'); for (let k = 0; k < 7; k++) addFx('glint', s.x, s.z + 2, s.y, { dur: rnd(.16, .34), vx: rnd(-190, 190), vy: rnd(-40, 210) }); if (!b) return;
   const dx = b.x - s.x, dz = b.z - s.z, dy = b.y + b.h * .55 - s.y, v = Math.hypot(s.vx, 0) * .85, t = Math.max(.05, Math.hypot(dx, dz) / v);      // it flies to where he stands now, and stays on him if he moves
-  shots.push({ x: s.x, z: s.z, y: s.y, vx: dx / t, vz: dz / t, vy: dy / t, g: 0, dmg: s.dmg, type: 'bullet', life: t + .25, silver: true, off: e, to: b });
+  shots.push({ x: s.x, z: s.z, y: s.y, vx: dx / t, vz: dz / t, vy: dy / t, g: 0, dmg: s.dmg, type: 'bullet', life: t + .25, silver: true, lit: s.lit, off: e, to: b });
 }
 function throwStar(y, sp, dmg, far) { const r = P.c.range, g = dropG(P.act && P.act.air ? 90 : y, r.maxDistance, sp); shots.push({ x: P.x + P.face * 44, z: P.z, y, vx: P.face * sp, vy: far ? Math.min(150, g * far / sp / 2) : 0, g, dmg, type: 'shuriken', life: 3, t: 0 }); AU.sfx('starThrow'); }      // it falls in an arc; far = how far off the flyer is that it is aimed at: thrown a little upwards, it comes down right on him
 function comboFree() { return G.dev; }   // dev mode never pays
@@ -4346,7 +4346,7 @@ function perkNow(id, n) {      // [name, what it does] for fighter P
     poison: () => `Every hit poisons: ${dmg(N.poison.dps)} damage a second and speed \u2212${pc(N.poison.slow)}, up to ${N.poison.max} times over.`, monhand: () => `The hand brings you one Frighter minion after another, holds it still and squeezes it: ${dmg(N.monhand.squeeze)} damage a second.`, ventdoll: () => `Every shot and every throw of yours is copied for ${pc(N.ventdoll.dmg)} of its damage.`, hex: () => `Every ${N.hex.every} seconds a Frighter minion turns into a frog for ${N.hex.time} seconds.`,
     helper: () => `A pumpkin bomb for every ${N.helper.every} seconds your energy is full: ${dmg(N.helper.damage)} damage to everybody close by.`,
     kraken: () => `Six arms out of your back: each strikes somebody close to you now and then for ${dmg(N.kraken.damage)} damage and throws him back.`, hammer: () => `Circles you: ${dmg(N.hammer.damage)} damage and ${N.hammer.stun} seconds of stun for every Frighter minion it hits.`, stone: () => `Brings you back to life once, with ${pc(N.stone.hp)} of your health.`, dream: () => `Blocking an attack stuns the Frighter minions in front of you for ${one(N.dream.stun)} seconds.`, demon: () => `All damage +${pc(N.demon.dmg)}.`, angel: () => `Damage taken \u2212${pc(N.angel.reduce)}.`, celestial: () => `Energy +${N.celestial.regen} a second.`,
-    blade: () => `Melee damage +${pc(r.dmg * n)}. Melee speed +${pc(r.speed * n)}.`, ricochet: () => `${NTH(bounceEvery(n))} bullet is a silver one: it bounces and hits a second Frighter nearby.`, clear: () => `Energy +${r.regen * n} a second.`, wolf: () => `${n} more ${n > 1 ? 'wolves' : 'wolf'} (${P.up.dogs} in all). They bite ${pc(r.bite * n)} harder.`, restore: () => `All healing +${pc(r.heal * n)}.`, crit: () => `${pc(r.chance * n)} chance of a critical hit for ${pc(r.mult)} damage.`,
+    blade: () => `Melee damage +${pc(r.dmg * n)}. Melee speed +${pc(r.speed * n)}.`, ricochet: () => `${NTH(bounceEvery(n))} bullet is a glowing one: it bounces and hits a second Frighter nearby.`, clear: () => `Energy +${r.regen * n} a second.`, wolf: () => `${n} more ${n > 1 ? 'wolves' : 'wolf'} (${P.up.dogs} in all). They bite ${pc(r.bite * n)} harder.`, restore: () => `All healing +${pc(r.heal * n)}.`, crit: () => `${pc(r.chance * n)} chance of a critical hit for ${pc(r.mult)} damage.`,
     anchor2: () => `${n + 1} anchors with every anchor attack. All but the first do ${pc(r.dmg)} of the damage.`, shock: () => `Frighter minions you paralyse stay paralysed ${one(r.time * n)} seconds longer. All damage +${pc(r.might * n)}.`,
     lasting: () => { const Q = P.c.flasks, k = 1 + r.more * n; return `Effects of your flasks last ${pc(r.more * n)} longer: fire ${one(Q.flame.time * k)} s, poison ${one(Q.poison.poison.time * k)} s, cold ${one(Q.freeze.time * k)} s, paralysis ${one(Q.shock.time * k)} s. All damage +${pc(r.might * n)}.`; },
     chain: () => `From the ${r.from}th hit in a row on, every hit does ${pc(r.step * n)} more damage than the one before, up to +${pc(r.max * n)}.`,
@@ -4549,13 +4549,13 @@ function shotDraw(s) {
   if (s.type === 'shuriken') { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, s.z, 9, 3, 0, 0, 7); ctx.fill(); drawSpr('shuriken', 'fly', frameAt('shuriken', 'fly', s.t), x, y, s.vx < 0); return; }
   if (s.type === 'vbat') { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, s.z, 14, 4, 0, 0, 7); ctx.fill(); glow(x, y, 26, BATC(), .24); drawSpr(BATS(), 'fly', frameAt('vbat', 'fly', s.t), x, y + 2 * Math.sin(s.t * 26), s.vx < 0); return; }
   if (s.type === 'grenade') { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, s.z, 7, 2.6, 0, 0, 7); ctx.fill(); drawSpr(P.skin ? 'dynamite' : 'grenade', 'fly', P.skin ? Math.floor(s.t * 16) % 4 : 0, x, y, false, { rot: s.t * 14 * sgn(s.vx || 1) }); return; }
-  const red = s.type === 'bullet' && P.skin;      // Jane's other look fires red bullets
+  const gun = s.type === 'bullet', pic = gun ? !s.lit ? 'bullet_grey' : P.skin ? 'bullet_blue' : 'bullet' : s.type;      // Jane's bullets are grey. Fired during her Ultimate they are golden, and blue in her other look
   if (s.type === 'fireball_big') {
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(x, s.z, 30 * (s.sc || 1), 9 * (s.sc || 1), 0, 0, 7); ctx.fill();
     const q = s.sc || 1, fk = 1 + .07 * Math.sin(s.t * 31); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, s.z, 118 * q * fk, 30 * q, '255,110,30', .22); glow(x, y, 88 * q * fk, '255,96,20', .16); ctx.restore();
     flySpr('fireball_big', 'fly', frameAt('fireball_big', 'fly', s.t), x, y, s, { scale: PX * q }); return;   // tilts to match a diagonal flight
   } ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, s.z, 8, 3, 0, 0, 7); ctx.fill();
-  if (red) glow(x, y, s.silver ? 24 : 17, '255,40,40', s.silver ? .46 : .3); else if (s.silver) glow(x, y, 20, '200,226,255', .34); flySpr(s.type, 'fly', 0, x, y, s, red ? { tint: s.silver ? 'rgba(255,120,110,.85)' : 'rgba(255,34,40,.72)' } : s.silver ? { tint: 'rgba(226,240,255,.78)' } : undefined);
+  if (s.silver) glow(x, y, 24, s.lit ? P.skin ? '90,180,255' : '255,214,100' : '214,230,255', .5); flySpr(pic, 'fly', 0, x, y, s, s.silver ? { tint: 'rgba(246,250,255,.7)' } : undefined);
 }
 // every projectile is drawn flying right: mirrored when it goes left, then tilted along its real path on screen (height and depth together)
 function flySpr(n, an, f, x, y, s, o) { const dy = (s.vz || 0) - (s.vy || 0); drawSpr(n, an, f, x, y, s.vx < 0, Object.assign({ rot: Math.atan2(dy, Math.abs(s.vx) + .01) * sgn(s.vx) }, o || {})); }

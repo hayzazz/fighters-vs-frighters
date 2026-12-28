@@ -291,7 +291,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | `js/audio.js` | All sound effects and music, generated while you play (no sound files) |
 | `js/guide.js` | The list of every fighter's moves |
 | `js/net.js` | Online play: codes, connection, sending |
-| Variant effects | Jragon green (`_g`), Jerome red (`_r`), John's Ultimate blue (`_b`), Jane's rifle blue during hers (`jane_gold_v`), Juno purple (`_p`): `palOf`, `hueOf` in `js/game.js`, `hue` in `tools/r3d/skins.py`. Jane: `dynamite`, red bullets. Jaggy: `wolf_v`. Jracula: `vbat_v`. Jones: spell names in UnifrakturMaguntia (SIL Open Font License), inside `index.html` |
+| Variant effects | Jragon green (`_g`), Jerome red (`_r`), John's Ultimate blue (`_b`), Jane's rifle blue during hers (`jane_gold_v`), Juno purple (`_p`): `palOf`, `hueOf` in `js/game.js`, `hue` in `tools/r3d/skins.py`. Jane: `dynamite`; bullets are grey in both looks (`bullet_grey`), golden during the Ultimate (`bullet`) and blue during the one of her Variant (`bullet_blue`). Jaggy: `wolf_v`. Jracula: `vbat_v`. Jones: spell names in UnifrakturMaguntia (SIL Open Font License), inside `index.html` |
 | `js/vendor/` | PeerJS 1.5.5 (MIT licence), only loaded when somebody opens Online multiplayer |
 | `js/save.js` | The save file: settings, stages beaten, unlocks |
 | `desktop/` | The Windows and macOS version (Electron), for Steam |

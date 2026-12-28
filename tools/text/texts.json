@@ -443,7 +443,7 @@
 {"no":"445","at":"perks.major.celestial","what":"Perk","name":"Celestial Wings","text":"You gain 5 energy every second, and you can jump once more in mid-air."},
 {"no":"446","at":"perkNow.celestial","what":"Short text","name":"","text":"Energy +[#] a second."},
 {"no":"447","at":"perkNow.blade","what":"Art of the Blade (John)","name":"","text":"Melee damage +[#]. Melee speed +[#]."},
-{"no":"448","at":"perkNow.ricochet","what":"Ricochet Bullet (Jane)","name":"","text":"[#] bullet is a silver one: it bounces and hits a second Frighter nearby."},
+{"no":"448","at":"perkNow.ricochet","what":"Ricochet Bullet (Jane)","name":"","text":"[#] bullet is a glowing one: it bounces and hits a second Frighter nearby."},
 {"no":"449","at":"perkNow.clear","what":"Clear Mind (Jones)","name":"","text":"Energy +[#] a second."},
 {"no":"450","at":"perkNow.wolf","what":"Wolf Pack (Jaggy)","name":"","text":"[#] more wolves/wolf ([#] in all). They bite [#] harder."},
 {"no":"451","at":"perkNow.taste","what":"Taste for Blood (Jracula)","name":"","text":"Every Frighter on the screen adds to your Bloodthirst like [#] lost health."},
