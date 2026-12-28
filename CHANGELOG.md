@@ -1,5 +1,7 @@
 # Changelog
 
+- **v84**
+  - Jones' Variant: his legs no longer come through the tunic, and the tunic no longer through the cloak.
 - **v83**
   - Jones' Variant has a new outfit: a great grey cloak, open at the front, over a belted blue tunic, brown trousers and tall boots. His hat is crooked and creased, with the tip bent over.
 - **v82**

@@ -103,6 +103,14 @@ def greatcloak(b, L=55, near=1.72, far=2.0, r0=(8.6, 12.6), r1=(24.0, 26.0), tri
         G.append(row)
     for _ in range(2):      # smooth: no kinks where a leg pushes
         A_ = np.array(G); A_[2:-1, :] = (A_[1:-2] + 2 * A_[2:-1] + A_[3:]) / 4; A_[2:, 1:-1] = (A_[2:, :-2] + 4 * A_[2:, 1:-1] + A_[2:, 2:]) / 6; G = [list(r_) for r_ in A_]
+    if getattr(b, 'skirt', None):      # and it lies over the tunic
+        T_, Y_, hem = b.skirt; n_ = len(T_); dy = Y_[0] - Y_[1]
+        for r in range(2, Q):
+            for k in range(N):
+                v = (G[r][k] - p) @ H; c = int(round(math.atan2(v[2], v[0]) / math.tau * n_)) % n_; y = v[1]
+                if y < hem[c] - 3 or y > 6: continue
+                w = max(T_[(c + q) % n_, max(0, min(len(Y_) - 1, int(round((Y_[0] - max(y + e, hem[c])) / dy))))] for q in (-1, 0, 1) for e in (-2, 0, 2)) + 2.6; h = math.hypot(v[0], v[2])
+                if h < w: v = V(v[0] * w / h, y, v[2] * w / h); G[r][k] = p + H @ v
     s.group(); cg = s.g
     for r in range(Q - 1):
         for k in range(N - 1): s.quad(m('cloak'), G[r][k], G[r][k + 1], G[r + 1][k + 1], G[r + 1][k], .8)
@@ -119,21 +127,27 @@ def cloakcap(b, sd, a, el, trim='trimm', n=.62):
     """the cloak falling over the shoulder and the upper arm"""
     s, m = b.s, b.m; r = b.st.get('ar', 4.7); u = norm(el - a); e = a + (el - a) * n; s.group(1.6); s.ell(m('cloak'), a, (r * 1.32, r * 1.3, r * 1.28)); s.cone(m('cloak'), a, e, r * 1.3, r * 1.46)
     if trim: s.group(); s.ring(m(trim), e, u, r * 1.42, .9)
-def jacketskirt(b, mt, L=13.5, r=11.6, hem='hem_', slit=.22):
-    """the skirt of a jacket: thin cloth from the belt down, open at the front, lifted by the knees"""
-    s, m, p, H = b.s, b.m, b.pel, b.H; n = 20; R_ = []; kn = [q[0] - p[0] for q in b.knees]; lag = b.g('lag')
-    for i in range(n + 1):
-        a = slit + (2 * math.pi - 2 * slit) * i / n; d = V(math.cos(a), 0, math.sin(a)); f = max(0, (kn[0] if d[2] < 0 else kn[1]) * d[0]) * abs(d[0]) * (.62 * L / 14); w = 1 + .05 * math.sin(i * 2.2)
-        R_.append([p + H @ (d * V(8.8, 0, 9.2) + V(0, 3.0, 0)), p + H @ (d * V(9.8, 0, 9.9) * w + V(0, -L * .45, 0)) + V(d[0] * f * .5, f * .06, 0), p + H @ (d * V(r, 0, r) * w + V(0, -L, 0)) + V(d[0] * f - lag * .2, f * .16, 0)])
-    s.group(1.0); g0 = s.g
-    for A, B_ in zip(R_, R_[1:]):
-        for q in (0, 1): s.quad(m(mt), A[q], B_[q], B_[q + 1], A[q + 1], .9)
-    if hem: s.group(); s.chain(m(hem), [q[2] for q in R_], [.95] * (n + 1))
-    s.shift(set(range(g0, s.g + 1)), (0 if b.g('flip') else -4) * b.k)
+def jacketskirt(b, mt, L=16.5, r=11.6, hem='hem_'):
+    """the skirt of a tunic, closed all round. It is laid over the legs: every strip of cloth runs down from the belt, out over a thigh that is in its way, hangs from there, and ends when its length is used up"""
+    s, m, p, H = b.s, b.m, b.pel, b.H; n, rows, lag = 36, 9, b.g('lag'); A = np.arange(n) * math.tau / n; D = np.stack([np.cos(A), 0 * A, np.sin(A)], 1); Y = np.arange(25.0, -L - 1, -.5); K0 = 44; R_ = np.arange(0, 36, .5); q0 = np.maximum(0, 3 - Y) / (L + 3)      # (row K0 = the belt; above it only a knee that is lifted very high)
+    base = 9.0 + (r - 9.0) * q0[None] + (.5 * np.sin(np.arange(n) * 2.2))[:, None] * q0[None] - lag * .22 * D[:, :1] * q0[None] ** 2
+    X = (D[:, None, None] * R_[None, None, :, None] + np.array([0, 1, 0]) * Y[None, :, None, None]) @ H.T + p; hit = np.zeros(X.shape[:3], bool); free = hit.copy()
+    for hip, kn, an, _ in b.leg.values():
+        for a, c, ra, rc, g in ((hip, kn, 7.2, 6.6, 0), (hip * .55 + kn * .45, kn, 6.9, 6.6, 1), (kn, an, 6.6, 7.0, 1)): d = c - a; w = np.clip(((X - a) @ d) / (d @ d), 0, 1); q = np.linalg.norm(X - a - w[..., None] * d, axis=-1) < ra + (rc - ra) * w; hit |= q; free |= q & bool(g)
+    far = lambda h: np.where(h, R_[None, None] + .6, 0).max(-1); T_ = np.maximum(far(free), np.minimum(far(hit), base + np.maximum(0, 1 - Y) * .7)); up = np.array([next((k for k in range(K0) if T_[c, k] > 11.5), K0) for c in range(n)]); T_ = np.maximum(base, T_)      # (at the hips themselves the belt keeps it flat)
+    for _ in range(3): T_ = np.maximum(T_, (np.roll(T_, 1, 0) + np.roll(T_, -1, 0)) / 2 - .25)      # no creases as sharp as a knife
+    for k in range(K0 + 1, len(Y)): T_[:, k] = np.maximum(T_[:, k], T_[:, k - 1] - .12)      # cloth hangs from a knee, it does not tuck in below it
+    G = []
+    for c in range(n):
+        k0 = up[c]; P = np.concatenate([[[base[c, K0], 3.0]], np.stack([T_[c], Y], 1)[k0 + (k0 == K0):]]); u = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(P, axis=0).T))]); e = np.linspace(0, min(L + 3 + max(0, Y[k0] - 3), u[-1]), rows); x, y = np.interp(e, u, P[:, 0]), np.interp(e, u, P[:, 1]); G.append([p + H @ (D[c] * x[k] + V(0, y[k], 0)) for k in range(rows)])
+    b.skirt = (T_, Y, np.array([float(((q[-1] - p) @ H)[1]) for q in G])); G.append(G[0]); s.group(1.0); g0 = s.g
+    for U, W in zip(G, G[1:]):
+        for k in range(rows - 1): s.quad(m(mt), U[k], W[k], W[k + 1], U[k + 1], .9)
+    if hem: s.group(); s.chain(m(hem), [q[-1] for q in G], [.95] * len(G))
 def wanderer(b):
     """a blue tunic with a broad belt over brown trousers, and over it all the great grey cloak"""
-    s, m, tl, T = b.s, b.m, b.tl, b.T; greatcloak(b); jacketskirt(b, 'top')
-    s.group(.8); g0 = s.g; s.ell(m('leather'), tl(.3, 3.4, 0), (9.6, 2.3, 10.2), T); s.group(); s.box(m('silver'), tl(9.9, 3.4, 0), (.9, 2.4, 2.6), T, .6); s.group(.8); s.box(m('leather'), tl(3.2, -.8, -10.4), (3.2, 3.6, 2.0), T, 1.2); s.group(); s.box(m('silver'), tl(3.4, .2, -12.4), (.9, .9, .5), T, .3); s.shift(set(range(g0, s.g + 1)), (-2 if b.g('flip') else -7) * b.k)
+    s, m, tl, T = b.s, b.m, b.tl, b.T; jacketskirt(b, 'top'); greatcloak(b)
+    s.group(.8); g0 = s.g; s.ell(m('leather'), tl(.3, 3.4, 0), (9.6, 2.3, 10.2), T); s.group(); s.box(m('silver'), tl(9.9, 3.4, 0), (.9, 2.4, 2.6), T, .6); s.group(.8); s.box(m('leather'), tl(3.2, -.8, -10.4), (3.2, 3.6, 2.0), T, 1.2); s.group(); s.box(m('silver'), tl(3.4, .2, -12.4), (.9, .9, .5), T, .3); s.shift(set(range(g0, s.g + 1)), (-2 if b.g('flip') else -5.5) * b.k)
     s.group(2.4); s.cone(m('cloak'), tl(-1.2, 21.8, -9.2), tl(-1.2, 21.8, 9.2), 6.6); s.cone(m('cloak'), tl(-2, 18.4, -9.8), tl(-2, 18.4, 9.8), 6.0)      # over his shoulders
     for z in (-1, 1): s.ell(m('cloak'), tl(4.4, 19.4, z * 9.4), (4.8, 6.6, 4.8), T)
     for z in (-1, 1): s.group(); s.ell(m('silver'), tl(8.6, 19.0, z * 5.6), (1.4, 2.2, 2.2), T)
