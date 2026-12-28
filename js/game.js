@@ -4888,7 +4888,10 @@ function renderPaused() {      // the picture moves in on the fighter, who stays
 }
 function render() { if (G.state === 'title') drawCamp(); else if (G.state === 'map') drawMap(); else if (G.paused && PV.on) renderPaused(); else renderGame(); }
 function renderGame() {
-  const shx = cam.shake > 0 ? Math.round(rnd(-cam.shake, cam.shake) * .5) : 0, shy = cam.shake > 0 ? Math.round(rnd(-cam.shake, cam.shake) * .5) : 0; ctx.save(); if (shx || shy) ctx.translate(shx, shy);
+  const shx = cam.shake > 0 ? Math.round(rnd(-cam.shake, cam.shake) * .5) : 0, shy = cam.shake > 0 ? Math.round(rnd(-cam.shake, cam.shake) * .5) : 0; ctx.save();
+  if (shx || shy) {      // the edge that the shake uncovers gets the scenery as it stands without the shake. (Never copy the canvas onto itself for this: that costs more than all the rest of the picture)
+    ctx.save(); ctx.beginPath(); if (shx) ctx.rect(shx > 0 ? 0 : W + shx, 0, Math.abs(shx), H); if (shy) ctx.rect(0, shy > 0 ? 0 : H + shy, W, Math.abs(shy)); ctx.clip(); drawBG(); ctx.restore(); ctx.translate(shx, shy);
+  }
   drawBG(); const still = G.paused && PV.on;
   if (G.state !== 'title') {
     const items = [], mine = (z, f) => { const q = P; items.push({ z, f: duo() ? () => as(q, f) : f }); };      // mine = something that belongs to the player it is drawn for
@@ -4912,8 +4915,6 @@ function renderGame() {
     drawRain(); drawDark();
   }
   ctx.restore();
-  if (shx || shy) { const k = cv.width / W, ax = Math.abs(shx), ay = Math.abs(shy), copy = (sx, sy, sw, sh, dx, dy, dw, dh) => ctx.drawImage(cv, sx * k, sy * k, sw * k, sh * k, dx, dy, dw, dh);      // the edge that the shake has uncovered still shows the last frame: a line at the side of the screen. The scenery next to it is stretched over it
-    if (ax) copy(shx > 0 ? ax : W - ax - 2, 0, 2, H, shx > 0 ? 0 : W - ax, 0, ax, H); if (ay) copy(0, shy > 0 ? ay : H - ay - 2, W, 2, 0, shy > 0 ? 0 : H - ay, W, ay); }
   if (!still) ctx.drawImage(vig, 0, 0);
   if (P && G.state !== 'title') { const q = players.find(o => o.chillT > 0); if (q) as(q, drawChill); }
   if (S().id === 'hell') { ctx.fillStyle = `rgba(255,70,0,${.04 + .03 * Math.sin(G.clock * 1.6)})`; ctx.fillRect(0, 0, W, H); }
