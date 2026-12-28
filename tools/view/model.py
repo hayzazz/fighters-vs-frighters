@@ -4,7 +4,7 @@
 import os, sys; T_ = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), 'tools'); sys.path[:0] = [os.path.join(T_, 'r3d'), T_]
 import build3d as B
 from PIL import Image
-out, z, C, name = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; N = {r[0]: r[1] for r in B.table()[name]['rows']}; L = []
+out, z, C, name = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]; N = {r[0]: r[1] for r in B.rowsof(B.table(), name)}; L = []
 for a in sys.argv[5:]:
     r, f = a.split(':')
     for i in range(N[r]) if f == '*' else map(int, f.split(',')): im = B.one((name, r, i, N[r])); L.append(im[0] if isinstance(im, tuple) else im)

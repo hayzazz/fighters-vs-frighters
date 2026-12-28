@@ -1,5 +1,9 @@
 # Changelog
 
+- **v79**
+  - The Mysterious Challenger always comes in the normal look of the Fighter, not in the Variant.
+  - Jane's rifle turns to gold during her Ultimate, and bright blue in her Variant look.
+  - Compendium: the attacks in the air and out of a dash are no longer listed, and two lines under "Good to know" are gone (Juno's shuriken, Jragon being hard to push back).
 - **v78**
   - Developer mode: F2 writes a note, with a picture and everything that was going on at that moment. All notes can be downloaded as one file.
   - The project is ready for GitHub and Claude Code: `SETUP.md` (step by step), `CLAUDE.md` (the rules), `tests/`, the Steam pictures and what they are made of. A push builds the game and puts it on the play page.

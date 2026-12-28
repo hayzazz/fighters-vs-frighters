@@ -13,7 +13,7 @@ WITH = {'labgear': 'jasper', 'flasks_v': 'jasper_v', 'jackson_ride': 'jackson', 
 BOSS = {'jackbite': 'jackbox', 'jknife': 'jester', 'doll2': 'doll', 'dollarm': 'doll', 'showman': 'doll', 'shieldfly': 'baron', 'inkball': 'octopus', 'twigarm': 'jack', 'twigseg': 'jack', 'leadball': 'pirate_gunner', 'slime_m': 'slime_l', 'slime_s': 'slime_l', 'oldcoffin': 'zombie_boss', 'bigbone': 'zombie_boss', 'gust': 'werewolf_boss', 'ankhfall': 'pharaoh_boss', 'oldman': 'werewolf_boss', 'halfwolf': 'werewolf_boss', 'blackcoffin': 'vampire_boss', 'torrent': 'abyss_boss', 'tidewave': 'abyss_boss', 'meteor': 'dragon_boss'}      # and what a boss brings with him travels in his      # things only one fighter ever uses travel in his file
 
 
-GROUP = lambda n: WITH.get(n) or {'_g': 'jragon_v', '_r': 'jerome_v', '_b': 'john_gold_v', '_p': 'juno_v'}.get(n[-2:])      # effects in the colours of a second look travel with it
+GROUP = lambda n: None if n == 'shine_b' else WITH.get(n) or {'_g': 'jragon_v', '_r': 'jerome_v', '_b': 'john_gold_v', '_p': 'juno_v'}.get(n[-2:])      # effects in the colours of a second look travel with it (the blue light belongs to two of them, John and Jane, so it stays with the effects)
 def names(folder): return sorted(f[:-5] for f in os.listdir(os.path.join(sheets.ART, folder)) if f.endswith('.json') and not f.startswith('props_') and not f.endswith('_half.json'))
 
 

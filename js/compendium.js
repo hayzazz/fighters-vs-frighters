@@ -1,5 +1,5 @@
 /* FIGHTERS VS FRIGHTERS - what is written in the Compendium (the book in the main menu). Only text: the book itself is drawn in js/game.js.
-   fighters: desc = one or two sentences about him, notes = what is special about playing him. His attacks come from js/guide.js, the numbers from the save file.
+   fighters: desc = one or two sentences about him, notes = what is special about playing him. His attacks come from js/guide.js (without the ones in the air and out of a dash), the numbers from the save file.
    frighters: name, desc = one sentence, attacks = [name, what it does], with 'rage' behind it if it only comes below half health. Four of them share one double page, so keep every text short. */
 window.LORE = {
   ui: {
@@ -7,7 +7,7 @@ window.LORE = {
     fighters: 'Fighters', fightersSub: 'Who they are and how they fight', frighters: 'Frighters', frightersSub: 'What is waiting out there',
     exit: 'Exit to main menu', prev: 'Previous page', next: 'Next page', unknown: '???', lockedFighter: 'This Fighter has not joined you yet.', lockedLast: 'This Fighter only joins those who have won with everybody else.', lockedFrighter: 'Not seen yet.',
     played: 'Campaigns played', won: 'Campaigns completed', favourites: 'Favourite perks', noFavourites: 'No perks chosen yet', times: 'x', attacks: 'Attacks and abilities', notes: 'Good to know', killed: 'Killed', rage: 'Below half health', road: 'The Road', roadSub: 'Minibosses', first: 'First stage', middle: 'Middle stage', last: 'Last stage',
-    kinds: { melee: 'Melee', range: 'Ranged', smelee: 'Special melee', srange: 'Special ranged', air: 'In the air', dash: 'Dash attack', ult: 'Ultimate' }
+    kinds: { melee: 'Melee', range: 'Ranged', smelee: 'Special melee', srange: 'Special ranged', ult: 'Ultimate' }
   },
   fighters: {
     john: { desc: 'A wanderer who has buried more friends than he can count. He carries a long sword, an old crossbow and no fear at all.',
@@ -25,11 +25,11 @@ window.LORE = {
     jackson: { desc: 'A farmer who has had quite enough of things that walk through his fields at night. He brought a hoe, a rope and his horse.',
       notes: ['Hoe and lasso belong to one combo: change from one to the other at any time.', 'His Special attacks are free while he rides.'] },
     juno: { desc: 'Nobody has ever seen her arrive. By the time anybody notices her, she is already behind them.',
-      notes: ['Can jump twice from the start.', 'The quickest hands of all, but she cannot take many hits.', 'Carries 5 shuriken. Ammo bags give her 5 more.'] },
+      notes: ['Can jump twice from the start.', 'The quickest hands of all, but she cannot take many hits.'] },
     jacques: { desc: 'An old captain who lost his ship, but kept the anchor. He says that it follows him, and he is not joking.',
       notes: ['Quick with the rapier, slow on his feet.', 'He has to wait for his anchor to come back before he can throw it again.'] },
     jragon: { desc: 'A demon who grew bored of the Inferno and climbed out of it with his axe. He still brings the heat with him.',
-      notes: ['The most health of all, but the slowest to turn a fight around on foot.', 'Hard to push back.', 'Fire stacks: the more a Frighter burns, the longer every new flame lasts.'] },
+      notes: ['The most health of all, but the slowest to turn a fight around on foot.', 'Fire stacks: the more a Frighter burns, the longer every new flame lasts.'] },
     jerome: { desc: 'An exorcist with a very heavy book and a very short temper. Heaven answers when he calls, most of the time.',
       notes: ['Never needs ammo, only energy.', 'One of the few who can heal himself in the middle of a fight.'] },
     jupiter: { desc: 'The God Emperor, before he fell. He remembers none of it, but the thunder still does what he says.',

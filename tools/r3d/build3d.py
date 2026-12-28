@@ -3,8 +3,8 @@ import json, os, subprocess, sys
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); HEROES = ('john', 'jane', 'jones', 'jaggy', 'jerome', 'juno', 'jragon', 'jracula', 'jracula_mad', 'jracula_wild', 'john_gold', 'jacques_free', 'jacques_free_v', 'jacques', 'jupiter', 'jasper', 'jackson', 'jackson_ride', 'jasper_v', 'jackson_v', 'jackson_ride_v') + tuple(n for n in ('jacques_v', 'jupiter_v', 'john_gold_v', 'john_v', 'jane_v', 'jones_v', 'jaggy_v', 'jerome_v', 'juno_v', 'jragon_v', 'jracula_v', 'jracula_mad_v', 'jracula_wild_v'))
-if not os.path.exists(os.path.join(HERE, 'sdf.so')): subprocess.check_call(['g++', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-shared', '-fPIC', os.path.join(HERE, 'sdf.cpp'), '-o', os.path.join(HERE, 'sdf.so')])
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); HEROES = ('john', 'jane', 'jones', 'jaggy', 'jerome', 'juno', 'jragon', 'jracula', 'jracula_mad', 'jracula_wild', 'john_gold', 'jane_gold', 'jane_gold_v', 'jacques_free', 'jacques_free_v', 'jacques', 'jupiter', 'jasper', 'jackson', 'jackson_ride', 'jasper_v', 'jackson_v', 'jackson_ride_v') + tuple(n for n in ('jacques_v', 'jupiter_v', 'john_gold_v', 'john_v', 'jane_v', 'jones_v', 'jaggy_v', 'jerome_v', 'juno_v', 'jragon_v', 'jracula_v', 'jracula_mad_v', 'jracula_wild_v'))
+if not os.path.exists(os.path.join(HERE, 'sdf.so')): subprocess.check_call(['g++', '-O3', '-march=native', '-ffast-math', *(() if sys.platform == 'darwin' else ('-fopenmp',)), '-shared', '-fPIC', os.path.join(HERE, 'sdf.cpp'), '-o', os.path.join(HERE, 'sdf.so')])
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 import styles as Y, moves, cast, attacks, sheets, skins
 V_ = lambda *a: np.array(a, float)
@@ -21,6 +21,9 @@ def style_for(name, anim, i):
     if name in carnival.STYLES: return carnival.style(name, anim, i)
     if name.startswith(('jasper', 'jackson')): import newcast2; return newcast2.style(name, anim, i)
     if name == 'john_gold_v': q = style_for('john_v', anim, i); return dict(q, golden=1, trailc=((20, 92, 232), (74, 184, 255), (226, 248, 255)), c=dict(q['c'], blaze=('#0c3aa8', '#1470ee', '#38b0ff', '#8cdcff', '#f0fcff')))      # the other look: magic blue
+    if name.startswith('jane_gold'):      # Jane during her Ultimate: the whole rifle is gold, and magic blue in her other look
+        q = style_for('jane' + name[9:], anim, i); blue = name.endswith('_v')
+        return dict(q, golden=1, trailc=((20, 92, 232), (74, 184, 255), (226, 248, 255)) if blue else GOLDEN['trailc'], c=dict(q['c'], blaze=('#0c3aa8', '#1470ee', '#38b0ff', '#8cdcff', '#f0fcff') if blue else ('#c07c14', '#efb42c', '#ffdc5c', '#fff2a8', '#ffffff'), stock_=('#0a2c80', '#0f50bc', '#1c7ce6', '#4cb0fa', '#9cdcff') if blue else ('#84500c', '#b8781a', '#e0a430', '#f6cc5c', '#ffeaa0')))
     if name.startswith('jacques_free'): return dict(style_for('jacques' + name[12:], anim, i), free=1)
     if name.startswith('john_gold'): return dict(style_for('john' + name[9:], anim, i), **GOLDEN)
     if name.endswith('_v'): return skins.style(name, anim, i)

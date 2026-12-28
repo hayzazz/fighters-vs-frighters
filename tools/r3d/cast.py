@@ -89,11 +89,12 @@ class Body:
             tip = b.blade(c, v, edge, 58, 3.3, 'mystic', 'trimm', back=3); mid = c + v * 34
             s.under.append(disc([(26 + 8 * gl, (90, 170, 255, 34)), (17 + 6 * gl, (120, 200, 255, 60))], mid))
         elif wt == 'rifle':
+            gm, wd, dk = ('blaze', 'stock_', 'stock_') if st.get('golden') else ('gunm', 'wood', 'dark')
             if not p.get('club'): lift = side if side[1] > 0 else -side; c = c + v * p.get('g2', st.get('g2', -19)) + lift * 3.6      # normal hold: the far hand carries the fore-end, the near hand is on the trigger grip
             a = c - v * 3; u = side if side[1] > 0 else -side
-            s.group(.8); s.cone(m('wood'), a - v * 1, c + v * 5, 2.4, 2.8); s.cone(m('wood'), a - v * 1, a - v * 13 - u * 4.2, 2.6, 4.0)
-            s.group(); s.cone(m('gunm'), c + v * 4, c + v * 16, 2.7, 2.3); s.group(); s.cone(m('wood'), c + v * 14, c + v * 25, 2.9, 2.5); s.group(); s.cone(m('gunm'), c + v * 16 + u * .8, c + v * 45 + u * .8, 1.9, 1.7); s.cone(m('gunm'), c + v * 43 + u * .8, c + v * 46 + u * .8, 2.3)
-            s.group(); s.cone(m('dark'), c + v * 6 + u * 4.6, c + v * 17 + u * 4.6, 1.7, 2.0)
+            s.group(.8); s.cone(m(wd), a - v * 1, c + v * 5, 2.4, 2.8); s.cone(m(wd), a - v * 1, a - v * 13 - u * 4.2, 2.6, 4.0)
+            s.group(); s.cone(m(gm), c + v * 4, c + v * 16, 2.7, 2.3); s.group(); s.cone(m(wd), c + v * 14, c + v * 25, 2.9, 2.5); s.group(); s.cone(m(gm), c + v * 16 + u * .8, c + v * 45 + u * .8, 1.9, 1.7); s.cone(m(gm), c + v * 43 + u * .8, c + v * 46 + u * .8, 2.3)
+            s.group(); s.cone(m(dk), c + v * 6 + u * 4.6, c + v * 17 + u * 4.6, 1.7, 2.0)
             b.seg = (c + v * 16, c + v * 47)
             if not p.get('club'): s.group(); s.chain(m('dark'), [c + v * 7 - u * 2, c + v * 6.4 - u * 5.4, c + v * 2.6 - u * 5.4, c + v * 1.6 - u * 2], [.7] * 4)      # trigger guard
             if p.get('flash'):

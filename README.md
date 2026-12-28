@@ -89,7 +89,7 @@ A round takes about 35 seconds. Some fighters are easier to play than others: on
 | | Health | Melee | Ranged | Special melee | Special ranged | Ultimate ability | Dash attack | In the air |
 |---|---|---|---|---|---|---|---|---|
 | **John** | 174 | Sword 20, long reach | Crossbow 10, 10 bolts, about 635 px | Whirlwind: three full turns, 20 energy | Golden slash: one great cut and a row of flying blades, 30 energy | Sword flurry, 10 s; his sword is gold | Sword thrust | Rising slash going up: throws them into the air. A long cut down coming down: strikes them out of it |
-| **Jane** | 156 | Rifle 20 | Rifle 19, 50 bullets | Pole kick: whirls twice round the planted rifle, 20 energy | Grenade, no bullets, 30 energy | Machine gun, 10 s | Sliding kick, trips | Rifle swing, one flat shot |
+| **Jane** | 156 | Rifle 20 | Rifle 19, 50 bullets | Pole kick: whirls twice round the planted rifle, 20 energy | Grenade, no bullets, 30 energy | Machine gun, 10 s; her rifle is gold | Sliding kick, trips | Rifle swing, one flat shot |
 | **Jones** | 170 | Staff 20 | Energy bolt 8, 5 energy | The gauntlet goes into the ground, then lightning, 25 energy | Tornado: a straight punch and a blast of wind over a third of the screen, 38 damage and a long way back for whoever stands close, 15 at the far end, 20 energy | Six spells, see below | Gauntlet punch | Staff arc, three bolts |
 | **Jaggy** | 89 | Claws 12, very fast; the last blow is a leap (as a wolf: a long lunge with both claws) | Command: the nearest wolf leaps at the closest enemy in front of him (behind him if there is none) and bites once, ready again after 0.5 s | Howl on all fours: the closer, the harder, 25 energy | Ravage: leaps at the closest enemy with both claws, and every wolf with him, 20 energy | Werewolf, 10 s, 1.95x speed, claws x2.3 | Flying pounce | Claw arc |
 | **Jracula** | 135 | Claws 17 at full health, 28 near death; costs health | A bat, 31, costs 3 health | Bat burst: bursts into bats and comes together in the same place, two bites of 18 for everybody around, whatever his thirst, 25 energy | Hold: drags the nearest minion over and drinks from it, 25 energy | A bat for every enemy on the screen: latches on for 10 s, 8 damage a second, sends 12% back as health | Swoop with both claws | Claw arc, bat |
@@ -291,7 +291,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | `js/audio.js` | All sound effects and music, generated while you play (no sound files) |
 | `js/guide.js` | The list of every fighter's moves |
 | `js/net.js` | Online play: codes, connection, sending |
-| Variant effects | Jragon green (`_g`), Jerome red (`_r`), John's Ultimate blue (`_b`), Juno purple (`_p`): `palOf`, `hueOf` in `js/game.js`, `hue` in `tools/r3d/skins.py`. Jane: `dynamite`, red bullets. Jaggy: `wolf_v`. Jracula: `vbat_v`. Jones: spell names in UnifrakturMaguntia (SIL Open Font License), inside `index.html` |
+| Variant effects | Jragon green (`_g`), Jerome red (`_r`), John's Ultimate blue (`_b`), Jane's rifle blue during hers (`jane_gold_v`), Juno purple (`_p`): `palOf`, `hueOf` in `js/game.js`, `hue` in `tools/r3d/skins.py`. Jane: `dynamite`, red bullets. Jaggy: `wolf_v`. Jracula: `vbat_v`. Jones: spell names in UnifrakturMaguntia (SIL Open Font License), inside `index.html` |
 | `js/vendor/` | PeerJS 1.5.5 (MIT licence), only loaded when somebody opens Online multiplayer |
 | `js/save.js` | The save file: settings, stages beaten, unlocks |
 | `desktop/` | The Windows and macOS version (Electron), for Steam |
