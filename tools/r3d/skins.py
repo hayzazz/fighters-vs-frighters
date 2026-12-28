@@ -82,13 +82,61 @@ def priestly(b):
     s.group(1); s.ell(m('gold'), tl(.6, 19.8, 0), (9.0, 4.4, 11.4), T); g_ = s.g      # the broad collar, ring by ring
     def rings(P, N): d = (P - tl(0, 19.8, 0)) @ T; r = np.hypot(d[:, 0], d[:, 2]) - d[:, 1] * .7; k = np.mod(r, 4.4); return np.where(k < 1.2, m('lapis'), np.where((k > 2.2) & (k < 3.0), m('sash'), 0))
     s.tex.append(((g_,), rings))
-def robe(b):
-    s, m, pel, H = b.s, b.m, b.pel, b.H; s.group(6); s.cone(m('top'), pel + H @ V(0, 2, 0), V(pel[0] - 1 - b.g('lag') * .15, max(pel[1] - 22, 17.5) if not b.g('flip') else pel[1] - 20, 0), 8.6, 14.0)
-    for a, k in zip(b.ank, b.knees): s.cone(m('top'), k * .8 + pel * .2, a + (k - a) * .36, 8.6, 8.4)
-    rg = s.g; hemy = min(a[1] for a in b.ank) + 1.4 if max(a[1] for a in b.ank) < 15 and not b.g('flip') and not b.g('gy') else -99      # (a pale hem, as long as he has both feet on the ground)
-    def f(P, N): y = P[:, 1]; a = np.arctan2(P[:, 2], P[:, 0] - b.pel[0]); return np.where(y < hemy, m('trimm'), np.where((np.mod(a * 3.2 + .4, 1.6) < .17), -1, 0))
-    s.tex.append(((rg,), f)); tl = b.tl
-    s.group(2); s.cone(m('top'), tl(-1, 21, -7), tl(-1, 21, 7), 6.2); s.group(); s.chain(m('trimm'), [tl(4.5, 24, -5), tl(8.2, 17, -1.6), tl(8.6, 6, 0)], [1.3] * 3); s.chain(m('trimm'), [tl(4.5, 24, 5), tl(8.2, 17, 1.6), tl(8.6, 6, 0)], [1.3] * 3)
+def greatcloak(b, L=55, near=1.72, far=2.0, r0=(8.6, 12.6), r1=(24.0, 26.0), trim='trimm'):
+    """one great cloak from the shoulders to the ankles: open in front, lined, pushed back by the legs and the wind"""
+    s, m, tl, T, p, H, g = b.s, b.m, b.tl, b.T, b.pel, b.H, b.g; N, Q = 25, 13; lie = g('lie'); lag, sw, ph = max(-5, min(13, g('lag'))), g('sway'), g('ph'); lm = max(-6, min(8, g('lift', 0))); G = []
+    grounded = min(q[1] for q in b.ank) < 9 and not (lie or g('flip') or g('gy') or g('rot'))
+    legs = [(a, c) for sd in (-1, 1) for a, c in ((b.leg[sd][0], b.leg[sd][1]), (b.leg[sd][1], b.leg[sd][2]))]
+    for r in range(Q):
+        t = r / (Q - 1); row = []; q0 = min(1, t / .35); B_ = T if t < .3 else ry(g('twist') * (1 - t) + g('hip') * t)
+        for k in range(N):
+            u = k / (N - 1); an = -near + (near + far) * u; e = 1 + .055 * t ** .7 * math.cos(an * 7.5 + ph * .5 + .6); rx, rz_ = r0[0] + (r1[0] - r0[0]) * t ** .8, r0[1] + (r1[1] - r0[1]) * t ** .8
+            back = .5 + .5 * math.cos(an); x = -math.cos(an) * rx * e - lag * t * t * (.45 + .6 * back) - 1.5 * t; z = math.sin(an) * rz_ * e + sw * t * t * .8; y = 21.8 - L * t + abs(an) * .5 * (1 - t) + abs(lag) * .5 * t * t * back + lm * t * t
+            if lie: x += (-r0[0] * (.72 - .30 * t) - .5 * math.sin(k + r) - x) * lie; z *= 1 + .22 * lie * t
+            v = p + (B_ @ V(x, 0, z)) + (T @ V(0, y, 0) if t < .3 else V(0, y, 0) + (T @ V(0, 6, 0) - V(0, 6, 0)) * (1 - t))
+            if t > .3 and not lie:      # the legs push the cloth, never go through it
+                for a, c in legs:
+                    d = c - a; w = max(0, min(1, float((v - a) @ d) / float(d @ d))); o = v - (a + d * w); D_ = float(np.linalg.norm(o)); R_ = 13.5 if g('flip') else 9.6
+                    if D_ < R_ or (back > .5 and abs(o[2]) < R_ and o[0] > 0 and abs(o[1]) < 6): v = V((a + d * w)[0] - math.sqrt(max(0, R_ * R_ - min(R_, abs(o[2])) ** 2)) - .5, v[1], v[2]) if back > .35 else v + V(0, 0, (1 if an > 0 else -1) * (R_ - D_))
+            if (g('floor') or grounded) and v[1] < 1.4: v = V(v[0] - (1.4 - v[1]) * (.8 if g('floor') else .35), 1.4 + .4 * (r % 2), v[2])      # it gathers on the ground when he crouches
+            row.append(v)
+        G.append(row)
+    for _ in range(2):      # smooth: no kinks where a leg pushes
+        A_ = np.array(G); A_[2:-1, :] = (A_[1:-2] + 2 * A_[2:-1] + A_[3:]) / 4; A_[2:, 1:-1] = (A_[2:, :-2] + 4 * A_[2:, 1:-1] + A_[2:, 2:]) / 6; G = [list(r_) for r_ in A_]
+    s.group(); cg = s.g
+    for r in range(Q - 1):
+        for k in range(N - 1): s.quad(m('cloak'), G[r][k], G[r][k + 1], G[r + 1][k + 1], G[r + 1][k], .8)
+    pts = np.array([q for row in G for q in row]); ang = np.array([-near + (near + far) * k / (N - 1) for _ in range(Q) for k in range(N)]); nor = np.zeros_like(pts); A = np.array(G)
+    du = np.gradient(A, axis=1); dv = np.gradient(A, axis=0); nn = np.cross(du, dv).reshape(-1, 3); nn /= np.linalg.norm(nn, axis=1)[:, None] + 1e-9
+    out = np.stack([-np.cos(ang), 0 * ang, np.sin(ang)], 1); nn *= np.sign((nn * out).sum(1))[:, None]
+    def f(P, N_):      # inside = the darker lining; outside = long folds
+        i = np.concatenate([((P[j:j + 400, None] - pts[None]) ** 2).sum(-1).argmin(1) for j in range(0, len(P), 400)]) if len(P) else np.zeros(0, int); inside = (N_ * nn[i]).sum(1) < 0
+        a, y = ang[i], i // N / (Q - 1); fold = (np.abs(np.mod(a * 2.1 + .25 * np.sin(y * 4) + .2, 1.0) - .5) < .05 + .13 * y) & (y > .22 + .1 * np.sin(a * 9))
+        return np.where(inside, m('lining'), np.where(fold, m('cloakd'), 0))
+    s.tex.append(((cg,), f))
+    if trim: s.group(); s.chain(m(trim), [G[r][0] for r in range(1, Q)], [.95] * (Q - 1)); s.group(); s.chain(m(trim), [G[r][-1] for r in range(1, Q)], [.95] * (Q - 1))
+def cloakcap(b, sd, a, el, trim='trimm', n=.62):
+    """the cloak falling over the shoulder and the upper arm"""
+    s, m = b.s, b.m; r = b.st.get('ar', 4.7); u = norm(el - a); e = a + (el - a) * n; s.group(1.6); s.ell(m('cloak'), a, (r * 1.32, r * 1.3, r * 1.28)); s.cone(m('cloak'), a, e, r * 1.3, r * 1.46)
+    if trim: s.group(); s.ring(m(trim), e, u, r * 1.42, .9)
+def jacketskirt(b, mt, L=13.5, r=11.6, hem='hem_', slit=.22):
+    """the skirt of a jacket: thin cloth from the belt down, open at the front, lifted by the knees"""
+    s, m, p, H = b.s, b.m, b.pel, b.H; n = 20; R_ = []; kn = [q[0] - p[0] for q in b.knees]; lag = b.g('lag')
+    for i in range(n + 1):
+        a = slit + (2 * math.pi - 2 * slit) * i / n; d = V(math.cos(a), 0, math.sin(a)); f = max(0, (kn[0] if d[2] < 0 else kn[1]) * d[0]) * abs(d[0]) * (.62 * L / 14); w = 1 + .05 * math.sin(i * 2.2)
+        R_.append([p + H @ (d * V(8.8, 0, 9.2) + V(0, 3.0, 0)), p + H @ (d * V(9.8, 0, 9.9) * w + V(0, -L * .45, 0)) + V(d[0] * f * .5, f * .06, 0), p + H @ (d * V(r, 0, r) * w + V(0, -L, 0)) + V(d[0] * f - lag * .2, f * .16, 0)])
+    s.group(1.0); g0 = s.g
+    for A, B_ in zip(R_, R_[1:]):
+        for q in (0, 1): s.quad(m(mt), A[q], B_[q], B_[q + 1], A[q + 1], .9)
+    if hem: s.group(); s.chain(m(hem), [q[2] for q in R_], [.95] * (n + 1))
+    s.shift(set(range(g0, s.g + 1)), (0 if b.g('flip') else -4) * b.k)
+def wanderer(b):
+    """a blue tunic with a broad belt over brown trousers, and over it all the great grey cloak"""
+    s, m, tl, T = b.s, b.m, b.tl, b.T; greatcloak(b); jacketskirt(b, 'top')
+    s.group(.8); g0 = s.g; s.ell(m('leather'), tl(.3, 3.4, 0), (9.6, 2.3, 10.2), T); s.group(); s.box(m('silver'), tl(9.9, 3.4, 0), (.9, 2.4, 2.6), T, .6); s.group(.8); s.box(m('leather'), tl(3.2, -.8, -10.4), (3.2, 3.6, 2.0), T, 1.2); s.group(); s.box(m('silver'), tl(3.4, .2, -12.4), (.9, .9, .5), T, .3); s.shift(set(range(g0, s.g + 1)), (-2 if b.g('flip') else -7) * b.k)
+    s.group(2.4); s.cone(m('cloak'), tl(-1.2, 21.8, -9.2), tl(-1.2, 21.8, 9.2), 6.6); s.cone(m('cloak'), tl(-2, 18.4, -9.8), tl(-2, 18.4, 9.8), 6.0)      # over his shoulders
+    for z in (-1, 1): s.ell(m('cloak'), tl(4.4, 19.4, z * 9.4), (4.8, 6.6, 4.8), T)
+    for z in (-1, 1): s.group(); s.ell(m('silver'), tl(8.6, 19.0, z * 5.6), (1.4, 2.2, 2.2), T)
 def wizard(b):
     s, m, hl, HR = b.s, b.m, b.hl, b.HR; heads.base(b, ears=True); sw, lag = b.g('sway'), b.g('lag'); ang = b.g('angry')
     s.group(2); s.ell(m('hair'), hl(-3.5, 0, 0), (14.6, 16, 15.6), HR); s.cone(m('hair'), hl(-9, -4, -5), hl(-13 - lag * .5, -24, -7 + sw * .3), 7.5, 2.6); s.cone(m('hair'), hl(-9, -4, 5), hl(-13 - lag * .5, -24, 7 + sw * .3), 7.5, 2.6); s.ell(m('hair'), hl(15, -4, 0), (14, 18, 17.4), HR, op=1)
@@ -98,8 +146,14 @@ def wizard(b):
     for z in (-1, 1): s.chain(m('hair'), [hl(16.2, -7.6, z * .8), hl(16.4, -8.4, z * 5), hl(13.6, -9.4, z * 10), hl(11.4, -8.0, z * 13.4)], [1.7, 2.1, 1.5, .5])
     s.group(.8)
     for z in (-1, 1): s.cone(m('hair'), hl(14.4, 3.0 + (0 if ang else 1), z * 3.2), hl(12.4, 4.0 + (1.6 if ang else 0), z * 9.4), 1.4, .8)
-    B = HR @ rz(6); s.group(1.4); s.ell(m('hat'), hl(-1, 8.4, 0), (25, 2.0, 22), B); s.group(2.2); s.cone(m('hat'), hl(-1.5, 9.5, 0), hl(-4, 22, 0), 14.4, 9.2); s.cone(m('hat'), hl(-4, 22, 0), hl(-9 - lag * .3, 32, sw * .3), 8.8, 5.6); s.cone(m('hat'), hl(-9 - lag * .3, 32, sw * .3), hl(-20 - lag * .9, 35.5 - lag * .3, sw), 5.2, 1.0)
-    s.group(); s.ell(m('trimm'), hl(-1.8, 11.4, 0), (15.8, 2.3, 15.8), B)
+    B = HR @ rz(6) @ rx(4); o = lambda x, y, z: b.hc + B @ V(x, y, z); n = 28; s.group(1.0); W = []      # an old hat: the brim out of true, the crown sagging in thick folds, the tip bent over
+    for q in range(n + 1): a = math.tau * q / n; w = 1.5 * math.sin(2 * a + .7) + .8 * math.sin(3 * a + 2.0); W.append((o(-1 + 11 * math.cos(a), 9.6, 10.5 * math.sin(a)), o(-1 + 25.5 * math.cos(a), 8.0 + w, 22.5 * math.sin(a))))
+    for (a0, a1), (c0, c1) in zip(W, W[1:]): s.quad(m('hat'), a0, c0, c1, a1, 1.7)
+    l1, l2 = lag * .3, lag * .8; c1, c2, c3, c4, c5 = hl(-2.6, 17.0, .6), hl(-7.2 - l1 * .3, 23.4, 1.0 + sw * .1), hl(-4.4 - l1 * .6, 30.2, sw * .3), hl(-15.5 - l1, 35.0, sw * .6), hl(-24.5 - l2, 26.5 - lag * .2, sw)
+    s.group(1.6); s.cone(m('hat'), hl(-1.5, 9.5, 0), c1, 14.4, 12.2); g_ = {s.g}; s.group(1.6); s.ell(m('hat'), hl(-3.2, 18.2, .5), (12.9, 3.6, 12.4), HR @ rz(-9)); s.cone(m('hat'), hl(-3.4, 18.6, .5), c2, 11.4, 8.8); g_.add(s.g)
+    s.group(1.4); s.ell(m('hat'), c2 + HR @ V(.4, .8, 0), (9.4, 3.0, 9.2), HR @ rz(13)); s.cone(m('hat'), c2, c3, 8.6, 5.6); g_.add(s.g); s.group(1.2); s.cone(m('hat'), c3, c4, 5.7, 3.7); s.cone(m('hat'), c4, c5, 3.6, .8); g_.add(s.g)
+    def creases(P, N): d = (P - b.hc) @ HR; x, y, z = d.T; a = np.arctan2(z, x + 3); e = lambda y0, k, w, a0, a1: (np.abs(y - y0 - k * np.sin(a * 1.6 + y0)) < w) & (a > a0) & (a < a1); return np.where(e(15.4, 1.3, .55, -2.4, -.5) | e(14.4, 1.0, .5, .1, 1.6) | e(21.6, 1.4, .55, -1.5, .4) | e(27.2, 1.2, .5, -2.6, -.6), m('hatd'), 0)
+    s.tex.append((tuple(g_), creases)); s.group(); s.ell(m('trimm'), hl(-1.8, 12.4, 0), (15.9, 2.3, 15.9), B)
 def kinghead(b):
     """John's own head and hair, and on it a gold crown: a band with rubies and sapphires, eight points with a ball on each"""
     getattr(heads, Y.JOHN['head'])(b); s, m, hl, HR = b.s, b.m, b.hl, b.HR; B = HR @ rz(5); o = lambda x, y, z: b.hc + B @ np.array((x, y, z), float); R, c, n = 15.0, -1.6, 40; f = lambda t, y, r=0.: o(c + (R + r) * math.cos(t), y, (R + r) * .97 * math.sin(t)); s.group(.6)
@@ -283,11 +337,11 @@ def silverhair(b):
     if wild:
         s.group(1.2)
         for a, c, r in [((4, 15, -4), (-9, 24, -8), 3.6), ((3, 16, 3), (-10, 25, 6), 3.8), ((-4, 14, -7), (-20, 20, -12), 3.8), ((-5, 14, 6), (-21, 21, 10), 3.8), ((-11, 8, -5), (-28, 11, -9), 4.0), ((-11, 8, 5), (-28, 12, 9), 4.0), ((-12, 0, 0), (-29, 0, 0), 4.0)]: s.cone(m('hair'), hl(*a), hl(*c) - V(lag * .5, -lag * .12, 0), r, .5)
-for f_ in (platemail, janevest, priestly, robe, hairychest, ninjasuit, ogrecoat, nightmail): setattr(outfits, f_.__name__, f_)
+for f_ in (platemail, janevest, priestly, wanderer, hairychest, ninjasuit, ogrecoat, nightmail): setattr(outfits, f_.__name__, f_)
 for f_ in (cowboy, kinghead, priesthead, wizard, maneman, onimask, silverhair, warlock): setattr(heads, f_.__name__, f_)
 from newcast import seaarm
 from newcast2 import cuff65
-ARMS = dict(cuff65=cuff65, seaarm=seaarm, platearm=platearm, priestarm=priestarm, hairyarm=hairyarm, greencuff=greencuff, batpad=batpad)      # style['arm'] = one of these, built with each arm
+ARMS = dict(cloakcap=cloakcap, cuff65=cuff65, seaarm=seaarm, platearm=platearm, priestarm=priestarm, hairyarm=hairyarm, greencuff=greencuff, batpad=batpad)      # style['arm'] = one of these, built with each arm
 # ------------------------------------------------------------------------------------------------ the styles
 STEEL = ('#3d4554', '#6c788d', '#9eabbd', '#ccd5e0', '#f6f9fc'); GOLD = ('#7a4a10', '#b87c1c', '#ecb438', '#ffdc70', '#fff6c8'); INK = ('#08090c', '#111318', '#1c1f26', '#2b2f39', '#454a57')
 def V_(base, drop=(), c=None, **k): d = {q: v for q, v in base.items() if q not in drop}; d.update(k); d['c'] = {q: v for q, v in base['c'].items() if q not in k.get('_cd', ())}; d['c'].update(c or {}); d['variant'] = 1; return d
@@ -296,8 +350,9 @@ JOHN = V_(Y.JOHN, ('pauldron',), head='kinghead', outfit=['platemail', 'hunterki
 TNT = ('#5c0f14', '#94191e', '#cf2c2c', '#ec5a4c', '#ff9c88')
 JANE = V_(Y.JANE, dynamite=1, head='cowboy', outfit=['janevest'], handmat='skin', cuffmat='boot2', _cd=('lapel', 'scarf'), c=dict(tnt=TNT, fuse='#e8dcc0', spark_='#ffd860', hat='#a8703a', band='#b8383a', red='#b8383a', top='#efe3cc', vest='#7d4526', pants='#3f5f92', boot='#6a3d24', boot2='#8a5432', sole='#3a2218', belt='#3a2416', leather='#6b3d22', grip='#5a3420', gold='#d8a03a'))
 GOLDE = ('#6e4410', '#ac741c', '#e2ac34', '#f8d668', '#fff4c0'); BRONZE = ('#5a3020', '#8a5232', '#b87848', '#d09860', '#e6b880'); NIGHT = ('#07060c', '#100e18', '#1b1826', '#2b2738', '#454056'); LINEN = ('#8e8878', '#bcb6a2', '#e4dfcc', '#f6f2e4', '#ffffff')
-JONES = V_(Y.JONES, ('rune',), beard3=True, hclear=25, face=dict(hollow=0, ns=1.35, br=1.1), head='wizard', outfit=['robe'], wide=True, topmat='top', handmat='skin', mouthat=(18.0, -13.0, -2.6), eyes=dict(soft=1, c='#3f74c4', pit=-8), _cd=('gaunt', 'brass'),
-          c=dict(hair=('#8b8ca6', '#b9bace', '#e2e3ee', '#f1f2f8', '#ffffff'), hat=('#26262f', '#3a3a47', '#525262', '#6d6d7e', '#90909f'), top=('#2f3038', '#484954', '#656672', '#838490', '#a6a7b1'), trimm='#a9aac0', pants='#30303c', boot='#3a2a22', sole='#241a16', belt='#7a7a90', wood='#7a5232'))
+JONES = V_(Y.JONES, ('rune',), beard3=True, hclear=25, face=dict(hollow=0, ns=1.35, br=1.1), head='wizard', outfit=['wanderer'], arm='cloakcap', skirt=False, booth=.42, cuffmat='leather', topmat='top', handmat='skin', mouthat=(18.0, -13.0, -2.6), eyes=dict(soft=1, c='#3f74c4', pit=-8), _cd=('gaunt', 'brass', 'belt'),
+          c=dict(hair=('#8b8ca6', '#b9bace', '#e2e3ee', '#f1f2f8', '#ffffff'), hat=('#26262f', '#3a3a47', '#525262', '#6d6d7e', '#90909f'), hatd=('#1a1a21', '#292933', '#3b3b48', '#4f4f5d', '#6b6b7a'), top=('#28344a', '#3c4d69', '#566b8b', '#758bab', '#9cb0ca'), hem_='#a9aac0', trimm='#a9aac0', cloak=('#2f3038', '#484954', '#656672', '#838490', '#a6a7b1'), cloakd=('#26272e', '#3a3b45', '#52535f', '#6b6c79', '#8a8b96'), lining=('#23232d', '#32333f', '#434452', '#555666', '#6a6b7c'),
+                 silver=('#5a606e', '#8d94a3', '#bcc3cf', '#e0e5ec', '#ffffff'), leather=('#2c1a10', '#4a2e1c', '#6b452b', '#8b6040', '#ab8260'), pants=('#2e2722', '#463c34', '#62554a', '#7e7062', '#9c8d7e'), boot=('#24180f', '#3e2a1b', '#5a3f2a', '#77573d', '#957358'), sole='#1d140e', wood='#7a5232'))
 JONES_SW = dict(JONES, weapon='mysticsword', traila=(46, 92, 170), sd=(.70, .62, .12), g2=-7)
 COAL = ('#08080c', '#13131a', '#20202a', '#32323f', '#4c4c5c'); MANE = ('#1e120a', '#38220f', '#5a381c', '#7c5230', '#a0754c'); MANE2 = ('#170d07', '#2b1a0c', '#482c16', '#684326', '#8a623e')
 JAGGY = V_(Y.JAGGY, ('armcap',), head='maneman', outfit=['hairychest'], topmat='skin', sleeve='skin', fore='skin', arm='hairyarm', cuffmat='pants', _cd=('bracer', 'trim', 'vest', 'vest2'), hclear=22,

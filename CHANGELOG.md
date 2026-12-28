@@ -1,5 +1,7 @@
 # Changelog
 
+- **v83**
+  - Jones' Variant has a new outfit: a great grey cloak, open at the front, over a belted blue tunic, brown trousers and tall boots. His hat is crooked and creased, with the tip bent over.
 - **v82**
   - A dash button: Circle (B on Xbox and Steam controllers), O on the keyboard. It dashes wherever the Fighter is heading, or forwards when he stands still, also out of his guard. The Ultimate moved from Circle to L1 (LB). A direction twice still dashes.
   - Block + a direction no longer dashes. Block + Left or Right grabs that way. Melee + Ranged together still grabs too.
