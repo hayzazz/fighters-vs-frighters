@@ -20,16 +20,16 @@ Everything can be changed under **Options > Controls** (also in the pause menu).
 |---|---|---|---|
 | Move | WASD or arrows | Left stick or D-pad | Drag anywhere on the left |
 | Dash, also up and down the street (1 s to recover, nothing can hit you meanwhile) | Double tap a direction, or hold Block and press one | Flick the stick twice, or hold Block and push it | Flick the stick twice, or hold BLOCK and push it |
-| Jump | Space | A / Cross | JUMP |
-| Melee (tap 3 times for a combo) | J (or Z) | X / Square | MELEE |
-| Ranged (Jaggy: Command) | K (or X) | Y / Triangle | RANGED |
+| Jump | Space | Y / Triangle | JUMP |
+| Melee (tap 3 times for a combo) | J (or Z) | A / Cross | MELEE |
+| Ranged (Jaggy: Command) | K (or X) | X / Square | RANGED |
 | Jump attack | Melee or Ranged in the air | same | same |
 | Block (hold) | I (or E) | RB / R1 | BLOCK, on the left |
 | Special melee attack | Block + Melee | same | same |
 | Special ranged attack | Block + Ranged | same | same |
 | Recovery attack | Melee while lying on the ground | same | same |
 | Grab, right in front of him; then Melee = knee, a direction = throw | Melee + Ranged together | same | same, or the gap between the two buttons |
-| Dash attack | Dash, then J | Dash, then X | Flick twice, then MELEE |
+| Dash attack | Dash, then J | Dash, then A / Cross | Flick twice, then MELEE |
 | Ultimate ability (Jones: hold, then a direction, melee, ranged or block) | L (or C) | B / Circle | ULTIMATE |
 | Pause | Esc or P | Menu / Options | Button at the top |
 | Mute | M | View / Share | Button at the top |

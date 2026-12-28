@@ -1,5 +1,8 @@
 # Changelog
 
+- **v81**
+  - Controller: new default buttons. Jump is Triangle (Y on Xbox and Steam controllers), melee is Cross (A), ranged is Square (X). Whoever never changed his buttons gets them by himself; a layout of one's own stays.
+  - Whoever is still hitting with a controller when a wave or a fight ends no longer picks something by accident: the menu waits until he stops for a moment.
 - **v80**
   - Coat of Cure heals twice as much once nobody has hit you for 5 seconds. A blow that you block does not count.
   - Berserker's Blindness: the lower your health, the more damage you do, from nothing at full health to 50% at 1%. You no longer take more damage.

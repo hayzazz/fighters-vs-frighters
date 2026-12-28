@@ -58,7 +58,7 @@ This needs `sh tools/setup.sh` once (Python packages and a C++ compiler). It wor
 
 Run the first two after every change to the code, soak for the stages that a change touches, and build before a push. If Python is missing on this computer, say so and test in the preview instead.
 
-Never tested so far: a real controller, the packaged Steam build, online play since version 73.
+The owner has tested a real PS5 controller. Never tested so far: a real Xbox or Steam controller, the packaged Steam build, online play since version 73.
 
 ## Notes from the owner
 

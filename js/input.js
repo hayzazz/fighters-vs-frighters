@@ -9,7 +9,8 @@
     k1: { up: ['KeyW', null], down: ['KeyS', null], left: ['KeyA', null], right: ['KeyD', null], melee: ['KeyF', null], range: ['KeyG', null], jump: ['Space', null], block: ['KeyE', null], special: ['KeyT', null] },
     k2: { up: ['ArrowUp', null], down: ['ArrowDown', null], left: ['ArrowLeft', null], right: ['ArrowRight', null], melee: ['KeyK', 'Numpad1'], range: ['KeyL', 'Numpad2'], jump: ['KeyJ', 'Numpad0'], block: ['KeyU', 'NumpadDecimal'], special: ['Semicolon', 'Numpad3'] }
   };
-  const PAD0 = { up: 12, down: 13, left: 14, right: 15, melee: 2, range: 3, jump: 0, special: 1, block: 5, pause: 9, mute: 8 };      // numbers of the browser's "standard" controller layout: 0-3 face buttons, 4-7 shoulders, 8-9 back/start, 10-11 sticks, 12-15 d-pad
+  const PAD0 = { up: 12, down: 13, left: 14, right: 15, melee: 0, range: 2, jump: 3, special: 1, block: 5, pause: 9, mute: 8 };      // numbers of the browser's "standard" controller layout: 0-3 face buttons, 4-7 shoulders, 8-9 back/start, 10-11 sticks, 12-15 d-pad
+  const PAD80 = { ...PAD0, melee: 2, range: 3, jump: 0 }, PADV = 2;      // the defaults before v81. A saved layout carries the number PADV, so that somebody who picks the old layout himself keeps it
   const NAMES = {
     xbox: ['A', 'B', 'X', 'Y', 'LB', 'RB', 'LT', 'RT', 'View', 'Menu', 'L stick', 'R stick', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'Xbox'],
     ps: ['Cross', 'Circle', 'Square', 'Triangle', 'L1', 'R1', 'L2', 'R2', 'Share', 'Options', 'L3', 'R3', 'D-pad up', 'D-pad down', 'D-pad left', 'D-pad right', 'PS', 'Touchpad'],
@@ -25,6 +26,8 @@
   // somebody who changed his controls before there was a Block button: it takes whatever is still free
   { const used = c => Object.keys(keys).some(a => a !== 'block' && keys[a].includes(c)); keys.block = keys.block.map((c, i) => c && used(c) ? i ? null : ['KeyI', 'KeyE', 'KeyQ', 'KeyU', 'KeyF', 'KeyV'].find(q => !used(q)) || null : c); }
   if (pad.block != null && Object.keys(pad).some(a => a !== 'block' && pad[a] === pad.block)) { const f = [5, 4, 7, 6].find(i => !Object.keys(pad).some(a => a !== 'block' && pad[a] === i)); pad.block = f == null ? null : f; }
+  { const p = get('pad'); if (p && !(p.v >= PADV) && ACTIONS.every(([a]) => pad[a] === PAD80[a])) pad = copy(PAD0); }      // (v81: whoever never changed his controller gets the new buttons)
+  const putPad = () => put('pad', { ...pad, v: PADV });
   const setOf = s => s && duo[s] || keys;      // 'k1' and 'k2' are the two sides of a shared keyboard, anything else is the normal set
   const label = a => ACTIONS.find(q => q[0] === a)[1];
 
@@ -82,8 +85,8 @@
     setPad(a, i) {
       const old = pad[a]; if (old === i) return { ok: true, msg: '' }; let msg = label(a) + ' is now ' + this.padName(i);
       for (const [b] of ACTIONS) if (b !== a && pad[b] === i) { pad[b] = old; msg += '. ' + label(b) + (old == null ? ' has no button now' : ' now uses ' + this.padName(old)); }
-      pad[a] = i; put('pad', pad); return { ok: true, msg };
+      pad[a] = i; putPad(); return { ok: true, msg };
     },
-    reset(which) { if (duo[which]) { duo[which] = copy(DUO0[which]); put(which, duo[which]); } else if (which === 'pad') { pad = copy(PAD0); put('pad', pad); } else { keys = copy(KEYS0); put('keys', keys); } }
+    reset(which) { if (duo[which]) { duo[which] = copy(DUO0[which]); put(which, duo[which]); } else if (which === 'pad') { pad = copy(PAD0); putPad(); } else { keys = copy(KEYS0); put('keys', keys); } }
   };
 })();
