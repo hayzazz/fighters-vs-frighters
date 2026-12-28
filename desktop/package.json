@@ -1,0 +1,22 @@
+{
+  "name": "fighters-vs-frighters",
+  "productName": "Fighters vs Frighters",
+  "version": "0.78.0",
+  "description": "Horror side-scrolling beat-em-up",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "game": "node copygame.js",
+    "start": "node copygame.js && electron .",
+    "win": "node copygame.js && electron-builder --win dir --x64",
+    "mac": "node copygame.js && electron-builder --mac dir --universal"
+  },
+  "devDependencies": { "electron": "^45.8.2", "electron-builder": "^26.0.0" },
+  "build": {
+    "appId": "com.fightorfright.game",
+    "files": ["main.js", "preload.js", "savefile.js", "game/**/*"],
+    "directories": { "output": "build" },
+    "win": { "icon": "game/icons/icon-512.png" },
+    "mac": { "icon": "game/icons/icon-512.png", "category": "public.app-category.action-games" }
+  }
+}

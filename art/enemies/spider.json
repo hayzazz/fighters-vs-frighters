@@ -1,0 +1,1 @@
+{"w": 164, "h": 136, "ax": 82, "ay": 109, "res": 1.5, "rows": [["stand", 8, 8, true], ["walk", 12, 16, true], ["swing", 11, 14, false], ["shoot", 11, 12, false], ["death", 12, 12, false], ["drained", 6, 10, true]], "sf": 1.2, "body": [60, 96], "hit": {"swing": [-9, 67, 0, 62]}}

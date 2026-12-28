@@ -1,0 +1,1 @@
+{"w": 236, "h": 236, "ax": 118, "ay": 122, "res": 1.5, "rows": [["near", 8, 9, true], ["far", 8, 9, true], ["nearflap", 9, 18, false], ["farflap", 9, 18, false], ["nearfall", 9, 10, false], ["farfall", 9, 10, false]]}

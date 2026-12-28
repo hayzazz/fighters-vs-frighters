@@ -1,0 +1,10 @@
+release/
+notes/*.html
+__pycache__/
+*.pyc
+node_modules/
+tools/r3d/sdf.so
+desktop/game/
+desktop/build/
+.DS_Store
+Thumbs.db

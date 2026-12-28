@@ -1,0 +1,1 @@
+{"w": 124, "h": 104, "ax": 62, "ay": 59, "res": 1.5, "rows": [["fly", 6, 10, true], ["wind", 2, 8, true], ["slap", 5, 12, false], ["death", 8, 10, false], ["drained", 4, 8, true]], "sf": 1.0, "body": [34, 40], "hit": {}}

@@ -1,0 +1,403 @@
+# Changelog
+
+- **v78**
+  - Developer mode: F2 writes a note, with a picture and everything that was going on at that moment. All notes can be downloaded as one file.
+  - The project is ready for GitHub and Claude Code: `SETUP.md` (step by step), `CLAUDE.md` (the rules), `tests/`, the Steam pictures and what they are made of. A push builds the game and puts it on the play page.
+- **v77**
+  - The Betrayed Baron charges with his head down, his shield in front and his sword drawn back. For the throw he heaves the shield over his head, steps forward and hurls it.
+  - Spooky Swamp: the moss hangs from the branches, strand by strand. No more glowing eyes in the Fright Forest and the Creepy Cavern.
+  - Compendium: nothing shines through a page while it turns. Every campaign counts from its first moment, also if it is abandoned or developer mode is on.
+- **v76**
+  - **The Compendium** takes the place of the Logbook: a leather book that opens and has pages to turn. A double page for every Fighter (picture, description, campaigns played and completed, three favourite perks, all attacks) and for every stage (four Frighters each, with a description, their attacks and how many have been killed). Whoever is not unlocked or has not been seen yet is a black shape. Texts: `js/compendium.js`.
+  - Main menu: one Multiplayer button with Local and Online behind it, and Quit Game.
+  - Stat upgrades (after a wave) and perks (after a boss) are the new names for minor and major perks. Iron Skin is gone, its 5% belongs to Vitality now.
+  - Wings follow their owner when he is knocked down or beaten: they fly up, and then lie spread out on the ground.
+  - The Betrayed Baron's shield looks the same in every picture. Thrown, it is 50% faster and bounces ten times.
+  - On a quiet night or before resting the Fighter walks from left to right.
+  - The letters are slightly pixelated again.
+- **v75** New loading picture in the game's own pixel art: John and Jane back to back in the graveyard, surrounded by Frighters.
+- **v74**
+  - **The game is called Fighters vs Frighters now**, with its own logo in the main menu and a new loading picture. The player characters are Fighters, everything they fight is a Frighter. The Monster Logbook is the Frighter Logbook. Saves are kept.
+  - **Sharp letters:** smooth instead of pixelated, and the whole picture is drawn with as many dots as the screen has.
+  - Main menu: John sits properly on his log, his coat lies over his legs and hangs behind him, and he has his outline all round. The logs are in the fire, the sword stands in front of the grass, and the eyes only look out between the trees.
+  - The pause screen moves in on the fighter and leaves him exactly as he was.
+  - A soft click for every button in the menus.
+- **v73**
+  - **Fighters are unlocked now.** Everybody starts with John and Jane. The Mysterious Challenger is always somebody you do not have yet; beat him once, on any difficulty, and he joins you for good, in every mode. Jupiter is never met on the road: he comes when all the others have won the campaign on Normal or Hard.
+  - **Variant looks** are won by winning the campaign on Hard with that fighter. Both have a scene of their own: a somersault into the dark, then the words.
+  - Progress from before this version followed other rules and starts again. Settings and the logbook stay. The code `ALL` still opens everything.
+  - **Grabs:** Melee and Ranged together, right in front of somebody. Then Melee for a knee (three at most) or a direction to throw him; whoever stands in the way goes down as well. Costs nothing. Bosses, everything that flies and a few heavy ones cannot be grabbed.
+  - In Versus a grab goes through a guard, and the same two buttons get you out of one if you are quick. The computer grabs and escapes too. Jracula, Jacques and Jackson keep their long-range grabs as Special attacks.
+  - **New main menu:** John at a campfire, and whatever is watching him. **New pause screen:** the fight stands still, the picture moves in on the fighter, and only he breathes. All menus are on the right.
+  - **One pixel font everywhere**, the same in the menus as in the fight. No italics.
+  - A loading picture with a bar. The menu music starts with the game; in a browser with the first key, which browsers insist on.
+  - Quit game in the main menu of the desktop version. The full screen button also leaves full screen.
+  - The list of moves always has the same size. If a fighter needs more room, his letters get smaller.
+  - **Balance of Spooky Swamp, Cursed Castle and Creepy Carnival**: as hard as the other middle stages. The swamp hits a little harder. The castle has fewer ghosts and more soldiers, the carnival fewer knife throwers and more clowns, and the Possessed Doll does about a fifth less damage.
+  - **Balance of the major perks.** Some took more than half of the damage off a campaign and some did next to nothing. All of them are close together now, and a campaign is as hard as before. The wings and the Philosopher's Stone are untouched.
+    - Weaker: Poison Touch (2 a second for every dose, was 5), Kraken's Tentacles (strike less often), Demon's Fury (3 a second, a smaller ring), Coat of Cure (0.5%), Spirit Guard (every 5th attack), Star of Evasion (15%), Hands of the Wolf (40%), Holy Ankh (25), the Count's Presence (3%); Art of the Blade (15%), Restorative Mastery (60%), Another Anchor (45%).
+    - Stronger: Flamewalker (5 seconds), Baby Drake (20), Spirit Guardian (225%, 1.5 seconds), Shinigami's Shroud (35), Enchanted Hammer (26, 0.75 seconds), Berserker's Blindness (+35%), Mechanical Eye (up to 75%), Ventriloquist's Doll (40%), the Monster's Hand (faster, and it squeezes for 20 a second), Eyes of the Dreamer (1.5 seconds), Jack's Little Helper (every 2 seconds, 80), Death's Touch (every 5th hit), Blood Frenzy (3% for every minion), Lurker's Feet (every 5 seconds); Clear Mind (2 a second), Wolf Pack (they bite 20% harder), Deadly Precision (15%), Hellfire (2 more a second), Taste for Blood (5 for every enemy), Lasting Reactions and Lingering Shock (10% more damage on top).
+  - New faces for Jerome, Jacques, Jracula and Jragon. The Count's bats look like bats. Scales on the Lurker's arms, muscles on the Murderer's, a red jacket for the Grave Hulk. Fingers on small closed hands.
+  - Fire, plasma, lightning and light are translucent everywhere.
+  - Ten backgrounds are calmer: fewer things, softer contrasts, less in the air. The forest, the laboratory, the swamp and the castle are as they were.
+  - Cleaned up: old code that nothing used any more is gone, and pictures reach the graphics card before a fight starts and not in the middle of it.
+- **v72.1**
+  - Fixed: the game stopped when somebody with Kraken's Tentacles was drawn (new in v72).
+  - Fixed: Juno's puffs of red smoke are back when she vanishes, reappears and teleports (missing since v69).
+  - Fixed: the game stopped when a toad or a moth raised by the Necronomicon used its tongue or its dust (since v71).
+- **v72**
+  - **New middle stage: Creepy Carnival.** Creepy clowns that turn into something else when you come near and stay that way, evil jesters with throwing knives, and a jack in the box whose neck reaches a fifth of the screen.
+  - **The Possessed Doll** is its boss: punches and a cloud of poison gas half a screen long. At half health he comes apart: much longer punches and slaps, and both arms fly across the street on their own. Hits on his arms and legs do half damage; whoever stands on the ground reaches the legs, whoever jumps reaches the body.
+  - **New perk: Ventriloquist's Doll** (from the Possessed Doll). A small doll copies every projectile of yours at 25% of its damage.
+  - **All three pairs of wings give a second jump**, with one great beat of the wings instead of the somersault. Together with Feather Boots it is still a double jump.
+  - Grave Bell rings every 10 seconds. Star of Evasion: 20%. The Betrayed Baron's shield flies more than twice as fast.
+  - Star of Evasion is a four-pointed star of golden energy that bursts when it saves you. Lurker's Feet: pads of moss that float round the feet. The light in the eyes (Berserker's Blindness, Mechanical Eye) sits lower.
+  - The Betrayed Baron, the spectral soldiers and the possessed armour have new models. The swamp and castle creatures die in new ways.
+  - The Swamp Witch's acid lands exactly where she pours it and spreads from there.
+  - Jones' Variant is the wizard in grey robes again. Jackson wears a leather jacket.
+  - Cursed Castle: no more stairs to nowhere, eye slits for the old armour. Spooky Swamp: no more eyes between the trees.
+  - The Monster Logbook has 14 pages.
+- **v71**
+  - **Two new middle stages.** **Spooky Swamp**: mutated toads, giant spiders, giant moths and the Swamp Witch. **Cursed Castle**: ghosts, spectral soldiers, possessed armour and the Betrayed Baron.
+  - **The first stage is a choice**: Gloomy Grave or Fright Forest. The forest is no middle stage any more and is as hard as the graveyard now.
+  - **New major perks**: Berserker's Blindness, Grave Bell, Star of Evasion, Mechanical Eye (not for Jaggy and Jackson), Poison Touch, the Monster's Hand (from the Professor's Monster), Witch's Hex (from the Swamp Witch).
+  - Spirit Guard comes from the Betrayed Baron only and stops every 4th blow. Necronomicon comes from the Grave Hulk.
+  - **Angel's Gift**, a new encounter after stage 3 or 4: one of the three pairs of wings, which are found nowhere else and are much stronger: +50% damage, 75% less damage taken, 5 energy a second.
+  - The Mysterious Challenger comes exactly once in every campaign. The Philosopher's Stone costs 25% of the maximum health for good instead of half the health at the start of every stage.
+  - A minion that is being hit cannot finish its own attack.
+  - Block is on I now (E still works).
+  - Jacques' floating anchors also strike behind him and further up and down the street. John's Variant look wears a golden crown.
+  - The Flying Octopus replaces the Flying Horror in the harbour; the Flying Horror has moved to the laboratory, the Ghost to the castle.
+  - The Monster Logbook has 13 pages.
+- **v70**
+  - **A simpler, cleaner look.** The detailed models stay, but every colour has three flat shades now and no surface grain. The pictures between the pictures are gone, so everything moves as it did before version 66. The sprites take 16 MB instead of 38.
+  - All wings have been rebuilt with curved skin and bones: both bats, the imp, the trident demon, the Count, the Drake, the Baby Drake, the demon wings and the Gargoyle.
+  - **The Swamp Lurker**, a fourth monster on the road: swipes, lunges along a lane, and below half health calls four small ones out of the water. Perk: **Lurker's Feet** (Jump while holding Block).
+  - **Monster Logbook** in the main menu: a page for every stage and one for the monsters on the road, with how many of each have been beaten.
+  - Escape (or the pause button) opens the menu everywhere in a campaign: on the map, in encounters, while choosing a perk.
+- **v69**
+  - **The Shinigami is a new boss**: kabuki mask, long black hair, black cloak, two katanas. He climbs out of a red portal. He slashes and spins; below half health it rains katanas for five seconds, and he charges down a lane with both blades.
+  - **A Monster Approaches**, a new chance encounter, once in a campaign at most. One of three minibosses, each with a perk of its own to keep or to leave:
+    - **The Gargoyle** flies up out of reach and comes down again, swoops, throws rocks, and turns to stone below half health. Perk: **Stone Form** (tap Block twice).
+    - **Death**, the Shinigami of old without his mask, with his moves. Perk: **Death's Touch**.
+    - **The Masked Murderer**: axe and cleaver, a cleaver that flies back to his hand, and he appears out of nowhere. Perk: **Blood Frenzy**.
+  - The duel against a Variant is called the Mysterious Challenger from now on.
+  - Kraken's Tentacles are weaker: 10 damage instead of 14, less often, shorter reach.
+- **v68**
+  - **Chance encounters.** Between two stages something happens on the road: a mysterious challenger, a zombie horde, a helpful stranger, a camp for the night, a calm night (twice as likely), a dodgy dealer, a stray dog or the Philosopher's Stone. Never the same twice running, the challenger once in a campaign at most.
+  - New backdrop: **The Road**, a dirt road at night. It cannot be chosen as a stage.
+  - The challenger is a round of Versus against a Variant look, with the perks you have. He is the tougher the later he comes. Beating him wins a major perk, to keep or to leave.
+  - The map shows only the place and its name; the places are smaller.
+  - The Philosopher's Stone is found on the road only. Whoever carries it starts every stage at half health, until it has been used.
+  - Animal Companion is for everybody again (Jaggy: only from the stray dog). The Alpha Wolf gives **Hands of the Wolf** (golden), Jack the Reaper **Jack's Little Helper** (new).
+  - New Variant looks: Jones as an Egyptian high priest, Juno with a purple demon mask, Jaggy with long hair and no shirt. His werewolf and his wolves are black with blue eyes.
+- **v67**
+  - **The campaign is five stages now, and you choose the way.** It opens on a map in the fog. The Gloomy Grave comes first, then three times a choice of two middle stages, then the Demon's Inferno or Fallen Heaven.
+  - A stage is as hard as its place in the campaign. All of them were evened out by simulation.
+  - **Every boss of a middle stage gives a major perk of his own.** After a boss there are five to choose from: three neutral ones, the boss's and the fighter's own.
+  - The wings are ordinary major perks now, and weaker: +20% damage, 20% less damage taken, 2 energy a second. One pair only.
+  - New names: the Professor's Monster, Hands of the Reaper (orange now), Shinigami's Shroud, the Count's Presence.
+  - Jaggy can have the Alpha Wolf's dog.
+  - All fighters and all Variant looks are open: the unlock system is switched off for now.
+  - Jane and Jerome have 12 more health in the campaign.
+- **v66**
+  - **All fighters and enemies have been redrawn** from finer 3D models: hands with fingers, coats and cloaks with real folds, fur, hair in strands, worn leather, scratched steel, grained wood, wounds and torn clothes. Nine shades of every colour instead of five. The designs and the size of the pixels are the same as before.
+  - **Every movement has twice as many pictures.** Walking was worked over for everybody: heel, sole, toes, and arms that follow the shoulders. The dead drag one leg.
+  - **Jupiter's Ultimate**: every bolt strikes an enemy. With several on the screen it is each of them in turn, with only one it is always the same one.
+  - **Jacques' Ultimate** is new: the Cursed Anchor comes loose from his back, floats behind him and flies at whoever comes near in front of him. Several anchors share the enemies out.
+  - New major perk: **Kraken's Tentacles**, for everybody.
+  - The Lurking Laboratory is one room now: nothing slides behind anything else, and there is much less standing about.
+  - Vile Village: the gate is whole, the bamboo grows out of the ground, and the crawling child lies down when it dies. The hellhound of Stage 9 does too.
+  - The Infernal Drake is half as big again. So are his hit boxes.
+  - The bosses speak in capitals. Jasper's Variant wears black sunglasses.
+  - Developer mode: blows make him flinch, throw him down, grab and slow him as usual; they only cost no health.
+  - The fighters are listed in the order in which they are unlocked.
+
+- **v65**
+  - New fighter: **Jasper**, a mad scientist with a clipboard. Everything he throws is a matter of luck: six pieces of laboratory gear as his ranged attack, five kinds of flask (explosion, fire, poison, cold, shock) as his Special ranged attack, and a whole box of them as his Ultimate. His Special melee attack blows up in his face. Unlocked by beating the Lurking Laboratory on Normal or Hard.
+  - New fighter: **Jackson**, a farmer with a hoe and a lasso. Four blows of the hoe, three lashes of the lasso, and he can change from one to the other in the middle of a combo. He hauls minions right up to himself, and his Ultimate is a horse. Unlocked by beating the Harvest on Normal or Hard.
+  - Both have a Variant look, a victory pose, a perk of their own (Lasting Reactions, Harvest Rhythm) and their own numbers in Versus.
+  - Juno is unlocked after the Vile Village (Stage 7) now. Whoever already has her keeps her. Jupiter needs the two new fighters as well.
+  - **Frankenstein's monster** has been rebuilt from scratch: finer model, cleaner picture, and about twice as many pictures in every movement. The hand, the slimes, the crawling child, the woman in white, the spider woman and both reapers were redrawn the same way.
+  - The computer in Versus sees Jackson's lash coming. Jupiter is a little weaker in the campaign: about one and a half times as strong as the others, as he was meant to be.
+
+- **v64**
+  - Two new stages, ten in all. **Stage 5, the Lurking Laboratory**: Cronenberg monsters, ghosts, and slimes that bounce about and split twice before they are gone. Boss: **Frankenstein's monster**, who slams, charges, and at half health throws his own hand at you. The hand has its own health bar, runs around, jumps, and sometimes drags you to him.
+  - **Stage 7, the Vile Village**: crawling children, a slow woman whose hair flies up when you come close, and a spider woman whose webs slow you down. Boss: **the Shinigami**, the old Reaper behind a kabuki mask.
+  - Harvest is Stage 6 now, the Harbour 8, Hell 9 and Heaven 10. Unlocks and old saves have moved along with their stages.
+
+- **v63**
+  - Stage 8, the **Fallen Heaven**, is a whole stage now: three waves, a minor perk after each, then the God Emperor. New enemies: corrupted angels with a sword, with a spear (reaches further than the sword), and archers who stay in the air and shoot. Only an attack in the air reaches those.
+  - New boss of Stage 5: **Jack the Reaper**, a carved pumpkin on a tall body of twisted branches with sickles for fingers. He slashes, stretches his arm out over a third of the screen and drags whoever he catches back to him. Below half health he throws pumpkin bombs and sweeps right across the screen, out of it, and back.
+  - Stage 5: big black crows instead of the ghosts (same behaviour), and haunted scarecrows in farmer's clothes instead of the mutants.
+  - The Reaper, the mutant and the ghost are not in any stage at the moment. Their pictures, numbers and code are all still there for later.
+
+- **v62**
+  - New fighter: **Jacques**, an old sea captain with a rapier and an anchor on a rope. Unlocked by beating the Haunted Harbour on Normal or Hard.
+  - New fighter: **Jupiter**, the God Emperor before he fell. Stronger than the others in the campaign on purpose. Unlocked by beating the whole campaign with all nine others on Normal or Hard.
+  - Both have a Variant look, a victory pose, a perk of their own (Another Anchor, Lingering Shock) and their own numbers in Versus.
+  - New stage 6, the **Haunted Harbour**: undead pirates, gunners, flying horrors, and the Drowned Dreamer as its boss. Hell is Stage 7 now, the fallen heaven Stage 8.
+  - Stage 5 is a haunted farming town, with a new boss: the **Reaper**.
+  - The false ending after Hell is gone. Hell leads straight on to the last stage, and its boss gives a major perk like the others.
+  - The wings are offered after Stage 6, just before Hell.
+  - Old saves move along with the stages: everything that was unlocked stays unlocked, and wins count.
+  - Balanced again for both modes.
+
+- **v61**
+  - Enemies and bosses no longer turn round once their melee swing has begun, so a dash to the other side makes them miss.
+  - Jerome's holy bolt costs 5 energy. Thunder Dashers: 40 damage.
+  - Eyes of the Dreamer: the two eyes over the fighter are the Dreamer's own. After a blocked blow the rest of his head appears round them, they flash, and it fades again.
+  - Versus: a victory pose for each of the eight, in both looks.
+  - Jones: Lightning starts with his gauntlet in the ground, Tornado blast with a straight punch.
+  - Jaggy's wolves are brown, like his werewolf.
+  - Variant looks: Jaggy in a white coat with grey fur, a white werewolf and white direwolves. John's Ultimate is magic blue. Jane throws dynamite and fires red bullets. Jones' spell names are in Old English letters. Juno's red effects are purple. Jracula's bats are white.
+
+- **v60**
+  - Bodies: fighters and enemies no longer walk straight through each other or bunch up on one spot. Whoever keeps pushing slips past after a third of a second. A dash, a jump, the Specials, Juno's Ultimate and the Phantom Shroud ignore everybody.
+  - Block, then a direction: a dash that way. While the dash recharges it only turns the fighter round.
+  - Special attacks are free while the Ultimate of John, Jane, Jaggy or Juno is running.
+  - Jones: Tornado blast is his new Special ranged attack (20). Beam of light is a spell now (Ultimate + Ranged), and so is Nature shield (Ultimate + Block): 25% less damage for 10 seconds.
+  - John's Whirlwind has his ordinary sword, golden only in his Ultimate.
+  - The fighter select shows the fighters and nothing else. The list of moves is in the pause menu (Moves) and in Practice mode.
+  - "Ultimate bar" is called Energy bar everywhere.
+  - Six new major perks: Phantom Shroud, Hands of Agility, Energy Efficiency, Enchanted Hammer, Philosopher's Stone, Eyes of the Dreamer.
+  - Changed: Feather Boots (100% faster, slows nobody), Icy Touch (5 damage a second), Spirit Guard (blocks every 5th blow), Angel Wings (75%), Celestial Wings (10 energy a second).
+  - No major perk is offered by two bosses of the same run. The fighter's own perk still is.
+  - All major perks measured against each other. Weaker: Vampiric Presence (3.5%), Coat of Cure (0.75%), Holy Ankh (30 damage). Stronger: Spirit Guardian (150%, 1 s), Thunder Dashers (80), Baby Drake (15), Flamewalker (3.5 s), Icy Touch (4 s).
+  - Balanced again for both modes. John 168 health, Jones 162, Jerome 142, Juno 107; enemies hit 3% less hard on Normal and Hard.
+
+- **v59**
+  - Block: hold the button (E, RB on a controller, a button of its own on phones) and the fighter stands still behind his guard. 80% less damage from the front, three times as hard to knock down, as open as ever from behind. Poses for all eight, in both looks.
+  - The Special attack button is gone. Everybody has two Special attacks now, Block + Melee and Block + Ranged. All of them cost energy, none has a waiting time.
+    - John: Whirlwind with a golden sword (20), Golden slash with a row of flying blades (30).
+    - Jane: Pole kick, whirling round the planted rifle (20), Grenade, no bullets any more (30).
+    - Jones: Lightning (25), Beam of light, stuns everybody in its line for 2 seconds (50).
+    - Jaggy: Howl (25), Ravage, he and all his wolves leap at the closest enemy (20). Command sends only the nearest wolf now, but is ready again after half a second.
+    - Jerome: Chant (30), Holy Spirit with a much bigger cast and more damage (15). His ordinary shot is a free holy bolt that flies half the screen.
+    - Juno: Kunai throw (10), Blow dart (20 and a shuriken): 5 damage a second for 10 seconds, 25% slower, 25% more damage from her.
+    - Jragon: Fire spin (20), Flamethrower (50).
+    - Jracula: Bat burst (25), Drain blood (25).
+  - Recovery attack: on the ground, melee brings a fighter up again with a blow in front and one behind.
+  - John: his rising slash throws enemies into the air, and the falling one strikes them out of it. The crossbow shoots 50% further. His sword is gold for the whole Ultimate.
+  - Juno's critical hits are red, bigger and louder.
+  - Everybody gets 2 energy a second.
+  - Versus: whoever is stunned sways slowly instead of shaking. The computer blocks, uses the recovery attack and both Special attacks.
+  - Balanced again for both modes. Enemies hit about 10% harder on Normal and Hard, which makes up for the guard.
+
+- **v58**
+  - Online multiplayer: one player hosts and gets a code of six letters, the other enters it. Campaign mode and Versus mode, computers and phones. The two devices talk to each other directly and only send their buttons (`js/net.js`).
+  - New main menu: Singleplayer, Local multiplayer, Online multiplayer, Practice mode, Options. The first three then ask: Campaign mode or Versus mode. The line under the title and the list of keys are gone, and there is music: a slow music-box waltz.
+  - Wherever a fighter is chosen, his moves are listed next to him. The Characters screen with its animations is gone.
+  - Practice mode (Test Mode before) starts at once. Fighters and looks are changed in its menu, without leaving the room.
+  - Cheat codes in the Options: ALL unlocks every fighter and Variant look, DEV turns Developer mode on and off. Its switch is gone, and one-hit kills are a key of their own now (O).
+  - Jaggy: the werewolf's third blow is a long lunge with both claws instead of a bite. For his Special attack he drops on all fours and howls for half a second, as a man and as a wolf, with a howl of his own.
+  - John's sword reaches 10% further with every attack.
+  - Jane: 50 bullets, a new perk of her own (Ricochet Bullet instead of Bigger Magazines), and a proper shout for her Ultimate.
+  - Jragon: 10% more melee and 20% more ranged damage in the campaign.
+  - Fire lasts longer the more somebody burns: every stack that is already alight adds a second to the next one.
+  - Campaign balance: Jane, Juno, Jragon and Jracula a little stronger, Jaggy and Jerome a little weaker. The eight are closer together than before.
+  - Versus: whoever is stunned staggers and shakes instead of standing still. Balanced again after all these changes.
+
+- **v57**
+  - Versus: one fighter against another, against the computer (Easy, Normal, Hard) or a second player. Best of one, three or five rounds, 90 seconds each, in any arena.
+  - Its balance is a file of its own (`js/versus.js`), set by simulation. The campaign plays exactly as before.
+  - The computer's fighter (`js/bot.js`) sees with a delay, presses the same buttons and pays the same prices as a player.
+  - `tools/versus_sim.js` lets all fighters play each other and prints who wins, how long it takes and what the damage comes from.
+  - New sounds: the bell at the start of a round, the last ten seconds, the K.O.
+
+- **v56**
+  - Every boss says something on his way in, in a speech bubble and with a voice of his own. The Dreamer speaks in letters nobody can read. The entrances are 2 to 3 seconds longer for it.
+  - The Drake's second special is a stream of fire out of his open mouth instead of burning eyes. It moves and hurts exactly as before, and his head still follows it.
+  - All of the Drake's fire and all of the God Emperor's red lightning is see-through and throws light on the street. Explosions and small flames follow the same style.
+  - The Drowned Dreamer and the God Emperor have far more detail: scales, spots, suckers, fins and kelp; veins, wrinkles, strands of hair, wrapped wrists, gold trim and fur boots.
+  - All bosses with visible hands have proper ones: palm, four jointed fingers, thumb, nails or claws.
+  - New falls for everybody. Fighters who are knocked down land on their back and get up over an elbow and a knee; beaten ones stay down and drop their weapon. Enemies and bosses really end up lying on the ground. The Drake collapses forward onto his belly.
+  - The God Emperor lands on one knee with a fist in the ground. His thunderbolt is one movement now: it leaves from his open hand and dips from there onto its course.
+  - After Stage 6: "Evil has been defeated ... or has it?"
+  - New sounds: every fighter shouts with an Ultimate, monsters groan, snarl, hiss, rattle and cackle now and then, the thunderbolt hums while it charges, the Drake roars with a voice of his own.
+
+- **v55**
+  - Every boss has a second special move below half health and takes turns with the first one: a thrown bone, an energy beam, a blast of air, 2 seconds of darkness, 5 seconds of rain, burning eyes that follow you, five fallen angels. All bosses have 25% more health.
+  - Dodge up and down the street: double tap up or down. Same rules as the sideways dash, about half the street deep.
+  - The energy bar says how full it is. Pointing at a perk icon shows what it does right now, in numbers.
+  - "Win on Hard" only shows while the pointer is on a locked Variant button.
+  - Jragon's Variant: black hood with his horns through it, short black beard, and a black scepter with a green flame instead of the axe.
+  - The tidal wave and the lava wave are drawn finely now, like everything else.
+  - Developer mode needs no password and opens every fighter and skin while it is on. Runs in it unlock nothing.
+  - Every sheet was gone through and rebuilt: the light of a blow is only drawn while the blow lands and never as a hairline, spins leave a proper hoop of light, no red line behind Jracula's eyes, no streaks behind the Holy Spirit, and no effect ends in a straight cut any more. The desert's long thin wind lines no longer cross the fighters (grains of sand do), and Feather Boots stir up swirls, feathers and puffs instead of short white bars. When the screen shakes it moves by whole pixels and its uncovered edge is filled: it used to leave hairlines and a dark line at the side. The white flash of a hit can no longer pick up a line at the edge of the picture.
+
+- **v54**
+  - The game saves: settings, stages beaten and unlocks are kept in one save (`js/save.js`), in the browser or, in the desktop version, in a real file that Steam Cloud can carry between PC and Mac (`desktop/`).
+  - Only John and Jane are there from the start. Jones, Jaggy, Jracula, Juno, Jragon and Jerome join after stage 2, 3, 4, 5, 6 and 7 has been beaten on Normal or Hard (Local Multiplayer counts). Until then their cards are dark shapes with a question mark.
+  - The Variant skin of a fighter has to be earned: win the whole game on Hard with him in Singleplayer.
+  - New fighters are revealed after the score screen of a finished run, won or lost, one per run.
+
+- **v53**
+  - A second look for every fighter, chosen with "Normal" / "Variant" at the bottom of his card and remembered. Only the picture changes: body box, reach and numbers are those of the normal look. John is a knight with a golden sword, Jane the cowgirl of old, Jones the grey wizard of old, Jaggy a northerner in a fur-rimmed hood (and a green-grey werewolf), Jerome corrupted (ash-grey angels with red eyes, all his gold turned red), Juno in a black suit with a sai, Jragon green in a long coat with green fire, Jracula in dark armour with long white hair.
+  - The Baby Drake flies at one fixed height and its fireball flies in a straight line. It rises with the fighter's jumps.
+
+- **v52**
+  - Feather Boots replace Boots of Speed and Featherweight: 50% faster, a second jump, minions within 130 px at half speed, and a puff of air that shoves minions away without hurting them. The dash is no longer ready sooner. Everybody somersaults on the second jump.
+  - New major perk: Baby Drake. A tiny dragon spits a fireball (10 damage, sets on fire) with every ranged attack, at most one every 0.3 s.
+  - A perk of his own for every fighter, always the fourth choice after a boss, and it stacks: Art of the Blade, Bigger Magazines, Clear Mind, Wolf Pack, Restorative Mastery, Deadly Precision, Hellfire, Taste for Blood. Jaggy starts with a grey wolf and is never offered the Animal Companion.
+  - Flamewalker and Demon's Fury set enemies on fire, one stack between them that is only renewed. Flamewalker does no direct damage any more, its embers last 2.5 s instead of 5; Demon's Fury does 5 a second instead of 10.
+  - Coat of Cure: green crosses rise out of the light. Spirit Guard: two see-through shields circle the fighter. Demon Wings: no more flames at the feet.
+  - Command goes for the closest enemy in front of Jaggy, then behind him.
+  - Howl: damage and push depend on the distance (34 damage right beside him, 1 from half a screen away).
+  - Werewolf: runs hunched on two legs, no bite mark on the last blow, claws x2.3 instead of x1.3.
+  - Jracula at 99% thirst is exactly as strong and as fast as the werewolf. His claw attacks have about twice as many frames.
+  - Ranged attacks cost energy: Jones 5, Jragon 10. They no longer earn any. The energy bar flashes red when there is too little.
+  - Jones' casting menu: one fireball in front of him with both arrows, the spell sword behind him.
+  - See-through fire for the flamethrower and Flamewalker.
+  - The bosses' entrances cannot be skipped any more. All bosses have 50% more health.
+  - The game is meant to be harder for that. Only the differences between the fighters were evened out: Jane rifle 15 -> 18, butt 18 -> 20; Jones staff 18 -> 20, lightning 10 -> 12 a tick; Juno kunai 12 -> 13, shuriken 18 -> 20; Jragon axe 17 -> 20, flamethrower 10 -> 12 a second; Jracula claws at full health x0.6 -> x0.85, bat 24 -> 28, drain gives back 70%; Jaggy health 110 -> 100, wolf bites 0.5 -> 0.42 of a claw; Jerome's chant heals 7% instead of 10%.
+
+- **v51**
+  - Minions have more health, so no ordinary melee hit kills one outright (Stage 1: 20 -> 35, Stage 6: 105 -> 118), and do 8% less damage (`global.minionDmg`).
+  - Energy is counted in points: 100 to start with, an Ultimate takes 100. The fourth minor perk depends on the fighter: Lasting Power for John, Jane, Jaggy and Juno, the new Energy Boost (+10 energy, 15% faster gain) for Jones, Jerome, Jragon and Jracula. Crystals say "+10 energy".
+  - Special attacks that cost energy have no cooldown and no bar: Jones 25, Jerome 30, Jragon 50 (new), Jracula 25 (new). Jragon and Jracula now gain 2 energy a second. Jracula's drain gives back no energy but more than twice the health; Jerome's chant heals 10% instead of 12%.
+  - New major perks: Vampiric Presence and Icy Touch.
+  - Vitality: 1 health every 5 s instead of every 10.
+  - Dash: 1 s to recover, untouchable again. Boots of Speed and Thunder Dashers are back to what they were in v49.
+  - Jones: Cast + left or right throws the fireball that way, Cast + melee draws the spell sword.
+  - Juno: the Special attack button also takes her to her kunai.
+  - John's melee on the way down is a cut in front of him, and he keeps flying the way he was going. No more dive.
+  - Jaggy: new three-hit combo as a man (two rakes, a leaping claw) and as a wolf (two rakes, a leaping bite). The werewolf runs on all fours, 50% faster than before; his claws hit 1.3x as hard as the man's instead of 1.5x.
+  - Jracula runs differently above 66% thirst.
+  - Jragon walks 25% faster and strikes 28% faster; axe 31 -> 17, fireball 24 -> 14 (in the air 28 -> 20), lava 100 -> 90, flamethrower 14 -> 10 a second. His shoulder charge burns. Only the last blow of his combo has flames.
+  - No cracks in the ground after the last blow of Jane, Jones and Jerome.
+
+- **v50**
+  - Dash: no cooldown, double tap only, and it no longer protects from hits. Boots of Speed now carry the dash 50% further instead of making it ready sooner; Thunder Dashers strike the same enemy at most once every 2 s.
+  - The melee + ranged attack is now the "Special attack" with a button of its own (I or V, RB / R1, SPECIAL on phones). Pressing melee and ranged together does nothing special any more.
+  - Drops: ammo for John, Jane and Juno, energy crystals for Jones, Jerome, Jragon and Jracula, hearts for Jaggy.
+  - Jones: hold the Ultimate button, then press a direction to cast. Spells cost half the bar, which is drawn in two halves. They do half the damage, the spell sword reaches less far (3x -> 2x), the blizzard lasts 8 s instead of 10.
+  - Fire: Jragon's fire and Jones' fireball set enemies alight, 5 damage a second for 3 s per stack.
+  - Jragon: the axe burns on the last blow of his combo; fireball 36 -> 24 damage (in the air 45 -> 28); the flamethrower sets a stack every half second (direct damage 30 -> 14 a second); his Ultimate is a wave of lava.
+  - Juno: kunai and shuriken fall in an arc; 1.5x speed while vanished.
+  - Jracula has two new looks that follow his bloodthirst, with their own stances, runs and attacks.
+  - Dogs think for themselves: they stay near their master, chase and bite whatever comes close, and follow when he leaves. Several dogs keep apart.
+  - New fighter cards without ratings, and a Characters screen in the main menu.
+  - New wording for the Demon and Angel wings.
+
+- **v49**
+  - Melee, ranged and special damage are one thing now: damage. A damage perk raises every attack.
+  - "Special attack" is now called "Ultimate ability" everywhere.
+  - New minor perks: Vitality (max health +5%, 1 health every 10 s), Weapons Training (damage +10%), Iron Skin (5% less damage taken), Lasting Power (Ultimate 2 s longer, charges 10% faster). Set by simulation so that the four are worth about the same and a run is as hard as in v48.
+  - Major perks: Spirit Guard 20% -> 30% less damage taken, Boots of Speed +50% speed, Featherweight's cloud 30 -> 45 damage, Thunder Dashers 40 -> 60, Holy Ankh 30 -> 40, Necronomicon every 7th kill instead of every 8th.
+  - Juno somersaults on her second jump. With Featherweight she has three: jump, cloud, somersault.
+  - New three-hit combos for Jane, Jones, Jragon and Jerome, with bigger wind-ups, lunges, trails and impacts. Speed, damage and reach are about the same.
+  - The Infernal Drake is animated anew. He drops onto all fours to breathe fire, so the fireballs leave from his mouth; his landings and stomps crack the ground. His claw swipe reaches further (52 -> 83 px).
+  - The Cursed Pharaoh's sunbeam is see-through light that falls behind and in front of whoever stands in it.
+  - The Drowned Dreamer arrives in a torrent of water that reaches the sky and collapses when he is there.
+  - Local Multiplayer: what an enemy drops depends on who killed him.
+
+- **v48**
+  - Local Multiplayer for two players. The main menu now has Singleplayer and Local Multiplayer.
+  - Three ways to play: keyboard + controller, two controllers, or both on one keyboard (own keys for each side, changeable under Controls).
+  - No two players can take the same fighter. Perks are chosen by player 1, then player 2; each has his own random major perks.
+  - A fallen player can be revived at half health after the wave instead of a perk, and is back at full health after the boss. The run ends when both are down.
+  - Two-player balance: enemies 1.5x health, waves 1.5x as big, bosses 2.2x health, damage unchanged (`global.coop`).
+  - Singleplayer plays exactly as before.
+
+- **v47**
+  - The Cursed Pharaoh's arm always comes out from under his shoulder guard instead of cutting through it.
+
+- **v46**
+  - The Cursed Pharaoh's ankh is as long as before but slender, with a head about half the size. He holds it slantwise across his body, so it no longer cuts through his face or clothes.
+  - The bandages of the mummies, the bandage throwers and the Pharaoh are wound round each arm, leg and the trunk, and now bend and swing with them.
+
+- **v45**
+  - A stage is now three waves, each with a minor perk, and then a separate boss fight. Bosses fight alone (only what they summon helps them) and have about 40% more health. Every 16 seconds an ammo drop or a heart appears.
+  - Every boss has an entrance: the Grave Hulk drops out of the sky and breaks the ground, the Cursed Pharaoh appears in a huge beam of light, a frail old man turns into the Alpha Wolf, the Count steps out of a black coffin that falls from above, the Drowned Dreamer rises in a torrent of water, the Infernal Drake lands as a meteor. Stage 7 is unchanged. An entrance you have already seen can be skipped.
+  - The Grave Hulk carries an old wooden coffin on his shoulder and swings it. To raise zombies he rams it into the ground.
+  - The Cursed Pharaoh is a rotten, half unwrapped corpse under his crown and armour, and holds a great ankh in both hands.
+  - The Infernal Drake is a charred dragon split by glowing cracks, with bigger horns and wings and burning eyes.
+  - Jragon is shirtless, with black trousers and boots. Jerome's angels wear pointed hoods that leave only mouth and chin in the light.
+
+- **v44**
+  - New fighter: Jracula, a vampire in a black trench coat with a red lining. Weak and slow at full health, and the less health he has left the harder and faster he hits and the faster he walks. His attacks cost health, never the last point.
+    - Melee: three-hit claw combo; the price shrinks with his health and is nothing at 1 health. Ranged: a bat flies out of his coat and bites the first enemy it meets (24 damage, always 3 health).
+    - Melee + ranged, held: pulls the nearest minion in front of him over and drinks its blood, which hurts it, heals him and fills his energy. Not on bosses. 5 s cooldown from the moment the buttons are let go. All 18 minions have an animation for it.
+    - Special: a bat for every enemy on the screen, bosses too. Each hangs on for 10 seconds or until its victim dies, and drops of blood fly back and heal him.
+  - June is called Juno now. Her six-hit combo is new: lunging cuts, a stab, a full turn in the air, a rising cut into a backflip and a somersault finisher, with red after-images and a slash mark on whoever is hit.
+  - Jragon is redrawn: a horned, red-skinned man of about the others' height, muscular, in a sleeveless black trench coat, with the same battle axe. His hit boxes follow the new pictures; damage, health and speed are unchanged.
+  - The slow zombie and the fast zombie have their old looks back. The fast one has longer, wilder hair and runs hunched over. The rock thrower keeps his new look.
+  - Jerome's red scarf always lies under his chin. All his angels wear hoods, like the Holy Spirit.
+  - Jones' spells use light and transparency: glow around the fireball, light out of the cracks of the earthquake, see-through lightning, fog, soft flakes and frost at the edges of the screen in the blizzard.
+  - Demon's Fury is a blazing aura around the whole body instead of a ring of fire on the ground.
+  - Fighter screen: two rows of four (two columns on an upright phone), each with a short description and four stat bars. Keys 1 to 8.
+
+- **v43**
+  - New fighter: June, a kunoichi in a dark red trench coat with a black ponytail, red eyes and a face mask. Fast, only 105 health, double jump from the start.
+    - Melee: a six-hit kunai combo. Ranged: shuriken, 5 at most, 5 per ammo bag; they fly level and land after 3/4 of the screen.
+    - Melee + ranged: throws the kunai, and she is drawn without it until it is back. It lands after half a screen and never leaves the picture. Melee (also in the air) teleports her to it with a spinning slash that hits everyone around her; walking over it picks it up.
+    - Special: a hand sign, a puff of red smoke, and for 10 seconds ordinary enemies cannot see her while everything she does hurts 1.5x as much. Bosses still see her.
+  - The three zombies are three different people now: an office worker with a comb-over and a loose tie, a skinny punk with a red mohawk, and a big bald labourer with a grey beard and dungarees.
+  - Necronomicon: every 8th enemy killed rises (was every 12th), and it fights the way it did when it was alive.
+  - Jones' Spell Sword does 2x melee damage (was 3x). Jerome's chant heals 12% of his health (was 4%).
+  - Spirit Guardian repeats the last hit of the combo, so June's sixth.
+  - Shorter texts on the fighter cards, so that seven fit.
+
+- **v42**
+  - Jerome's angels are made of the same yellow light as his Holy Spirit.
+  - **Jones and Jerome regain energy by themselves:** 2% of the bar every second, from empty to full in 50 seconds without doing anything else.
+  - **Jones' lightning (AOE attack) costs 25 energy** and no longer earns any by hitting. His energy bolts stay free, and he now has the same energy counter as Jerome.
+  - **Jerome, to make up for the free energy:** chant costs 30 energy (was 25) and heals 4% (was 5%), Holy Spirit does 14 damage (was 15), each angel does 12 per blow (was 16).
+- **v41**
+  - **New fighter: Jerome**, the exorcist. White trench coat, fair hair, and a holy book for a weapon. He is number 5 on the fighter screen (Jragon moved to 6).
+    - *Melee:* a 3-hit combo with the book: a swing, a backhand and an overhead smash that bursts with light.
+    - *Ranged:* the Holy Spirit leaves the book and charges across the screen, hitting everyone in its way once. 15 energy. In the air it flies level with the nearest flyer.
+    - *AOE attack:* he opens the book and chants: four waves of holy light burn everyone nearby and heal him for 5% of his health. 25 energy, 3 s cooldown.
+    - *Special:* the holy army. Five angels with swords and spears come down in shafts of light and fight for 10 seconds, each picking its own target, flyers included. Takes all his energy.
+    - *Dash attack:* he charges behind the raised book and stuns whoever he runs into. *Jump attack:* the book swung down in an arc.
+    - Energy is the Special bar: book hits fill it, his other moves spend it. Ammo drops are energy crystals, as for Jones.
+    - Balance: in simulated runs he uses about as many lives as John, Jane, Jones and Jaggy do on average.
+  - The fighter screen has slimmer cards with shorter texts, so all six fit. How to do an AOE and a dash attack is now one line under the cards.
+- **v40**
+  - John's special has a proper activation: he drives his sword at the sky, the blade turns gold and a yellow shine runs up it to the point, like Jane's rifle. It takes 1.1 seconds (was 0.6), he can't be hurt during it, and the 10 seconds of Sword flurry only start once the sword comes down.
+  - The flying blades of Sword flurry are yellow.
+- **v39**
+  - **John is stronger.** His AOE attack is now three fast spins on the spot instead of one: each turn hits everything around him for 1.5x his melee damage (4.5x in all, was 2x), and the last one throws enemies back.
+  - **During Sword flurry** three more attacks throw flying blades: every turn of the spin sends rows of them out in six directions, following the sword; the rising slash sends five up at 45 degrees; the dash attack sends five straight ahead. Each blade is as strong as the attack that threw it, and an enemy takes at most one blade per turn of the spin.
+- **v38**
+  - John has a short trimmed beard and moustache, and his hair is back to how it fell before v37. New app icon to match.
+- **v37**
+  - John's face redrawn: smooth cheeks running into a firm jaw instead of prominent cheekbones, a smaller nose, no jutting brow, lighter stubble along the jaw only, hair that frames the face. New app icon to match.
+  - The fighters' portraits have properly drawn eyes instead of flat ovals.
+- **v36**
+  - The skeleton archer is bare-headed again (no hood), and the ordinary zombies no longer have the bite wound on the arm or the torn, bloody knee. The Stage 1 boss keeps his own wounds.
+- **v35**
+  - **All artwork redrawn cleaner, still pixel art at the same pixel size:** smooth outlines without stray pixels, one-pixel lines that no longer run in steps, tidier shading with soft contact shadows, glowing eyes for the monsters and hand-placed faces for the fighters. Sword and claw trails are smooth arcs that run out to a point.
+  - **Fighters:** longer legs, broader shoulders and narrower waists. John has a trimmed coat and a leather shoulder guard, Jane a long red braid and a piped coat, Jones a gold-trimmed coat and a fuller beard, Jaggy a stronger build, fur collar, claw necklace and bracers, Jragon gold bracers, belt and a dark red loincloth.
+  - **Enemies:** stitched scars and bites on the zombies, a gold amulet on the mummy, a pleated kilt for the pharaoh, a horned helmet and shoulder plate for the skeleton and a hood and quiver for the archer, a rope belt for the thrall, proper teeth for the mutant.
+  - Knees no longer poke through long coats and robes. Skies are smooth steps instead of dotted ones. Backgrounds, effects, pickups, portraits and perk icons went through the same clean-up.
+  - No rule changes: body sizes and reach are within a few pixels of v34.
+- **v34**
+  - **Three new major perks**, each with an item that hovers behind the fighter's head and lights up when it does its work. *Necronomicon* (a black cursed book, flashes purple): every 12th enemy killed rises as a ghost and fights for you for 8 seconds. *Holy Ankh* (flashes yellow): every 4th enemy you hit directly bursts with light and hurts everyone close by; bursts never set each other off. *Spirit Guardian* (an orb of energy, flashes blue): a ghost of the fighter appears just ahead and repeats the third hit of the melee combo.
+  - **Major perk balance:** Coat of Cure heals 1% a second (was 2%), Flamewalker burns for 20 a second (was 10), Thorns Aura returns double the damage (was half), Thunder Dashers deal 40 (was 10), Boots of Speed also halve the dash cooldown, and Featherweight's cloud now deals 30 damage and stuns.
+  - Three new sounds: a ghost rising, a burst of holy light, the guardian's strike.
+- **v33**
+  - **Dash attack:** Melee during a dash, or just after it, ends the dash in a lunging blow. John thrusts, Jane slides in boot first and trips, Jones punches with his rune gauntlet (with the spell sword he thrusts), Jaggy pounces in both forms, Jragon charges shoulder first. It uses the dash's own cooldown and flows into the second hit of the melee combo. Numbers: `dashAttack` of each fighter at the bottom of `js/balance.js`.
+  - **Jones:** same clothes with a dark purple tinge. **Jaggy:** dark brown leather armour vest and trousers, black belt, black boots; as a werewolf only the trousers and belt are left.
+  - **HUD:** the fighter's face beside the health and Special bars. Dash and AOE attack (the old "combo attack") have their bars at the bottom left, with their buttons next to the names. Jones has his spells and their buttons listed on the right.
+  - **Ammo bags** give back 5 bolts (John) or 10 bullets (Jane) instead of filling up.
+  - The tutorial prompts are gone. In `balance.js` the key `combo` is now called `aoe`.
+- **v32** Jane's shooting stance: her near arm comes up in front of her chin and her cheek rests on the rifle (standing, walking with the machine gun, and in the air).
+- **v31**
+  - Jane has new clothes: a long navy trench coat with a shoulder cape and turned-up collar, belt, gloves, dark boots, a bandolier, and a dark grey hat. Her face and hair are unchanged.
+  - Every attack has its own sound (87 in all, 36 before): swords, claws, axe, staff, rifle, crossbow, bow, fire, lightning, ice, earthquake, spells and each boss attack. Hits sound like the weapon that made them. The pitch varies a little every time, and loudness is measured so that attacks sit above the music.
+  - Fixed: the Music slider only changed the echo of the music, and the Sound effects slider changed the music too. Each now does its own job.
+  - Leaner: sprites are trimmed and packed into 38 files, loaded per stage. Download 9.0 > 3.2 MB, memory for unpacked pictures 645 > 143 MB if everything were open at once (30 to 55 MB in play).
+  - The game pauses and goes quiet when you switch to another tab or app.
+  - Added icons, a web app manifest and `tools/release.py`. Removed the old 2D drawing scripts and unused sheets. Master sheets moved to `art/`.
+- **v30** Options menu with volume, difficulty and a Controls screen (every key and controller button can be changed), a dash button, a review of every sprite, new balance for all five fighters.
+- **v29** Boss names: The Cursed Pharaoh, The Alpha Wolf, The Count, The Infernal Drake, The God Emperor.
+- **v27 / v28** The ending twist, Stage 7 and the final boss.
+- **v26** Dash, own models for the first four bosses, new throw and special animations.
+- **v24 / v25** New arm solver, one-pixel outlines, scenery from 3D models, death falls, redrawn effects.
+- **v20 to v22** Sculpted faces, boss phase 2, Stage 5 Nightmare Street, John and Jones redesigned.
+- **v18 / v19** Enemies wind up and swing instead of hurting by touch, flyers, difficulty levels, hit-stop, tips.
+- **v17** Every character is a 3D model rendered to pixel sprites.
+- **v9 to v13** Jump attacks, combination attacks, 3-hit combo, perks and wings, Test Mode, Jaggy and Jragon.
+- **v1 to v8** The first five stages, John, Jane and Jones, animated backgrounds, phone layouts.

@@ -1,0 +1,38 @@
+# Every push to main builds the published version and puts it into a second, public repository, which GitHub Pages shows.
+# SETUP.md says how to set it up. It needs the secret PLAY_TOKEN; the name of the public repository can be changed with the variable PLAY_REPO.
+name: Publish the play page
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: play
+  cancel-in-progress: true
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PLAY_TOKEN: ${{ secrets.PLAY_TOKEN }}
+      PLAY_REPO: ${{ vars.PLAY_REPO || format('{0}/fighters-vs-frighters-play', github.repository_owner) }}
+    steps:
+      - name: Is it set up?
+        if: env.PLAY_TOKEN == ''
+        run: echo "::notice::No PLAY_TOKEN yet, so nothing is published. See SETUP.md, part 4."
+      - uses: actions/checkout@v4
+        if: env.PLAY_TOKEN != ''
+      - name: Build
+        if: env.PLAY_TOKEN != ''
+        run: python3 tools/release.py && touch release/.nojekyll
+      - name: Publish
+        if: env.PLAY_TOKEN != ''
+        working-directory: release
+        run: |
+          git init -q -b main
+          git config user.name "Fighters vs Frighters"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Version of $(date -u +'%Y-%m-%d %H:%M')"
+          git push -q --force "https://x-access-token:${PLAY_TOKEN}@github.com/${PLAY_REPO}.git" main
+          echo "Published to ${PLAY_REPO}" >> "$GITHUB_STEP_SUMMARY"
