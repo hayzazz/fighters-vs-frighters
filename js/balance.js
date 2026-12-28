@@ -254,7 +254,7 @@ window.BALANCE = {
 
   /* ---------------- PERKS ----------------
      After every wave you pick a perk. Each of the three waves of a stage: one of 3 STAT UPGRADES (`minor`) (picking the same one again stacks it. Damage reductions multiply: two of 5% let 90.25% through). hp = more max health, regen = health per second, dmg = bonus on ALL damage, reduce = less damage taken, specDur = seconds, charge = energy comes in this much faster, energy = room for more energy, only = the fighters who are offered it (the third one depends on who you play).
-     The boss: a choice of five PERKS (`major`): three random neutral ones, the fighter's own (`unique`) and the one that only this boss gives (`boss` = whose it is). The Grave Hulk has none of his own: a fourth neutral one takes its place. After the last boss there is nothing left to choose.
+     The boss: a choice of five PERKS (`major`): three random neutral ones, the fighter's own (`unique`) and the one that only this boss gives (`boss` = whose it is). The Grave Giant has none of his own: a fourth neutral one takes its place. After the last boss there is nothing left to choose.
      A perk you already own is never offered again this run. The three `wing` perks are neutral like the others, but nobody can wear two pairs.
      Developer mode offers every perk that has not been picked yet so any of them can be tested.
      All damage shares one bonus (`dmg`): melee, ranged, Ultimate, Special attacks, dogs, and the damaging perks below (Flamewalker, Demon's Fury, Baby Drake, Thunder Dashers, Necronomicon, Holy Ankh).
@@ -443,7 +443,7 @@ window.BALANCE = {
     zombieBoss:    { sprite: 'zombie_boss',    boss: true,
                      phase2: { at: 0.5, aura: '170,255,60', kind: 'graves', every: 4.5, first: 1.5, windup: 0.9, spawn: ['zombie', 'zombieRunner', 'zombieThrower'], climb: 1.7,
                                alt: { kind: 'bone', windup: 1.25, speed: 430, gravity: 620, dmg: 30 } },
-                     title: 'THE GRAVE HULK', speed: 34, dmg: 0, ai: 'chase', swing: { windup: 0.75, recover: 0.6, dmg: 20, cooldown: 0.9 } },
+                     title: 'THE GRAVE GIANT', speed: 34, dmg: 0, ai: 'chase', swing: { windup: 0.75, recover: 0.6, dmg: 20, cooldown: 0.9 } },
 
     mummy:         { sprite: 'mummy',          speed: 42,  dmg: 0, hpMult: 1.1, ai: 'chase', swing: { windup: 0.55, recover: 0.45, dmg: 12, cooldown: 1.0 } },
     mummyGrabber:  { sprite: 'mummy_grabber',  speed: 36,  dmg: 0,  hpMult: 1.1, ai: 'chase', swing: { windup: 0.55, recover: 0.45, dmg: 10, cooldown: 1.0 },

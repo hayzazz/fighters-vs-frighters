@@ -345,7 +345,7 @@ def _n3(q, cell, seed=0):      # smooth 3D noise, 0..1
         for b in (0, 1):
             for c in (0, 1): v = v + g[(i[:, 0] + a) % 32, (i[:, 1] + b) % 32, (i[:, 2] + c) % 32] * (t[:, 0] if a else 1 - t[:, 0]) * (t[:, 1] if b else 1 - t[:, 1]) * (t[:, 2] if c else 1 - t[:, 2])
     return v
-def rot(b):      # the Grave Hulk: flesh falling off the bone. Wounds are fixed to each limb, so they do not swim while he moves
+def rot(b):      # the Grave Giant: flesh falling off the bone. Wounds are fixed to each limb, so they do not swim while he moves
     m = b.m; T = b.T; c = b.tl(0, 0, 0); G, R, B = m('gore'), m('rot'), m('bone')
     def body(P, N): q = (P - c) @ T; v = _n3(q, 5.4, 3); return np.where(v > .68, G, np.where(v > .56, R, 0))
     b.s.tex.append(((b.body_g,), body))

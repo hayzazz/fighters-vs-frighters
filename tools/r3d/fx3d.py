@@ -89,7 +89,7 @@ def kunai(a, i, n):
 # ------------------------------------------------------------------ the bosses' entrances
 WOODC = dict(plank=('#2a1a14', '#46301f', '#6a4a30', '#8a6644', '#aa8660'), iron=('#1c1c22', '#34343c', '#54545e', '#7a7a86', '#a6a6b2'), moss='#5c6a34')
 @fx('oldcoffin', (170, 130, 85, 110), [('fx', 4, 8, False)])
-def oldcoffin(a, i, n):      # the Grave Hulk's, falling flat when he dies
+def oldcoffin(a, i, n):      # the Grave Giant's, falling flat when he dies
     import bosses; t = (72, 44, 14, 0)[i]; s = Scene(1.4, 26, 8); m = Mats(WOODC); v = V(-math.cos(math.radians(t)), math.sin(math.radians(t)), 0); bosses.coffin(s, m, V(32, 7 + (0 if t < 20 else 3), 0), v, V(-math.sin(math.radians(t)) * .8, .8 * math.cos(math.radians(t)) + .25, -1)); return render(s, m.l, 170, 130, 85, 110)
 @fx('ankhfall', (120, 110, 60, 92), [('fx', 4, 8, False)])
 def ankhfall(a, i, n):
@@ -170,7 +170,7 @@ def dynamite(a, i, n):      # what Jane's other look throws instead of a grenade
     for k in range(6): an = k * 1.05 + g.rand(); q = 3 + 4 * g.rand(); x, y = 20.5 + math.cos(an) * q, 6 + math.sin(an) * q; d.rectangle((x, y, x + (k % 2), y + (k % 2)), fill=((255, 226, 110, 255), (255, 150, 50, 255), (255, 255, 235, 255))[k % 3])
     return im
 @fx('bigbone', (76, 76, 38, 38), [('fly', 8, 20, True)])
-def bigbone(a, i, n):      # the Grave Hulk throws it: tumbling end over end
+def bigbone(a, i, n):      # the Grave Giant throws it: tumbling end over end
     import bosses; s = Scene(1.5, 20, 8); m = Mats(dict(bone=('#6f6455', '#a89b84', '#ddd2ba', '#eee6d2', '#fcf8ea'))); an = -2 * math.pi * i / n; bosses.bone(s, m, V(0, 0, 0), V(math.cos(an), math.sin(an), .12), 1.05); return render(s, m.l, 76, 76, 38, 38)
 @fx('gust', (150, 150, 104, 75), [('fly', 8, 16, True)])
 def gust(a, i, n):      # a howl you can see: three bent walls of pressed air, one behind the other, torn at the ends, with streaks trailing after them

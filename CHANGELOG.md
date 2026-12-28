@@ -2,6 +2,9 @@
 
 - **v84**
   - Jones' Variant: his legs no longer come through the tunic, and the tunic no longer through the cloak.
+  - An error costs one picture now. Before, any error stopped the game for good. The last one is kept and stands on the next note (F2).
+  - The blizzard looks the same and is much cheaper to draw.
+  - The Grave Hulk is called the Grave Giant.
 - **v83**
   - Jones' Variant has a new outfit: a great grey cloak, open at the front, over a belted blue tunic, brown trousers and tall boots. His hat is crooked and creased, with the tip bent over.
 - **v82**

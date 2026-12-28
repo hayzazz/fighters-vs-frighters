@@ -338,7 +338,7 @@ def carve(b, g, build):
     """adds pieces to a part that is already finished (used to cut a hole in a skull): the renderer wants all pieces of a part next to each other"""
     s = b.s; keep, s.g, k0 = s.g, g, s.k; n = len(s.P); build(); new = s.P[n:]; del s.P[n:]; i = max(q for q, a in enumerate(s.P) if int(a[1]) == g) + 1; s.P[i:i] = new; s.g, s.k = keep, k0
 def openskull(b):
-    """the Grave Hulk: the top of his skull is gone. A broken rim of bone, a rotting brain, slime running down his temple"""
+    """the Grave Giant: the top of his skull is gone. A broken rim of bone, a rotting brain, slime running down his temple"""
     s, m, hl, HR = b.s, b.m, b.hl, b.HR; h = base(b, ears=True); fg = b.face_groups[0]; lag = b.g('lag'); n = norm(V(-.20, .82, -.54)); e1 = norm(np.cross(n, V(0, 0, 1))); e2 = np.cross(n, e1); o = V(-.6, 5.6, -.6) * h; F = HR @ np.stack([n, e1, e2], 1); at = lambda a, r, u=0: hl(*(o + (e1 * math.cos(a) + e2 * math.sin(a)) * r * h + n * u * h))
     carve(b, fg, lambda: s.box(m('gore'), hl(*(o + n * 20 * h)), (20 * h, 30, 30), F, .1, op=1, k=0)); s.group(.5); N = 22; R = [13.3 + .5 * math.sin(i * 2.1) for i in range(N)]
     for i in range(N): a, c = i / N * 2 * math.pi, (i + 1) / N * 2 * math.pi; s.cone(m('bone'), at(a, R[i], .4 + 1.0 * abs(math.sin(i * 1.7))), at(c, R[(i + 1) % N], .4 + 1.0 * abs(math.sin(((i + 1) % N) * 1.7))), 1.75 * h)

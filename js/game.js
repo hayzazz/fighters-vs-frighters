@@ -4735,23 +4735,28 @@ let FROST = null;      // pictures the blizzard needs, made once: three sizes of
 function makeFrost() {
   const mk = (w, h, fn) => { const c = document.createElement('canvas'); c.width = w; c.height = h; fn(c.getContext('2d')); return c; }, px = (c, x, y, w, h, a) => { c.fillStyle = `rgba(232,246,255,${a})`; c.fillRect(x, y, w, h); };
   FROST = { fl: [mk(4, 4, c => { px(c, 0, 1, 4, 2, .28); px(c, 1, 0, 2, 4, .28); px(c, 1, 1, 2, 2, .5); }), mk(9, 9, c => { px(c, 0, 4, 9, 1, .34); px(c, 4, 0, 1, 9, .34); px(c, 2, 2, 5, 5, .22); px(c, 3, 3, 3, 3, .72); }), mk(17, 17, c => { px(c, 0, 8, 17, 1, .4); px(c, 8, 0, 1, 17, .4); for (let k = 2; k < 15; k++) { px(c, k, k, 1, 1, .4); px(c, k, 16 - k, 1, 1, .4); } px(c, 4, 4, 9, 9, .12); px(c, 6, 6, 5, 5, .4); px(c, 7, 7, 3, 3, .8); })] };
+  FROST.fog = mk(256, 256, c => { const g = c.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, 'rgba(214,234,255,.17)'); g.addColorStop(.55, 'rgba(214,234,255,.08)'); g.addColorStop(1, 'rgba(214,234,255,0)'); c.fillStyle = g; c.fillRect(0, 0, 256, 256); });
+  FROST.mist = mk(W / 2, H / 2, c => { FROST.mx = c; });      // fog and ice are laid over each other here, at half size, and go over the screen in one piece
+  FROST.gust = [...Array(11)].map((_, k) => { const L = 120 + (k * 47) % 130, d = L * .28; return { L, d, c: mk(L + 4, Math.ceil(d) + 4, c => { const g = c.createLinearGradient(2, d + 2, L + 2, 2); g.addColorStop(0, 'rgba(236,247,255,0)'); g.addColorStop(.3, 'rgba(236,247,255,.34)'); g.addColorStop(1, 'rgba(236,247,255,0)'); c.strokeStyle = g; c.lineWidth = 1 + k % 3; c.beginPath(); c.moveTo(2, d + 2); c.lineTo(L + 2, 2); c.stroke(); }) }; });
   let sd = 7; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647, w = W / 2, h = H / 2;
-  FROST.ice = mk(w, h, c => {
+  FROST.ice = mk(w, h, c => {      // haze, pale edges and ice in one picture: the whole screen is painted over once and not three times
+    const g = c.createRadialGradient(w / 2, h / 2, 125, w / 2, h / 2, 300); g.addColorStop(0, 'rgba(190,225,255,0)'); g.addColorStop(1, 'rgba(190,225,255,.30)'); c.fillStyle = 'rgba(110,170,240,.09)'; c.fillRect(0, 0, w, h); c.fillStyle = g; c.fillRect(0, 0, w, h); c.globalAlpha = .74;
     const line = (x, y, a, L, al, d) => { let X = x, Y = y; for (let k = 0; k < L; k++) { const q = 1 - k / L; c.fillStyle = `rgba(222,242,255,${al * q})`; c.fillRect(Math.round(X), Math.round(Y), 1, 1); X += Math.cos(a); Y += Math.sin(a); if (d < 2 && k > 2 && k % (d ? 4 : 5) === 0) { line(X, Y, a + 1.05, (L - k) * .42, al * q * .8, d + 1); line(X, Y, a - 1.05, (L - k) * .42, al * q * .8, d + 1); } } };
     for (let k = 0; k < 74; k++) { const u = r() * 2 * (w + h), t = r() - .5, L = 16 + 40 * r() * r(); if (u < w) line(u, 0, Math.PI / 2 + t, L, .55, 0); else if (u < w * 2) line(u - w, h, -Math.PI / 2 + t, L, .55, 0); else if (u < w * 2 + h) line(0, u - w * 2, t, L, .55, 0); else line(w, u - w * 2 - h, Math.PI + t, L, .55, 0); }
   });
 }
 function drawChill() {   // Blizzard: a cold haze, banks of driven snow at three distances, streaks of wind and ice creeping in from the edges
   const al = clamp(Math.min(P.chillT, P.chillMax - P.chillT + .3) / .8, 0, 1); if (al <= 0) return; if (!FROST) makeFrost();
-  ctx.save(); ctx.fillStyle = `rgba(110,170,240,${.09 * al})`; ctx.fillRect(0, 0, W, H); const t = G.clock, mod = (v, m) => ((v % m) + m) % m;
+  ctx.save(); const t = G.clock, m = FROST.mx; m.globalAlpha = 1; m.clearRect(0, 0, W / 2, H / 2); const mod = (v, m) => ((v % m) + m) % m;
   for (let k = 0; k < 7; k++) {      // drifting fog
-    const rx = 230 + (k * 83) % 150, ry = 46 + (k * 37) % 40, x = mod(k * 311 - t * (46 + (k * 29) % 40), W + rx * 2) - rx, y = 120 + (k * 97) % 400 + 14 * Math.sin(t * .5 + k * 2); ctx.save(); ctx.translate(x, y); ctx.scale(1, ry / rx); const g = ctx.createRadialGradient(0, 0, 0, 0, 0, rx); g.addColorStop(0, `rgba(214,234,255,${.17 * al})`); g.addColorStop(.55, `rgba(214,234,255,${.08 * al})`); g.addColorStop(1, 'rgba(214,234,255,0)'); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, rx, 0, 7); ctx.fill(); ctx.restore();
+    const rx = 230 + (k * 83) % 150, ry = 46 + (k * 37) % 40, x = mod(k * 311 - t * (46 + (k * 29) % 40), W + rx * 2) - rx, y = 120 + (k * 97) % 400 + 14 * Math.sin(t * .5 + k * 2); m.drawImage(FROST.fog, (x - rx) / 2, (y - ry) / 2, rx, ry);
   }
+  m.globalAlpha = .95 + .05 * Math.sin(t * 2); m.drawImage(FROST.ice, 0, 0); ctx.globalAlpha = al; ctx.imageSmoothingEnabled = false; ctx.drawImage(FROST.mist, 0, 0, W, H);
   for (let i = 0; i < 380; i++) {      // small, faint and slow far away; large and fast close by. The wind drives all of it to the left
     const d = i < 210 ? 0 : i < 340 ? 1 : 2, v = [150, 260, 430][d] * (.85 + (i % 7) * .05), s = FROST.fl[d], y = mod(i * 211.3 + (i * i * 7) % 173 + t * v, H + 40) - 20, x = mod(i * 613.7 + (i * i) % 379 - t * v * .62 + Math.sin(t * 1.4 + i * 1.7) * [3, 6, 10][d], W + 40) - 20; ctx.globalAlpha = al * [.7, .75, .62][d] * (.65 + .35 * Math.sin(i * 2.4)); ctx.drawImage(s, Math.round(x), Math.round(y));
   }
-  for (let k = 0; k < 11; k++) { const L = 120 + (k * 47) % 130, u = mod(t * (1.1 + (k % 4) * .22) + k * .37, 1.6), x = W + 60 - u * (W + 260), y = 60 + (k * 113) % 420 + u * 150; if (u > 1.25) continue; const g = ctx.createLinearGradient(x, y, x + L, y - L * .28); g.addColorStop(0, 'rgba(236,247,255,0)'); g.addColorStop(.3, 'rgba(236,247,255,.34)'); g.addColorStop(1, 'rgba(236,247,255,0)'); ctx.globalAlpha = al; ctx.strokeStyle = g; ctx.lineWidth = 1 + k % 3; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + L, y - L * .28); ctx.stroke(); }
-  const g = ctx.createRadialGradient(W / 2, H / 2, 250, W / 2, H / 2, 600); g.addColorStop(0, 'rgba(190,225,255,0)'); g.addColorStop(1, 'rgba(190,225,255,.30)'); ctx.globalAlpha = al; ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = al * (.72 + .08 * Math.sin(t * 2)); ctx.imageSmoothingEnabled = false; ctx.drawImage(FROST.ice, 0, 0, W, H); ctx.restore();
+  ctx.globalAlpha = al; FROST.gust.forEach((q, k) => { const u = mod(t * (1.1 + (k % 4) * .22) + k * .37, 1.6); if (u <= 1.25) ctx.drawImage(q.c, W + 58 - u * (W + 260), 58 - q.d + (k * 113) % 420 + u * 150); });
+  ctx.restore();
 }
 function bar(x, y, w, h, fr, col, back) { ctx.fillStyle = back || 'rgba(0,0,0,.65)'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4); ctx.fillStyle = col; ctx.fillRect(x, y, Math.max(0, w * clamp(fr, 0, 1)), h); }
 // WORDS: a text with its dark edge is painted once on a small canvas of its own and kept, because edges round letters are slow. t = the text, font = fnt(size), lw / edge = width and colour of the edge
@@ -5122,7 +5127,14 @@ function buildTitle() {
 let last = 0, idle = 0;      // a paused picture does not change, so it is redrawn only now and then (a turned phone still lays itself out again)
 let struck = -1;
 function thunder() { const BG = window.BGFX; if (!BG || !['port', 'heaven'].includes(S().id) || !BG.on() || !['intro', 'fight', 'advance'].includes(G.state) || G.paused) return; const L = BG.strike(bgT); if (L.u > .45 && L.u < 1.5 && struck !== L.i) { struck = L.i; AU.sfx('thunder'); } }   // the thunder follows the flash
-function loop(ts) { const raw = (ts - last) / 1000 || 0, dt = Math.min(.05, raw); last = ts; if (raw < .2 && (lag = Math.max(0, lag + (raw > .021 ? 1 : -1))) > 240 && RS > 1) { RSMAX = RS - 1; lag = 0; fitCanvas(); } updPad(dt); if (!G.paused) bgT += dt; if (window.BGFX) window.BGFX.calm = G.state === 'entrance'; if (NET.play) netTick(dt); else { if (NET.tail > 0) { NET.tail -= dt; netFlush(); } update(dt); } if (G.paused && PV.on) { PV.u = Math.min(1, PV.u + dt / .3); } if (!G.paused || ++idle % (PV.on && PV.u < 1 ? 1 : 10) === 0) render(); thunder(); syncTouchLayer(); requestAnimationFrame(loop); }
+// A mistake somewhere in the game costs one picture and not the whole evening: the next picture is asked for first, whatever happens in this one. What went wrong is kept with the save, so that a note (F2) can tell
+const TRIPS = new Set();
+function tripped(e) {
+  cv.width = W * RS; ctx.setTransform(RS, 0, 0, RS, 0, 0); ctx.imageSmoothingEnabled = false; const s = String(e && e.stack || e).slice(0, 600); if (TRIPS.has(s) || TRIPS.size > 9) return; TRIPS.add(s);
+  setTimeout(() => { throw e; }); try { store.set('trip', G.state + ', ' + (S() || {}).id + ', ' + players.map(q => q.id + sfx(q)).join('+') + ', version ' + GAME_VERSION + ': ' + s); } catch (x) {}
+}
+cv.addEventListener('contextrestored', () => { RS = 0; FROST = null; fitCanvas(); });      // the graphics card has thrown the picture away and given a new one back
+function loop(ts) { requestAnimationFrame(loop); const raw = (ts - last) / 1000 || 0, dt = Math.min(.05, raw); last = ts; if (raw < .2 && (lag = Math.max(0, lag + (raw > .021 ? 1 : -1))) > 240 && RS > 1) { RSMAX = RS - 1; lag = 0; fitCanvas(); } try { updPad(dt); if (!G.paused) bgT += dt; if (window.BGFX) window.BGFX.calm = G.state === 'entrance'; if (NET.play) netTick(dt); else { if (NET.tail > 0) { NET.tail -= dt; netFlush(); } update(dt); } if (G.paused && PV.on) { PV.u = Math.min(1, PV.u + dt / .3); } } catch (e) { tripped(e); } try { if (!G.paused || ++idle % (PV.on && PV.u < 1 ? 1 : 10) === 0) render(); thunder(); syncTouchLayer(); } catch (e) { tripped(e); } }
 // On touch devices the on-screen controls must not sit on top of menus (title, pause, reward, finish), or they swallow the taps.
 let menuUp = null;
 function syncTouchLayer() {

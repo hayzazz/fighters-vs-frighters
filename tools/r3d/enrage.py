@@ -4,7 +4,7 @@ import numpy as np
 from core import V, norm
 K = dict
 S_, C_ = math.sin, math.cos
-# ---- the Grave Hulk stands his coffin on end, throws the lid open, takes a bone out of it and throws it overarm. lid = how far it is open (degrees), nbone = there is one in his near hand
+# ---- the Grave Giant stands his coffin on end, throws the lid open, takes a bone out of it and throws it overarm. lid = how far it is open (degrees), nbone = there is one in his near hand
 _box = dict(hf=(29, 60, 12), sd=(-.03, 1, 0), cn_=(.2, 0, -1), cg=56)
 BONE = [
     K(_box, fn=(-9, 0, -9), ff=(9, 0, 9), px=-1, py=-3, hn=(16, 40, -22), lean=5, nod=2, angry=1, mouth=.2, lid=0),

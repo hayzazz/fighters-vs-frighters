@@ -40,7 +40,7 @@ window.LORE = {
     zombie: { name: 'Zombie', desc: 'He was buried on a Tuesday and was back on his feet by Thursday.', attacks: [['Swipe', 'A slow blow with both arms.']] },
     zombieThrower: { name: 'Zombie Gravedigger', desc: 'He used to dig the graves, and now he throws what he finds in them.', attacks: [['Rock throw', 'Throws rocks in a high arc from far away.']] },
     zombieRunner: { name: 'Zombie Runner', desc: 'Nobody ever told him that the dead are supposed to shuffle.', attacks: [['Rush', 'Runs straight at you and claws at once.']] },
-    zombieBoss: { name: 'The Grave Hulk', desc: 'It took twelve men to carry his coffin, and now he carries it himself.', attacks: [['Heavy blow', 'Swings his coffin like a club.'], ['Rising graves', 'Calls more dead out of the ground.', 'rage'], ['Bone throw', 'Hurls a giant bone.', 'rage']] },
+    zombieBoss: { name: 'The Grave Giant', desc: 'It took twelve men to carry his coffin, and now he carries it himself.', attacks: [['Heavy blow', 'Swings his coffin like a club.'], ['Rising graves', 'Calls more dead out of the ground.', 'rage'], ['Bone throw', 'Hurls a giant bone.', 'rage']] },
     // ---- Dread Desert
     mummy: { name: 'Mummy', desc: 'Three thousand years of sleep, and somebody had to wake him up.', attacks: [['Swipe', 'A stiff, heavy blow.']] },
     mummyGrabber: { name: 'Bandage Mummy', desc: 'He is coming undone, and he wants you to share it.', attacks: [['Swipe', 'A blow at close range.'], ['Bandage', 'Shoots out a bandage and pulls you in.']] },

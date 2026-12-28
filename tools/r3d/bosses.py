@@ -1,4 +1,4 @@
-"""The bosses' own things and poses: the Grave Hulk's coffin, the Cursed Pharaoh's ankh."""
+"""The bosses' own things and poses: the Grave Giant's coffin, the Cursed Pharaoh's ankh."""
 import math
 import numpy as np
 from core import V, norm
@@ -131,7 +131,7 @@ def oldman(st, anim, i, n):
         p.update(fn=foot(i / n, -5), ff=foot(i / n + .5, 6), py=-3.4 + .7 * abs(c), hn=(13 - 2 * c, 32 + q, -11), hf=(17 + 2 * c, 37 + q, 9), lean=21 + 1.5 * q, twist=3 * c, sway=2 * q, lag=1 + c, ph=i * .6, nod=3)
     else: p.update(hn=(13, 33 + .6 * q, -11), hf=(16, 36 + .8 * q, 9), py=-3 + .5 * q, lean=20 + q, ph=i * .6, nod=3 - 5 * (anim == 'stand'))
     return p
-# ------------------------------------------------------------------ the Grave Hulk's jacket: red once, lined in dark grey, buried with him
+# ------------------------------------------------------------------ the Grave Giant's jacket: red once, lined in dark grey, buried with him
 T_ = 2 * math.pi
 def redcoat(b):
     """open over his ribs, the lining folded out along both edges, a stand-up collar and a torn hem"""
