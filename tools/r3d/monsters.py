@@ -224,7 +224,7 @@ def murderer(anim, i, n):
     a = T_ * i / n; sn, cs = math.sin(a), math.cos(a); s.segs = []; p = dict(MUR); ST = ('sf', 'sn', 'op'); p.update(y=.8 * sn, hf=(17, 30 + sn, 24), hn=(13, 26 + sn, -25), sway=.8 * sn)
     if anim == 'walk':
         A, B = gait(i / n, 15, 6), gait(i / n + .5, 15, 6); p.update(y=-2.2 + 1.6 * math.cos(2 * a), lean=14, tw=6 + 9 * cs, ff=(A[0], A[1], 10, A[2]), fn=(B[0], B[1], -11, B[2]), hf=(13 - 7 * cs, 29 + sn, 25), hn=(11 + 7 * cs, 26 - sn, -26), nod=-7, lag=8 + 2 * sn, sway=2 * cs)
-    if anim == 'talk': k = (0, .7, 1, .35, .85, .5, 1, .4)[int(i) % 8]; p.update(lean=8 + 3 * k, nod=-3 - 5 * k, hn=(27, 47 + 2 * sn, -24), dn=(.35, .93, -.05), en=(.93, -.35, 0), eye=.9 + .4 * k)
+    if anim == 'talk': k = (0, .7, 1, .35, .85, .5, 1, .4)[int(i) % 8]; p.update(lean=8 + 3 * k, nod=-3 - 5 * k, hn=(15 + 3 * k, 24 + 4 * k, -25), eye=.9 + .4 * k)
     if anim == 'swing':      # the axe, over the head and down
         T = [MUR, K(lean=0, tw=22, hn=(4, 62, -24), dn=(-.40, .91, -.05), en=(.91, .40, 0), nod=0, lag=0), K(lean=-9, tw=34, hn=(-7, 66, -22), dn=(-.76, .64, -.05), en=(.64, .76, 0), nod=2, lag=-3, hf=(24, 34, 20)), K(lean=30, tw=-22, x=8, y=-6, hn=(40, 36, -9), dn=(.90, -.10, .10), en=(-.10, -.99, 0), ff=(-18, 0, 10, -14), fn=(20, 0, -11, 0), nod=-16, lag=15, hf=(2, 30, 27)), K(lean=36, tw=-28, x=9, y=-8, hn=(32, 13, -4), dn=(.62, -.72, .1), en=(-.74, -.66, 0), ff=(-18, 0, 10, -16), fn=(20, 0, -11, 0), nod=-18, lag=11, hf=(0, 30, 27)), K(lag=4)]
         p = keys(p, T, (0, 2.6, 5, 6, 7.2, 10), i, ST)

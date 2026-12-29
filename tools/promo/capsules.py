@@ -79,9 +79,9 @@ def hero():      # drawn at half size and doubled, so the pixels stay sharp at 3
 def header():
     W,H=920,430; im=back(W,H,'grave',2,330,235,b=.8); im=glow(im,475,240,480,250,(255,90,40),.5)
     im=put(im,E('zombie_thrower','stand',2,2,dark=.4),752,215)
-    im=put(im,E('zombie','swing',2,3,dark=.05),645,272,RH); im=put(im,E('werewolf','swing',0,3),712,372,RH); im=put(im,E('skeleton_archer','shoot',2,3),850,290,RH)
+    im=put(im,E('zombie','swing',2,3,dark=.05),645,284,RH); im=put(im,E('werewolf','swing',0,3),712,372,RH); im=put(im,E('skeleton_archer','shoot',2,3),850,300,RH)
     im=put(im,E('skeleton','swing',0,3),535,344,RH)
-    im=put(im,F('jane','range',2,3),325,300,GH)
+    im=put(im,F('jane','range',2,3),325,312,GH)
     im=fog(im,290,(40,14,48),.75)
     im=put(im,JS(3),100,470,GH); im=put(im,E('zombie_runner','walk',2,3),850,455,RH)
     im=sparks(im,40,5,W/2,3); im=vig(im,.4); return logo(im,372,462,308,shade=.3)

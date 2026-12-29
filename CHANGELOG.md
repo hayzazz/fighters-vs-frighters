@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.92**
+  - The masked murderer no longer holds the axe in front of his face while he talks; he shakes it before his belly.
+  - The Steam pictures (`promo/` and the copies in `marketing/`) and the loading picture are drawn anew, with the longer necks. In the header capsule Jane, the zombie and the archer stand a little lower, so no head is cut off.
 - **0.1.91**
   - Longer necks: the heads of all Fighters, both looks, and of the Frighters built like people sit a little higher, so that a chin no longer lies on the chest. The Betrayed Baron's by almost twice as much. The Clown, the Jester and Jack keep theirs. Portraits, the campfire on the title screen and the travellers on the road match. Nobody is easier to hit for it. (`NECK` in `tools/r3d/cast.py`)
 - **0.1.90**
