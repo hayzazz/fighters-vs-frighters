@@ -68,4 +68,4 @@ The owner may also give back a Word document with all texts of the game. Every r
 
 ## A new version
 
-Raise `GAME_VERSION` in `js/game.js`, write what changed at the top of `CHANGELOG.md`, keep `README.md` true. A push to `main` starts `.github/workflows/play.yml`, which builds the release and puts it on the public play page. Never write passwords, tokens or keys into a file.
+Versions are written 0.1.87, 0.1.88, 0.1.89 and so on, in the game and in chat with the owner. Raise the last number of `GAME_VERSION` in `js/game.js` (it stands in the bottom right corner of the main menu), write what changed at the top of `CHANGELOG.md`, keep `README.md` true. A push to `main` starts `.github/workflows/play.yml`, which builds the release and puts it on the public play page. Never write passwords, tokens or keys into a file.

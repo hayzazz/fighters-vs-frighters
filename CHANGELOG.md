@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.87** (from here on versions are written like this; the one before was v86)
+  - The logo of the studio is no longer on the loading screen. After a key is pressed there, the picture fades to black, the logo stands alone for a second, and then the main menu fades in. The menu music starts with the key.
+  - The number of the version stands in the bottom right corner of the main menu.
 - **v86**
   - Jones' Variant: the hat is purple like the cloak, with a gold band.
   - The Evil Jester wears a costume in halves, purple and red, instead of small checks.

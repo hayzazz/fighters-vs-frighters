@@ -331,7 +331,7 @@ Runs played in Developer mode unlock nothing. While it is on, Options has two mo
 - **The letters** are TeX Gyre Pagella Bold (GUST Font License, free for commercial use too), the same in the menus and in the fight. `tools/font/make.py` puts them into `index.html`, so there is no font file to load. The canvas has two or three dots for every pixel of the game (`fitCanvas`), so letters and edges stay sharp on a large screen; a computer that cannot keep up gets fewer.
 - **The logo** is `pics/logo.webp`.
 - **Names:** the player characters are Fighters, everything they fight is a Frighter. A Frighter that is not a boss is a Frighter minion.
-- **The loading picture** is `pics/loading.webp`, with the logo of the studio (`pics/studio.webp`) in its corner. In a browser it ends with "Press any key", because a browser plays no sound before that; the desktop version goes on by itself, and the menu music with it.
+- **The loading picture** is `pics/loading.webp`. After it the logo of the studio (`pics/studio.webp`) stands alone on black for a second. In a browser it ends with "Press any key", because a browser plays no sound before that; the desktop version goes on by itself, and the menu music with it.
 - **The fire scene** behind the main menu: `drawCamp` in `js/game.js`, pictures from `tools/r3d/camp.py` in `art/camp`. `EYES` = who is watching, and from where.
 - **The pause picture:** `pauseView`, `renderPaused`. The picture moves in on the fighter, and everything stands still.
 

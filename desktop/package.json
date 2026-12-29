@@ -1,7 +1,7 @@
 {
   "name": "fighters-vs-frighters",
   "productName": "Fighters vs Frighters",
-  "version": "0.78.0",
+  "version": "0.1.87",
   "description": "Horror side-scrolling beat-em-up",
   "main": "main.js",
   "private": true,

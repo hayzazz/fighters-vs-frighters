@@ -139,9 +139,10 @@
   .btn:hover, .btn:focus-visible { background:#fff7df; outline:none; }
   .btn:active { transform:translateY(calc(.4*var(--uh))); box-shadow:0 calc(.1*var(--uh)) 0 var(--blood); }
   /* ---- while the pictures are on their way */
-  #loading { position:absolute; inset:0; z-index:20; background:#0b0810 url(pics/loading.webp) center/cover no-repeat; transition:opacity .5s; cursor:default; } #loading.gone { opacity:0; }
+  #loading { position:absolute; inset:0; z-index:20; background:#0b0810 url(pics/loading.webp) center/cover no-repeat; transition:opacity .7s; cursor:default; } #loading.gone { opacity:0; }
   #loading::after { content:''; position:absolute; left:0; right:0; bottom:0; height:30%; background:linear-gradient(rgba(6,4,10,0), rgba(6,4,10,.86)); }
-  #ldBy { position:absolute; right:2.6cqw; bottom:4.4cqh; width:17cqw; height:auto; z-index:1; pointer-events:none; }
+  #ldBy { position:absolute; inset:0; z-index:3; display:flex; align-items:center; justify-content:center; background:#000; opacity:0; pointer-events:none; transition:opacity .6s; } #loading.by #ldBy { opacity:1; } #ldBy img { width:46%; height:auto; }
+  #ver { position:absolute; right:calc(1.2*var(--u)); bottom:calc(1.2*var(--uh)); width:auto !important; font-size:calc(1.458*var(--u)); line-height:1; font-family:var(--f14); color:#b9aa8c; } body.pt #ver { right:3vw; bottom:3vw; font-size:3vw; }
   #ldBar { position:absolute; left:25%; right:25%; bottom:7cqh; height:2.6cqh; padding:.5cqh; background:rgba(8,5,12,.9); border:.21cqw solid var(--bone); z-index:1; } #ldBar i { display:block; height:100%; width:0; background:linear-gradient(#d8404c 50%, var(--blood) 50%); }
   #ldTxt { position:absolute; left:0; right:0; bottom:12cqh; text-align:center; font-size:2.188cqw; font-family:var(--f21); color:var(--bone); text-shadow:.21cqw .21cqw 0 #000; z-index:1; }
   #loading.ready #ldBar { visibility:hidden; } #loading.ready #ldTxt { bottom:8cqh; font-size:2.917cqw; font-family:var(--f28); animation:beat 1.5s steps(1) infinite; } @keyframes beat { 60% { opacity:0; } }
@@ -284,6 +285,7 @@
       <button class="btn sec" id="tQuit">Quit Game</button>
     </div>
     <div id="tSave" class="hidden">The game cannot save here. Your settings will be lost when you close it.</div>
+    <div id="ver"></div>
   </div>
 
   <div id="multi" class="ov hidden">
@@ -444,7 +446,7 @@
     <div class="tb" id="btnSpec">ULTIMATE</div>
   </div>
   <div id="topbtns"><button id="btnTest" class="hidden" title="Practice menu (T)"></button><button id="btnPause" title="Pause (P)"></button><button id="btnMute" title="Mute (M)"></button><button id="btnFs" title="Fullscreen"></button></div>
-  <div id="loading"><div id="ldTxt">Loading&hellip;</div><div id="ldBar"><i></i></div><img id="ldBy" src="pics/studio.webp" alt="Dood Workshop" draggable="false"></div>
+  <div id="loading"><div id="ldTxt">Loading&hellip;</div><div id="ldBar"><i></i></div><div id="ldBy"><img src="pics/studio.webp" alt="Dood Workshop" draggable="false"></div></div>
 </div></div>
 
 <script src="js/balance.js"></script>
