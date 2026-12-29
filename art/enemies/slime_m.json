@@ -1,1 +1,1 @@
-{"w": 136, "h": 68, "ax": 68, "ay": 55, "res": 1.5, "rows": [["stand", 8, 8, true], ["jump", 8, 10, false], ["death", 12, 12, false], ["drained", 6, 10, true]], "sf": 0.8, "body": [42, 34], "hit": {}}
+{"w": 136, "h": 68, "ax": 68, "ay": 55, "res": 1.5, "rows": [["stand", 8, 8, true], ["jump", 8, 10, false], ["death", 12, 12, false], ["drained", 6, 10, true], ["hurt", 4, 12, false]], "sf": 0.8, "body": [42, 34], "hit": {}}

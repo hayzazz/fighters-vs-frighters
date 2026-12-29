@@ -94,7 +94,7 @@ function press(a, i) {
 function setDevice(d) { if (device === d) return; device = d; document.body.classList.toggle('padon', d === 'pad'); if (d !== 'key') document.body.classList.toggle('nav', d === 'pad'); if (d !== 'touch') { tch.ax = tch.az = 0; } if (G && (G.screen === 'select' || G.tmenu)) showMoves(INFO.id); }
 // ---- menus with the arrow keys or a controller: the highlight jumps to the nearest button in that direction
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }, WAYS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const menuRoot = () => ['unlock', 'controls', 'movesPage', 'tmenu', 'pause', 'reward', 'meet', 'map', 'finish', 'vsend', 'book', 'options', 'coop', 'versus', 'select', 'mode', 'online', 'multi', 'quit', 'title'].map(i => $(i)).find(e => e && !e.classList.contains('hidden')) || null;
+const menuRoot = () => ['unlock', 'controls', 'movesPage', 'tmenu', 'pause', 'reward', 'meet', 'map', 'finish', 'vsend', 'book', 'wipe', 'options', 'coop', 'versus', 'select', 'mode', 'online', 'multi', 'quit', 'title'].map(i => $(i)).find(e => e && !e.classList.contains('hidden')) || null;
 const menuItems = root => [...root.querySelectorAll('button, .card, input')].filter(e => e.offsetParent && !e.disabled && !e.closest('.locked'));
 function navMove(root, dx, dy) {
   if (root.id === 'book') { bookNav(dx, dy); return; }
@@ -335,7 +335,8 @@ function updPlayer(dt, canAct) {
   if (P.act) {
     const a = P.act; a.t += dt;
     if (a.mv === 'flame') { const q = P.c.srange.steer * dt, w = Math.sign(I.az || 0); a.tilt = a.tilt || 0; a.tilt += clamp(w - a.tilt, -q, q); }      // up and down turn the jet a little, -1 to 1
-    if (a.mv === 'flame' && a.t > P.c.srange.cancelAfter && I.ax || a.mv === 'bang' && a.t > P.c.smelee.free && (I.ax || I.az || I.melee || I.range)) { P.act = null; return; }   // a step to the side stops the flamethrower early
+    if (a.mv === 'flame') a.out = I.ax ? (a.out || 0) + dt : 0;
+    if (a.mv === 'flame' && a.out >= P.c.srange.leaveHold || a.mv === 'bang' && a.t > P.c.smelee.free && (I.ax || I.az || I.melee || I.range)) { P.act = null; return; }   // left or right, held long enough, stops the flamethrower early
     if (a.type === 'block') { a.hitT -= dt; a.lock -= dt; if (!guard && !(a.lock > 0)) P.act = null; }
     else if (a.type === 'getup') updGetup(a);
     else if (a.type === 'grab') updGrab(a, I, dt, tapM && !both, minX, maxX);
@@ -872,14 +873,14 @@ function trySpecial(k) {      // can he, and can he pay for it?
   const c = P.c[k], no = t => { if (P.emptyT <= 0) { P.emptyT = .5; AU.sfx('empty'); addText(P.x, P.z, 84, t, '#ffd24a'); } return false; };
   if (P.id === 'jacques' && (anchorOut() || P.anc)) return false; if (c.ammo && !comboFree() && P.ammo < c.ammo) return no('No shuriken'); if (c.move === 'ravage' && !leapTarget()) return no('No target'); if (!canPay(spCost(k))) return pay(spCost(k)); startCombo(k); return true;
 }
-function leapTarget() { const e = cmdTarget(); return e && Math.abs(e.x - P.x) < P.c.srange.range ? e : null; }
+function leapTarget() { const e = cmdTarget(); return e && ((e.x - P.x) * P.face >= 0 || Math.abs(e.x - P.x) < P.c.srange.range) ? e : null; }      // in front of him however far away, behind him only up to `range`
 function startCombo(k) {
   k = k || 'smelee'; const c = P.c[k], mv = c.move; if (c.ammo && !comboFree()) P.ammo -= c.ammo; if (mv !== 'drain') pay(spCost(k));      // (Jracula pays for his grip when he has caught somebody)
   const a = P.act = { type: 'combo', k, mv, t: 0, dur: c.duration, fired: false, n: 0, at: 2 }; P.mBuf = 0; P.chainT = 0;
   if (mv === 'anchorhook') { a.dur = 99; a.anchor = true; a.preys = []; AU.sfx('anchorGrab', 1, .6); } else if (mv === 'anchorswing') AU.sfx('anchorGrab', 1, .6); else if (mv === 'strike') AU.sfx('boltcharge', 1.6, .6); else if (mv === 'joltbeam') AU.sfx('boltcharge', 1.9, .5); else if (mv === 'bang') AU.sfx('fuse'); else if (mv === 'flask') { a.item = pick(Object.keys(P.c.flasks)); AU.sfx('clink', 1.2, .5); } else if (mv === 'lashes' || mv === 'lasso') AU.sfx('ropeWhirl');
   if (mv === 'drain') { a.ph = 'reach'; a.prey = null; AU.sfx('grasp'); } else if (mv === 'howl') AU.sfx('wolfhowl', isWW() ? .84 : 1); else if (mv === 'goldcut') { AU.sfx('goldblade'); addFx('ring', P.x, P.z, 10, { dur: .4, col: '255,207,58', r: 70 }); } else if (mv === 'polekick') AU.sfx('rifleSwing', .8);
   else if (mv === 'tornado') AU.sfx('cast', .9); else if (mv === 'spirit') { AU.sfx('chant', 1.25, .7); a.sig = 1; } else if (mv === 'firespin') { AU.sfx('fireball', 1.2, .7); AU.sfx('axe', .9); } else if (mv === 'burst') { AU.sfx('cloak', .9); P.inv = Math.max(P.inv, c.out[0]); }
-  else if (mv === 'ravage') { const e = leapTarget() || { x: P.x + P.face * 160, z: P.z, w: 30 }, d = sgn(e.x - P.x) || P.face; P.face = d; a.tg = e; a.x0 = P.x; a.z0 = P.z; a.x1 = clamp(e.x - d * (e.w * .5 + 22), cam.x + 26, cam.x + W - 26); a.z1 = clamp(e.z + 2, ZMIN, ZMAX); if ((a.x1 - a.x0) * d < 0) a.x1 = a.x0; a.fly = clamp(Math.hypot(a.x1 - a.x0, a.z1 - a.z0) / c.speed, .2, .4); a.dur = c.crouch + a.fly + c.land; a.high = c.high * clamp(Math.abs(a.x1 - a.x0) / 170, .35, 1); AU.sfx(isWW() ? 'roar' : 'snarl', isWW() ? 1.5 : 1.3, .6); doCommand(true, e); }
+  else if (mv === 'ravage') { const e = leapTarget() || { x: P.x + P.face * 160, z: P.z, w: 30 }, d = sgn(e.x - P.x) || P.face; P.face = d; a.tg = e; a.x0 = P.x; a.z0 = P.z; a.x1 = clamp(e.x - d * (e.w * .5 + 22), cam.x + 26, cam.x + W - 26); a.z1 = clamp(e.z + 2, ZMIN, ZMAX); if ((a.x1 - a.x0) * d < 0) a.x1 = a.x0; a.fly = clamp(Math.hypot(a.x1 - a.x0, a.z1 - a.z0) / c.speed, .2, .6); a.dur = c.crouch + a.fly + c.land; a.high = c.high * clamp(Math.abs(a.x1 - a.x0) / 170, .35, 1) * (1 + .35 * clamp((Math.abs(a.x1 - a.x0) - 400) / 400, 0, 1)); AU.sfx(isWW() ? 'roar' : 'snarl', isWW() ? 1.5 : 1.3, .6); doCommand(true, e); }
 }
 function updCombo(a, dt) {
   const c = P.c[a.k], f = P.face, K = might(), hitAt = c.windup || a.dur * (c.fireAt || c.hitAt || c.startAt || 0), go = !a.fired && a.t >= hitAt;
@@ -2195,7 +2196,7 @@ function hurtEnemy(e, dmg, o) {
   if (!o.noKb && !e.boss && !e.isBat && !e.flyer && e.state !== 'latch' && e.state !== 'leap') { e.stun = Math.max(e.stun, .22); e.kx = sgn(e.x - (o.srcX == null ? P.x : o.srcX)) * (o.kb || 150); }
   if (o.charge && (P.buff <= 0 || P.id === 'jerome')) gain(P.c.powerPerHit || G0.powerPerHit);
   if (!o.quiet && (o.snd === 'nick' || P.id === 'jracula' && o.snd === 'rake')) addFx('gash', T.x - P.face * 4, T.z + 2, sy, { dur: .17, face: P.face, rot: GASH[P.act && P.act.hit || 0], n: P.id === 'jracula' ? 3 : 1, s: e.sf || 1, hue: P.id === 'juno' ? SH : null });
-  if (e.hp <= 0) killEnemy(e); if ((o.charge || o.direct) && hasPerk('ankh')) ankhHit(e); return true;
+  if (!o.quiet) e.ouch = 0; if (e.hp <= 0) killEnemy(e); if ((o.charge || o.direct) && hasPerk('ankh')) ankhHit(e); return true;
 }
 const GASH = [.9, -.55, .06, -.12, -1.15, .7];      // the slant of the cut each blow of the combo leaves on whoever it hits
 // ON FIRE: Jragon's fire and Jones' fireball. Every hit adds a stack; each stack burns for its own few seconds, so what an enemy takes per second is the sum of all that are still alight. It hurts once a second and never stops him from doing anything
@@ -2879,12 +2880,12 @@ function duelTick() {      // the challenger's fight has no clock: it ends when 
 function vsStop() { if (P.hp > 0) { P.stunT = 0; P.held = false; if (P.act && P.act.prey) P.act.prey = null; if (P.act && P.act.preys) P.act.preys = []; } P.stand.fires = null; P.stand.pois = null; P.stand.frzT = 0; if (P.hp > 0 && P.act && P.act.type !== 'melee') P.act = null; P.chillT = 0; P.chillTicks = 0; vbats.forEach(b => { b.st = 'leave'; b.out = b.out || 0; b.vx = b.vx || 0; b.vy = 160; }); aoes = aoes.filter(a => a.kind === 'lava'); shots = shots.filter(s => s.type !== 'anchor'); P.krk = null; }
 // The winner's pose (row `win`, poses in tools/r3d/guard.py). fps = of the way into it, then its last `loop` pictures go round at `lfps`. snd: [picture, sound, pitch, loudness]
 const WINS = {
-  john: { fps: 8, loop: 4, lfps: 5, snd: [[2, 'unsheathe', 1], [3, 'cryJohn', 1]] }, jane: { fps: 17, loop: 4, lfps: 5, snd: [[1, 'rifleSwing', 1.2, .7], [4, 'rifleSwing', 1.3, .7], [7, 'rifleSwing', 1.4, .7], [12, 'thump', 1.2, .6]] },
+  john: { fps: 8, loop: 4, lfps: 5, snd: [[2, 'unsheathe', 1], [3, 'cryJohn', 1]] }, jane: { fps: 17, loop: 4, lfps: 5, snd: [[1, 'rifleSwing', 1.2, .7], [4, 'rifleSwing', 1.3, .7], [7, 'rifleSwing', 1.4, .7], [14, 'thump', 1.2, .6]] },
   jaggy: { fps: 7, loop: 4, lfps: 7, snd: [[2, 'wolfhowl', 1]] }, jones: { fps: 5.5, loop: 8, lfps: 5, snd: [[1, 'cloak', 1.2, .6], [4, 'thump', 1.4, .5], [5, 'book', 1.4, .5]] },
   jerome: { fps: 5.5, loop: 4, lfps: 4, snd: [[1, 'thump', 1.3, .5], [4, 'heaven', 1.1]] }, juno: { fps: 7, loop: 4, lfps: 4, snd: [[0, 'cloak', 1.4, .6], [3, 'cloak', 1, .5]] },
   jragon: { fps: 8, loop: 4, lfps: 10, snd: [[0, 'cackle', .56], [8, 'cackle', .5], [22, 'cackle', .54]] }, jracula: { fps: 5.5, loop: 4, lfps: 4, snd: [[1, 'cloak', 1], [3, 'cloak', 1.5, .5]] },
-  jacques: { fps: 14, loop: 4, lfps: 4, snd: [[2, 'rifleSwing', 1.2, .7], [8, 'rifleSwing', 1.35, .7], [14, 'unsheathe', 1.1]] }, jupiter: { fps: 6, loop: 8, lfps: 8, snd: [[2, 'thump', 1.3, .4]] },
-  jasper: { fps: 7, loop: 4, lfps: 4, snd: [[3, 'clink', 1.2, .5], [6, 'crit', 1.6, .4]] }, jackson: { fps: 7, loop: 4, lfps: 4, snd: [[2, 'rifleSwing', .9, .7], [3, 'rockHit', 1, .8]] } };
+  jacques: { fps: 14, loop: 4, lfps: 4, snd: [[2, 'rifleSwing', 1.2, .7], [8, 'rifleSwing', 1.35, .7], [14, 'unsheathe', 1.1], [17, 'crit', 1.8, .35]] }, jupiter: { fps: 6, loop: 8, lfps: 8, snd: [[2, 'thump', 1.3, .4]] },
+  jasper: { fps: 7, loop: 4, lfps: 4, snd: [[3, 'clink', 1.2, .5], [6, 'crit', 1.6, .4]] }, jackson: { fps: 9, loop: 4, lfps: 4, snd: [[4, 'rifleSwing', .9, .7], [6, 'rockHit', 1, .8]] } };
 const winPic = t => { const w = WINS[P.id], n = SP[lookOf()].anims.win.frames - w.loop, k = Math.floor(t * w.fps); return k < n ? k : n + Math.floor((t - n / w.fps) * w.lfps) % w.loop; };
 function vsPose() {      // the winner shows off
   if (P.hp <= 0 || P.state === 'down') return; P.act = null; P.buff = 0; P.kn = null; P.hidden = false; P.moving = false; P.leafT = 0; const o = mateOf(P); P.face = sgn(o.x - P.x); P.act = { type: 'win', t: 0, dur: 1e9, at: 2, fired: true, calm: true, n: 0 };
@@ -2903,25 +2904,34 @@ function vsEnd() {
   const far = NET.on && !NET.host; $('veAgain').classList.toggle('hidden', far); $('veFight').classList.toggle('hidden', far); $('veWait').textContent = far ? 'The host chooses what comes next.' : ''; $('veMenu').textContent = NET.on ? 'Leave' : 'Main menu'; $('vsend').classList.remove('hidden'); setTimeout(() => $(far ? 'veMenu' : 'veAgain').focus(), 50); if (NET.on) netOver();
 }
 function vsLeave() { if (!G.vs) return; const dev = G.vs.dev; hold(null); G.vs = null; G.dev = dev; enemies = []; players = []; P = null; document.body.classList.remove('vs', 'coop', 'net'); }      // back to the campaign's rules
-// ---- the menus: opponent, difficulty, rounds, arena > player 1 picks > the opponent is picked (by player 2, or by you for the computer)
+// ---- the menus: player 1 picks (difficulty and rounds are set on the same page) > the opponent is picked (by player 2, or by you for the computer) > the arena. Until the arena is chosen everybody can be changed
 const arenas = () => B.stages.map((q, i) => i).filter(i => !B.stages[i].road);
-function openVs() { VSM.on = true; VSM.mode = { solo: 'bot', duo: 'duo', net: 'net' }[MENU.who]; CP.on = false; CP.picks = []; VSM.picks = []; showLocks(); showScreen('versus'); }
-function saveVs() { store.set('vs', ['', VSM.level, VSM.need, VSM.stage].join(',')); drawVs(); }
+function openVs() { VSM.on = true; VSM.mode = { solo: 'bot', duo: 'duo', net: 'net' }[MENU.who]; CP.on = false; CP.picks = []; VSM.picks = []; VSM.kept = null; if (VSM.mode !== 'duo') { openSelect(); return; } const seen = store.get('duo', '') !== ''; openCoop(); if (seen && coopReady()) openSelect(); }      // (two players: first who plays with what, unless that is known)
+function saveVs() { store.set('vs', ['', VSM.level, VSM.need, VSM.stage].join(',')); drawVsTop(); drawVs(); }
+const vsRow = (id, list, now, f) => { const key = document.activeElement && $(id).contains(document.activeElement) ? document.activeElement.dataset.v : null; $(id).innerHTML = list.map(([v, n]) => `<button class="btn sec${String(v) === String(now) ? ' on' : ''}" data-v="${v}" aria-pressed="${String(v) === String(now)}">${n}</button>`).join(''); $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { f(b.dataset.v); saveVs(); })); const k = key != null && $(id).querySelector(`[data-v="${key}"]`); if (k) k.focus(); };
+function drawVsTop() {      // above the fighters: how good the computer is, and how long the match lasts. Online the host sets it
+  vsRow('vsLevel', Object.entries(VB.bot).map(([k, q]) => [k, q.name]), VSM.level, v => { VSM.level = v; }); vsRow('vsNeed', VB.rounds.map(n => [n, String(n)]), VSM.need, v => { VSM.need = +v; });
+  $('vsBox').classList.toggle('hidden', !VSM.on || NET.on && !NET.host); $('vsLevRow').classList.toggle('hidden', VSM.mode !== 'bot');
+}
 function drawVs() {
-  if (!arenas().includes(VSM.stage)) VSM.stage = -1; const row = (id, list, now, f) => { const key = document.activeElement && $(id).contains(document.activeElement) ? document.activeElement.dataset.v : null; $(id).innerHTML = list.map(([v, n]) => `<button class="btn sec${String(v) === String(now) ? ' on' : ''}" data-v="${v}" aria-pressed="${String(v) === String(now)}">${n}</button>`).join(''); $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => { f(b.dataset.v); saveVs(); })); const k = key != null && $(id).querySelector(`[data-v="${key}"]`); if (k) k.focus(); };
-  row('vsLevel', Object.entries(VB.bot).map(([k, q]) => [k, q.name]), VSM.level, v => { VSM.level = v; }); row('vsNeed', VB.rounds.map(n => [n, String(n)]), VSM.need, v => { VSM.need = +v; });
-  row('vsArena', [[-1, 'Random'], ...arenas().map(i => [i, B.stages[i].name])], VSM.stage, v => { VSM.stage = +v; }); const bot = VSM.mode === 'bot'; $('vsLevRow').classList.toggle('hidden', !bot); $('vsNote').classList.toggle('hidden', !bot); $('vsNote').textContent = VB.bot[VSM.level].desc; $('vsGo').textContent = VSM.mode === 'duo' ? 'Continue' : 'Choose Fighters';
+  if (!arenas().includes(VSM.stage)) VSM.stage = -1; const P2 = NET.on ? NET.picks : VSM.picks, nm = q => q ? B.players[q.id].name : '';
+  vsRow('vsArena', [[-1, 'Random'], ...arenas().map(i => [i, B.stages[i].name])], VSM.stage, v => { VSM.stage = +v; if (G.screen === 'versus') setTimeout(vsBegin, 0); }); $('vsWho').textContent = P2[0] && P2[1] ? nm(P2[0]) + ' vs ' + nm(P2[1]) : '';
+  $('vsCh1').textContent = VSM.mode === 'duo' ? 'Change Player 1' : 'Change your Fighter'; $('vsCh2').textContent = VSM.mode === 'duo' ? 'Change Player 2' : 'Change opponent'; $('vsCh2').classList.toggle('hidden', NET.on);
 }
+function vsTwin() { const [a, b] = VSM.picks; if (!b) return; b.skin = wears(b.id); if (a.id === b.id && a.skin === b.skin && skinOpen(b.id)) b.skin = 1 - b.skin; }      // two of the same: the second one comes in his other look
 function vsPick(id) {
-  if (VSM.picks.length > 1 || G.state !== 'title') return; AU.resume(); AU.sfx('pick'); const a = VSM.picks[0]; let skin = wears(id); if (a && a.id === id && a.skin === skin && skinOpen(id)) skin = 1 - skin;      // two of the same: the second one comes in his other look
-  VSM.picks.push({ id, skin }); CP.picks.push(id); if (VSM.picks.length < 2) { drawPicks(); return; } vsBegin();
+  if (VSM.picks.length > 1 || G.state !== 'title') return; AU.resume(); AU.sfx('pick'); VSM.picks.push({ id, skin: wears(id) }); if (VSM.kept) { VSM.picks.push(VSM.kept); VSM.kept = null; }
+  vsTwin(); CP.picks = VSM.picks.map(q => q.id); if (VSM.picks.length < 2) { drawPicks(); return; } showScreen('versus');
 }
-function vsBegin() { const L = arenas(); CP.picks = []; startVersus({ mode: VSM.mode, level: VSM.level, need: VSM.need, stage: VSM.stage < 0 ? pick(L) : VSM.stage, picks: VSM.picks }); }
+function vsChange(i) {      // from the arena back to the fighters: this one is chosen anew, the other one stays
+  if (G.screen !== 'versus') return; if (NET.on) { netBack(); return; } VSM.kept = i ? null : VSM.picks[1]; VSM.picks.length = i ? 1 : 0; CP.picks = VSM.picks.map(q => q.id); openSelect();
+}
+function vsBegin() { if (NET.on) { netStart(); return; } if (VSM.picks.length < 2) return; const L = arenas(); CP.picks = []; startVersus({ mode: VSM.mode, level: VSM.level, need: VSM.need, stage: VSM.stage < 0 ? pick(L) : VSM.stage, picks: VSM.picks }); }
 function bindVs() {
   const [, l, n, a] = store.get('vs', '').split(','); if (VB.bot[l]) VSM.level = l; if (VB.rounds.includes(+n)) VSM.need = +n; if (a !== undefined && a !== '' && B.stages[+a]) VSM.stage = +a;
-  $('vsBack').addEventListener('click', goBack); $('vsGo').addEventListener('click', () => { CP.picks = []; VSM.picks = []; if (VSM.mode === 'duo') { openCoop(); return; } openSelect(); });
+  $('vsCh1').addEventListener('click', () => vsChange(0)); $('vsCh2').addEventListener('click', () => vsChange(1));
   $('tSelRnd').addEventListener('click', () => chooseCard(pick(HEROES.filter(canPick)))); $('veAgain').addEventListener('click', () => { if (NET.on) { netAgain(); return; } vsLeave(); if (VSM.mode === 'duo') CP.on = true; vsBegin(); }); $('veMenu').addEventListener('click', toMenu);
-  $('veFight').addEventListener('click', () => { if (NET.on) { netLobby('select'); return; } vsLeave(); $('vsend').classList.add('hidden'); G.state = 'title'; stageIdx = 0; useArt(); VSM.picks = []; CP.picks = []; if (VSM.mode === 'duo') CP.on = true; openSelect(); });
+  $('veFight').addEventListener('click', () => { if (NET.on) { netLobby('select'); return; } vsLeave(); $('vsend').classList.add('hidden'); G.state = 'title'; stageIdx = 0; useArt(); VSM.picks = []; VSM.kept = null; CP.picks = []; if (VSM.mode === 'duo') CP.on = true; openSelect(); });
 }
 // ---- what is on the screen: player 1 on the left, the other one mirrored, the clock and the rounds in the middle
 function hudVersus() {
@@ -3048,21 +3058,24 @@ function netLobby(at) {      // back to the choices. The host decides, the other
 }
 function netShare() { if (NET.on && NET.host && G.state === 'title') NBNet.send({ t: 'room', at: G.screen, vs: VSM.on, diff: G.diff, picks: NET.picks }); }
 function netRoom() {      // the other one's screen shows what the host is doing
-  const o = NET.room; if (!NET.on || NET.host || G.state !== 'title') return; if (!o || o.at !== 'select') { VSM.on = false; NET.picks = [null, null]; NET.ui = 'room'; if (G.screen !== 'online') showScreen('online'); else drawOnline(); return; }
+  const o = NET.room; if (!NET.on || NET.host || G.state !== 'title') return; if (!o || o.at !== 'select' && !(o.at === 'versus' && o.vs)) { VSM.on = false; NET.picks = [null, null]; NET.ui = 'room'; if (G.screen !== 'online') showScreen('online'); else drawOnline(); return; }
   VSM.on = o.vs; VSM.mode = 'net'; NET.picks = o.picks.slice(); if (G.screen !== 'select') { G.diff = o.diff; openSelect(); } else { if (G.diff !== o.diff) pickDiff(o.diff); drawPicks(); }
 }
 function netPick(id) {
   const his = NET.picks[1 - NET.me]; if (!VSM.on && his && his.id === id) { shake($('cards').querySelector(`.card[data-id="${id}"]`)); return; } AU.resume(); AU.sfx('pick'); NET.picks[NET.me] = { id, skin: wears(id) }; showMoves(id); drawPicks(); if (NET.host) { netShare(); netReady(); } else NBNet.send({ t: 'pick', p: NET.picks[NET.me], lock: SAVE.locked() });
 }
-function netReady() { if (NET.picks[0] && NET.picks[1]) setTimeout(netStart, 450); }
+function netReady() {      // both have chosen: the campaign begins, in Versus the host still chooses the arena
+  if (!NET.picks[0] || !NET.picks[1]) return; if (!VSM.on) { setTimeout(netStart, 450); return; }
+  setTimeout(() => { if (NET.on && NET.host && VSM.on && G.state === 'title' && G.screen === 'select' && NET.picks[0] && NET.picks[1]) showScreen('versus'); }, 350);
+}
 function netPicks() {
-  const me_ = NET.me, a = NET.picks[me_], b = NET.picks[1 - me_]; $('select').dataset.p = me_ + 1; $('selTitle').textContent = a ? b ? 'Get ready' : 'Waiting for the other player' : 'Choose your Fighter';
+  const me_ = NET.me, a = NET.picks[me_], b = NET.picks[1 - me_]; $('select').dataset.p = me_ + 1; $('selTitle').textContent = a ? b ? VSM.on && !NET.host ? 'The host is choosing the arena' : 'Get ready' : 'Waiting for the other player' : 'Choose your Fighter'; $('tSelBack').textContent = a ? 'Change ' + B.players[a.id].name : 'Back';
   $('cards').querySelectorAll('.card').forEach(c => { const id = c.dataset.id, gone = !!b && b.id === id && !VSM.on; for (const i of [0, 1]) c.classList.toggle('t' + (i + 1), !!NET.picks[i] && NET.picks[i].id === id); c.classList.toggle('taken', gone); c.tabIndex = gone || !canPick(id) ? -1 : 0; }); showMoves(a ? a.id : INFO.id);
 }
-function netBack() { if (NET.picks[NET.me]) { NET.picks[NET.me] = null; if (NET.host) netShare(); else NBNet.send({ t: 'pick', p: null }); drawPicks(); return; } if (NET.host) { NET.picks = [null, null]; showScreen(VSM.on ? 'versus' : 'mode'); } else { netLeave(); showScreen('online'); } }
+function netBack() { if (NET.picks[NET.me]) { NET.picks[NET.me] = null; if (G.screen === 'versus') showScreen('select'); if (NET.host) netShare(); else NBNet.send({ t: 'pick', p: null }); drawPicks(); return; } if (NET.host) { NET.picks = [null, null]; leaveVs(); } else { netLeave(); showScreen('online'); } }
 function netMsg(o) {
   if (o.t === '#') { if (o.r === NET.run) { NET.sums2.set(o.f, o.h); netCompare(o.f); } return; } if (o.t === 'pause') { if (NET.play) setPaused(!!o.v, true); return; } if (o.t === 'over') { if (o.run === NET.run) NET.over = true; return; }
-  if (o.t === 'pick' && NET.host) { const p = o.p; if (Array.isArray(o.lock)) NET.hisLock = o.lock.filter(k => HEROES.includes(k)); if (G.state !== 'title' || G.screen !== 'select') return; if (!p) NET.picks[1] = null; else if (HEROES.includes(p.id) && (VSM.on || !NET.picks[0] || NET.picks[0].id !== p.id)) NET.picks[1] = { id: p.id, skin: p.skin ? 1 : 0 }; drawPicks(); netShare(); netReady(); return; }
+  if (o.t === 'pick' && NET.host) { const p = o.p; if (Array.isArray(o.lock)) NET.hisLock = o.lock.filter(k => HEROES.includes(k)); if (G.state !== 'title' || G.screen !== 'select' && G.screen !== 'versus') return; if (!p) NET.picks[1] = null; else if (HEROES.includes(p.id) && (VSM.on || !NET.picks[0] || NET.picks[0].id !== p.id)) NET.picks[1] = { id: p.id, skin: p.skin ? 1 : 0 }; if (G.screen === 'versus') { if (NET.picks[1]) drawVs(); else showScreen('select'); } drawPicks(); netShare(); netReady(); return; }
   if (NET.host) return; if (o.t === 'room') { NET.room = o; if (G.vs && G.state === 'over') netLobby(); else netRoom(); } else if (o.t === 'start' && o.picks) netBegin(o); else if (o.t === 'sync' && NET.play) { NET.resync++; netRestore(o); }
 }
 // ---- hosting, joining, leaving
@@ -3983,25 +3996,28 @@ function updDogs(dt) {
       else { d.x += dx / dist * step; d.z += dz / dist * step; const q = clamp(1 - dist / d.cmd.d0, 0, 1); d.y = Math.sin(q * Math.PI) * Math.min(60, d.cmd.d0 * .25) + q * e.y; }   // on Command they leap high enough to catch flyers
       d.v = cc.leapSpeed; return;
     }
-    d.y = Math.max(0, (d.y || 0) - 420 * dt); const far = Math.hypot(P.x - d.x, (P.z - d.z) * 1.2), go = (tx, tz, v) => { const dx = tx - d.x, dz = tz - d.z, L = Math.hypot(dx, dz); if (L < 1) return; const k = Math.min(1, v * dt / L); d.x += dx * k; d.z = clamp(d.z + dz * k, ZMIN, ZMAX); };
+    d.y = Math.max(0, (d.y || 0) - 420 * dt); const far = Math.hypot(P.x - d.x, (P.z - d.z) * 1.2), go = (tx, tz, v) => { const dx = tx - d.x, dz = tz - d.z, L = Math.hypot(dx, dz); d.sp = clamp(v, (d.sp || 0) - 1500 * dt, (d.sp || 0) + 1500 * dt); if (L < .01) return; const k = Math.min(1, d.sp * dt / L); d.x += dx * k; d.z = clamp(d.z + dz * k, ZMIN, ZMAX); };
     if (far > D.leash) { d.back = true; d.foe = null; } else if (d.back && far < 130) d.back = false;
     if (!d.back) {
       if (d.foe && !dogPrey(d.foe)) d.foe = null;
       if (!d.foe && d.look <= 0 && P.hp > 0) { d.look = .2; let bd = 1e9; for (const e of enemies) { if (!dogPrey(e) || Math.abs(e.x - P.x) > D.guard || Math.abs(e.z - P.z) > D.guard * .5) continue; const q = Math.hypot(e.x - d.x, e.z - d.z) + 130 * dogs.filter(o => o !== d && o.foe === e).length; if (q < bd) { bd = q; d.foe = e; } } }      // they share the enemies out between them
     }
-    const e = d.foe;
+    const e = d.foe, was = Math.hypot(P.x - (d.px == null ? P.x : d.px), P.z - (d.pz == null ? P.z : d.pz)) / Math.max(dt, .001); d.px = P.x; d.pz = P.z; d.pv = (d.pv || 0) + (Math.min(was, 900) - (d.pv || 0)) * Math.min(1, 12 * dt);      // pv = how fast the fighter himself is going: at heel they keep pace with him instead of falling behind and catching up
     if (e) {
       const mates = dogs.filter(o => o.foe === e), k = mates.indexOf(d), s = mates.length > 1 ? k % 2 ? 1 : -1 : sgn(d.x - e.x) || -d.face, gap = e.w * .5 + 14, ready = d.hold < .22, tx = e.x + s * (gap + (ready ? 0 : 26)), tz = e.z + (k >> 1) * 12 - (mates.length > 2 ? 6 : 0);
       go(tx, tz, D.run * (ready ? 1 : .55)); if (!(d.biteT < .3)) d.face = sgn(e.x - d.x) || d.face;
       if (d.hold <= 0 && Math.abs(d.x - e.x) < gap + 12 && Math.abs(d.z - e.z) < 24) { d.hold = D.biteEvery * rnd(.88, 1.12); dogBite(d, e, 1, true); }
     } else {      // at heel: his own spot, with a few steps this way and that while nothing happens
       d.wt -= dt; if (d.wt <= 0) { d.wt = rnd(1.3, 3.4); d.wx = rnd(-24, 24); d.wz = rnd(-12, 12); }
-      const h = HEEL[i % HEEL.length], mv = P.moving || P.act && P.act.type === 'dash', tx = clamp(P.x + h[0] - (mv ? P.face * 24 : 0) + (mv ? 0 : d.wx), cam.x + 16, cam.x + W - 16), tz = clamp(P.z + h[1] + (mv ? 0 : d.wz), ZMIN, ZMAX), L = Math.hypot(tx - d.x, tz - d.z);
-      if (L > 20) d.trot = true; else if (L < 3) d.trot = false; if (d.trot) go(tx, tz, L > 150 ? Math.max(D.run, 520) : L > 46 ? D.run : D.stroll);
-      const vx = d.x - x0; if (Math.abs(vx) > .4) d.face = vx > 0 ? 1 : -1; else if (!d.trot && d.wt < .1) d.face = P.face;
+      const h = HEEL[i % HEEL.length], mv = P.moving || P.act && P.act.type === 'dash', ease = (v, to) => v == null ? to : v + clamp(to - v, -70 * dt, 70 * dt), rim = 16 + (i >> 1) * 20;      // (at the edge of the screen each has a place of his own, too)
+      d.ox = ease(d.ox, mv ? -P.face * 24 : d.wx); d.oz = ease(d.oz, mv ? 0 : d.wz);      // his spot shifts slowly, never in one jump
+      const tx = clamp(P.x + h[0] + d.ox, cam.x + rim, cam.x + W - rim), tz = clamp(P.z + h[1] + d.oz, ZMIN, ZMAX), L = Math.hypot(tx - d.x, tz - d.z);
+      if (L > 20 || mv && d.pv > 40) d.trot = true; else if (L < 3 && !mv) d.trot = false; if (d.trot) go(tx, tz, Math.max(D.stroll, d.pv + L * 3.2)); else d.sp = 0;
+      d.fv = (d.fv || 0) + ((d.x - x0) / Math.max(dt, .001) - (d.fv || 0)) * Math.min(1, 12 * dt); if (Math.abs(d.fv) > 24) d.face = d.fv > 0 ? 1 : -1; else if (!d.trot && d.wt < .1) d.face = P.face;
     }
     for (const o of dogs) if (o !== d && Math.abs(o.x - d.x) < 40 && Math.abs(o.z - d.z) < 12 && !o.cmd) { d.x += (sgn(d.x - o.x) || (i % 2 ? 1 : -1)) * 70 * dt; d.z = clamp(d.z + (sgn(d.z - o.z) || (i % 2 ? 1 : -1)) * 40 * dt, ZMIN, ZMAX); }      // never one inside the other
-    d.v += (Math.hypot(d.x - x0, d.z - z0) / Math.max(dt, .001) - d.v) * Math.min(1, 14 * dt);
+    d.v += (Math.hypot(d.x - x0, d.z - z0) / Math.max(dt, .001) - d.v) * Math.min(1, 14 * dt); d.gait = d.v > (d.gait === 'run' ? 125 : 185) ? 'run' : d.v > (d.gait ? 10 : 22) ? 'walk' : '';      // (he changes from walking to running only once, not back and forth at the limit)
+    d.legs = (d.legs || 0) + dt * (d.gait === 'run' ? clamp(d.v / 300, .75, 1.5) : d.gait ? clamp(d.v / 85, .8, 1.7) : 1);
   });
 }
 function rollDrops(e) {
@@ -4031,6 +4047,7 @@ function updFx(dt) {
 const updPlayers = (dt, canAct) => each(() => tinted(() => updPlayer(dt, canAct)));
 function updWorld(dt) {
   if (P.hp > 0 && G.state !== 'dying' || duo()) for (const e of enemies) { if (e.slowT > 0) e.slowT -= dt; if (e.iceT > 0) e.iceT -= dt; if (e.frzT > 0) e.frzT -= dt; }
+  for (const e of enemies) if (e.ouch >= 0) e.ouch += dt;      // (how long ago the last blow was, for his pictures)
   each(() => spawnHue(firePal(P), () => updPerks(dt)));
   if (duo()) enemies.forEach(e => as(e.dead || e.spawnT > 0 ? P : seek(e, dt), () => unseen() && !e.boss ? updBlind(e, dt) : updEnemy(e, dt)));
   else { const un = unseen(); enemies.forEach(e => un && !e.boss ? updBlind(e, dt) : updEnemy(e, dt)); }
@@ -4464,13 +4481,20 @@ function drakeFx(e, dt) {
   if (st === 'wind' && fr[0] === 'range' && fr[1] >= 2) { const M = e.cur.a.muzzle, mx = e.x + f * (M[0] - 39), my = M[1]; if (Math.random() < dt * 60) { const a = rnd(0, 6.28), d = rnd(56, 110); addFx('cinder', mx + Math.cos(a) * d, e.z + 2, my + Math.sin(a) * d, { dur: .3, vx: -Math.cos(a) * d * 3, vy: -Math.sin(a) * d * 3 }); } if (fr[1] === 3 && first) for (const d of [-1, 1]) addFx('dust', e.x + f * 75 + d * 24, e.z + 5, 0, { dur: .45, scale: .7, face: d }); }
   if (fr[0] === 'swing' && fr[1] === 6 && first) { const x = e.x + f * 138; addFx('crackhit', x, e.z + 2, 0, { dur: 1.2, k: 1.1 }); cam.shake = Math.max(cam.shake, 7); for (let k = 0; k < 14; k++) addFx('cinder', x + rnd(-30, 20) * f, e.z + 3, rnd(0, 26), { dur: rnd(.3, .7), vx: f * rnd(20, 230), vy: rnd(40, 240) }); for (let k = 0; k < 6; k++) fx.push({ kind: 'debris', x: x + rnd(-20, 20), z: e.z + rnd(-4, 8), y: 0, vx: f * rnd(0, 120), vy: rnd(140, 340), t: 0, delay: 0, dur: .7, rot: rnd(0, 6), sc: rnd(.6, 1.2) }); }
 }
-const lookE = e => e.big ? e.big.sprite : e.bx && e.bx.st === 'bite' && !e.dead && !e.held && !e.lau && !(e.fell > 0) ? 'jackbite' : e.d.sprite;      // (some have more than one set of pictures)
+// A minion that has been hit or stunned: knocked back, doubled over, and back on guard. As long as a stun lasts he stands bent and sways
+const reels = e => !e.boss && !e.rival && !e.dead && !e.cut && !e.held && !e.limb && !e.big && e.state !== 'latch' && !(e.spawnT > 0) && !!SP[e.d.sprite].anims.hurt && (e.stun > 0 || e.flyer && (e.dazeT > 0 || e.shockT > 0 || e.fs === 'hover' && e.ouch < .26));
+function reelFrame(e) {
+  const an = SP[e.d.sprite].anims, row = e.bx && ['open', 'out', 'bite'].includes(e.bx.st) && an.hurt_o ? 'hurt_o' : e.rage && an.hurt_r ? 'hurt_r' : e.rage && an.hurt_m ? 'hurt_m' : 'hurt', u = e.ouch >= 0 ? e.ouch : 9, left = e.flyer ? Math.max(e.stun || 0, e.dazeT || 0, e.shockT || 0, .26 - u) : e.stun;
+  return [row, u < .07 ? 0 : u < .15 ? 1 : left < .08 ? 3 : 2 + Math.floor(e.at * 3.5) % 2];
+}
+const lookE = e => e.big ? e.big.sprite : e.bx && e.bx.st === 'bite' && !e.dead && !reels(e) && !e.held && !e.lau && !(e.fell > 0) ? 'jackbite' : e.d.sprite;      // (some have more than one set of pictures)
 function enemyFrame(e) { const q = enemyFrame0(e); return e.bare && !e.dead && SP[e.d.sprite].anims[q[0] + '_n'] ? [q[0] + '_n', q[1]] : q; }      // (the Baron while his shield is out on its own)
 function enemyFrame0(e) {
   const sp = SP[lookE(e)], has = a => sp.anims[a], dn = e.rage && has('death_m') ? 'death_m' : 'death', A = (a, f) => [a, Math.min(sp.anims[a].frames - 1, f)];
   if (e.held && e.lift && !e.dead && has('death')) return A(dn, sp.anims.death.frames > 8 ? 4 : 2); if (e.held && !e.dead && has('drained')) return ['drained', e.sip > 0 || sp.anims.drained.frames > 4 ? frameAt(lookE(e), 'drained', e.sip > 0 ? e.sip : G.clock) : Math.floor(G.clock * 7) % 2];
   if (e.dead && has('death')) { const t = e.dc || 0; return A(e.noHand ? 'death_h' : dn, e.type === 'dragonBoss' ? step(t, [.06, .14, .21, .28, .35, .43, .52]) : step(t, sp.anims.death.frames > 8 ? [.05, .1, .15, .21, .28, .34, .40, .47, .54, .62, .70] : [.06, .16, .28, .36, .47, .58, .74])); }
   if ((e.lau || e.fell > 0) && has('death')) return A(dn, sp.anims.death.frames > 8 ? e.lau ? e.vy > 90 ? 2 : 4 : e.fell > .3 ? 8 : e.fell > .2 ? 4 : e.fell > .1 ? 2 : 0 : e.lau ? e.vy > 90 ? 1 : 2 : e.fell > .3 ? 3 : e.fell > .12 ? 5 : 0);      // thrown into the air, then flat on his back
+  if (reels(e)) return reelFrame(e);
   if (e.d.arrow && !e.dead) return e.fs === 'wind' ? A('shoot', Math.min(3, Math.floor(e.ft / (e.d.arrow.windup * DF().windup) * 4))) : e.fs === 'loose' ? A('shoot', e.ft < .18 ? 4 : 5) : [e.fast ? 'walk' : 'stand', frameAt(lookE(e), 'stand', e.at + e.seed)];
   if (e.flyer && e.d.slap && !e.dead) return e.fs === 'slap' ? A('slap', Math.floor(e.ft / e.d.slap.time * 5)) : e.fs === 'wind' ? ['wind', frameAt(lookE(e), 'wind', e.at)] : ['fly', frameAt(lookE(e), 'fly', e.at + e.seed)];
   if (e.flyer) return e.dead ? ['fly', 0] : e.fs === 'wind' ? ['wind', frameAt(lookE(e), 'wind', e.at)] : e.fs === 'dive' ? ['dive', e.dP < e.pb * .55 ? 0 : e.dP < e.pb * 1.15 ? 1 : 2] : ['fly', frameAt(lookE(e), 'fly', e.at + e.seed)];
@@ -4553,7 +4577,7 @@ function enemyDraw(e) {
 function dogDraw(d) {      // (Jaggy's are wolves, white direwolves with his other look; everybody else's Animal Companion is a dog)
   const S_ = P.id === 'jaggy' && !d.pet ? P.skin ? 'wolf_v' : 'wolf' : 'dog'; shadow(d.x, d.z, S_ === 'dog' ? 13 : P.skin ? 19 : 16); const dy = d.y || 0, bt = SP[S_].anims.bite, biting = d.biteT != null && d.biteT < bt.frames / bt.fps;
   if (biting) drawSpr(S_, 'bite', Math.min(bt.frames - 1, Math.floor(d.biteT * bt.fps)), d.x - cam.x, d.z - dy, d.bface < 0);   // lunges and snaps at the enemy it hit
-  else { const an = dy > 2 || d.v > 170 ? 'run' : d.v > 14 ? 'walk' : 'stand'; drawSpr(S_, an, frameAt(S_, an, d.t), d.x - cam.x, d.z - dy, d.face < 0); }
+  else { const an = dy > 2 ? 'run' : d.gait || 'stand'; drawSpr(S_, an, frameAt(S_, an, d.gait ? d.legs : d.t), d.x - cam.x, d.z - dy, d.face < 0); }
 }
 function boltHit(s) { addFx('boltburst', s.x + sgn(s.vx) * 6, s.z + 1, s.y, { dur: .32 }); addFx('ring', s.x, s.z, 4, { dur: .22, col: '150,150,255', r: 34 }); }
 function shotDraw(s) {
@@ -4749,7 +4773,7 @@ function aoeDraw(a) {
   if (a.kind === 'wrath' || a.kind === 'jstrike') return; if (a.kind === 'joltbeam') { joltBeamDraw(a); return; }
   if (a.kind === 'light') { lightDraw(a); return; } if (a.kind === 'gale') { galeDraw(a); return; }
   // flame breath: a looping jet that shoots out of the mouth, clipped to how far it has got
-  const jt = P.act && P.act.tilt || 0, gx = P.x - cam.x + a.face * (a.off + (jt > .4 ? -7 : jt < -.4 ? 3 : 0)), sl = a.face * jetSlope(), gy = P.z - P.y - a.hy, L = Math.min(1, a.t * 6) * (p > .93 ? (1 - p) / .07 : 1) * 324;
+  const jt = P.act && P.act.tilt || 0, gx = P.x - cam.x + a.face * (a.off + (jt > .4 ? -2 : jt < -.4 ? 3 : 0)), sl = a.face * jetSlope(), gy = P.z - P.y - a.hy, L = Math.min(1, a.t * 6) * (p > .93 ? (1 - p) / .07 : 1) * 324;
   const fr = loopFx('flamejet', a.t), wb = 1 + .08 * Math.sin(a.t * 37); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(gx + a.face * L * .5, P.z + L * .5 * sl * a.face, L * .55, 26 * wb, '255,96,20', .34); lightPool(gx + a.face * L * .55, gy + L * .55 * sl * a.face, L * .5, 62 * wb, '255,84,16', .20); ctx.restore();      // see-through fire: the light it throws, the flames, and once more a little of them as pure light
   ctx.save(); if (sl) ctx.transform(1, sl, 0, 1, 0, -gx * sl); ctx.beginPath(); const F_ = a.face; ctx.moveTo(gx - F_ * 6, gy - 80); ctx.lineTo(gx + F_ * Math.max(0, L - 60), gy - 80); for (let i = 0; i <= 16; i++) { const v = i / 8 - 1; ctx.lineTo(gx + F_ * Math.max(0, L - 34 * v * v - (i % 2 ? 0 : 13 + 6 * Math.sin(a.t * 31 + i * 2))), gy + v * 70); } ctx.lineTo(gx + F_ * Math.max(0, L - 60), gy + 80); ctx.lineTo(gx - F_ * 6, gy + 80); ctx.clip();      // (the far end is torn into tongues, not cut off straight)
   drawSpr('flamejet', 'fx', fr, gx, gy, a.face < 0); ctx.globalCompositeOperation = 'lighter'; drawSpr('flamejet', 'fx', fr, gx, gy, a.face < 0, { alpha: .14 }); ctx.restore();
@@ -4992,17 +5016,17 @@ function setPaused(v, far) {      // far = the other player did it, at his compu
 }
 function togglePause() { setPaused(!G.paused); }
 // ---- THE MAIN MENU: who plays (alone, two here, two online) > what (campaign or versus) > its settings > the fighters
-const MENU = { who: 'solo' }, WHO = { solo: 'Singleplayer', duo: 'Local Multiplayer', net: 'Online Multiplayer' }, SCREENS = ['title', 'multi', 'quit', 'mode', 'online', 'select', 'options', 'coop', 'versus', 'book'];
+const MENU = { who: 'solo' }, WHO = { solo: 'Singleplayer', duo: 'Local Multiplayer', net: 'Online Multiplayer' }, SCREENS = ['title', 'multi', 'quit', 'mode', 'online', 'select', 'options', 'coop', 'versus', 'book', 'wipe'];
 function hideScreens() { document.body.classList.remove('attitle'); [...SCREENS, 'finish', 'vsend'].forEach(i => $(i).classList.add('hidden')); G.screen = null; }
 function openMode(who) { AU.resume(); MENU.who = who; MENU.at = null; VSM.on = false; CP.on = false; CP.picks = []; VSM.picks = []; showLocks(); showScreen('mode'); }
 function openCamp() { VSM.on = false; CP.picks = []; if (MENU.who === 'duo') { openCoop(); return; } CP.on = false; openSelect(); }
 function openSelect() { showLocks(); showScreen('select'); drawPicks(); }
-function pickDiff(d) { if (!B.difficulty[d]) d = 'normal'; G.diff = d; if (!NET.on || NET.host) store.set('diff', d); netShare(); document.querySelectorAll('.diffs .btn').forEach(b => { const on = b.dataset.d === d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); document.querySelectorAll('.difftxt').forEach(q => { q.textContent = B.difficulty[d].desc; }); }
+function pickDiff(d) { if (!B.difficulty[d]) d = 'normal'; G.diff = d; if (!NET.on || NET.host) store.set('diff', d); netShare(); document.querySelectorAll('.diffs .btn[data-d]').forEach(b => { const on = b.dataset.d === d; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); document.querySelectorAll('.difftxt').forEach(q => { q.textContent = B.difficulty[d].desc; }); }
 function showScreen(name) {
-  if (name === 'select') { $('diffBox').classList.toggle('hidden', VSM.on); $('diffBox').classList.toggle('far', NET.on && !NET.host); $('tSelRnd').classList.toggle('hidden', !VSM.on); }
+  if (name === 'select') { drawVsTop(); $('diffBox').classList.toggle('hidden', VSM.on); $('diffBox').classList.toggle('far', NET.on && !NET.host); $('tSelRnd').classList.toggle('hidden', !VSM.on); }
   G.screen = name; SCREENS.forEach(i => $(i).classList.toggle('hidden', i !== name)); if (name === 'select' || name === 'options') pickDiff(G.diff); document.body.classList.toggle('attitle', G.state === 'title'); if (G.state === 'title') AU.music('menu', false);
   if (name === 'mode') { $('mdTitle').textContent = WHO[MENU.who]; $('mdNote').textContent = MENU.who === 'net' ? 'You are connected. Choose what to play.' : ''; } if (name === 'online') drawOnline(); if (name === 'coop') drawCoop(); if (name === 'versus') drawVs(); if (name === 'options') { refreshOpts(); codeMsg(''); } if (name === 'title') $('tSave').classList.toggle('hidden', SAVE.ok); netShare();
-  setTimeout(() => { if (G.screen !== name) return; const b = { title: { solo: 'tPlay', duo: 'tMulti', net: 'tMulti', book: 'tBook' }[MENU.at || MENU.who], multi: MENU.who === 'net' ? 'tNet' : 'tDuo', quit: 'qtBack', mode: VSM.last ? 'mdVs' : 'mdCamp', online: 'olHost', options: 'opBack', versus: 'vsGo', coop: coopReady() ? 'cpGo' : 'cpM_' + CP.mode }[name]; const el = name === 'select' ? document.querySelector('#select .card:not(.locked)') : b && $(b); if (el && el.offsetParent) el.focus(); }, 30);
+  setTimeout(() => { if (G.screen !== name) return; const b = { title: { solo: 'tPlay', duo: 'tMulti', net: 'tMulti', book: 'tBook' }[MENU.at || MENU.who], multi: MENU.who === 'net' ? 'tNet' : 'tDuo', quit: 'qtBack', mode: VSM.last ? 'mdVs' : 'mdCamp', online: 'olHost', options: 'opBack', wipe: 'wpNo', coop: coopReady() ? 'cpGo' : 'cpM_' + CP.mode }[name]; const el = name === 'select' ? document.querySelector('#select .card:not(.locked)') : name === 'versus' ? document.querySelector('#vsArena .on') : b && $(b); if (el && el.offsetParent) el.focus(); }, 30);
 }
 function escKey() { if (!$('controls').classList.contains('hidden')) { closeControls(); return; } if (!$('movesPage').classList.contains('hidden')) { closePauseMoves(); return; } if (G.tmenu) { setTestMenu(false); return; } if (G.state === 'title') { if (G.screen !== 'title') goBack(); } else togglePause(); }
 // ---- LOCAL MULTIPLAYER: how do you play > player 1 picks a fighter > player 2 picks one
@@ -5026,15 +5050,16 @@ function chooseFighter(id) {
   if (CP.picks.includes(id)) return; AU.resume(); AU.sfx('pick'); CP.picks.push(id); if (CP.picks.length < 2) { drawPicks(); return; } const ids = CP.picks; CP.picks = []; drawPicks(); beginRun(ids);
 }
 function drawPicks() {      // whose turn it is, and who has been taken
-  if (NET.on) { netPicks(); return; } const t = CP.picks.length, vs = VSM.on; NAV.since = 0; $('select').dataset.p = CP.on || vs ? Math.min(t, 1) + 1 : ''; $('selTitle').textContent = CP.on ? 'Player ' + (Math.min(t, 1) + 1) + ', choose your Fighter' : vs && t ? 'Choose your opponent' : 'Choose your Fighter';
+  if (NET.on) { netPicks(); return; } const t = CP.picks.length, vs = VSM.on; $('tSelBack').textContent = t ? 'Change ' + B.players[CP.picks[t - 1]].name : 'Back'; NAV.since = 0; $('select').dataset.p = CP.on || vs ? Math.min(t, 1) + 1 : ''; $('selTitle').textContent = CP.on ? 'Player ' + (Math.min(t, 1) + 1) + ', choose your Fighter' : vs && t ? 'Choose your opponent' : 'Choose your Fighter';
   $('cards').querySelectorAll('.card').forEach(c => { const on = CP.picks.includes(c.dataset.id), gone = on && CP.on && !vs; c.classList.toggle('taken', gone); c.classList.toggle('t1', on); c.classList.remove('t2'); c.tabIndex = gone || !canPick(c.dataset.id) ? -1 : 0; }); showMoves(INFO.id);
   if (CP.on || vs && t && document.body.classList.contains('nav')) { document.body.classList.add('nav'); setTimeout(() => { const c = $('cards').querySelector('.card:not(.taken):not(.locked)'); if (c && G.screen === 'select') c.focus(); }, 40); }
 }
 function goBack() {
-  const at = G.screen, vs = VSM.on; if (at === 'book') { bookKeyBack(); return; } if (at === 'online') { netLeave(); showScreen('multi'); return; } if (at === 'mode') { if (NET.on) { netLeave(); showScreen('online'); } else showScreen(MENU.who === 'duo' ? 'multi' : 'title'); return; }
-  if (at === 'select') { if (NET.on) { netBack(); return; } if (CP.picks.length) { CP.picks.pop(); VSM.picks.pop(); drawPicks(); return; } if (CP.on) { showScreen('coop'); return; } showScreen(vs ? 'versus' : 'mode'); return; }
-  if (at === 'coop') { CP.on = false; showScreen(vs ? 'versus' : 'mode'); return; } if (at === 'versus') { VSM.on = false; VSM.last = true; showLocks(); showScreen('mode'); return; } showScreen('title');
+  const at = G.screen; if (at === 'book') { bookKeyBack(); return; } if (at === 'online') { netLeave(); showScreen('multi'); return; } if (at === 'mode') { if (NET.on) { netLeave(); showScreen('online'); } else showScreen(MENU.who === 'duo' ? 'multi' : 'title'); return; }
+  if (at === 'select') { if (NET.on) { netBack(); return; } if (CP.picks.length) { CP.picks.pop(); VSM.picks.pop(); drawPicks(); return; } VSM.kept = null; if (CP.on) { showScreen('coop'); return; } leaveVs(); return; }
+  if (at === 'coop') { CP.on = false; leaveVs(); return; } if (at === 'versus') { vsChange(NET.on ? 0 : 1); return; } if (at === 'wipe') { showScreen('options'); return; } showScreen('title');
 }
+function leaveVs() { if (VSM.on) { VSM.on = false; VSM.last = true; showLocks(); } showScreen('mode'); }
 function bindCoop() {
   $('cpModes').innerHTML = DUO_MODES.map(([m, n]) => `<button class="btn sec" id="cpM_${m}" data-m="${m}">${n}</button>`).join(''); document.querySelectorAll('#cpModes .btn').forEach(b => b.addEventListener('click', () => setCoop(b.dataset.m)));
   $('cpSwap').addEventListener('click', () => { CP.swap = !CP.swap; store.set('duoswap', CP.swap ? '1' : ''); drawCoop(); }); $('cpKeys').addEventListener('click', openControls); $('cpBack').addEventListener('click', goBack);
@@ -5102,7 +5127,8 @@ function bindPause() {
   $('tTest').addEventListener('click', startTest); $('opCodeGo').addEventListener('click', tryCode); $('opCode').addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'NumpadEnter') tryCode(); });
   $('tBook').addEventListener('click', () => { MENU.at = 'book'; openBook(); }); $('bkBack').addEventListener('click', () => showScreen('title')); $('bkToc').addEventListener('click', () => bookGo(bookOne() ? 1 : 0)); $('bkBody').addEventListener('click', () => { if (BOOK.shut && BOOK.leaves[0] && BOOK.leaves[0].t < 0) BOOK.leaves[0].t = 0; }); $('bkPrev').addEventListener('click', () => bookTurn(-1)); $('bkNext').addEventListener('click', () => bookTurn(1));
   $('tOptions').addEventListener('click', () => { AU.resume(); showScreen('options'); });
-  $('tSelBack').addEventListener('click', goBack); $('opBack').addEventListener('click', () => showScreen('title'));
+  $('tSelBack').addEventListener('click', goBack); $('opBack').addEventListener('click', () => showScreen('title')); $('opWipe').addEventListener('click', () => showScreen('wipe')); $('wpNo').addEventListener('click', goBack);
+  $('wpYes').addEventListener('click', () => { SAVE.wipe(); location.reload(); });      // the game starts anew, as on the first day
   $('dvNext').addEventListener('click', () => { const l = SAVE.next(true).slice(0, 1); if (l.length) showUnlocks(l, () => showScreen('options')); }); $('dvNone').addEventListener('click', () => { SAVE.reset(); showLocks(); AU.sfx('empty'); });
 }
 // ---- CHOOSING A FIGHTER: ten cards. In the practice menu they have what the highlighted one can do next to them (js/guide.js)
@@ -5177,7 +5203,7 @@ function init() {
   fitCanvas(); addEventListener('resize', fitCanvas); if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
   requestAnimationFrame(loop);
 }
-window.GAME_VERSION = '0.1.89';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
+window.GAME_VERSION = '0.1.90';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
 window.NB = { setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { if (id === 'uniq') as(players[i], recalc); else givePerk(players[i], id); }, toMenu, PV, trySpecial, poison, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
 // ---- THE START: a picture and a bar while the pictures and letters are on their way. A browser lets nothing be heard before a key is pressed or the screen is touched, so there it waits for that; the desktop version goes on by itself
 const DESK = window.FOF_DESKTOP, FIRSTL = ['camp', 'effects', 'map', ...HEROES], REST = () => ['road', ...LOOKS.slice(1), ...HEROES.filter(wears).flatMap(id => artOf(id, 1)), ...new Set(B.stages.flatMap((s, i) => stageArt(i)))];      // (the other looks are fetched when somebody asks for them)

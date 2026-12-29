@@ -29,6 +29,7 @@ def octopus(anim, i, n):
         y, puff, ln, cur, sp = [np.interp(i, (0, 1, 2, 3, 4, 5), q) for q in ((46, 48, 50, 51, 44, 45), (.1, .5, .8, 1, -.35, -.1), (10, 0, -8, -12, 34, 22), (0, .4, .8, 1, 0, 0), (1, .8, .6, .5, 1.7, 1.3))]
     lie = 0.
     if anim == 'death': lie = ss((i - 1.4) / 3.0); y = float(np.interp(i, range(8), (47, 45, 34, 20, 11, 13.5, 11, 11))); ln = float(np.interp(i, range(8), (-6, -16, -26, -44, -66, -60, -66, -66))); sp, cur = 1.2, .1
+    if anim == 'hurt': h = hk(i); tip(s, 26 * h, -4 * h, 2 * h, (0, 46, 0)); sp = 1 + .7 * h; puff = -.30 * h
     if anim == 'drained': tip(s, 14 + 6 * sn, 0, 3 + sn, (0, 46, 0)); sp = 1.4 + .3 * sn
     H = ry(24) @ rz(-ln); c = V(0, y, 0); q = lambda x, yy, z: c + H @ V(x, yy, z); g = 1 + .12 * puff
     for k in range(8):      # the arms: out from under the head, down, and curling at the ends
@@ -60,6 +61,7 @@ def toad(anim, i, n):
         T = [K(lean=-6, y=13, mo=.4), K(lean=-20, y=15, mo=1.0), K(lean=-24, y=16, mo=1.25), K(lean=30, y=13, mo=.25), K(lean=26, y=11, mo=.05), K(lean=14, mo=.1)]; p.update({k: seq([dict(p, **q)[k] for q in T], min(5, i)) for k in p})
     if anim == 'death': fallen(s, i, (0, 12, 0), -2, 1.92); p.update(mo=.8 - .35 * ss((i - 2) / 3), st=.55 * ss(i / 2) * (1 - ss((i - 2) / 3))); limp = ss((i - 1.6) / 2.6)
     else: limp = 0.
+    if anim == 'hurt': h = hk(i); tip(s, 16 * h, -3 * h, 0, (-12, 0, 0)); p.update(y=12 + 1.5 * h, lean=8 - 10 * h, mo=.1 + .8 * h, sq=1 - .06 * h)
     if anim == 'drained': tip(s, 26 + 5 * sn, 0, 8 + sn, (-6, 12, 0)); p.update(mo=.8 + .2 * sn, st=.6)
     x0 = 4 * (p['lean'] / 30 if anim == 'swing' else 0); T = rz(-p['lean']); c = V(x0, p['y'], 0); tl = lambda x, y, z: c + T @ V(x, y, z); sq = p['sq']
     # ---- hind legs, folded like jack-knives
@@ -100,6 +102,7 @@ def gspider(anim, i, n):
     if anim == 'pounce': T = [K(y=12, pit=8, x=-3), K(y=10, pit=14, x=-6, rear=.35), K(y=20, pit=16, up=1., rear=1., bite=.8, x=4), K(y=19, pit=-6, up=.9, rear=1., bite=1., x=4), K(y=12, pit=-10, bite=.3, rear=.2)]; p.update({k: seq([dict(p, **q)[k] for q in T], min(4, i)) for k in p})
     if anim == 'shoot': T = [K(pit=6, ab=14), K(pit=14, ab=26, y=18, rear=.4), K(pit=17, ab=36, y=18, rear=.55), K(pit=4, ab=46, y=15, rear=.3, x=2), K(pit=2, ab=30), K(pit=0, ab=12)]; p.update({k: seq([dict(p, **q)[k] for q in T], min(5, i)) for k in p})
     if anim == 'death': lp = ss((i - .6) / 4.4); fallen(s, i, (0, 17, 0), -8, 1.98); p.update(ab=2)
+    if anim == 'hurt': h = hk(i); p.update(y=17 + 3 * h, pit=20 * h, x=-5 * h, ab=6 - 10 * h, rear=.75 * h, bite=.8 * h)
     if anim == 'drained': tip(s, 24 + 5 * sn, 0, 8, (0, 17, 0)); lp = .45 + .12 * sn
     R = rz(p['pit']); c = V(p['x'], p['y'], 0); P = lambda x, y, z: c + R @ V(x, y, z); Ra = R @ rz(-p['ab']); ac = P(-9, 2, 0) + Ra @ V(-12, 1, 0)
     s.group(1.2); s.cone(m('skin'), P(-6, 0, 0), ac + Ra @ V(9, 0, 0), 3.6, 3.6); s.group(2.6); s.ell(m('back'), ac, (14.6, 11.6, 12.8), Ra); s.ell(m('back'), ac + Ra @ V(-9, -1.4, 0), (8.6, 8.0, 8.8), Ra); ag = s.g; s.group(.4); [s.cone(m('skin'), ac + Ra @ V(-15.5, -4, z * 2), ac + Ra @ V(-19.5, -6, z * 2.6), 1.8, .6) for z in (-1, 1)]
@@ -130,6 +133,7 @@ def moth(anim, i, n):
     if anim == 'shoot': f, y, ln = [np.interp(i, range(6), q) for q in ((1.0, 1.35, 1.45, 1.5, -1.25, -.6), (48, 52, 55, 56, 49, 50), (30, 14, 4, 0, 34, 34))]      # both wings far back, then one beat that empties them
     lie = 0.
     if anim == 'death': lie = ss((i - 2) / 2.6); f = float(np.interp(i, range(8), (1.2, -.7, 1.0, .5, .30, .42, .30, .28))); y = float(np.interp(i, range(8), (47, 42, 31, 17, 9.4, 11, 9.4, 9.4))); ln = float(np.interp(i, range(8), (20, 60, 24, 44, 20, 14, 18, 18))); rl = float(np.interp(i, range(8), (0, -10, 14, 22, 26, 22, 25, 25))); pv = V(0, y, 0) * s.S; R0 = rx(-rl); s.place(R0, pv - R0 @ pv)
+    if anim == 'hurt': h = hk(i); tip(s, 30 * h, -4 * h, 0, (0, 48, 0)); f = float(np.interp(i, range(4), (1.45, .4, -.7, .3)))
     if anim == 'drained': tip(s, 12 + 5 * math.sin(a), 0, 2, (0, 48, 0)); f = 1.1 + .25 * math.sin(a)
     H = ry(20) @ rz(-ln + 34); B = ry(20) @ rz(-ln); c = V(0, y, 0); q = lambda x, yy, z: c + H @ V(x, yy, z); b = lambda x, yy, z: c + B @ V(x, yy, z); up = 26 * f; fl_ = (lambda v: floor(s, v, .9, .12)) if lie else (lambda v: v)
     for z in (1, -1):      # hind wing first, the big fore wing over it

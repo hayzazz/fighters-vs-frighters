@@ -28,6 +28,7 @@ def slime(anim, i, n, S_=1.5, seed=0):
     s = _S(S_, 24, 9); m = Mats(dict(skin=GEL, core=GEL2, bone='#e8f0c8', eye_='#f4ffe4', dark='#10241a')); a = T_ * i / n; sn = math.sin(a); s.segs = []; fr = int(i); sq = 1 + .06 * sn; y = 0.; tl_ = 0.; mo = .2; shut = 0
     if anim == 'jump': sq = [(.80, 0, -3, .1), (.56, 0, -6, .1), (1.22, 0, 14, .4), (1.42, 0, 16, .6), (1.06, 0, 4, .9), (1.22, 0, -9, .8), (.48, 0, 0, .3), (1.14, 0, 0, .2)]; sq, y, tl_, mo = seq(sq, i)
     if anim == 'death': sq = [(1.25, .8, 0), (1.0, 1, 0), (.74, .9, 0), (.52, .7, 1), (.36, .3, 1), (.26, .2, 1), (.19, 0, 1), (.155, 0, 1), (.13, 0, 1), (.115, 0, 1), (.105, 0, 1), (.10, 0, 1)]; shut = seq([q_[2] for q_ in sq], min(11, i)) > .5; sq, mo = seq([q_[:2] for q_ in sq], min(11, i))
+    if anim == 'hurt': sq = seq([.74, 1.20, .90, 1.05], min(3, i)); tl_ = -20 * hk(i); mo = .2 + .9 * hk(i)      # it is dented, and wobbles
     if anim == 'drained': sq = 1.28 + .08 * sn; tl_ = 10; mo = .9
     w = 1 / math.sqrt(max(.16, sq)); r = 20.; H_ = 17.5 * sq; R = rz(-tl_); c = V(0, H_ * .86, 0); q = lambda x, y_, z: c + R @ V(x * w, y_ * sq, z * w)
     s.group(4); s.ell(m('skin'), c, (r * w, H_, r * w), R); s.ell(m('skin'), q(-2, 9, 1), (13 * w, 11 * sq, 13 * w), R)

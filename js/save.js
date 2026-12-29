@@ -84,6 +84,7 @@ const S = window.NBSave = {
   played(id) { S._r(id).played++; later(); }, finished(id) { const r = S._r(id), w = S.runs(id).won; r.won = w + 1; r.played = Math.max(r.played, r.won); later(); }, fav(id, perk) { const q = S._r(id).perks; q[perk] = (q[perk] || 0) + 1; slow(); },
   reveal(id, skin) { const k = skin ? SK(id) : id; if (!shown(k)) P().shown.push(k); write(); },
   openAll() { for (const id of HEROES) for (const k of [id, SK(id)]) if (!shown(k)) P().shown.push(k); write(); },
+  wipe() { const t = pack(clean({ progress: { epoch: P().epoch + 1 } })); clearTimeout(timer); timer = 0; data = parse(t); last = t; for (let k = 0; k < 2; k++) ok = !!safe(() => place.write(t), false); if (!disk) safe(() => localStorage.removeItem(BROKEN)); return ok; },      // everything: progress, Compendium, settings. Written twice, so that the backup is empty as well
   reset() { data.progress = clean({ progress: { epoch: P().epoch + 1 } }).progress; write(); }
 };
 if (how !== 'save') write();

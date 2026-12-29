@@ -1,5 +1,14 @@
 # Changelog
 
+- **0.1.90**
+  - Every Frighter minion has pictures of being hurt: thrown back by a hit, then doubled over. As long as one is stunned it stays bent and sways, instead of standing there as if nothing had happened.
+  - Versus mode opens the choice of Fighters at once. Difficulty and rounds are at the top of that page, the arena is chosen when both Fighters are. Until then each of them can be changed; the Back button says whom it takes back. Two players on one computer see the page with the controls first only the first time (or if a controller is missing).
+  - Options: "Delete all save data", with a question that has to be answered first. It deletes the progress, the Compendium and the settings, and the backup too.
+  - Jragon's flamethrower only ends early if left or right is held for a whole second. Aiming down he no longer looks into the camera.
+  - Jaggy's Ravage reaches every enemy in front of him, however far away. Behind him the old range counts.
+  - Wolves and dogs run evenly at their master's side, also when he is very fast: they keep his speed instead of falling behind and catching up, and no longer flicker between walking and running.
+  - Jaggy's other look: black hair, blue eyes, blue jeans (the wolf wears them too) and black shoes.
+  - Victory animations: Jane's rifle lies on her far shoulder, with the barrel behind her head; Jackson's hoe swings down before it stands in the ground; the tip of Jacques' sword shines; Jasper pushes the bridge of his glasses up with one finger; Jaggy howls with his chest bared and both arms raised.
 - **0.1.89**
   - Menus can be moved through with the keys a player walks with, not only with the arrows.
   - Versus mode: nobody can tear himself out of a grab any more. It ends with a throw, or when the hold runs out.

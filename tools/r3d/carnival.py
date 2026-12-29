@@ -92,6 +92,7 @@ def clown(st, anim, i, n):
     if anim == 'walk_m': F_, N_ = gait(i / n + .5, 19, 11, 14, 34, .46), gait(i / n, 19, 11, 14, 34, .46); return K(M0, ff=(F_[0], F_[1], 11, F_[2]), fn=(N_[0], N_[1], -11, N_[2]), py=-8 - 2.4 * math.cos(2 * a - .4), hip=-10 * cs, twist=12 * cs, lean=30, nod=-20, hf=(34 + 5 * cs, 40 + 3 * sn, 22), hn=(26 - 7 * cs, 36 - 3 * sn, -25), mouth=.6 + .2 * sn, sway=2 * sn, lag=10 + 2 * math.sin(2 * a), ph=a)
     if anim == 'swing': at = (0, 1.1, 2.2, 3, 4, 5.6); p = keys(M0, CSW, at, i, ()); p['ph'] = i; return p
     if anim in ('death', 'death_m'): import moves; q = dict(moves.death(dict(st, weapon=None), i)); q.update(mad=int(anim == 'death_m'), mouth=.5 if anim == 'death_m' else .8); return q
+    if anim in ('hurt', 'hurt_m'): import moves; q = dict(moves.hurt(dict(st, weapon=None), i, C0 if anim == 'hurt' else M0)); q.update(mad=int(anim == 'hurt_m')); return q
     if anim == 'drained': import jracula; q = dict(jracula.drained(st, i, C0)); q.update(mad=0); return q
 # ================================================================================================ THE EVIL JESTER
 def jesterhead(b):
@@ -148,6 +149,7 @@ def jester(st, anim, i, n):
         F_, N_ = gait(i / n + .5, 14, 10, 16, 32, .5), gait(i / n, 14, 10, 16, 32, .5); return K(J0, ff=(F_[0], F_[1], 9, F_[2]), fn=(N_[0], N_[1], -8, N_[2]), py=-2.4 + 2.2 * abs(sn), hip=-10 * cs, twist=12 * cs, lean=8, hf=(14 + 9 * cs, 42 + 3 * abs(sn), 21), hn=(9 - 9 * cs, 37 + 2 * abs(cs), -21), nod=-5 + 4 * sn, sway=4 * sn, lag=6 + 3 * math.sin(2 * a), ph=a)
     if anim == 'throw': p = keys(J0, JTH, (0, 1.1, 2.2, 3, 4, 5.6), i, ('nk',)); p['ph'] = i; return p
     if anim == 'death': import moves; q = dict(moves.death(dict(st, weapon=None), i)); q.update(mouth=.6, nk=1, lag=0); return q
+    if anim == 'hurt': import moves; return moves.hurt(st, i, J0)
     if anim == 'drained': import jracula; q = dict(jracula.drained(st, i, J0)); q.update(nk=1); return q
 # ================================================================================================ JACK IN THE BOX
 class Head:
@@ -188,6 +190,8 @@ def jack(anim, i, n):
     if anim == 'shut': p = keys(O, [O, K(O, out=20, ln=0, mo=.2, lid=110), K(JK0, out=0, lid=60), K(JK0, sq=.9), JK0], (0, 1, 2, 3, 4), i, ())
     fall = 0.; dead = anim == 'death'
     if dead: p = keys(O, [K(O, mo=1.3, out=64, ln=-14, nod=22), K(O, mo=1., out=70, ln=18, reach=18, nod=-10), K(O, mo=.8, out=44, ln=46, reach=50, hy=-26, nod=-22), K(O, mo=.5, out=20, ln=60, reach=64, hy=-50, nod=-34, sq=.97), K(O, mo=.35, out=22, ln=60, reach=63, hy=-47, nod=-30), K(O, mo=.3, out=20, ln=60, reach=64, hy=-50, nod=-34)], (0, 1.4, 2.8, 4, 5, 6), i, ()); fall = ss_((i - 1.4) / 2.6)
+    if anim == 'hurt': h = hk(i); p = K(JK0, sq=1 - .16 * h, tw=-10 * h, lid=26 * h * (i > .5) + 6 * h)
+    if anim == 'hurt_o': h = hk(i); p = K(O, out=46 + 8 * h, ln=8 - 42 * h, nod=-4 + 24 * h, mo=.55 + .7 * h, sway=5 * h, lag=-5 * h, sq=1 - .06 * h)
     if anim == 'drained': p = K(O, out=52 + 3 * sn, ln=-8 + 4 * sn, nod=16, mo=1.1)
     B = ry(p['tw'] + 6); q = p['sq']; w, h = 20.5 * (1 + (1 - q) * .7), 19.5 * q; c = V(0, p['y'] + h, 0); bl = lambda x, y, z: c + B @ V(x, y, z)
     # ---- the box: painted panels with a star, brass corners, a crank

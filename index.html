@@ -198,7 +198,7 @@
   .rw.rev { border-color:#7fae6a; background:#172317; } #rwCards.many { gap:calc(.6*var(--u)); } #rwCards.many .rw .ic { font-size:calc(2.917*var(--u)); font-family:var(--f28); } .rw.uq { border-color:#c9962f; background:linear-gradient(#241a14,#150f1a); } .rw .only { font-size:calc(1.25*var(--u)); font-family:var(--f12); color:var(--amber); margin-top:calc(.3*var(--uh)); } #rwCards.many .rw .only { font-size:calc(1.25*var(--u)); font-family:var(--f12); } #rwCards.five { gap:calc(1.2*var(--u)); } #rwCards.five .rw { width:calc(18*var(--u)); padding-left:calc(1*var(--u)); padding-right:calc(1*var(--u)); }
   /* ---- versus ---- */
   body.vs:not(.pt) #topbtns { top:auto; bottom:1.4cqh; right:auto; left:50%; transform:translateX(-50%); } body.vs:not(.pt) #topbtns button { width:3.4cqw; height:3.4cqw; min-width:26px; min-height:26px; font-size:1.6cqw; }
-  #versus .menu.wide { width:calc(68*var(--u)); } #versus .opt > span { flex-basis:calc(15*var(--u)); } #vsArena { flex-wrap:wrap; } #vsArena .btn { flex:1 0 calc(22% - .7*var(--u)); font-size:calc(1.25*var(--u)); font-family:var(--f12); padding-left:0; padding-right:0; } #selBot { display:flex; gap:calc(1.4*var(--u)); margin-top:calc(1.8*var(--uh)); }
+  #versus .menu.wide { width:calc(68*var(--u)); } #vsWho { margin:calc(-1*var(--uh)) 0 calc(2*var(--uh)); font-size:calc(1.771*var(--u)); font-family:var(--f17); color:var(--amber); } #vsBox { display:flex; align-items:center; justify-content:center; gap:calc(4*var(--u)); margin:0 0 calc(1.6*var(--uh)); } #vsBox.hidden, .vsset.hidden { display:none; } .vsset { display:flex; align-items:center; gap:calc(1.2*var(--u)); font-size:calc(1.458*var(--u)); font-family:var(--f14); } #wpTxt { max-width:calc(60*var(--u)); margin:0 auto calc(4*var(--uh)); font-size:calc(1.771*var(--u)); font-family:var(--f17); line-height:1.5; } #wipe .two { display:flex; gap:calc(2*var(--u)); justify-content:center; } #wpYes { color:#ff8a7a; border-color:#8a2a2a; } #vsArena { flex-wrap:wrap; } #vsArena { justify-content:center; } #vsArena .btn { flex:0 0 calc(25% - .55*var(--u)); font-size:calc(1.25*var(--u)); font-family:var(--f12); padding-left:0; padding-right:0; } #selBot { display:flex; gap:calc(1.4*var(--u)); margin-top:calc(1.8*var(--uh)); }
   #veWait { margin:0 0 calc(2*var(--uh)); font-size:calc(1.771*var(--u)); font-family:var(--f17); color:#b9aa8c; } #veWait:empty { display:none; } #diffBox.far .btn { pointer-events:none; } body.pt #veWait { font-size:4vw; }
   #vsend { background:radial-gradient(ellipse at 50% 40%, rgba(24,10,30,.72), rgba(4,2,8,.92)); } #vsend h1 { font-size:calc(6.667*var(--u)); font-family:var(--f64); } #veScore { font-size:calc(4.375*var(--u)); font-family:var(--f42); color:var(--amber); margin:calc(1.6*var(--uh)) 0 calc(1*var(--uh)); }
   #veWho { display:flex; align-items:center; gap:calc(3*var(--u)); margin-bottom:calc(3.4*var(--uh)); } #veWho i { color:#b9aa8c; font-size:calc(2.188*var(--u)); font-family:var(--f21); } .ve { display:grid; grid-template-columns:auto auto; column-gap:calc(1.2*var(--u)); align-items:center; text-align:left; width:calc(30*var(--u)); padding:calc(1*var(--u)) calc(1.4*var(--u)); background:var(--panel); border:calc(.25*var(--u)) solid #4a2a3a; justify-content:start; opacity:.72; } .ve.won { border-color:var(--pc); opacity:1; }
@@ -249,7 +249,7 @@
   body.pt .rw .ic { grid-row:1 / 3; font-size:10vw; text-align:center; }
   body.pt .rw .nm, body.pt .rw .ds { grid-column:2; margin:0; }
   body.pt .rw .ds { margin-top:1vw; }
-  body.pt #versus .menu.wide { width:92vw; gap:2.6vw; } body.pt #versus .opt { flex-wrap:wrap; } body.pt #versus .opt > span { flex-basis:100%; } body.pt #vsArena .btn { flex:1 0 40%; font-size:3.6vw; padding:2vw 0; } body.pt #versus .pair .btn { font-size:4.4vw; padding:2.6vw 0; } body.pt #vsNote { margin:0; }
+  body.pt #versus .menu.wide { width:92vw; gap:2.6vw; } body.pt #vsBox { flex-direction:column; gap:2vw; margin-bottom:3vw; } body.pt .vsset { font-size:3.8vw; gap:2.4vw; } body.pt #vsWho { font-size:4.4vw; margin-bottom:4vw; } body.pt #wpTxt { max-width:86vw; font-size:4.6vw; margin-bottom:6vw; } body.pt #wipe .two { flex-direction:column; } body.pt #vsArena .btn { flex:0 0 46%; font-size:3.6vw; padding:2vw 0; } body.pt #versus .pair .btn { font-size:3.8vw; padding:2.6vw 0; }
   body.pt #selBot { gap:2.4vw; box-sizing:border-box; padding-left:3vw; padding-right:3vw; } body.pt #selBot .btn { padding-left:3vw; padding-right:3vw; font-size:4.2vw; white-space:nowrap; min-width:0; } body.pt #vsend h1 { font-size:12vw; } body.pt #veScore { font-size:10vw; } body.pt #veWho { flex-direction:column; gap:2vw; } body.pt .ve { width:76vw; padding:2vw 4vw; column-gap:4vw; } body.pt .ve .pic { width:16vw; height:16vw; } body.pt .ve b { font-size:6vw; } body.pt .ve span { font-size:3.8vw; } body.pt #veWho i { font-size:4.4vw; }
   body.pt .stats { gap:2vh 6vw; margin:3vh 0 5vh; }
   body.pt .menu { width:78vw; }
@@ -317,13 +317,11 @@
   </div>
 
   <div id="versus" class="ov hidden">
-    <h2>Versus mode</h2>
+    <h2>Choose the arena</h2>
+    <p id="vsWho"></p>
     <div class="menu wide">
-      <div class="opt" id="vsLevRow"><span>Difficulty</span><div class="diffs" id="vsLevel"></div></div>
-      <p class="opt note" id="vsNote"></p>
-      <div class="opt"><span>Rounds to win</span><div class="diffs" id="vsNeed"></div></div>
-      <div class="opt" id="vsArRow"><span>Arena</span><div class="diffs" id="vsArena"></div></div>
-      <div class="pair"><button class="btn sec" id="vsBack">Back</button><button class="btn" id="vsGo">Choose Fighters</button></div>
+      <div class="diffs" id="vsArena"></div>
+      <div class="pair"><button class="btn sec" id="vsCh1">Change your Fighter</button><button class="btn sec" id="vsCh2">Change opponent</button></div>
     </div>
   </div>
 
@@ -337,6 +335,7 @@
   <div id="select" class="ov hidden">
     <h2 id="selTitle">Choose your Fighter</h2>
     <div id="diffBox"><div id="diff" class="diffs"></div><div id="diffTxt" class="difftxt"></div></div>
+    <div id="vsBox" class="hidden"><div class="vsset" id="vsLevRow"><span>Difficulty</span><div class="diffs" id="vsLevel"></div></div><div class="vsset"><span>Rounds to win</span><div class="diffs" id="vsNeed"></div></div></div>
     <div class="pickbox"><div id="cards" class="cards big"></div></div>
     <div class="two" id="selBot"><button class="btn sec" id="tSelBack">Back</button><button class="btn sec hidden" id="tSelRnd">Random Fighter</button></div>
   </div>
@@ -352,8 +351,15 @@
       <div class="opt codebox"><span>Cheat code</span><input id="opCode" maxlength="16" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" aria-label="Cheat code"><button class="btn sec" id="opCodeGo">Enter</button></div>
       <p class="opt note" id="opCodeMsg" role="status"></p>
       <div id="opSave" class="two hidden"><button class="btn sec" id="dvNext">Dev: next unlock scene</button><button class="btn sec" id="dvNone">Dev: delete progress</button></div>
+      <button class="btn sec" id="opWipe">Delete all save data</button>
       <button class="btn" id="opBack">Back</button>
     </div>
+  </div>
+
+  <div id="wipe" class="ov hidden">
+    <h2>Delete all save data</h2>
+    <p id="wpTxt">Are you sure? This will delete all your save data and is unrecoverable.</p>
+    <div class="two bot"><button class="btn" id="wpNo">Cancel</button><button class="btn sec" id="wpYes">Delete all save data</button></div>
   </div>
 
   <div id="book" class="ov hidden">

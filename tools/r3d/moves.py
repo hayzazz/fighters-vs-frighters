@@ -177,8 +177,21 @@ HURT = [
     dict(lean=-7, twist=-7, px=-5, py=-7, nod=10, hx=-1, hf=(-4, 5, 5), hn=(-6, 4, -5), mouth=.6, lag=2, sway=-4),
     dict(lean=9, twist=4, px=-4, py=-9, nod=20, hx=2, hf=(-3, -3, 3), hn=(-2, -3, -4), mouth=.4, lag=4, sway=-2),
     dict(lean=1, twist=-3, px=-5, py=-8, nod=15, hx=0, hf=(-4, 1, 4), hn=(-4, 0, -5), mouth=.5, lag=1, sway=3)]
-def hurt(st, i):
-    T = HURT; k = int(min(len(T) - 1, i)); p = dict(rest(st)); q = dict(T[k]); two = p.get('two')
+# The Frighters take it harder: thrown back with both arms flung out, then doubled over where it hurts
+REEL = [
+    dict(fn=(-15, 0, -10, -12), ff=(9, 4, 10, 16), px=-8, py=-5, lean=-31, twist=-14, nod=-26, hf=(27, 63, 25), hn=(-15, 57, -31), mouth=1.2, lag=-6, lift=6, sway=4),
+    dict(fn=(-15, 0, -10, -8), ff=(10, 0, 10), px=-8, py=-7, lean=-21, twist=-10, nod=-14, hf=(29, 54, 25), hn=(-13, 46, -31), mouth=1.0, lag=-2, lift=3, sway=-3),
+    dict(fn=(-13, 0, -10, -6), ff=(10, 0, 10), px=-6, py=-10, lean=19, twist=4, nod=20, hf=(21, 34, 9), hn=(17, 36, -12), mouth=.7, lag=5, sway=-2),
+    dict(fn=(-11, 0, -10), ff=(9, 0, 10), px=-3, py=-7, lean=12, twist=2, nod=12, hf=(22, 36, 13), hn=(16, 36, -16), mouth=.4, lag=3, sway=2)]
+def reel(st, i, base=None):
+    k = int(min(len(REEL) - 1, i)); p = dict(base or rest(st)); q = dict(REEL[k]); sd = p.get('sd') or st.get('sd')
+    if base is not None and st['id'].startswith('angel'):      # in the air: only the body and the arms
+        h = (1, .8, .5, .2)[k]; p.update(lean=p.get('lean', 0) - 36 * h, nod=p.get('nod', 0) - 20 * h, twist=p.get('twist', 0) - 12 * h, px=p.get('px', 0) - 6 * h, mouth=1.1 * h, **{n: tuple(a + (b - a) * h for a, b in zip(p[n], c)) for n, c in (('hf', (27, 60, 24)), ('hn', (-13, 54, -30)))}); return p
+    if sd and p.get('weapon', st.get('weapon')) and k < 2: p['sd'] = (sd[0] - .20, sd[1] + .10, sd[2])
+    p.update(q); p.update(two=False, angry=1, ph=i * 1.3); return p
+def hurt(st, i, base=None):
+    if st['id'].split('_')[0] not in HERO: return reel(st, i, base)
+    T = HURT; k = int(min(len(T) - 1, i)); p = dict(base or rest(st)); q = dict(T[k]); two = p.get('two')
     for h in ('hf', 'hn'): d = q.pop(h); p[h] = tuple(a + b * (.45 if two else 1) for a, b in zip(p[h], d))
     for n in ('lean', 'twist', 'py', 'nod', 'hx'): p[n] = p.get(n, 0) + q.pop(n)
     if p.get('sd') and p.get('weapon', st.get('weapon')): p['sd'] = (p['sd'][0] - .16, p['sd'][1], p['sd'][2])
@@ -364,7 +377,7 @@ def pose_for(st, anim, i, n):
         if q_: return q_
     if anim == 'talk': return talking(st, i, n)
     if anim in ('fall', 'fall_nk', 'dead', 'dead_nk'): return knocked(st, anim, i)
-    if anim.startswith('hurt'): return hurt(st, i)
+    if anim.startswith('hurt'): return hurt(st, i, jerome.angel(st, 'stand', 0, 6) if st['id'].startswith('angel') else None)
     if anim.startswith(('grab', 'ghit', 'throw', 'held')) and 'zombie' not in st['id'] and st['id'].split('_')[0] in HERO: import grabs; return grabs.get(st, anim, i, n, rest(st))
     import guard; q_ = guard.get(st, anim, i, n, rest(st)) if anim.startswith(('block', 'getup', 'smelee', 'srange', 'gale', 'win')) else None
     if q_: return q_
@@ -470,7 +483,7 @@ def get_(st, anim, i, n):
     if p: return p
     if anim in ('combo', 'combo_u', 'combo_d') and st['id'] == 'jragon':      # (up or down the street: he turns his head and leans on the other hand)
         p = firebreath(i); k = {'combo': 0, 'combo_u': -1, 'combo_d': 1}[anim]
-        if k: p.update(hy=29 + 22 * k, twist=(9 if k > 0 else 3) * k, nod=p['nod'] - 4 * k)
+        if k: p.update(hy=29 + (8 if k > 0 else 20) * k, twist=3 * k, nod=p['nod'] - 4 * k)
         return p
     if anim in ('fly', 'wind', 'dive'): return flying(st, anim, i, n)
     base = anim.replace('_ww', '').replace('_sw', '')

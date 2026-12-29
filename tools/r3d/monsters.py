@@ -325,6 +325,7 @@ def swampman(anim, i, n, small=0):
         p = keys(p, T, (0, 2, 5, 8.4, 11, 13) if n > 10 else (0, 1, 3, 5, 6, 7), i, ST); cut = 0
     fall = 0
     if anim == 'death': fall = float(np.interp(i, (0, 2, 4, 6, 8, 11) if n > 9 else (0, 1.4, 2.8, 4.2, 5.6, 7), (0, .08, .34, .78, .98, 1))); p.update(tw=0, lean=8 - 6 * fall, hf=(20 - 24 * fall, 46 - 36 * fall, 30 + 8 * fall), hn=(12 - 14 * fall, 44 - 36 * fall, -31 - 7 * fall), cf=.1, cn=.1, nod=14, jaw=.9, eye=max(0, 1 - 1.3 * fall), ff=(-4, 0, 12, 0), fn=(6, 0, -12, 0)); pv = V(-8, 0, 0) * s.S; R = rz(88 * fall); s.place(R, pv - R @ pv + V(-6 * fall, 17 * fall * S_ / 1.66, 0))
+    if anim == 'hurt': h = hk(i); p.update(lean=20 - 38 * h, tw=6 - 18 * h, x=-5 * h, y=-3 * h, hf=(25 - 3 * h, 12 + 24 * h, 27 + 5 * h), hn=(20 - 20 * h, 8 + 22 * h, -29 - 5 * h), cf=.1, cn=.1, nod=-10 + 24 * h, jaw=.2 + .8 * h, lag=-6 * h)
     if anim == 'drained': p.update(lean=-12 - 3 * (i % 2), nod=14, hf=(12, 6, 28), hn=(6, 4, -30), jaw=.9)
     LG = 36; w_ = .74 if small else 1.0; R0 = -70 * (1 - p['rise']); hip = V(p['x'], LG + p['y'] + R0, 0); T = ry(p['tw']) @ rz(-p['lean']); tl = lambda x, y, z: hip + T @ V(x, y, z * w_); lag, sw = p['lag'], p['sway']; body = []
     # ---- tail

@@ -1,1 +1,1 @@
-{"w": 216, "h": 158, "ax": 108, "ay": 146, "res": 1.5, "rows": [["stand", 6, 8, true], ["walk", 6, 10, true], ["swing", 6, 12, false], ["descend", 4, 10, true], ["death", 8, 10, false], ["drained", 4, 8, true]], "sf": 1.0, "body": [31, 87], "hit": {"swing": [4, 111, 22, 44]}}
+{"w": 216, "h": 158, "ax": 108, "ay": 146, "res": 1.5, "rows": [["stand", 6, 8, true], ["walk", 6, 10, true], ["swing", 6, 12, false], ["descend", 4, 10, true], ["death", 8, 10, false], ["drained", 4, 8, true], ["hurt", 4, 12, false]], "sf": 1, "body": [31, 87], "hit": {"swing": [4, 111, 22, 44]}}

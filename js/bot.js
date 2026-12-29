@@ -10,7 +10,7 @@ const STYLE = {
   john:    { near: 78, keep: 210, shoot: .35, rush: .5,  leap: .25, sm: (d, dz) => d < 88 && dz < 40, sr: (d, dz) => d > 50 && d < 380 && dz < 14, ult: d => d < 280, ultRange: 190 },
   jane:    { near: 66, keep: 380, shoot: .85, rush: .45, leap: .12, sm: (d, dz) => d < 84 && dz < 34, sr: (d, dz) => d > 110 && d < 270 && dz < 34, ult: d => d < 520 },
   jones:   { near: 70, keep: 300, shoot: .6,  rush: .45, leap: .12, sm: (d, dz) => d < 135 && dz < 42, sr: (d, dz) => d < 270 && dz < 38, ult: () => true },
-  jaggy:   { near: 66, keep: 150, shoot: .9,  rush: .6,  leap: .25, sm: d => d < 150, sr: (d, dz, m, f) => d > 80 && d < 380 && dz < 90 && f.y < 10, ult: d => d < 320 },
+  jaggy:   { near: 66, keep: 150, shoot: .9,  rush: .6,  leap: .25, sm: d => d < 150, sr: (d, dz, m, f) => d > 80 && d < 560 && dz < 90 && f.y < 10, ult: d => d < 320 },
   jerome:  { near: 68, keep: 270, shoot: .7,  rush: .45, leap: .1,  sm: (d, dz, m) => d < 105 && dz < 44 || m.hp < m.maxHp * .7 && d > 260, sr: (d, dz) => d > 80 && d < 620 && dz < 16, ult: () => true },
   juno:    { near: 58, keep: 260, shoot: .55, rush: .55, leap: .3,  sm: (d, dz) => d > 130 && d < 400 && dz < 16, sr: (d, dz, m, f) => d > 70 && dz < 10 && !f.pois, ult: () => true },
   jragon:  { near: 96, keep: 260, shoot: .6,  rush: .5,  leap: .12, sm: (d, dz) => d < 98 && dz < 46, sr: (d, dz) => d > 60 && d < 230 && dz < 30, ult: (d, m, f) => f.y < 5 },

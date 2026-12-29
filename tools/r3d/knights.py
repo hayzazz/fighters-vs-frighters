@@ -200,6 +200,7 @@ def haunted(st, anim, i, n):
     if anim == 'stand': p.update(py=-1.8 + 1.1 * sn, hyy=1.8 + 1.2 * math.sin(a - 1), hf=(27, 42 + 1.4 * math.sin(a - .5), 9), lag=1 + sn, ph=a)
     elif anim == 'walk': F_, N_ = gait(i / n + .5, 11.5, 6), gait(i / n, 11.5, 6); p.update(ff=(F_[0], F_[1], 11, F_[2]), fn=(N_[0], N_[1], -11, N_[2]), py=-3 - 1.6 * math.cos(2 * a - .4), hip=-9 * cs, twist=2 + 6 * cs, lean=8, hf=(26 + 1.5 * cs, 42 + 1.4 * math.sin(2 * a), 9), hyy=1.6 + 1.1 * math.sin(2 * a - 1), lag=6 + 2 * math.sin(2 * a), sway=2 * sn, ph=a)
     elif anim == 'swing': p = keys(A0, ASW + [K(A0, lag=3)], (0, 2.6, 5, 6, 7.2, 10), i, ('two', 'noclear', 'nochest')); p['ph'] = i * .5; p['trail'] = int(5.4 < i < 7.6)
+    elif anim == 'hurt': h = hk(i); p.update(lean=5 - 22 * h, twist=2 - 14 * h, px=-5 * h, py=-1.6 - 3 * h, nod=-2 + 16 * h, hyy=1.5 + 3.5 * h, hf=(27 - 5 * h, 42 + 8 * h, 9 + 2 * h), sd=(.50 - .30 * h, .84 + .1 * h, .22), fn=(-9 - 5 * h, 0, -12), ff=(9 + 2 * h, 0, 12), lag=1 - 5 * h, eye=1 - .4 * h, ph=i)
     elif anim == 'drained': p.update(lean=-14 + 3 * sn, nod=14, py=2, hf=(16, 34, 18), hn=(4, 30, -22), two=0, weapon=None, ff=(6, 4, 9, -20), fn=(-3, 3, -9, -20), eye=.6, hyy=3 + sn, ph=a)
     elif anim == 'death':      # the light goes out of it: it stands a moment, empty, folds, and the helmet rolls away
         import moves

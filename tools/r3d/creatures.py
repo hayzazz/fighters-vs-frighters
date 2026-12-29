@@ -390,6 +390,13 @@ DRAINED = dict(
     mutant=[('swing', 1, 6, 10, (0, 0, 0), (0, 0, 0)), ('swing', 2, 6, 15, (0, 0, 0), (0, 2, 0)), ('swing', 1, 6, 8, (0, 0, 0), (1, 1, 0)), ('swing', 2, 6, 13, (0, 0, 0), (-1, 1, 0))],
     bat=[('wind', 0, 2, 24, (0, 0, 0), (0, 2, 0)), ('wind', 1, 2, 38, (0, 0, 0), (0, 3, 0)), ('fly', 3, 6, 20, (0, 0, 0), (1, 1, 0)), ('wind', 1, 2, 32, (0, 0, 0), (-1, 2, 0))])
 FALL.update(HFALLS); DRAINED.update(HDRAINS)
+HURTS = dict(      # knocked back by a blow, and catching himself again
+    crow=[('wind', 1, 2, 34, (0, 40, 0), (-5, 3, 0)), ('wind', 0, 2, 26, (0, 40, 0), (-4, 2, 0)), ('fly', 1, 6, 16, (0, 40, 0), (-2, 1, 0)), ('fly', 2, 6, 7, (0, 40, 0), (-1, 0, 0))],
+    horror=[('wind', 1, 2, 36, (0, 0, 0), (-3, 2, 0)), ('wind', 0, 2, 28, (0, 0, 0), (-3, 1, 0)), ('fly', 1, 6, 17, (0, 0, 0), (-2, 0, 0)), ('fly', 2, 6, 7, (0, 0, 0), (0, 0, 0))],
+    ghost=[('wind', 1, 2, 30, (0, 40, 0), (-5, 2, 0)), ('wind', 1, 2, 23, (0, 40, 0), (-4, 1, 0)), ('wind', 0, 2, 14, (0, 40, 0), (-2, 0, 0)), ('fly', 2, 6, 6, (0, 40, 0), (0, 0, 0))],
+    bat=[('wind', 1, 2, 44, (0, 0, 0), (-3, 3, 0)), ('wind', 0, 2, 32, (0, 0, 0), (-3, 2, 0)), ('fly', 1, 6, 18, (0, 0, 0), (-1, 1, 0)), ('fly', 2, 6, 7, (0, 0, 0), (0, 0, 0))],
+    hellhound=[('pounce', 1, 5, 36, (-16, 0, 0), (-4, 0, 0)), ('pounce', 1, 5, 26, (-16, 0, 0), (-4, 0, 0)), ('pounce', 0, 5, 9, (-16, 0, 0), (-2, 0, 0)), ('pounce', 0, 5, 3, (-16, 0, 0), (0, 0, 0))],
+    mutant=[('swing', 1, 6, 16, (-8, 0, 0), (-4, 0, 0)), ('swing', 1, 6, 12, (-8, 0, 0), (-3, 0, 0)), ('swing', 0, 6, 8, (-8, 0, 0), (-2, 0, 0)), ('swing', 0, 6, 3, (-8, 0, 0), (0, 0, 0))])
 def with_fall(name, f):
     def g(anim, i, n):
         global TIP_
@@ -398,8 +405,8 @@ def with_fall(name, f):
             if t < 1e-6 or a + 1 >= len(L) and anim[:5] == 'death': return L[min(a, len(L) - 1)]
             A, B = L[a], L[(a + 1) % len(L)]; q = seq([A[1:], B[1:]], t); k = q[0] if A[0] == B[0] and A[2] == B[2] and abs(A[1] - B[1]) <= 2 else (A if t < .5 else B)[1]; Z = A if t < .5 or A[0] == B[0] else B; return (Z[0], k, Z[2], *q[2:])
         if name == 'frank' and anim == 'death_h': an, k, m, d, pv, of = step(FALL['frank_h']); TIP_ = (d, pv, of); q_ = f(an, k, m); TIP_ = None; return q_
-        if anim not in ('death', 'drained') or anim == 'drained' and name not in DRAINED: return f(anim, i, n)
-        an, k, m, d, pv, of = step((FALL if anim == 'death' else DRAINED)[name]); TIP_ = (d, pv, of)
+        if anim not in ('death', 'drained', 'hurt') or anim == 'drained' and name not in DRAINED or anim == 'hurt' and name not in HURTS: return f(anim, i, n)
+        an, k, m, d, pv, of = step(dict(death=FALL, drained=DRAINED, hurt=HURTS)[anim][name]); TIP_ = (d, pv, of)
         try: return f(an, k, m)
         finally: TIP_ = None
     return g

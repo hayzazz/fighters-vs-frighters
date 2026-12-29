@@ -2,6 +2,7 @@
 import ctypes, math, os, colorsys
 import numpy as np
 from PIL import Image
+def hk(i): return float(np.interp(i, (0, 1, 2, 3), (1, .8, .5, .2)))      # how hard a blow still shows, over the four pictures of being hurt
 _lib = ctypes.CDLL(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sdf.so'))
 _f = np.ctypeslib.ndpointer(np.float32, flags='C')
 _lib.depths.argtypes = _lib.render.argtypes = [_f, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_int, ctypes.c_float, ctypes.c_float, _f, _f]

@@ -27,6 +27,7 @@ def cpose(anim, i, n):
         g = lambda o, L=9.5, up=6.5: gait(i / n + o, L, up, 0, 0, .52); A, B, C, D = g(0), g(.5), g(.56), g(.06); p.update(hf=(17 + A[0], A[1], 11.), hn=(14 + B[0], B[1], -11.5), ff=(-16 + C[0], C[1] * .8, 10.5), fn=(-19 + D[0], D[1] * .8, -10.5), b=1.3 * math.sin(2 * a - .4) - .5, pit=-2 + 3.5 * math.sin(2 * a + .6), rl=7 * math.sin(a - .3), tw=8 * cs, nod=4 * math.sin(2 * a - 1), turn=-7 * cs, tilt=9 * math.sin(a - .9), mo=.35)
     elif anim == 'stand': tw_ = max(0, math.sin(2 * a + 1)) ** 6; p.update(b=.7 * sn, pit=1.2 * sn, nod=2 + 2 * math.sin(a - .8), tilt=5 * math.sin(a) + 9 * tw_, turn=4 * math.sin(a + 2), mo=.25 + .15 * sn, hf=(17., .8 * max(0, math.sin(a)), 10.5))
     elif anim == 'swing': p = curve(p, CSW, i)
+    elif anim == 'hurt': h = hk(i); p.update(pit=20 * h, b=2 * h, x=-6 * h, mo=.25 + .75 * h, hf=(17 + 2 * h, 20 * h, 10.5 + 4 * h), hn=(13., 7 * h, -11. - 2 * h), nod=2 - 12 * h, tilt=14 * h, tw=-10 * h)
     elif anim == 'drained': p.update(pit=17 + 4 * sn, mo=1., hf=(20., 14 + 2 * sn, 10.), hn=(18., 10 - 2 * sn, -12.), nod=-8, tilt=8 * sn)
     elif anim == 'death': p.update(mo=.8, hf=(15., -4., 13.), hn=(12., -5., -14.), ff=(-13., -7., 12.), fn=(-17., -6., -12.), gf=.5, gn=.5, nod=-6, tilt=10.)
     return p
@@ -63,11 +64,12 @@ OSW = [(0, K(**RAGE)), (1.4, K(lean=5, tw=-14, hf=(17, 64, 22), df=(.2, .95, .2)
 OUN = [(0, K()), (1.2, K(lean=12, nod=24, y=-2, hf=(13, 34, 12), hn=(10, 32, -14), w=.02, tilt=6)), (2.6, K(lean=-2, nod=2, y=1, w=.45, mo=.5, cl=.4, hf=(20, 44, 19), hn=(10, 42, -21), df=(.5, .2, .3), dn=(.4, 0, -.3), tilt=-5)), (4.2, K(lean=-9, nod=-16, y=2.5, w=1.15, mo=1.15, cl=1., hf=(23, 55, 28), hn=(6, 52, -31), df=(.5, .85, .3), dn=(.35, .8, -.4), gf=.05, gn=.05, tilt=3)), (5.4, K(lean=-4, nod=-12, y=1, w=1.05, mo=1.05)), (7, K(**RAGE))]
 def opose(anim, i, n):
     a = T_ * i / n; sn, cs = math.sin(a), math.cos(a); p = dict(OBASE); base = anim.replace('_r', '')
-    if anim in ('stand_r', 'walk_r', 'drained', 'death'): p.update(RAGE)
+    if anim in ('stand_r', 'walk_r', 'drained', 'death', 'hurt_r'): p.update(RAGE)
     if base == 'stand': p.update(y=.6 * sn, rl=1.5 * math.sin(a + 1), nod=p['nod'] + 2 * math.sin(a - .6), tilt=(3 if p['w'] < .5 else 7) * math.sin(a), hf=(p['hf'][0], p['hf'][1] + sn, p['hf'][2]), hn=(p['hn'][0], p['hn'][1] - sn, p['hn'][2]))
     if base == 'walk': r = p['w'] > .5; p.update(y=(1.6 if r else 1.0) * math.sin(2 * a), lean=p['lean'] + (4 if r else 6) + 2 * math.sin(2 * a), rl=(4 if r else 5) * sn, tw=(9 if r else 6) * cs, nod=p['nod'] + (3 if r else 7) * math.sin(a - .7), tilt=(5 if r else 8) * math.sin(a - 1), hf=(p['hf'][0] + 3 * cs, p['hf'][1] + 2 * sn, p['hf'][2]), hn=(p['hn'][0] - 3 * cs, p['hn'][1] - 2 * sn, p['hn'][2]))
     if anim == 'swing': p = curve(p, OSW, i)
     if anim == 'unveil': p = curve(p, OUN, i)
+    if base == 'hurt': h = hk(i); p.update(lean=p['lean'] - 34 * h, x=-5 * h, tw=3 - 14 * h, nod=p['nod'] - 14 * h, mo=max(p['mo'], .9 * h), tilt=-10 * h, w=max(p['w'], .30 * h), hf=(p['hf'][0] + 2 * h, p['hf'][1] + 12 * h, p['hf'][2] + 7 * h), hn=(p['hn'][0] - 9 * h, p['hn'][1] + 9 * h, p['hn'][2] - 6 * h))
     if anim == 'drained': p.update(lean=-8 + 3 * sn, nod=-16, mo=1., tilt=8 * sn)
     if anim == 'death': p.update(lean=0., nod=-6., mo=1.); p['w'] = 1 - .85 * limp()
     return p
@@ -132,6 +134,7 @@ def spose(anim, i, n):
     if anim == 'walk': p.update(y=1.1 * math.sin(4 * a), pit=2 * math.sin(2 * a), rl=3 * sn, lean=8 + 2 * math.sin(2 * a), tw=7 * cs, nod=4 + 3 * math.sin(2 * a - 1), tilt=4 * sn, ab=4 * math.sin(2 * a - .8), hf=(18 + 3 * cs, 35 + 1.6 * sn, 13.), hn=(15 - 3 * cs, 34 - 1.6 * sn, -15.))
     if anim == 'swing': p = curve(p, SSW, i)
     if anim == 'shoot': p = curve(p, SSH, i)
+    if anim == 'hurt': h = hk(i); p.update(lean=3 - 34 * h, pit=12 * h, x=-5 * h, nod=2 - 16 * h, mo=.95 * h, tilt=-8 * h, tw=4 - 12 * h, hf=(17 + 2 * h, 34 + 12 * h, 13 + 9 * h), hn=(14 - 11 * h, 33 + 10 * h, -15 - 9 * h), rear=.25 * h, f1=(4 * h, 14 * h, 0), f2=(2 * h, 10 * h, 0))
     if anim == 'drained': p.update(lean=-12 + 3 * sn, nod=-16, mo=1., pit=6 + 2 * sn, tilt=6 * sn)
     if anim == 'death': p.update(lean=-6, mo=1., nod=-8)
     return p

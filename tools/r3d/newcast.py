@@ -15,6 +15,7 @@ def rapier(b, c, v):
     s, m = b.s, b.m; v = norm(v); L = b.st.get('blen', 56); e = norm(np.cross(v, LF) + V(0, 0, .2)); f = np.cross(v, e); q = c + v * 5.2
     s.group(); s.cone(m('grip'), c - v * 6, c + v * 5, 1.4); s.ell(m('hilt'), c - v * 7.6, (2.1, 2.1, 2.1)); s.group(.6); s.ell(m('hilt'), q, (2.1, 5.0, 5.0), frame_from(v, e)); s.box(m('hilt'), q - v * 3.4, (3.2, 7, 7), frame_from(v, e), op=1); s.group(); s.cone(m('hilt'), q + v * .4 - e * 6.6, q + v * .4 + e * 6.6, 1.05); s.chain(m('hilt'), [q - e * 4.4, c - v * .6 - e * 5.0, c - v * 6.4 - e * 1.6], [1.0, 1.0, .9])
     s.group(); s.chain(m('blade_'), [q + v * 1.4, q + v * L * .55, q + v * (L - 5)], [1.65, 1.35, .95]); s.cone(m('blade_'), q + v * (L - 5), q + v * L, .95, .25); b.seg = (c + v * L * .5, c + v * (L + 5))
+    if b.p.get('tip'): import newcast2; s.over.append(newcast2.glint([c + v * L], b.p['tip'], 0))      # the light on the very tip
 def anchor(s, m, o, R, k=1.0, mt='anchor'):
     """o = the ring, R = its frame: x across the flukes, -y down the shank"""
     q = lambda x, y, z=0: o + R @ (V(x, y, z) * k); a = m(mt); s.group(.8); s.cone(a, q(0, -3), q(0, -30), 1.7 * k, 2.2 * k); s.chain(a, [q(-14, -20), q(-10.5, -26.6), q(0, -31), q(10.5, -26.6), q(14, -20)], [1.4 * k, 2.1 * k, 2.7 * k, 2.1 * k, 1.4 * k])

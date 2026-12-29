@@ -164,11 +164,11 @@ def coilkit(b):      # the rope hangs at his belt whenever it is not in his hand
     if w in ('coil', 'grab') and not (p.get('two') or p.get('rot') or p.get('dropped')) or p.get('nocoil'): return
     g1 = s.g + 1; coil(b, b.pel + b.H @ V(1.0, 1.6, -11.6), norm(V(.18, 0, -1)), 6.6, 4); s.shift(set(range(g1, s.g + 1)), -8 * b.k)
 # ================================================================================================ heads
-def glint(L_, k):      # a star of light on each lens, the near one bigger
+def glint(L_, k, up=2):      # a star of light on each lens, the near one bigger
     def f(size, fr, q=1):
         from PIL import Image; a = np.zeros((size[1], size[0], 4), np.uint8); P = sorted((fr(c) for c in L_), key=lambda p: p[2])
         for j, (x, y, _) in enumerate(P):
-            n = int(round((2 + 3 * k - 3 * j) * q)); X, Y = int(round(x + 2 * q)), int(round(y - 2 * q))
+            n = int(round((2 + 3 * k - 3 * j) * q)); X, Y = int(round(x + up * q)), int(round(y - up * q))
             for r in range(-n, n + 1):
                 al = 255 if abs(r) <= n * .6 else 150
                 for X_, Y_ in ((X + r, Y), (X, Y + r)):
@@ -194,6 +194,7 @@ def madprof(b):
     for z in (-1, 1):      # bushy brows, lenses, wire
         c = hl(14.0 + .3 * gd, -.6 - gd + tilt * .05 * z, z * 6.0); n = norm(HR @ V(1, .04, z * .30)); F = frame_from(n, UP); s.group(); s.ring(m('rim'), c, n, 5.7, 1.0); s.group(); s.ell(m('lens'), c + n * .9, (1.1, 4.7, 4.7), F); G.append((s.g, c + n * .9, F)); s.group(); s.cone(m('rim'), c + HR @ V(-1.0, .8, z * 4.6), hl(1.0, .4, z * 14.0), .7); s.group(.8); s.chain(m('tache'), [hl(14.6, 5.2 + b.p.get('brow', 0), z * 2.2), hl(14.4, 6.8 + 1.4 * b.p.get('brow', 0), z * 6.0), hl(11.6, 6.2 + b.p.get('brow', 0), z * 9.8)], [1.0, 1.7, .6])
     s.group(); s.cone(m('rim'), hl(15.4 + .3 * gd, .2 - gd, -1.4), hl(15.4 + .3 * gd, .2 - gd, 1.4), .75)
+    if b.p.get('push'): h_ = b.arm[-1][2]; t_ = hl(17.6 + .3 * gd, -.4 - gd, 0); s.group(.4); s.cone(m('glove'), h_, h_ + (t_ - h_) * .55 + V(1.2, 0, 0), 2.1, 1.8); s.cone(m('glove'), h_ + (t_ - h_) * .55 + V(1.2, 0, 0), t_, 1.8, 1.3)      # (the finger that pushes them up)
     if vis:
         def shine(z_):
             U = z_.R * b.k
@@ -363,12 +364,13 @@ BLOCKS = dict(jasper=K(FEET, lean=4, twist=6, hf=(27, 42, 7), hn=(17, 37, -17), 
 def wins(sway, STANCE):
     BD = dict(hf=(20, 38, 18), sd=(.14, .98, .1), near='')
     WJ = K({**STANCE, **BD}, py=0, lean=-2, twist=0, hn=(-7, 37, -24), nod=1, lag=1)
-    UPG = dict(hn=(9, 65, -20), brow=.5)      # two fingers at the near side of the rim
-    A = [K({**STANCE, **BD}, py=-2, lean=6, hn=(8, 40, -22), nod=12, gdrop=2.2), K({**STANCE, **BD}, py=-2, lean=6, hn=(17, 54, -21), nod=12, gdrop=2.2), K({**STANCE, **BD, **UPG}, py=-2, lean=5, nod=11, gdrop=2.2), K({**STANCE, **BD, **UPG}, py=-1.4, lean=3, nod=7, gdrop=1.1), K({**STANCE, **BD, **UPG}, py=-1, lean=1, nod=3, gdrop=0), K({**STANCE, **BD, **UPG}, py=-1, lean=1, nod=2, gdrop=0),
+    UPG = dict(hn=(20, 61, -14), brow=.5, push=1)      # one finger on the bridge, between the lenses
+    A = [K({**STANCE, **BD}, py=-2, lean=6, hn=(8, 40, -22), nod=12, gdrop=2.2), K({**STANCE, **BD}, py=-2, lean=6, hn=(19, 53, -19), nod=12, gdrop=2.2), K({**STANCE, **BD, **UPG}, py=-2, lean=5, nod=11, gdrop=2.2), K({**STANCE, **BD, **UPG}, py=-1.4, lean=3, nod=7, gdrop=1.1), K({**STANCE, **BD, **UPG}, py=-1, lean=1, nod=3, gdrop=0), K({**STANCE, **BD, **UPG}, py=-1, lean=1, nod=2, gdrop=0),
         K({**STANCE, **BD}, py=-.5, lean=0, hn=(14, 50, -22), nod=1, gleam=1), K(WJ, gleam=2), K(WJ, gleam=3), K(WJ, gleam=2), K(WJ, gleam=1)] + sway(WJ, 4, nod=.6)
     HOE = dict(weapon=None, dropped='hoe', planted=1, drop=(44.3, 23, 10, .24, -.97, .0), near='')
     WF = K({**STANCE, **HOE}, fn=(-9, 0, -9), ff=(9, 0, 10), py=0, lean=-5, twist=0, hf=(15, 46, -7), hn=(16, 51, 6), nod=-3, smug=1, nostraw=1, lag=1)
     B = [K(STANCE, py=-2, lean=3, near='', hf=(18, 44, 18), sd=(-.55, .82, .14), hn=(8, 38, -21), nod=3), K(STANCE, py=1, lean=-7, near='', two=1, hf=(18, 74, 14), sd=(-.42, .90, .1), nod=-5, lag=-2, angry=1), K(STANCE, py=1, lean=-9, near='', two=1, hf=(14, 77, 14), sd=(-.70, .71, .1), nod=-6, lag=-3, angry=1),
+        K(STANCE, py=1, lean=-4, near='', two=1, hf=(26, 76, 13), ang=84, sd=(.10, .99, .1), nod=-4, lag=0, angry=1), K(STANCE, fn=(-10, 0, -9), ff=(11, 0, 10), py=-2, lean=6, near='', two=1, hf=(38, 66, 11), ang=24, sd=(.91, .41, .1), nod=-1, lag=5, angry=1, mouth=.3, trail=1), K(STANCE, fn=(-11, 0, -9), ff=(13, 0, 10), py=-5, lean=16, near='', two=1, hf=(38, 53, 10), ang=-40, sd=(.75, -.62, .2), nod=1, lag=7, angry=1, mouth=.5, trail=1),      # up over his head and down in front of him
         K({**STANCE, **HOE}, fn=(-11, 0, -9), ff=(13, 0, 10), py=-7, lean=20, hf=(38, 44, 9), hn=(10, 33, -19), nod=2, lag=7, angry=1, mouth=.5, planted=2), K({**STANCE, **HOE}, fn=(-11, 0, -9), ff=(13, 0, 10), py=-8, lean=21, hf=(38, 43, 9), hn=(12, 34, -18), nod=3, lag=4, angry=1),
         K({**STANCE, **HOE}, py=-3, lean=8, hf=(30, 42, 13), hn=(18, 38, -16), nod=3, nostraw=1), K({**STANCE, **HOE}, py=-1, lean=0, hf=(22, 47, 4), hn=(22, 49, -11), nod=0, nostraw=1), K(WF, smug=0, nod=0), K(WF, nod=-1)] + sway(WF, 4, nod=.8)
     return dict(jasper=A, jackson=B)
