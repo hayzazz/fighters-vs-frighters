@@ -190,7 +190,7 @@ def boxes(name, rows):
     if name.endswith(('_v', '_gold', '_free')): j = json.load(open(os.path.join(sheets.ART, 'enemies' if name in creatures.ALL else 'fighters', name.replace('_v', '').replace('_gold', '').replace('_free', '').replace('angel_bow', 'angel') + '.json'))); r_ = {k: j[k] for k in ('body', 'hit') if k in j}; return dict(r_, hit=dict(r_.get('hit', {}), **OWNHIT[name])) if name in OWNHIT else r_      # never measured again: both looks are the same size to the game
     hit = {}; body = creatures.BODY.get(name) or dict(doll2=[64, 262]).get(name)
     if body is None:
-        a0, n0 = ('fly' if any(r[0] == 'fly' for r in rows) else 'stand'), 6; st = style_for(name, a0, 0); b = cast.humanoid(st, moves.get(st, a0, 0, n0)); top = b.s.pt(b.hc + V_(0, b.HRAD[1] * 1.04, 0))[1]; body = [round(2 * st.get('k', 1) * max(b.HRAD[0] * 1.08, 12.5 * st.get('bulk', 1))), round(top)]
+        a0, n0 = ('fly' if any(r[0] == 'fly' for r in rows) else 'stand'), 6; st = style_for(name, a0, 0); b = cast.humanoid(st, moves.get(st, a0, 0, n0)); top = b.s.pt(b.hc + V_(0, b.HRAD[1] * 1.04, 0))[1]; body = [round(2 * st.get('k', 1) * max(b.HRAD[0] * 1.08, 12.5 * st.get('bulk', 1))), round(top - cast.NECK.get(st['id'], 4) * st.get('k', 1))]      # (the longer neck does not make him easier to hit)
     for a, n, *_ in rows:
         if name in creatures.ALL:
             if a != 'swing': continue

@@ -1,5 +1,7 @@
 # Changelog
 
+- **0.1.91**
+  - Longer necks: the heads of all Fighters, both looks, and of the Frighters built like people sit a little higher, so that a chin no longer lies on the chest. The Betrayed Baron's by almost twice as much. The Clown, the Jester and Jack keep theirs. Portraits, the campfire on the title screen and the travellers on the road match. Nobody is easier to hit for it. (`NECK` in `tools/r3d/cast.py`)
 - **0.1.90**
   - Every Frighter minion has pictures of being hurt: thrown back by a hit, then doubled over. As long as one is stunned it stays bent and sways, instead of standing there as if nothing had happened.
   - Versus mode opens the choice of Fighters at once. Difficulty and rounds are at the top of that page, the arena is chosen when both Fighters are. Until then each of them can be changed; the Back button says whom it takes back. Two players on one computer see the page with the controls first only the first time (or if a controller is missing).

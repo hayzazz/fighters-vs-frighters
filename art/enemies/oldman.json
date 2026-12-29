@@ -1,1 +1,1 @@
-{"w": 80, "h": 104, "ax": 40, "ay": 94, "res": 1.5, "rows": [["stand", 4, 5, true], ["walk", 8, 9, true], ["agony", 6, 8, false], ["talk", 6, 11, true]], "sf": 1, "body": [31, 83], "hit": {}}
+{"w": 80, "h": 106, "ax": 40, "ay": 97, "res": 1.5, "rows": [["stand", 4, 5, true], ["walk", 8, 9, true], ["agony", 6, 8, false], ["talk", 6, 11, true]], "sf": 1, "body": [31, 83], "hit": {}}

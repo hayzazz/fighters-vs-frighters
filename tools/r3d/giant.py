@@ -74,7 +74,7 @@ def frank(anim, i, n):
     for z in (-1, 1):
         o = tl(-11.5, 22, z * 9.0); d = norm(Rc @ V(-.50, .85, z * .16)); s.group(.6); s.cone(m('bootm'), o - d * 4, o + d * 1.5, 4.6, 3.8); s.group(); s.cone(m('bone'), o, o + d * 15.5, 2.3); s.group(); [s.ring(m('copper'), o + d * (3.0 + k * 2.15), d, 3.3, 1.12) for k in range(6)]; s.group(1); s.cone(m('brass'), o + d * 15, o + d * 17, 2.8, 2.6); s.ell(m('brass'), o + d * 19.4, (3.9, 3.9, 3.9)); s.group(); s.chain(m('copper'), [o + d * 2, o + d * 1 + Rc @ V(-4, -3, z * 2), tl(-13, 12, z * 6), tl(-12, 4, z * 9)], [.9] * 4)
     # ---- head
-    HR = ry(18 + p['tw'] * .25 + p['turn']) @ rx(p['tilt']) @ rz(-p['nod'] - p['lean'] * .22); c = tl(9.0, 38.5, 0); hl = lambda x, y, z: c + HR @ V(x, y, z); M = m('skin'); mo = p['mo']; br = p['br']; J = mo * 3.2
+    HR = ry(18 + p['tw'] * .25 + p['turn']) @ rx(p['tilt']) @ rz(-p['nod'] - p['lean'] * .22); c = tl(9.0, 42.5, 0); hl = lambda x, y, z: c + HR @ V(x, y, z); M = m('skin'); mo = p['mo']; br = p['br']; J = mo * 3.2
     s.group(3); s.cone(M, tl(0, 22, 0), hl(-3, -8, 0), 10.6, 9.2); [s.cone(M, tl(4, 23, z * 5), hl(-1, -8, z * 7.6), 3.4, 3.0) for z in (-1, 1)]; stitch(s, m, tl(3.0, 28.0, 0), hl(-1, 0, 0) - tl(0, 22, 0), 9.9, 11, 2.0)
     s.group(3.2); s.ell(M, hl(-1.8, 4.6, 0), (14.0, 14.2, 13.4), HR); s.ell(M, hl(2.8, -4.4, 0), (11.4, 11.2, 11.2), HR); s.ell(M, hl(5.0, -12.6 - J, 0), (8.2, 5.6, 8.8), HR); s.ell(M, hl(9.0, -14.4 - J, 0), (4.4, 3.8, 5.2), HR)      # skull, face, big jaw, chin
     s.cone(M, hl(11.4, 5.4, -7.4), hl(11.8, 4.8, 0), 3.2, 3.0); s.cone(M, hl(11.8, 4.8, 0), hl(10.4, 5.0, 7.2), 3.0, 2.6); hg = s.g

@@ -347,6 +347,8 @@ def layer(b, W=360, H=300, ax=170, ay=230):
             df = D(far); v = (D(body) - df)[off(1, ar * 1.2)]; v = v[~np.isnan(v)]
             if v.size and v.max() > 0: b.bias[1] = float(v.max()) + 1.5; s.shift(far, b.bias[1])
 
+NECK = dict(baron=7, clown=0, jester=0, doll2=0)      # how much longer the neck is than the head's own size asks for, so that a chin does not sit on the chest (everybody else: 4). The Baron's long jaw needs more; doll2's head floats
+def neckup(st): return st.get('hup', 0) + NECK.get(st['id'], 4)
 def humanoid(st, p):
     import heads, outfits
     b = Body(st, p); s, m, g = b.s, b.m, b.g; lg_ = st.get('leg', 1.0); up_ = 37 * (lg_ - 1) if 'rot' not in p else 0; pel = b.pel = V(g('px'), 37 + up_ + g('py'), 0); T = b.T = ry(g('twist')) @ rz(-g('lean')); H_ = b.H = ry(g('hip')); tl = b.tl = lambda *a: pel + T @ V(*a)
@@ -385,7 +387,7 @@ def humanoid(st, p):
     U, L_ = st.get('ua', 13), st.get('fa', 12.5); bowd = p.get('bow')
     # Keep hands and elbows readable: the head is bigger than the arms are long, so anything raised is moved out to the head's outline (arms stretch a little),
     # and anything crossing the chest or beard is brought forward, in front of it.
-    hs0 = st.get('hs', 1.0); hc0 = neck + V(1.2 + st.get('hfwd', 0), 14.5 * hs0 + st.get('hup', 0), 0) + V(g('hx'), g('hyy'), 0); Mv = s.V0 @ s.GR; cH = Mv @ hc0; RH = st.get('hclear', 19) * hs0; cT = Mv @ tl(0, 14, 0); FD = 13 * bk + (9 if st.get('beard3') else 0)
+    hs0 = st.get('hs', 1.0); hc0 = neck + V(1.2 + st.get('hfwd', 0), 14.5 * hs0 + neckup(st), 0) + V(g('hx'), g('hyy'), 0); Mv = s.V0 @ s.GR; cH = Mv @ hc0; RH = st.get('hclear', 19) * hs0; cT = Mv @ tl(0, 14, 0); FD = 13 * bk + (9 if st.get('beard3') else 0)
     crossf = bool(two) or p['hf'][2] < 9
     def clear(q, sd, pad):
         if p.get('noclear') or p.get('rot'): return q, False
@@ -488,7 +490,7 @@ def humanoid(st, p):
     if p.get('dropped'): d_ = p['drop']; b.p = dict(p, club=1, two=False); b.weapon(p['dropped'], V(*d_[:3]), norm(V(*d_[3:]))); b.p = p; b.seg = None; b.segs = []      # it has slipped out of his hand and lies on the ground in front of him
     b.head_from = s.g + 1
     # ---- head
-    HR = b.HR = ry(g('hy', st.get('hyaw', 29))) @ rz(-g('nod')); hs = st.get('hs', 1.0); b.HRAD = tuple(q * hs for q in st.get('hrad', (15, 16.8, 14.4))); hc = b.hc = neck + V(1.2 + st.get('hfwd', 0), 14.5 * hs + st.get('hup', 0), 0) + V(g('hx'), g('hyy'), 0); hl = b.hl = lambda *a: hc + HR @ V(*a)
+    HR = b.HR = ry(g('hy', st.get('hyaw', 29))) @ rz(-g('nod')); hs = st.get('hs', 1.0); b.HRAD = tuple(q * hs for q in st.get('hrad', (15, 16.8, 14.4))); hc = b.hc = neck + V(1.2 + st.get('hfwd', 0), 14.5 * hs + neckup(st), 0) + V(g('hx'), g('hyy'), 0); hl = b.hl = lambda *a: hc + HR @ V(*a)
     getattr(heads, st['head'])(b); b.head_to = s.g
     if getattr(b, 'after_head', None): b.after_head()
     b.paint_face()

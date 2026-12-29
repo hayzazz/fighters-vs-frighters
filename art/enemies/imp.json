@@ -1,1 +1,1 @@
-{"w": 132, "h": 94, "ax": 66, "ay": 85, "res": 1.5, "rows": [["fly", 6, 12, true], ["wind", 2, 8, true], ["dive", 3, 8, false], ["death", 8, 10, false], ["drained", 4, 8, true], ["hurt", 4, 12, false]], "sf": 0.906, "body": [26, 67], "hit": {}}
+{"w": 132, "h": 96, "ax": 66, "ay": 88, "res": 1.5, "rows": [["fly", 6, 12, true], ["wind", 2, 8, true], ["dive", 3, 8, false], ["death", 8, 10, false], ["drained", 4, 8, true], ["hurt", 4, 12, false]], "sf": 0.906, "body": [26, 67], "hit": {}}
