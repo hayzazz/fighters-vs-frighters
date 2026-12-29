@@ -89,7 +89,7 @@ function press(a, i) {
   if (NET.play && !NET.step) { netPress(a); return; }      // online: it goes into the next step, on both computers
   const q = players[i > 0 ? 1 : 0]; if (q && q !== P) { as(q, () => press(a, i)); return; }
   if (a === 'melee') { if (G.stop > 0) tapMQ = true; } else if (a === 'range') { if (G.stop > 0) tapRQ = true; }
-  else if (a === 'jump') jumpQ = true; else if (a === 'special') specQ = true; else if (a === 'dash' && P && ['intro', 'fight', 'advance'].includes(G.state)) { P.dashQ = .16; P.dashDir = 0; }      // (0 = wherever he is heading, see dashTap. Block is only ever held, see readInput)
+  else if (a === 'jump') jumpQ = true; else if (a === 'special') specQ = true; else if (a === 'dash' && P && ['intro', 'fight', 'advance'].includes(G.state)) { P.dashQ = dashKeep(); P.dashDir = 0; }      // (0 = wherever he is heading, see dashTap. Block is only ever held, see readInput)
 }
 function setDevice(d) { if (device === d) return; device = d; document.body.classList.toggle('padon', d === 'pad'); if (d !== 'key') document.body.classList.toggle('nav', d === 'pad'); if (d !== 'touch') { tch.ax = tch.az = 0; } if (G && (G.screen === 'select' || G.tmenu)) showMoves(INFO.id); }
 // ---- menus with the arrow keys or a controller: the highlight jumps to the nearest button in that direction
@@ -286,7 +286,7 @@ function updPlayer(dt, canAct) {
     P.t += dt; if (Math.abs(P.kx) > 200) { P.x = clamp(P.x + P.kx * dt, cam.x + 26, cam.x + W - 26); P.kx *= Math.pow(.0008, dt); }      // (blown off his feet: he slides on)
     if (G.state === 'dying' || G.vs && P.hp <= 0) { P.t = Math.min(P.t, 0.5); return; }
     if (P.riseT > 0) { stoneRise(dt); return; } if (riseUp(dt, canAct)) return;
-    if (P.t >= (G.vs ? VB.down.time : G0.knockdownTime)) { P.state = 'idle'; P.t = 0; P.inv = G.vs ? VB.down.wake : 0.3; } return;
+    if (P.t >= (G.vs ? VB.down.time : G0.knockdownTime)) { P.state = 'idle'; P.t = 0; P.inv = G.vs ? VB.down.wake : 0.3; if (G.vs) P.wakeT = P.inv; } return;
   }
   if (G.vs && (P.held || P.stunT > 0)) { vsHeld(dt); return; }
   if (updAfflicted(dt)) return;
@@ -345,13 +345,14 @@ function updPlayer(dt, canAct) {
       if ((a.type === 'melee' || c.range.hits && a.type === 'range') && !a.air) {
         const q = a.t / a.dur, hq = a.at;      // he steps into every blow by himself, landing the step as the weapon connects
         if (!a.fired && q < hq * .5 && Math.abs(I.ax) > .15) P.face = sgn(I.ax);      // each blow of the chain can go either way: the direction held as it starts decides, right up to the middle of the wind-up
+        if (a.al) P.z = clamp(P.z + a.al * Math.max(0, Math.min(dt, hq * a.dur - a.t + dt)) / (hq * a.dur), ZMIN, ZMAX);
         if (q > hq * .4 && q < hq * 1.05) { const st = Math.min(dt, (hq * 1.05 - q) * a.dur); P.x = clamp(P.x + P.face * a.lunge / (hq * .65 * a.dur) * st, minX, maxX); }
       }
       if (!a.fired && a.t >= a.dur * a.at) { a.fired = true; if (a.type === 'melee') doMelee(); else if (a.type === 'range') doRange(); else if (a.type === 'cast' || a.type === 'slam') doSpell(a.spell); else if (a.type === 'special') { if (P.id === 'juno') vanish(); else if (P.id === 'jracula') swarm(); else if (P.id === 'jacques') unmoor(); else if (P.id === 'jupiter') wrath(); else if (P.id === 'jackson') mountUp(); else jragonSlam(); } else if (a.type === 'blink') blinkSlash(); }
       if (a.box) updBox(a); if (c.range.hits && a.fired && !a.air && a.t > a.dur * .76 && (a.type === 'melee' ? P.rBuf > 0 : a.type === 'range' && P.mBuf > 0)) a.t = a.dur;      // (the other weapon is already on its way)
       if (a.t >= a.dur) { if (a.type === 'melee' && !a.air) P.chainT = lastHit(a.hit) ? 0 : chainOf().window; else if (a.type === 'range' && !a.air && c.range.hits) { P.nextHit = a.hit + 1; P.chainT = lastBlow(a) ? 0 : chainOf().window; } else if (a.type === 'blink') { P.nextHit = 1; P.chainT = chainOf().window; } P.act = null; }
     }
-  } else if (guard) return;
+  } else if (guard || G.vs && P.vy > 0 && P.y === 0) return;      // (Versus: he is just jumping off, so this is no blow from the ground any more)
   else if (P.kn) { P.mBuf = 0; if (I.range && !P.kHold) startAct('range'); }      // empty-handed: she can still throw stars
   else if (tapM && P.dashT > 0 && P.y === 0) startDashAttack(minX, maxX);
   else if (P.rBuf > 0) { P.rBuf = 0; startAct('range'); }
@@ -457,7 +458,7 @@ function updGrab(a, I, dt, tap, minX, maxX) {
 function startThrow(a, dir, az) { P.face = dir; a.ph = 'throw'; a.pt = 0; a.az = az; AU.sfx('grabHold', .8, .6); }
 function hurl(a, e, C) {
   const f = P.face; a.prey = null; e.held = false; e.hooked = false; e.lift = false; if (e.rival) e.q.lift = false; AU.sfx('throwBody'); cam.shake = Math.max(cam.shake, 4); addFx('puff', P.x - f * 14, P.z + 1, 0, { dur: .35 });
-  if (e.rival) { hurtRival(e, P.c.melee.damage * C.hurl * might(), { kb: 520, push: true, mel: true, charge: true, srcX: P.x - f * 30, snd: 'thump' }); if (e.q.state === 'down') { e.q.kx = f * C.speed; e.q.vy = Math.max(e.q.vy, C.up); } return; }
+  if (e.rival) { hurtRival(e, P.c.melee.damage * C.hurl * might(), { kb: 520, mel: true, charge: true, srcX: P.x - f * 30, snd: 'thump' }); if (e.q.state === 'down') { e.q.kx = f * C.speed; e.q.vy = Math.max(e.q.vy, C.up); } return; }
   Object.assign(e, { lau: true, thr: { by: me, dir: f, hit: new Set([e]), dmg: P.c.melee.damage * C.hurl * might(), crash: P.c.melee.damage * C.crash * might() }, kx: f * C.speed, vz: (a.az || 0) * C.side, vy: C.up, y: Math.max(e.y, 26), state: 'recover', rt: .3, cur: null, stun: 0, fell: 0, moving: false, face: -f });
 }
 function thrownAt(e, dt) {      // somebody is flying through the air: whoever stands in the way goes down with him
@@ -473,7 +474,7 @@ function grabFrame(a, A) {      // which picture
 }
 // ---- RECOVERY ATTACK: melee while he lies there. Up into a crouch, one blow to the front, one behind him
 function riseUp(dt, canAct) {
-  if (P.out || P.hp <= 0) return false; const I = readInput(), R_ = RC(); if (I.melee && !P.mPrev) P.upB = .3; else if (P.upB > 0) P.upB -= dt; P.mPrev = I.melee; P.rPrev = I.range;
+  if (P.out || P.hp <= 0) return false; const I = readInput(), R_ = RC(); if (I.melee && !P.mPrev) P.upB = .3; else if (P.upB > 0) P.upB -= dt; P.mPrev = I.melee; P.rPrev = I.range; if (G.vs) dashRead(I.ax, I.az, dt);
   if (!(P.upB > 0) || !canAct || P.t < R_.after || P.y > 0 || P.jug) return false; P.upB = 0; P.state = 'idle'; P.t = 0; P.kx = 0; P.mBuf = 0; P.stunT = 0;
   P.act = { type: 'getup', t: 0, dur: R_.duration, at: 2, fired: true, n: 0 }; P.inv = Math.max(P.inv, R_.duration * R_.guard); addFx('puff', P.x, P.z + 1, 0, { dur: .35 }); return true;
 }
@@ -483,6 +484,9 @@ function updGetup(a) {
     zones.push({ x: P.x + d * (x1 - 12) / 2, z: P.z, y0: 0, y1: 72, hw: (x1 + 12) / 2, hd: R_.depth, t: .1, delay: 0, dmg, hit: new Set(), charge: true, mel: true, kb: R_.knockback, stun: R_.stun, stop: 'heavy', snd: meleeHit() }); swingSound(0); cam.shake = Math.max(cam.shake, 3); addFx('puff', P.x + d * x1 * .7, P.z, 0, { dur: .3 });
   }
   if (a.t >= a.dur) { P.act = null; P.nextHit = 0; P.chainT = 0; }
+}
+function vsLine() {      // Versus: how far up or down the street he moves by himself while he winds up, to be level with the other one
+  const o = mateOf(P), A = VB.align, dx = o ? (o.x - P.x) * P.face : -1, dz = o ? o.z - P.z : 0; return !o || o.hidden || o.state === 'down' || dx < 0 || dx > A.reach || Math.abs(dz) > A.depth ? 0 : clamp(dz, -A.step, A.step);
 }
 function startAct(type) {
   const c = P.c, air = P.y > 0, d = (air && c[type === 'melee' ? 'jumpMelee' : 'jumpRange']) || c[type]; let dur = d.duration, spent = 0;   // pressed in mid-air = jump attack
@@ -511,6 +515,7 @@ function startAct(type) {
   }
   if (type === 'range' && c.range.hits && !air) { const H = c.range.hits; hit = P.chainT > 0 ? Math.min(P.nextHit, H.length - 1) : 0; P.chainT = 0; dur *= H[hit].dur; at = H[hit].fireAt || at; }      // (after the first blow of the hoe comes the second one of the lasso, and so on)
   P.act = { type, t: 0, dur, at, fired: false, air, spent, paid: type === 'range' && d.energy ? costOf(d.energy) : 0, hit, lunge }; if (type === 'range' && c.range.items) P.act.item = pick(Object.keys(c.range.items));
+  if (G.vs && !air && (type === 'melee' || c.range.hits)) P.act.al = vsLine();
   if (type === 'melee') swingSound(hit);
 }
 // which sound each fighter's three melee hits make: [sound, pitch]
@@ -2638,14 +2643,18 @@ function drakeDraw() {
 }
 const FLIP = .52;      // how long the somersault takes
 // DASH: two quick taps left or right, up or down (keys or stick), once every global.dash.cooldown seconds. Nothing can hit him while he dashes. Thunder Dashers make it three times as long and turn it into lightning
-function dashTap(ax, az, dt, canAct, guard, minX, maxX) {      // the dash button (dashDir 0) or a direction twice. The button also works out of the guard
+const dashKeep = () => G.vs ? VB.buffer : .16;      // how long a dash that was asked for waits until he can do it
+function dashRead(ax, az, dt) {      // the dash button (dashDir 0) or a direction twice
   const btn = P.dashQ > 0 && !P.dashDir; if (btn) { const X = Math.abs(ax), Z = Math.abs(az); P.dashV = Z > X && Z > .55; P.dashDir = P.dashV ? sgn(az) : X > .3 ? sgn(ax) : P.face; P.dashB = true; }
   const D = G0.dash, dir = Math.abs(ax) > .55 ? sgn(ax) : 0; P.tapT += dt; P.dashQ -= dt;
-  if (dir && dir !== P.lastDir) { if (dir === P.tapDir && P.tapT < D.doubleTap) { P.dashQ = .16; P.dashDir = dir; P.dashV = P.dashB = false; P.tapDir = 0; } else { P.tapDir = dir; P.tapT = 0; } }      // a fresh press; the second one in the same direction counts
+  if (dir && dir !== P.lastDir) { if (dir === P.tapDir && P.tapT < D.doubleTap) { P.dashQ = dashKeep(); P.dashDir = dir; P.dashV = P.dashB = false; P.tapDir = 0; } else { P.tapDir = dir; P.tapT = 0; } }      // a fresh press; the second one in the same direction counts
   if (dir || Math.abs(ax) < .3) P.lastDir = dir;
   const dz = Math.abs(az) > .55 && Math.abs(az) >= Math.abs(ax) - .01 ? sgn(az) : 0; P.tapZT += dt;
-  if (dz && dz !== P.lastZ) { if (dz === P.tapZ && P.tapZT < D.doubleTap) { P.dashQ = .16; P.dashDir = dz; P.dashV = true; P.dashB = false; P.tapZ = 0; } else { P.tapZ = dz; P.tapZT = 0; } }
+  if (dz && dz !== P.lastZ) { if (dz === P.tapZ && P.tapZT < D.doubleTap) { P.dashQ = dashKeep(); P.dashDir = dz; P.dashV = true; P.dashB = false; P.tapZ = 0; } else { P.tapZ = dz; P.tapZT = 0; } }
   if (dz || Math.abs(az) < .3) P.lastZ = dz;
+}
+function dashTap(ax, az, dt, canAct, guard, minX, maxX) {      // The button also works out of the guard
+  dashRead(ax, az, dt);
   if (P.dashQ > 0 && canAct && (!guard || P.dashB) && P.y === 0 && P.state !== 'down' && !P.latch && !P.pull && (G.dev || P.dashCd <= 0) && (!P.act || P.act.fired && !P.act.anchor && (P.act.type === 'melee' || P.act.type === 'range') || P.dashB && P.act.type === 'block' && !(P.act.lock > 0))) (P.dashV ? startDodge : startDash)(P.dashDir, minX, maxX);
 }
 function startDash(dir, minX, maxX) {
@@ -2770,7 +2779,7 @@ function rivalOf(q) {
   link('held', () => q.held, v => { if (v && !q.held) as(q, vsBreak); q.held = !!v; }); return e;
 }
 function vsBreak() {      // whatever P was doing is over
-  const a = P.act; P.act = null; if (a && a.prey) { if (a.type === 'grab') { a.prey.held = false; a.prey.hooked = false; if (a.prey.rival) a.prey.q.lift = false; } else letGo(a.prey); } if (a && a.preys) a.preys.forEach(letGo); P.mBuf = 0; P.rBuf = 0; P.chainT = 0; P.nextHit = 0; P.sBuf = 0; P.dashQ = 0; P.dashT = 0; P.pull = null; zones = zones.filter(z => !z.air);
+  const a = P.act; P.act = null; if (a && a.prey) { if (a.type === 'grab') { a.prey.held = false; a.prey.hooked = false; if (a.prey.rival) a.prey.q.lift = false; } else letGo(a.prey); } if (a && a.preys) a.preys.forEach(letGo); P.mBuf = 0; P.rBuf = 0; P.chainT = 0; P.nextHit = 0; P.sBuf = 0; P.gBuf = 0; P.jBuf = 0; P.uBuf = 0; P.dashQ = 0; P.dashT = 0; P.pull = null; zones = zones.filter(z => !z.air);
 }
 function vsStun(q, v) { if (!(v > 0)) { q.stunT = 0; return; } if (q.state === 'down' || q.hp <= 0) return; as(q, vsBreak); q.stunT = Math.max(q.stunT, v); q.freeT = 0; q.hurtT = 0; }
 function vsDown(q, dir, kb) {
@@ -2793,11 +2802,20 @@ function hurtRival(e, dmg, o) {
   if (o.charge && (P.buff <= 0 || P.id === 'jerome')) gain(P.c.powerPerHit || VB.energy.hit); if (q.buff <= 0) as(q, () => gain((was - q.hp) / q.maxHp * 100 * VB.energy.hurt));
   if (soft) { if (o.pet) q.kx += sgn(q.x - (o.srcX == null ? P.x : o.srcX)) * 40; return true; }
   const dir = sgn(q.x - (o.srcX == null ? P.x : o.srcX)), kb = o.kb || 150, chain = o.mel && P.act && (P.act.type === 'melee' || P.act.type === 'range' && P.c.range.hits) && !P.act.air && !o.push;
-  if (q.hp <= 0 || !q.held && (o.push || kb >= VB.down.kb && !o.soft || q.y > 14 || q.cN >= VB.combo.max || chain && lastBlow(P.act))) { vsDown(q, dir, kb); return true; }
-  if (q.held) return true; vsStun(q, chain ? chainStun(P.act) : o.mel ? VB.stun.air : o.direct && !o.mel ? VB.stun.shot : VB.stun.hit); q.kx = dir * Math.min(kb, 240) * VB.push * (q.c.knockbackMult || 1); return true;
+  if (q.hp <= 0 || !q.held && (!o.push && kb >= VB.down.kb && !o.soft || q.cN >= VB.combo.max || chain && lastBlow(P.act))) { vsDown(q, dir, kb); return true; }
+  if (o.mel) hitStop('', VB.pause); if (q.held) return true; vsStun(q, chain ? chainStun(P.act) : o.mel ? VB.stun.air : o.direct && !o.mel ? VB.stun.shot : VB.stun.hit); q.kx = dir * Math.min(kb, o.push ? VB.dashAttack.push : 240) * VB.push * (q.c.knockbackMult || 1); if (q.y > 0) q.vy = Math.min(q.vy, VB.stun.lift); return true;
 }
-function vsHeld(dt) { P.hurtT += dt; if (P.dazeT > 0) P.dazeT -= dt; if (P.shockT > 0) P.shockT -= dt;      // struck or in somebody's grip: he can do nothing. What he presses now is forgotten
-  const I = readInput(), both = bothTap(I.melee && !P.mPrev, I.range && !P.rPrev); P.mPrev = I.melee; P.rPrev = I.range; jumpQ = specQ = false; P.moving = false; P.dashQ = 0; P.drink = 0; P.lastDir = P.lastZ = 0; P.tapDir = P.tapZ = 0;
+// One step of a fighter in Versus. Jump and the Ultimate wait for a moment if he is still busy (`buffer`; the other buttons have a memory of their own). Whoever has just got up cannot be hit, but only until he attacks: then all that protects him is what the attack itself brings along
+function vsStep(d, go) {
+  const a = P.act, busy = P.state === 'down' || P.stunT > 0 || P.held || !!a && a.type !== 'block', hop = !busy && (P.y === 0 || (P.jumps || 0) < (hasPerk('boots') || wingOf() ? 1 : 0) + (P.c.doubleJump ? 1 : 0));
+  if (P.jBuf > 0) P.jBuf -= d; if (P.uBuf > 0) P.uBuf -= d;
+  if (go && jumpQ && !hop) { P.jBuf = VB.buffer; jumpQ = false; } else if (go && P.jBuf > 0 && hop) { jumpQ = true; P.jBuf = 0; P.mBuf = 0; P.rBuf = 0; }
+  if (go && P.id !== 'jones' && P.ready && P.buff <= 0) { if (specQ && busy) { P.uBuf = VB.buffer; specQ = false; } else if (P.uBuf > 0 && !busy) { specQ = true; P.uBuf = 0; } }
+  const w = P.wakeT > 0 ? P.inv : 0; if (w > 0) { P.wakeT -= d; P.inv = 0; } updPlayer(d, go); if (w > 0) { if (P.act && !/^(block|dash|aim|win)$/.test(P.act.type)) P.wakeT = 0; else P.inv = Math.max(P.inv, w - d); }
+}
+function vsHeld(dt) { P.hurtT += dt; if (P.dazeT > 0) P.dazeT -= dt; if (P.shockT > 0) P.shockT -= dt;      // struck or in somebody's grip: he can do nothing. What he presses in the last moment of it (`buffer`) he does as soon as he is free
+  const I = readInput(), tM = I.melee && !P.mPrev, tR = I.range && !P.rPrev, both = bothTap(tM, tR); P.mPrev = I.melee; P.rPrev = I.range; jumpQ = specQ = false; P.moving = false; P.drink = 0; dashRead(I.ax, I.az, dt); if (P.sBuf > 0) P.sBuf -= dt; if (P.gBuf > 0) P.gBuf -= dt;
+  if (!P.held && (tM || tR)) { P.mBuf = P.rBuf = P.sBuf = P.gBuf = 0; if (I.block) { P.sBuf = VB.buffer; P.sKind = tM ? 'smelee' : 'srange'; } else if (both) P.gBuf = VB.buffer; else if (tM) P.mBuf = VB.buffer; else P.rBuf = VB.buffer; }
   if (P.held) { const o = mateOf(P), a = o && o.act; if (!(a && (a.prey && a.prey.q === P || a.preys && a.preys.some(e => e.q === P)))) P.held = false; else if (both && a.type === 'grab' && a.ph !== 'throw' && a.age < VB.grab.escape) as(o, () => breakGrab(a, a.prey, VB.grab)); return; }
   P.stunT -= dt; if (P.kx) { P.x = clamp(P.x + P.kx * dt, cam.x + 26, cam.x + W - 26); P.kx *= Math.pow(.0008, dt); if (Math.abs(P.kx) < 10) P.kx = 0; }
 }
@@ -2825,7 +2843,7 @@ function startVersus(o) {      // o: picks [{ id, skin }, { id, skin }], mode 'b
 }
 function vsRound() {
   const v = G.vs, gap = VB.start.gap; v.round++; v.ph = 'ready'; v.t = 0; v.left = VB.time; v.said = 0; v.win = null; eshots = []; fx = []; drops = []; hazards = []; cam.x = 0; cam.shake = 0; G.fadeA = 1; G.banner = null;
-  each(() => { const e = Math.min(P.powerMax, P.power * (v.round > 1 ? VB.energy.carry : 1)); resetFighter(); const right = v.meet ? P.ctl && P.ctl.dev === 'bot' && P === players[players.length - 1] : !!P.i; Object.assign(P, { x: W / 2 + (right ? gap : -gap) / 2 - (v.meet && P.i === 1 && !right ? 40 : 0), z: v.meet && !right ? laneOf(P) : 430, face: right ? -1 : 1, power: e, stunT: 0, held: false, sip: 0, cN: 0, cD: 0, freeT: 9, showT: 0, koT: 0, reT: 0, inv: 0, ghost: P.maxHp, dashCd: 0, mBuf: 0, chainT: 0, kx: 0, t: 0, brain: null, jug: false, slam: false, dazeT: 0, shockT: 0, sBuf: 0, upB: 0 }); P.stand.fires = null; P.stand.pois = null; P.stand.frzT = 0; dogs = []; syncDogs(); dogs.forEach(d => { d.x = clamp(P.x - P.face * 60, 30, W - 30); d.face = P.face; }); });
+  each(() => { const e = Math.min(P.powerMax, P.power * (v.round > 1 ? VB.energy.carry : 1)); resetFighter(); const right = v.meet ? P.ctl && P.ctl.dev === 'bot' && P === players[players.length - 1] : !!P.i; Object.assign(P, { x: W / 2 + (right ? gap : -gap) / 2 - (v.meet && P.i === 1 && !right ? 40 : 0), z: v.meet && !right ? laneOf(P) : 430, face: right ? -1 : 1, power: e, stunT: 0, held: false, sip: 0, cN: 0, cD: 0, freeT: 9, showT: 0, koT: 0, reT: 0, inv: 0, ghost: P.maxHp, dashCd: 0, mBuf: 0, chainT: 0, kx: 0, t: 0, brain: null, jug: false, slam: false, dazeT: 0, shockT: 0, sBuf: 0, gBuf: 0, jBuf: 0, uBuf: 0, wakeT: 0, upB: 0 }); P.stand.fires = null; P.stand.pois = null; P.stand.frzT = 0; dogs = []; syncDogs(); dogs.forEach(d => { d.x = clamp(P.x - P.face * 60, 30, W - 30); d.face = P.face; }); });
 }
 function updVersus(dt) {
   const v = G.vs, o = v.t; v.t += dt; const at = q => o < q && v.t >= q, [a, b] = players, slow = v.ph === 'ko' && v.t < 1.1 ? .32 : 1, d = dt * slow; vsDt = d;
@@ -2833,7 +2851,7 @@ function updVersus(dt) {
     if (at(.35)) { const last = v.wins[0] === v.need - 1 && v.wins[1] === v.need - 1 && v.need > 1; setBanner(v.meet ? players[players.length - 1].c.name : last ? 'Final round' : 'Round ' + v.round, v.meet ? 'The challenger' : '', 1.15); AU.sfx('wave'); } if (at(1.55)) { setBanner('Fight!', '', .8); AU.sfx('gong'); v.ph = 'fight'; v.t = 0; }
   }
   const go = v.ph === 'fight', L = (v.turn ^= 1) ? players : v.meet ? players.slice().reverse() : [b, a], all = f => { for (const q of L) as(q, () => tinted(f)); };      // (they take turns at going first)
-  all(() => updPlayer(d, go)); all(() => spawnHue(firePal(P), () => updPerks(d)));
+  all(() => vsStep(d, go)); all(() => spawnHue(firePal(P), () => updPerks(d)));
   all(() => { if (angels.length) updAngels(d); if (vbats.length) updVBats(d); if (motes.length || P.sipped > 0) updMotes(d); updDogs(d); updZones(d); updAoes(d); });
   for (const q of players) { if (q.stand.fires) as(q, () => spawnHue(firePal(q.stand.fireBy), () => updFire(q.stand, d))); if (q.stand.pois) updPoison(q.stand, d); if (q.stand.frzT > 0) q.stand.frzT -= d; if (q.jug && (q.y <= 0 && q.vy === 0 || q.state !== 'down')) q.jug = false; if (q.slam && q.y <= 0) { landed(q); q.slam = false; } } all(() => updShots(d)); updFx(d);
   for (const q of players) as(q, () => {
@@ -4017,7 +4035,7 @@ function updWorld(dt) {
   updBodies(dt); for (const x of enemies) { spawnHue(firePal(x.fireBy), () => updFire(x, dt)); if (x.pois) updPoison(x, dt); if (x.tox) updTox(x, dt); if (x.iceT > 0 && x.iceBy) updIce(x, dt); } updHazards(dt); each(() => tinted(() => updShots(dt))); updEshots(dt); updDrops(dt); updFx(dt);
 }
 // Hit-stop: the whole fight freezes for a few hundredths of a second when a heavy blow lands. Button taps during the freeze are kept.
-function hitStop(kind) { const H = G0.hitStop, t = (H[kind] || 0) * H.scale; if (t > 0 && G.clock >= (G.stopReady || 0)) { G.stop = Math.max(G.stop || 0, t); G.stopReady = G.clock + H.gap; } }
+function hitStop(kind, light) { const H = G0.hitStop, t = (light || H[kind] || 0) * H.scale; if (t > 0 && G.clock >= (G.stopReady || 0)) { G.stop = Math.max(G.stop || 0, t); if (!light) G.stopReady = G.clock + H.gap; } }      // (light = seconds, for an ordinary blow in Versus: it never stands in the way of a heavy one)
 function update(dt) {
   if (UN.u) { updUnlock(dt); return; }
   if (G.state === 'title' || G.state === 'over' || G.paused || G.tmenu) return;
@@ -5155,7 +5173,7 @@ function init() {
   fitCanvas(); addEventListener('resize', fitCanvas); if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
   requestAnimationFrame(loop);
 }
-window.GAME_VERSION = '0.1.87';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
+window.GAME_VERSION = '0.1.88';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
 window.NB = { setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { if (id === 'uniq') as(players[i], recalc); else givePerk(players[i], id); }, toMenu, PV, trySpecial, poison, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
 // ---- THE START: a picture and a bar while the pictures and letters are on their way. A browser lets nothing be heard before a key is pressed or the screen is touched, so there it waits for that; the desktop version goes on by itself
 const DESK = window.FOF_DESKTOP, FIRSTL = ['camp', 'effects', 'map', ...HEROES], REST = () => ['road', ...LOOKS.slice(1), ...HEROES.filter(wears).flatMap(id => artOf(id, 1)), ...new Set(B.stages.flatMap((s, i) => stageArt(i)))];      // (the other looks are fetched when somebody asks for them)

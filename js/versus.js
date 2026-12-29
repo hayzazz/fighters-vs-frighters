@@ -14,14 +14,17 @@ B.versus = {
   start: { gap: 460 },       // how far apart they stand when a round begins
   energy: { hit: 6, hurt: 0.55, carry: 1 },      // hit = points on the Energy bar for every blow or shot that lands (a fighter can have a powerPerHit of his own). hurt = points for every 1% of his health a fighter loses. carry = share of the bar he takes into the next round
 
-  /* BEING HIT. A blow of the combo holds the other one just long enough for the next blow to reach him, so whoever lands the first one gets the whole combo. The last blow, a dash attack and every heavy hit knock him down; so does any hit while he is in the air.
-     After that he cannot be hit until he is on his feet again and `wake` s longer. chain = spare time between two blows of a combo, hit / shot / air = how long other blows, shots and attacks from the air hold him */
-  stun: { chain: 0.07, hit: 0.3, shot: 0.16, air: 0.42 },
+  /* BEING HIT. A blow of the combo holds the other one just long enough for the next blow to reach him, so whoever lands the first one gets the whole combo. The last blow and every heavy hit knock him down. A dash attack, or a hit while he is in the air, only pushes and staggers him.
+     After a fall he cannot be hit until he is on his feet again and `wake` s longer, or until he attacks. lift = the fastest he still rises when he is struck in a jump. chain = spare time between two blows of a combo, hit / shot / air = how long other blows, shots and attacks from the air hold him */
+  stun: { chain: 0.07, hit: 0.3, shot: 0.16, air: 0.42, lift: 120 },
+  pause: 0.03,               // seconds the action freezes on every ordinary blow (the heavy ones: global.hitStop)
+  buffer: 0.2,               // a button pressed this long before he is free again still counts
+  align: { reach: 150, depth: 48, step: 16 },      // LINING UP: if the other one stands within reach / depth in front of him, a blow of the combo carries him up to `step` px up or down the street towards him
   down: { kb: 255, time: 0.85, wake: 0.55, pop: 220 },            // kb = a hit that pushes harder than this knocks him down. time = on the ground, pop = how high he is thrown
   combo: { step: 0.09, min: 0.4, max: 9, reset: 0.3 },            // every further hit in a row does `step` less damage, never less than `min` of it. After `max` hits he falls down whatever they were. reset = seconds of freedom after which the count starts again
   push: 1,                   // how far blows push, x the campaign's push
-  /* DASH ATTACKS. Against one careful fighter a dash attack would be the answer to everything, so here it is a risk: power = x the campaign's damage, recover = x the time it takes, guard = the share of the lunge in which nothing can hit him, wait = extra seconds until he can dash again */
-  dashAttack: { power: 0.6, recover: 1.45, guard: 0, wait: 0.8 },
+  /* DASH ATTACKS. Against one careful fighter a dash attack would be the answer to everything, so here it is a risk: power = x the campaign's damage, recover = x the time it takes, guard = the share of the lunge in which nothing can hit him, wait = extra seconds until he can dash again, push = how hard it shoves. It holds the other one for stun.air, a little less than its own recovery */
+  dashAttack: { power: 0.6, recover: 1.45, guard: 0, wait: 0.8, push: 420 },
   /* BLOCK and RECOVERY ATTACK: what differs from global.block and global.recover in balance.js. hold = how long a blocked hit keeps him behind his guard, even if he lets go of the button. Jracula's grip and the light of Jones' spells go through a guard */
   block: { hold: 0.16, push: 0.7 },
   recover: { damageMult: 0.7, knockback: 230, guard: 0.72 },
@@ -115,5 +118,5 @@ for (const k of ['block', 'recover', 'grab']) B.versus[k] = Object.assign({}, B.
 // the finished numbers of a fighter: the campaign's, with the ones above laid over them
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), copy = v => isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, copy(q)])) : Array.isArray(v) ? v.map(copy) : v;
 const lay = (a, b) => { for (const k in b) a[k] = isObj(b[k]) && isObj(a[k]) ? lay(a[k], b[k]) : copy(b[k]); return a; };
-B.versus.of = id => { const c = lay(copy(B.players[id]), B.versus.fighters[id] || {}); c.wolf = Object.assign({}, B.dogs, c.wolf); const d = c.dashAttack, r = B.versus.dashAttack; d.damageMult *= r.power; d.duration *= r.recover; d.guard = r.guard; return c; };
+B.versus.of = id => { const c = lay(copy(B.players[id]), B.versus.fighters[id] || {}); c.wolf = Object.assign({}, B.dogs, c.wolf); const d = c.dashAttack, r = B.versus.dashAttack; d.damageMult *= r.power; d.duration *= r.recover; d.guard = r.guard; delete d.stun; return c; };
 })();

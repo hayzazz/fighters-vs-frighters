@@ -1,5 +1,12 @@
 # Changelog
 
+- **0.1.88** (Versus mode; the challenger in the campaign fights by the same rules)
+  - Fewer knockdowns: a dash attack, or a hit while somebody is in the air, only pushes and staggers. The last blow of a combo, throws and heavy hits still knock down.
+  - Whoever has just got up can be hit again as soon as he attacks. The recovery attack from the ground is as it was.
+  - A button pressed shortly before a fighter is free again is no longer lost: jump, dash, attacks and the Ultimate.
+  - Ordinary blows have more weight: the action stops for an instant.
+  - A blow of the combo moves a fighter a little up or down the street, level with the other one.
+  - The fighters have not been balanced again yet.
 - **0.1.87** (from here on versions are written like this; the one before was v86)
   - The logo of the studio is no longer on the loading screen. After a key is pressed there, the picture fades to black, the logo stands alone for a second, and then the main menu fades in. The menu music starts with the key.
   - The number of the version stands in the bottom right corner of the main menu.
