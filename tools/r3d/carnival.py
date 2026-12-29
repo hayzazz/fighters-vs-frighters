@@ -113,22 +113,21 @@ def jesterhead(b):
         for zz in (-9.0, 8.4): x, y = at(-5.6, zz); z.poly([(x, y - 1.7 * U), (x + 1.1 * U, y), (x, y + 1.7 * U), (x - 1.1 * U, y)], (196, 30, 46), fg)
     paint(b, face)
 def motley(b):
-    """a checked costume, purple and red, a collar of eight points with bells, long black shoes that curl"""
+    """a costume in halves, purple and red: every limb has one colour, the other one than the half of the body it belongs to; a collar of eight points with bells, long black shoes that curl"""
     s, m, tl, T, H, p = b.s, b.m, b.tl, b.T, b.H, b.pel; X, U_, Z_ = T[:, 0], T[:, 1], T[:, 2]; o = tl(0, 0, 0)
-    chk = lambda u, v, w=4.4: np.where((np.floor(u / w + 50) + np.floor(v / w + 50)) % 2 < 1, m('hatr'), m('hatp'))
-    s.tex.append((set(range(b.body_g, s.g + 1)), lambda P, N: (lambda y, z: chk(y + z * .9, y - z * .9, 5.2))((P - o) @ U_, (P - o) @ Z_)))
+    s.tex.append((set(range(b.body_g, s.g + 1)), lambda P, N: np.where((P - o) @ Z_ > 0, m('hatr'), m('hatp'))))
     n = 8; s.group(.5)      # the skirt of the tunic in points
     for k in range(n): a0, a1 = T_ * k / n, T_ * (k + 1) / n; am = (a0 + a1) / 2; f = lambda a, y, r: p + H @ V(r * math.cos(a), y, r * 1.12 * math.sin(a)) - V(b.g('lag') * .2 * (y < -4), 0, 0); s.group(.3); s.quad(m('hatp' if k % 2 else 'hatr'), f(a0, 2, 8.6), f(a1, 2, 8.6), f(a1, -5, 10.2), f(a0, -5, 10.2), .8); s.tri(m('hatp' if k % 2 else 'hatr'), f(a0, -5, 10.2), f(a1, -5, 10.2), f(am, -12.5, 11.4), .8); s.group(.2); s.ell(m('gold'), f(am, -13, 11.4), (1.3,) * 3)
     s.group(.4); s.ell(m('belt_'), tl(0, 3.2, 0), (7.9, 1.7, 9.0), T); s.group(.2); s.box(m('gold'), tl(8.0, 3.2, 0), (.8, 1.9, 1.9), T, .4)
     for k in range(8):
         a0, a1 = T_ * (k - .5) / 8, T_ * (k + .5) / 8; am = T_ * k / 8; f = lambda a, y, r: tl(r * math.cos(a), y, r * 1.18 * math.sin(a)); s.group(.35); s.tri(m('hatr' if k % 2 else 'hatp'), f(a0, 23.4, 5.6), f(a1, 23.4, 5.6), f(am, 16.6, 13.8), 1.2); s.quad(m('hatr' if k % 2 else 'hatp'), f(a0, 23.4, 5.6), f(a1, 23.4, 5.6), f(a1, 21.4, 8.8), f(a0, 21.4, 8.8), 1.1); s.group(.2); s.ell(m('gold'), f(am, 15.9, 14.2), (1.5,) * 3)
     for sd in (-1, 1):
-        hip, kn, an, F = b.leg[sd]; lg = b.leg_g[sd]; u = norm(kn - hip); e1 = norm(np.cross(u, V(1, 0, .2))); e2 = np.cross(u, e1); mt = 'hatr' if sd < 0 else 'hatp'; s.tex.append(({lg}, lambda P, N, hip=hip, u=u, e1=e1, e2=e2: chk((P - hip) @ u, np.arctan2((P - hip) @ e2, (P - hip) @ e1) * 5.4 + 60, 5.9)))
+        hip, kn, an, F = b.leg[sd]; lg = b.leg_g[sd]; mt = 'hatr' if sd < 0 else 'hatp'; s.tex.append(({lg}, lambda P, N, mt=mt: np.full(len(P), m(mt))))
         s.group(.8); s.ell(m('boot'), an + F @ V(-.6, -1.8, 0), (4.8, 4.2, 4.4), F); s.chain(m('boot'), [an + F @ V(2, -3.0, 0), an + F @ V(12, -3.6, 0), an + F @ V(18.4, -1.4, 0), an + F @ V(20.4, 3.4, 0), an + F @ V(17.6, 5.4, 0)], [3.7, 3.2, 2.1, 1.3, .7]); s.group(.2); s.ell(m('gold'), an + F @ V(16.6, 5.8, 0), (1.5,) * 3)
         a, el, h, d = b.arm[sd] if hasattr(b, 'arm') and sd in b.arm else (None,) * 4
 def motleyarm(b, sd, a, el):
-    s, m = b.s, b.m; h = b.arm[sd][2]; u, d = norm(el - a), norm(h - el); g = b.arm_g[sd]; e1 = norm(np.cross(u, V(1, 0, .2))); e2 = np.cross(u, e1)
-    s.tex.append(({g}, lambda P, N: np.where((np.floor((P - a) @ u / 5.4 + 50) + np.floor((np.arctan2((P - a) @ e2, (P - a) @ e1) * 4.2 + 60) / 5.4)) % 2 < 1, m('hatr'), m('hatp')))); s.group(.5); s.ell(m('hatr' if sd < 0 else 'hatp'), a + u * 1.6, (6.6, 6.4, 6.6)); s.group(.3); s.cone(m('trim_'), h - d * 3.4, h - d * .4, 4.0, 5.4)
+    s, m = b.s, b.m; h = b.arm[sd][2]; u, d = norm(el - a), norm(h - el); g = b.arm_g[sd]; mt = 'hatr' if sd < 0 else 'hatp'
+    s.tex.append(({g}, lambda P, N: np.full(len(P), m(mt)))); s.group(.5); s.ell(m(mt), a + u * 1.6, (6.6, 6.4, 6.6)); s.group(.3); s.cone(m('trim_'), h - d * 3.4, h - d * .4, 4.0, 5.4)
 def jknife(s, m, c, v, k=1.0):
     v = norm(v); e = norm(np.cross(v, LF) + V(0, 0, .3)); s.group(.4); s.cone(m('grip_'), c - v * 5 * k, c + v * 3.4 * k, 1.5 * k, 1.5 * k); s.group(.2); s.ell(m('gold'), c - v * 5.6 * k, (1.8 * k,) * 3); s.cone(m('gold'), c + v * 3.6 * k - e * 3.8 * k, c + v * 3.6 * k + e * 3.8 * k, 1.1 * k, 1.1 * k); q = c + v * 4.4 * k; s.group(.2); s.quad(m('steel'), q - e * 2.5 * k, q + e * 2.5 * k, q + v * 13 * k + e * 2.1 * k, q + v * 13 * k - e * 2.4 * k, .7 * k); s.tri(m('steel'), q + v * 13 * k + e * 2.1 * k, q + v * 13 * k - e * 2.4 * k, q + v * 20 * k - e * 1.0 * k, .7 * k)
 def knifehand(b, c, d):

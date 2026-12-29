@@ -1,5 +1,11 @@
 # Changelog
 
+- **v86**
+  - Jones' Variant: the hat is purple like the cloak, with a gold band.
+  - The Evil Jester wears a costume in halves, purple and red, instead of small checks.
+  - The Gargoyle has darker wings, cracks in the stone, and moss on his head and shoulders.
+  - The Alpha Wolf has a pale chest and lighter arms, so his shape stays clear when he moves.
+  - The Ghost: the hem and the sleeves are torn.
 - **v85**
   - Jones' Variant wears a deep purple cloak instead of a grey one.
   - The God Emperor is called the Fallen Deity.

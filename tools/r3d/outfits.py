@@ -392,13 +392,13 @@ def anubis_pads(b):      # shoulder guards: layered gold plates, each crowned by
         if z == -1: b.pad_g = set(range(g0, s.g + 1))      # see cast.layer: the arm always comes out from under it
 def _tuft(b, a, c, r, mt): b.s.cone(b.m(mt), a, c, r, .5)
 def shag(b):      # the Alpha: long matted fur on back, chest, thighs and shins
-    s, m, tl, T, H, p = b.s, b.m, b.tl, b.T, b.H, b.pel; k = b.st.get('bulk', 1.0); lg, sw = b.g('lag'), b.g('sway'); s.group(1.3)
+    s, m, tl, T, H, p = b.s, b.m, b.tl, b.T, b.H, b.pel; k = b.st.get('bulk', 1.0); lg, sw = b.g('lag'), b.g('sway'); c0 = tl(0, 0, 0); s.tex.append((set(range(b.body_g, s.g + 1)), lambda P, N: (lambda d: np.where((d[:, 0] > 2) & (np.abs(d[:, 2]) < 9 * k), m('chest'), 0))((P - c0) @ T))); s.group(1.3)
     for i in range(9):      # mane down the spine, lifting as he moves
         y = 25 - i * 3.6
         for z in (-1, 0, 1): _tuft(b, tl(-4 - (z == 0), y, z * 5.0 * k), tl(-14 - lg * .35 - (z == 0) * 3.5 - (i % 2) * 2, y - 4.5 + (i < 3) * 5, z * 8.6 * k + sw * .4), 4.4, 'mane' if (i + z) % 2 else 'tip')
     s.group(1.3)
     for i, y in enumerate((20, 16.4, 12.6, 9, 5.4)):
-        for z in (-1, -.35, .35, 1): _tuft(b, tl(6.2 * k ** .5, y, z * 6.4 * k), tl(10.8 * k ** .5 - abs(z) * 1.6, y - 6.4 - (i % 2), z * 6.0 * k), 3.7, 'tip' if (i + int(z * 3)) % 3 == 0 else 'mane')
+        for z in (-1, -.35, .35, 1): _tuft(b, tl(6.2 * k ** .5, y, z * 6.4 * k), tl(10.8 * k ** .5 - abs(z) * 1.6, y - 6.4 - (i % 2), z * 6.0 * k), 3.7, 'chest')
     for q in range(2):
         hip, kn, an = p + H @ V(0, -1, (q * 2 - 1) * 5.2 * k), b.knees[q], b.ank[q]; s.group(1.2); u = norm(kn - hip); w = norm(an - kn)
         for t in (.15, .45, .75):
@@ -411,7 +411,7 @@ def armfur(b, sd, a, el, h):      # called while the arms are built, so the fur 
         d = norm(B - A); out = norm(b.T @ LF * sd); u = norm(np.cross(d, V(.3, .2, 1)));
         for i in range(n):
             t = (i + .3) / n
-            for q, e in enumerate((-u, out, norm(out * .5 + u * .6), norm(-u * .7 - out * .5 + V(0, -.6, 0)))): c = A + (B - A) * t + e * ar * .62; _tuft(b, c, c + e * 3.4 + d * 5.6 + V(0, -3.4, 0), 3.2 if i < 3 else 2.7, ('fur', 'mane', 'tip')[(i + q) % 3])
+            for q, e in enumerate((-u, out, norm(out * .5 + u * .6), norm(-u * .7 - out * .5 + V(0, -.6, 0)))): c = A + (B - A) * t + e * ar * .62; _tuft(b, c, c + e * 3.4 + d * 5.6 + V(0, -3.4, 0), 3.2 if i < 3 else 2.7, 'armf' if (i + q) % 4 else 'tip')
     s.group(1.0); c = el; _tuft(b, c, c + norm(el - (a + h) / 2 + V(0, -.01, 0)) * 9 + V(-1, -3, 0), 4.0, 'mane')
 def bigtail(b): b.tail('mane', b.H, flat(b, [(-6, 0, 0), (-14, -1, -4), (-23, -6, -7), (-32, -4, -8), (-39, 5, -8)]), [4.0, 7.2, 8.8, 7.4, .9])
 def lordcoat(b):      # the vampire lord: blood-red court coat edged in gold, white ruffles, a heavy chain with a ruby, shoulder plates

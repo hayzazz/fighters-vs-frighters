@@ -150,22 +150,26 @@ def gargoyle(anim, i, n):
     if anim == 'stone' and i < 3.2: W = dict(fold=1 - u, wrap=u)
     if anim == 'death': fall = float(np.interp(i, (0, 2, 4, 6, 8, 11), (0, .06, .30, .75, .97, 1))); hard = ss((i - 3) / 5); p.update(y=40 * (1 - fall) + 11 * fall, lean=10 + 58 * fall, hf=(20 + 14 * fall, 26 - 32 * fall, 24), hn=(14 + 14 * fall, 24 - 32 * fall, -26), ff=(-6 - 22 * fall, -30 * (1 - fall) - 5 * fall, 10), fn=(-2 - 24 * fall, -32 * (1 - fall) - 5 * fall, -11), nod=10 - 30 * fall, jaw=.9, eye=max(0, 1 - i * .16)); W = dict(up=max(0, 1 - 1.6 * fall), swept=min(1, 1.6 * fall))
     mx = lambda A, B: tuple('#%02x%02x%02x' % tuple(int(round(int(x[k:k + 2], 16) * (1 - hard) + int(y[k:k + 2], 16) * hard)) for k in (1, 3, 5)) for x, y in zip(A, B))
-    m = Mats(K(skin=mx(STONE, HARD), st=mx(STONE, HARD), st2=mx(STONE2, HARD), horn_=mx(('#22232a', '#3a3c45', '#565964', '#787c88', '#a2a6b0'), HARD), mouth_=('#0c0608', '#1a0a0c', '#2c1012', '#4a1a1a', '#6a2a26'), rock=('#3a3630', '#5e584e', '#867e70', '#aea693', '#d8d2c0')))
+    m = Mats(K(skin=mx(STONE, HARD), st=mx(STONE, HARD), st2=mx(('#262934', '#3a3e4c', '#4e5364', '#656a7c', '#828798'), HARD), crack=mx(('#1c1e26', '#2a2d37', '#3a3d49', '#4a4e5b', '#5c606e'), HARD), stw=mx(('#23252f', '#383b49', '#505566', '#6b7084', '#8d92a4'), HARD), moss=mx(('#26331a', '#3d5024', '#5a7034', '#7a9048', '#a0b268'), HARD), horn_=mx(('#22232a', '#3a3c45', '#565964', '#787c88', '#a2a6b0'), HARD), mouth_=('#0c0608', '#1a0a0c', '#2c1012', '#4a1a1a', '#6a2a26'), rock=('#3a3630', '#5e584e', '#867e70', '#aea693', '#d8d2c0')))
     T = ry(p['tw']) @ rz(-p['lean']); hip = V(p['x'], p['y'], 0); tl = lambda x, y, z: hip + T @ V(x, y, z)
     def rough(P, N): v = np.sin(P[:, 0] * .53 + 1.3) + np.sin(P[:, 1] * .47 + P[:, 2] * .31) + np.sin(P[:, 2] * .61 - P[:, 0] * .2 + 2); c_ = np.abs(np.sin(P[:, 0] * .21 + P[:, 1] * .16 + 1.6 * np.sin(P[:, 2] * .2 + P[:, 1] * .09))); return np.where((c_ < .035) & (v > -.6), -2, np.where(v > 2.25, -5, np.where(v < -2.2, -4, 0)))
     st = []
+    def split(g, a, b, at, turn):      # one jagged crack part of the way round a limb, fixed to the limb
+        u = norm(b - a); e1 = norm(np.cross(u, T @ V(1, 0, .2))); e2 = np.cross(u, e1); L = float(np.linalg.norm(b - a))
+        def f(P, N): q = P - a; y = q @ u; w = (np.arctan2(q @ e2, q @ e1) - turn + math.pi) % math.tau - math.pi; z = np.abs((w * 2.2) % 2 - 1); return np.where((np.abs(y - L * at - 3.4 * w - 2.6 * z) < .8) & (np.abs(w) < 1.5), m('crack'), 0)
+        s.tex.append(((g,), f))
     # ---- wings
     for z in (-1, 1):
         q = lambda k: sum(np.array(WINGS[w][k], float) * v for w, v in W.items()) * np.array((1, 1, z)); L = [tl(*(q(k) if fall < .8 else q(k) * np.array((1, .35, 1)))) for k in range(7)]
         if fall or p['ground']: L = [V(o[0], max(1.2, o[1]), o[2]) for o in L]
-        r0 = tl(-6, 20, z * 6); el, wr, t1, t2, t3, t4, bs = L; s.group(.7); s.finger(m('st'), r0, el, 4.6, 3.9, -.08); s.finger(m('st'), el, wr, 3.9, 3.0, .08); s.cone(m('horn_'), wr, wr + norm(wr - el) * 7 + T @ V(3, 2, 0), 2.0, .4); st.append(s.g); s.group(.5); gw = s.g; st.append(gw)
-        for t in (t1, t2, t3, t4): s.finger(m('st'), wr, t, 2.4, .7, .08)
+        r0 = tl(-6, 20, z * 6); el, wr, t1, t2, t3, t4, bs = L; s.group(.7); s.finger(m('stw'), r0, el, 4.6, 3.9, -.08); s.finger(m('stw'), el, wr, 3.9, 3.0, .08); s.cone(m('horn_'), wr, wr + norm(wr - el) * 7 + T @ V(3, 2, 0), 2.0, .4); st.append(s.g); s.group(.5); gw = s.g; st.append(gw)
+        for t in (t1, t2, t3, t4): s.finger(m('stw'), wr, t, 2.4, .7, .08)
         s.group(.2); gm = s.g; st.append(gm); P_ = [t1, t2, t3, t4, bs]
         for A, B in zip(P_, P_[1:]): s.web(m('st2'), wr, A, B, .24, .7)
         s.tri(m('st2'), el, wr, bs, .7); s.tri(m('st2'), r0, el, bs, .7)
     # ---- legs: haunch, hock, talons
     for z, ft in ((1, V(*p['ff'])), (-1, V(*p['fn']))):
-        h = tl(0, -1, z * 6); ft = V(hip[0], p['y'], 0) + ft; ft[1] = max(1.6, ft[1]); kn, ft = ik(h, ft, 15.5, 16.5, V(1, .35, z * .25)); s.group(1.4); s.cone(m('st'), h, kn, 7.0, 4.6); s.cone(m('st'), kn, ft + V(-1, 2, 0), 4.2, 2.9); st.append(s.g)
+        h = tl(0, -1, z * 6); ft = V(hip[0], p['y'], 0) + ft; ft[1] = max(1.6, ft[1]); kn, ft = ik(h, ft, 15.5, 16.5, V(1, .35, z * .25)); s.group(1.4); s.cone(m('st'), h, kn, 7.0, 4.6); s.cone(m('st'), kn, ft + V(-1, 2, 0), 4.2, 2.9); st.append(s.g); split(s.g, h, kn, .55, 0.0 if z > 0 else math.pi)
         for q in (-1, 0, 1): d = norm(V(1, -.10 if p['ground'] or fall > .5 else -.75, q * .5)); s.group(.3); s.cone(m('st'), ft, ft + d * 6, 2.5, 1.9); s.cone(m('horn_'), ft + d * 6, ft + d * 11 - UP * 1.4, 1.8, .3)
         s.group(.2); s.cone(m('horn_'), ft, ft + V(-6, -.4, 0), 1.8, .4)
     # ---- tail
@@ -182,11 +186,17 @@ def gargoyle(anim, i, n):
     for z in (-1, 1):
         s.group(.4); s.chain(m('horn_'), [hl(-1, 9, z * 6), hl(-5, 17, z * 9.6), hl(-13, 21, z * 11), hl(-21, 19.5, z * 9)], [3.4, 2.8, 2.0, .5]); s.group(.3); s.tri(m('st'), hl(-2, 4, z * 9), hl(-5, -3, z * 9), hl(-14, 7, z * 17), 1.2); st.append(s.g)
     s.tex.insert(0, (tuple(st), rough)); E = [hl(10.4, 1.7, z * 4.4) for z in (-1, 1)]
+    def worn(o, R, y0, seed):      # moss where the rain lies, and cracks. Both are fixed to him, so they move with him
+        def f(P, N):
+            q = (P - o) @ R; w = np.sin(q[:, 0] * .34 + seed) + np.sin(q[:, 2] * .42 + seed * 2) + .7 * np.sin(q[:, 1] * .5 + q[:, 2] * .2); k = np.abs(q[:, 2] * .8 + 3.0 * np.sin(q[:, 1] * .32 + seed) + 1.2 * np.sin(q[:, 1] * .9) - 5.5 * np.sign(q[:, 2])) < .95
+            return np.where(((N @ R)[:, 1] - .45 * (N @ R)[:, 0] > .30) & (q[:, 1] > y0 + 1.6 * w), m('moss'), np.where(k & (w > -.9), m('crack'), 0))
+        return f
+    s.tex.append(((gt,), worn(c0, T, 19, 1.0))); s.tex.append(((hg,), worn(c, HR, 4.5, 2.2)))
     if p['eye'] > .1: lights(s, c, E, 3.1, k=min(1.25, p['eye']))
     s.head = (s.head, s.g, c); 
     # ---- arms, claws
     for z, h, cu in ((1, p['hf'], p['cf']), (-1, p['hn'], p['cn'])):
-        sh = tl(1, 23, z * 14); h = V(*h) + V(hip[0], p['y'], 0); h[1] = max(3.5, h[1]); el, h = ik(sh, h, 17, 18, T @ V(-.7, -.5, z * .7)); d = norm(h - el); s.group(1.2); s.cone(m('st'), sh, el, 6.0, 4.4); s.ell(m('st'), (sh * .45 + el * .55), (6.4, 5.4, 5.4), frame_from(norm(el - sh), UP + V(.01, 0, 0))); s.cone(m('st'), el, h, 4.8, 3.2); st.append(s.g); s.group(.2); s.cone(m('horn_'), el, el - d * 6 + V(-1, 0, 0), 2.2, .4); ax = norm(np.cross(d, UP + V(.02, 0, .01))); s.group(.6); s.ell(m('st'), h + d * 2.4, (4.6, 3.0, 4.4), frame_from(d, UP + V(.01, 0, 0)))
+        sh = tl(1, 23, z * 14); h = V(*h) + V(hip[0], p['y'], 0); h[1] = max(3.5, h[1]); el, h = ik(sh, h, 17, 18, T @ V(-.7, -.5, z * .7)); d = norm(h - el); s.group(1.2); s.cone(m('st'), sh, el, 6.0, 4.4); s.ell(m('st'), (sh * .45 + el * .55), (6.4, 5.4, 5.4), frame_from(norm(el - sh), UP + V(.01, 0, 0))); s.cone(m('st'), el, h, 4.8, 3.2); st.append(s.g); split(s.g, sh, el, .5, 0.0 if z > 0 else math.pi); s.group(.2); s.cone(m('horn_'), el, el - d * 6 + V(-1, 0, 0), 2.2, .4); ax = norm(np.cross(d, UP + V(.02, 0, .01))); s.group(.6); s.ell(m('st'), h + d * 2.4, (4.6, 3.0, 4.4), frame_from(d, UP + V(.01, 0, 0)))
         tips = []
         for q in range(4): o = h + d * 5 + ax * (q - 1.5) * 2.5; dd = norm(d + ax * (q - 1.5) * .22 * (1 - cu)); e1 = o + norm(dd - UP * .8 * cu) * 4.6; s.group(.2); s.cone(m('st'), o, e1, 1.8, 1.5); t = e1 + norm(dd - UP * (.35 + 1.4 * cu)) * 7.4; s.cone(m('horn_'), e1, t, 1.5, .25); tips.append(t)
         s.group(.2); s.cone(m('horn_'), h + d * 2 - UP * 1.5, h + d * 6 - UP * 5, 1.6, .3); s.segs.append((h + d * 2, (tips[1] + tips[2]) / 2)); p['h%d' % z] = h + d * 6

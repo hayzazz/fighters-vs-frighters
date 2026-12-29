@@ -19,7 +19,7 @@ OWN = {
     'zombie zombie_runner zombie_thrower zombie_boss mutant oldcoffin': dict(skin='flesh'), 'stalker': dict(skin='flesh', top='straw'),
     'mummy mummy_grabber': dict(skin='wrap', top='wrap', pants='wrap', boot='wrap', rag='wrap'), 'pharaoh pharaoh_boss': dict(skin='wrap'),
     'skeleton skeleton_archer': dict(skin='bone'), 'reaper': dict(skin='bone', robe='soft', robe2='soft'), 'shinigami': dict(robe='soft', robe2='soft', kimono='cloth', lining_='cloth'), 'gargoyle': dict(rock='bone', horn_='bone'), 'murderer': dict(robe='soft', wood_='wood', belt='leather', grip_='wrap', sk_='flesh'),
-    'werewolf werewolf_boss halfwolf dog wolf wolf_v jaggy_ww': dict(skin='fur', belly='fur', ear='fur', tip='fur', mane='fur', paw='fur'), 'bat bat_boss': dict(skin='fur', belly='fur'),
+    'werewolf werewolf_boss halfwolf dog wolf wolf_v jaggy_ww': dict(skin='fur', belly='fur', ear='fur', tip='fur', mane='fur', armf='fur', chest='fur', paw='fur'), 'bat bat_boss': dict(skin='fur', belly='fur'),
     'imp demon_trident': dict(skin='hide', belly='hide'), 'hellhound': dict(skin='hide'), 'dragon_boss': dict(skin='scale', belly='hide'), 'horror': dict(skin='hide', belly='hide'),
     'crow': dict(skin='feather', fe='feather', fe2='feather'), 'ghost': dict(rag='soft'), 'frank frankhand': dict(hand1='flesh', hand2='flesh', skin='flesh'), 'jack': dict(skin='wood'),
     'jackson_ride': dict(horse='fur', hoof='bone'), 'thrall vampire vampire_boss': dict(), 'abyss_boss': dict(),

@@ -154,12 +154,16 @@ def ghost(anim, i, n):
     if d: s.place(rz(seq([-46, -34, 4], i)), V(seq([-16, -10, 0], i), seq([16, 10, 0], i), 0)); mo = 1; ar = .55; ln = 10; b = 0
     H = ry(26) @ rz(-ln); c = V(0, 44 + b, 0); q = lambda x, y, z: c + H @ V(x, y, z); t = ry(18); T = lambda x, y, z: V(0, b, 0) + t @ V(x, y, z)
     s.group(5); s.cone(m('rag'), T(-2, 34, -7), T(-2, 34, 7), 6.2); s.cone(m('rag'), T(-1, 32, 0), T(-4, 17, 0), 9.4, 7.4)
-    for k, (z, L, ph) in enumerate(((-6, 14, 0), (-2, 5, 1.2), (3, 10, 2.2), (7, 16, 3.1), (0, 1, 4))):      # frayed tails
-        sw = 5 * math.sin(a - 1 + ph) - (5 if not d else 9); s.cone(m('rag'), T(-3, 21, z * .7), T(-6 + sw * .4, 13, z), 5.0, 3.2); s.cone(m('rag'), T(-6 + sw * .4, 13, z), T(-9 + sw, L * .55, z * 1.15), 3.2, .5)
+    s.group(.9)
+    for k, (x, z, L, ph) in enumerate(((5, -7, 7, 0), (-1, -8, 1, .5), (-7, -7, 9, 1.0), (-11, -2, 3, 1.5), (-9, 5, 8, 2.0), (4, 6, 4, 2.5), (7, 0, 10, 3.0))):      # the hem, torn into strips of different lengths
+        sw = 3 * math.sin(a - 1 + ph) - (3 if not d else 7); s.cone(m('rag'), T(-3 + x * .5, 20, z * .6), T(-4 + x + sw * .4, 12, z), 4.6, 3.0); s.cone(m('rag'), T(-4 + x + sw * .4, 12, z), T(-5 + x * 1.25 + sw, L * .6 - 2, z * 1.15), 3.0, .4)
     s.group(3); s.ell(m('skin'), c, (11.4, 13.4, 11.4), H); s.cone(m('skin'), q(3, -5, 0), q(6, -13 - 2 * mo, 0), 8.2, 5.4); hg = s.g; s.group(1.5)
     for k in range(6): an = k * 1.05; s.cone(m('rag'), q(-5, 8 - k * 1.6, 8 * math.cos(an)), q(-14 - 2 * math.sin(a + k), 5 - k * 4.4, 10 * math.cos(an)), 3.6, .5)      # hair, drifting as if under water
     for z in (-1, 1):
         A = T(1, 33, z * 9); e = A + t @ V(8 + 5 * ar, -6 + 13 * ar + 1.5 * math.sin(a + z), z * (6 + 4 * ar)); h = e + t @ V(13 - 5 * ar, 3 + 9 * ar, z * (-1.5 + 5 * ar)); lp = max(0, min(1, (TIP_[0] - 50) / 34)) if TIP_ else 0; e = e * (1 - lp) + (A + V(-3, 9, z * 6)) * lp; h = h * (1 - lp) + (A + V(-9, 20, z * 9)) * lp; s.group(1); s.chain(m('rag'), [A, e], [4.6, 3.8]); s.group(1); s.cone(m('skin'), e, h, 2.9, 2.3); dd = norm(h - e); s.group(.5); s.ell(m('skin'), h, (3.2, 2.8, 3.2))
+        s.group(.6)
+        for t_, L in ((.25, 7), (.62, 10), (.95, 6)): o = A + (e - A) * t_ if t_ < .5 else e + (h - e) * (t_ - .5); s.cone(m('rag'), o + V(0, -1, 0), o + V(-2.4 + math.sin(a + t_ * 5), -3 - L, z * .8), 2.8, .4)      # tatters hanging from the sleeve
+        s.group(.5)
         for f in (-1, 0, 1): s.cone(m('skin'), h, h + dd * 8 + V(0, -2.4 + f * .5, f * 3.4), 1.4, .4)
     def face(img, mat, grp, dep, fr, ink):
         D = (20, 26, 42)
