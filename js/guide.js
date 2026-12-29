@@ -89,7 +89,7 @@
         ['melee', 'Axe combo', 'Three heavy swings. The last one sets them on fire.'],
         ['range', 'Fireball', `Slow, explodes, and sets on fire. Costs ${P.jragon.range.energy} energy.`],
         ['smelee', 'Fire spin', 'One turn with a burning axe throws everybody back and sets them on fire.' + en('jragon', 'smelee')],
-        ['srange', 'Flamethrower', `Breathes fire for up to ${s(P.jragon.srange.duration)}.` + en('jragon', 'srange')],
+        ['srange', 'Flamethrower', `Breathes fire for up to ${s(P.jragon.srange.duration)}. Hold up or down to turn the fire.` + en('jragon', 'srange')],
         ['air', 'Axe drop', 'A big swing down on whoever is below.'],
         ['dash', 'Shoulder charge', 'Ploughs through a crowd and sets it on fire.'],
         ['ult', 'Lava Wave', 'A wave of lava rolls in from behind him over the whole stage.'],

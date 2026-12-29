@@ -1,5 +1,14 @@
 # Changelog
 
+- **0.1.89**
+  - Menus can be moved through with the keys a player walks with, not only with the arrows.
+  - Versus mode: nobody can tear himself out of a grab any more. It ends with a throw, or when the hold runs out.
+  - Jragon's flamethrower: up and down turn the fire by up to 10 degrees, and he turns his head with it. Left and right still end it. The computer uses it too.
+  - New victory animations: Jackson plants his hoe and folds his arms, Jasper puts his glasses straight and they shine, Jacques whirls his sword round twice and holds it out, Jupiter folds his arms and shakes his head.
+  - Jane's rifle rests on her far shoulder when she has won.
+  - Jerome's cheekbones are softer.
+  - Something still in flight (a wolf, a bolt, a flask) hurts whoever is holding the other one, but does not open the grip.
+  - The fighters are balanced anew for Versus mode: each wins between 48% and 52% of 19,800 rounds of the computer against itself.
 - **0.1.88** (Versus mode; the challenger in the campaign fights by the same rules)
   - Fewer knockdowns: a dash attack, or a hit while somebody is in the air, only pushes and staggers. The last blow of a combo, throws and heavy hits still knock down.
   - Whoever has just got up can be hit again as soon as he attacks. The recovery attack from the ground is as it was.

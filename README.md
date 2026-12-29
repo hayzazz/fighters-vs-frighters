@@ -18,7 +18,7 @@ Everything can be changed under **Options > Controls** (also in the pause menu).
 
 | Action | Keyboard | Controller (Xbox / PlayStation) | Phone |
 |---|---|---|---|
-| Move | WASD or arrows | Left stick or D-pad | Drag anywhere on the left |
+| Move, and move the highlight in the menus | WASD or arrows | Left stick or D-pad | Drag anywhere on the left |
 | Dash, also up and down the street (1 s to recover, nothing can hit you meanwhile) | O, or double tap a direction | B / Circle, or flick the stick twice | Flick the stick twice |
 | Jump | Space | Y / Triangle | JUMP |
 | Melee (tap 3 times for a combo) | J (or Z) | A / Cross | MELEE |
@@ -72,18 +72,18 @@ One fighter against another, against the computer (Singleplayer), against a seco
 - The controls are the campaign's. A blow of the combo holds the other one just long enough for the next. Whoever is held like that sways in a stagger of his own (`hurt` in the sheets). A blow that meets a guard does a fifth of its damage, stuns nobody and pushes the other one back a little; Jracula's grip goes through it. The last blow and every heavy hit knock him down; a dash attack, or a hit while he is in the air, only pushes and staggers him. Nothing can hit him until he is up again and for a moment after that, but this protection ends as soon as he attacks (`vsStep`). Every further hit in a row does less damage. Every ordinary blow stops the action for an instant (`pause`).
 - A button pressed shortly before a fighter is free again (after a swing, a stagger or a fall) still counts (`buffer`). A blow of the combo moves him a few steps up or down the street by himself, to be level with the other one (`align`, `vsLine`).
 - Dash attacks are weaker and slower than in the campaign and can be hit back. Bolts, bullets and shuriken come back by themselves. The energy bar fills by itself (2 a second), by hitting and by being hit, and carries over to the next round. Jones' earthquake and Jragon's lava wave can be jumped.
-- **Grabs** go through a guard: Melee + Ranged together, right in front of the other one. The hold lasts 1 second at most; a knee hurts and shortens it, a direction throws him. Whoever is grabbed tears himself loose with the same two buttons if he is quick (`escape`). Both at once cancel each other out. Numbers: `grab` in `js/versus.js`.
+- **Grabs** go through a guard: Melee + Ranged together, right in front of the other one. The hold lasts 1 second at most; a knee hurts and shortens it, a direction throws him. Whoever is grabbed cannot get loose by himself: he is thrown, or the hold runs out. Both at once cancel each other out. Numbers: `grab` in `js/versus.js`.
 - No perks and no pickups. Matches unlock nothing, fighters who are still locked in the campaign are locked here too (in Practice mode as well) (the cheat code ALL opens them; `allOpen` in `js/versus.js` does it for everybody), and developer mode is off during a match.
 
 The winner of a round has a pose of his own (row `win` in the sheets; `WINS`, `vsPose`, `winPic` in `js/game.js`, poses in `tools/r3d/guard.py`).
 
-**The balance is separate.** Versus has its own numbers in `js/versus.js`; the campaign never reads that file. They were set by letting the computer play against itself. Since then (0.1.88) the rules for knockdowns, getting up and lining up have changed, and the balance has not been set again yet. In the last test every pair met 510 times (33,660 rounds in all, spread over the three difficulties):
+**The balance is separate.** Versus has its own numbers in `js/versus.js`; the campaign never reads that file. They were set by letting the computer play against itself, last for version 0.1.89 (`power` of every fighter). In the last test every pair met 300 times (19,800 rounds in all, spread over the three difficulties):
 
 | | John | Jane | Jones | Jaggy | Jerome | Juno | Jragon | Jracula | Jacques | Jasper | Jackson | Jupiter |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Rounds won | 50% | 48% | 47% | 53% | 49% | 48% | 48% | 53% | 51% | 48% | 54% | 53% |
+| Rounds won | 49% | 49% | 50% | 51% | 49% | 50% | 52% | 51% | 50% | 48% | 50% | 51% |
 
-A round takes about 35 seconds. Some fighters are easier to play than others: on Easy and on Hard the numbers are further apart than here.
+A round takes about 32 seconds. Some fighters are easier to play than others: on Easy and on Hard the numbers are further apart than here.
 
 ## Fighters
 
@@ -98,7 +98,7 @@ A round takes about 35 seconds. Some fighters are easier to play than others: on
 | **Jackson** | 150 | Hoe 17.5, four blows | Lasso 12, three lashes that reach 160 px and go through everybody, no energy | Whirling lasso: five lashes of 16 to everybody around him, 20 energy | Catch: the loop flies a third of a screen and hauls the first minion right up to him. Bosses are only hit. 20 energy | His horse, 10 s: twice the speed, twice the reach with the lasso | The hoe straight ahead | Hoe from above, one lash |
 | **Juno** | 109 | Kunai 14, six quick hits | Shuriken 20, 5 of them, 3/4 of a screen | Throws the kunai; melee then teleports her to it with a spinning slash, 10 energy | Blow dart: a poisoned needle, 1 shuriken and 20 energy | Vanish: ordinary enemies lose sight of her for 10 s, all her damage x1.5, 1.5x as fast | Running cut | Double jump with a somersault (three jumps with Feather Boots), kunai cut, shuriken |
 | **Jacques** | 148 | Rapier 15, four quick blows: two thrusts, a flat cut, a lunge | Throws the anchor off his back half a screen far and hauls it in again: 15 on the way out and on the way back. If he is hit meanwhile it comes straight home | Anchor swing: once round in front of him on its rope, 34, throws back, 15 energy | Anchor hook: 3/4 of a screen, hauls the first minion in and runs it through for 74. Bosses are only hit. 20 energy | Cursed Anchor, 10 s: the anchor comes loose, floats behind him and flies at whoever comes near in front of him, 28 to everybody around the one it hits, about 1.5 times a second. No throw, swing or hook meanwhile | A long lunge | A thrust, the anchor |
-| **Jragon** | 196 | Axe 22 | Fireball 16.8, 10 energy | Fire spin: one turn with the burning axe, throws everybody back, one stack of fire, 20 energy | Flamethrower, a stack of fire every half second, 50 energy | Lava wave from behind him over the whole stage, 90 | Burning shoulder charge | Axe arc, fireball |
+| **Jragon** | 196 | Axe 22 | Fireball 16.8, 10 energy | Fire spin: one turn with the burning axe, throws everybody back, one stack of fire, 20 energy | Flamethrower, a stack of fire every half second, 50 energy. Up and down turn the fire by up to 10 degrees (`angle`, rows `combo_u` and `combo_d`), left and right end it | Lava wave from behind him over the whole stage, 90 | Burning shoulder charge | Axe arc, fireball |
 | **Jerome** | 136 | Holy book 17 | Holy bolt 9, 5 energy, half a screen | Healing chant: heals 6%, burns everyone nearby, 30 energy | Holy Spirit 17, goes through everyone, 15 energy | Holy army: five angels fight for 10 s | Charge behind the raised book, stuns | Book arc, holy bolt |
 | **Jupiter** | 140 | Fists 22.5, the third blow paralyses for 0.5 s | Lightning bolt 37, 10 energy; paralyses the one it hits and everybody next to him for 0.5 s | Thunderstrike: lightning on himself, 110 all round, 50 energy | Lightning beam: everything in its line at once, 60 and paralysed for 1 s, bosses too, 50 energy | Wrath of Heaven, 5 s: a bolt every 0.17 s, always on an enemy, 31 each | Both fists first | A punch, the bolt |
 

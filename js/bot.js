@@ -46,7 +46,7 @@ function think(b, v, dt) {
   // ---- he has got hold of him: a knee or two, then away with him (towards the nearer edge, where there is no way out)
   if (act && act.type === 'grab') { if (act.ph === 'hold') { if (act.age < .06) b.kn = chance(L.combo) ? 1 + Math.floor(Math.random() * 3) : 0; if (act.n < b.kn) { if (b.tap <= 0) { out.melee = true; b.tap = .1; } } else if (act.age > .2) out.ax = me.x < v.x0 + 200 ? -1 : me.x > v.x1 - 200 ? 1 : act.d && act.d[0] !== '0' ? 0 : me.face; } return out; }
   // ---- Jracula drinks for as long as he can; the flamethrower and the machine gun keep going
-  if (act && act.type === 'combo') { if (act.mv === 'drain') out.range = !(act.ph === 'reach' && act.t > .75); return out; }
+  if (act && act.type === 'combo') { if (act.mv === 'drain') out.range = !(act.ph === 'reach' && act.t > .75); if (act.mv === 'flame' && dz > 12) out.az = sgn(dzs); return out; }      // (the fire follows him up and down the street)
   const special = k => { out.block = true; out[k === 'smelee' ? 'melee' : 'range'] = true; b.guard = 0; return out; }, afford = k => { const A = me.c[k]; return !me.anc && (me.power >= A.energy || me.buff > 0 && ['john', 'jane', 'jaggy', 'juno', 'jackson'].includes(me.id)) && !(A.ammo && me.ammo < A.ammo); };
   // ---- what is coming at him?
   let dodge = null, face0 = 0; const keep = (t, q) => { b.guard = Math.max(b.guard, t); face0 = q; return 'guard'; };

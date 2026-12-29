@@ -301,7 +301,9 @@ class Body:
                     for i, L_ in ((-w + 1, 2), (0, 3), (w - 2, 1)):
                         for j in range(int(round(L_ * K))): put(X + i, Y + h + j, (196, 18, 34))
                 return
-            if mo < .15:
+            if g('smug'):      # one corner of the mouth goes up
+                for i in range(-hw, hw + 3): put(X + i, Y + 1 - (2 if i >= hw + 2 else 1 if i >= hw or i == -hw else 0), st.get('lip', (150, 66, 58)))
+            elif mo < .15:
                 for i in range(-hw, hw + 1): put(X + i, Y + (0 if abs(i) >= hw - .5 else 1), st.get('lip', (150, 66, 58)))
             else:
                 h = int(round((2 + mo * 3.4) * K))

@@ -678,7 +678,7 @@ Object.assign(_P.jragon, {
   jumpMelee: { damageMult: 1.5, duration: 0.45, hitAt: 0.55, reach: 84, depth: 38 },                           // axe swung down in a big arc below him
   jumpRange: { duration: 0.55, fireAt: 0.45, damage: 24, speed: 380, splash: 46, energy: 10 },                             // a fireball thrown flat; explodes on contact
   smelee:  { move: 'firespin', energy: 20, duration: 0.64, hitAt: 0.42, damageMult: 1.7, radius: 112, depth: 60, knockback: 460, stun: 0.3, burn: 1 },   // the axe catches fire and goes once round: damage, a hard push and `burn` stacks of fire for everybody around him
-  srange:  { move: 'flame', energy: 50, duration: 3, fireAt: 0.1, dps: 12, tick: 0.5, length: 270, depth: 34, mouth: [42, 21], cancelAfter: 0.25 }   // FLAMETHROWER: breathes fire for up to `duration` s (move to stop early); every enemy in the cone takes dps (x his damage bonus) per second, in one hit every `tick` s, and each hit adds a stack of fire
+  srange:  { move: 'flame', energy: 50, duration: 3, fireAt: 0.1, dps: 12, tick: 0.5, length: 270, depth: 34, mouth: [42, 21], cancelAfter: 0.25, angle: 10, steer: 4 }   // FLAMETHROWER: breathes fire for up to `duration` s (a step to the left or right stops it early; up and down turn the jet by up to `angle` degrees, `steer` = how quickly: 4 = a quarter of a second); every enemy in the cone takes dps (x his damage bonus) per second, in one hit every `tick` s, and each hit adds a stack of fire
 });
 Object.assign(_P.jracula, {
   dashAttack: { damageMult: 1.75, dist: 122, time: 0.2, duration: 0.42, depth: 30, knockback: 240 },             // swoops in low with both claws. Costs and scales like his other claw attacks

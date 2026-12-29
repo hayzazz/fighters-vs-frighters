@@ -74,8 +74,16 @@ def ropebit(b, c, d):      # the end of the rope in his fist while the rest of i
     s, m = b.s, b.m; s.group(); a, e = c - d * 1, c + V(-1.5 - b.g('lag') * .2, -9.5, -.5)
     if b.st.get('chain'): links(s, m, [a, (a + e) / 2 + V(-1.5, 0, 0), e], 'chain_', 4.0)
     else: s.chain(m('rope'), [a, (a + e) / 2 + V(-1.5, 0, 0), e], [1.25, 1.25, 1.1])
+def earth(b, g0, k):      # clods round the place where the hoe has gone in. k = 2: they are still flying
+    s, m = b.s, b.m; mt = m('wood_'); s.group(1.2); [s.ell(mt, g0 + V(x, y, z), (r, r * .62, r)) for x, y, z, r in ((-5, .4, -5, 3.0), (3, .6, -8, 3.4), (10, .4, -5, 2.8), (13, .2, 2, 2.4), (-7, .2, 3, 2.3))]
+    if k > 1: s.group(.5); [s.ell(mt, g0 + V(x, y, z), (1.6, 1.4, 1.6)) for x, y, z in ((-9, 13, -6), (4, 19, -8), (14, 15, -4), (20, 7, 2))]
 def hoe(b, c, v):
     """a long ash handle and a blade that has turned over a lot of ground"""
+    if b.p.get('planted'):      # it stands in the ground: the handle, the neck of the blade, and the earth it has thrown up. What is under the ground is not drawn
+        s, m = b.s, b.m; v = norm(v); g0 = c + v * (c[1] / max(.2, -v[1])); sk_ = b.st.get('sickle'); top = g0 - v * 74; s.group(); s.chain(m('wood_'), [top, g0 - v * 50, g0 - v * 24, g0 - v * 6], [1.75, 1.65, 1.6, 1.7]); g = s.g
+        if sk_: s.group(); [s.cone(m('edge'), g0 - v * q, g0 - v * (q + 1.8), 2.3) for q in (54, 44, 14)]
+        else: s.tex.append(((g,), lambda P, N: np.where(np.mod((P - g0) @ v, 11) < 1.1, -1, 0)))
+        s.group(.6); s.cone(m('iron_'), g0 - v * 9, g0 + V(0, 1.5, 0), 2.6, 2.8); s.group(); s.quad(m('blade_' if sk_ else 'iron_'), g0 + V(-1, 7, 3.6), g0 + V(-1, 7, -3.6), g0 + V(8, 1, -6.4), g0 + V(8, 1, 6.4), .85); earth(b, g0, b.p['planted']); b.seg = None; return
     if b.st.get('sickle'): return scythe2(b, c, v)
     s, m = b.s, b.m; v = norm(v); L = b.st['blen']; side = norm(np.cross(v, LF)); e = norm(side * b.p.get('edge', 1) + V(0, 0, .12)); e = norm(e - v * (e @ v)); w = np.cross(v, e); a, t = c - v * 26, c + v * (L - 6); s.group(); s.chain(m('wood_'), [a, c - v * 6, c + v * L * .5, t], [1.75, 1.65, 1.6, 1.7]); g = s.g; s.tex.append(((g,), lambda P, N: np.where(np.mod((P - c) @ v + 2.4 * np.sin((P - c) @ e), 11) < 1.1, -1, 0)))
     s.group(.6); s.cone(m('iron_'), t - v * 4, t + v * 2.4, 2.5, 2.3); s.chain(m('iron_'), [t + v * 1, t + v * 4.4 + e * 2.4, t + v * 3.6 + e * 6.4], [1.9, 1.7, 1.5]); s.group(); q = t + v * 3.4 + e * 6.0; f = norm(e * .96 - v * .28); r = norm(np.cross(w, f)); A, B, C, D = q + w * 4.4, q - w * 4.4, q - w * 7.4 + f * 12.4, q + w * 7.4 + f * 12.4; s.quad(m('iron_'), A, B, C, D, .85); bg = s.g; s.tex.append(((bg,), lambda P, N: np.where((P - q) @ f > 9.8, -3, np.where((P - q) @ f < 2, -1, 0)))); b.seg = (c + v * L * .45, t + v * 2 + e * 14 + v * 2)
@@ -156,6 +164,19 @@ def coilkit(b):      # the rope hangs at his belt whenever it is not in his hand
     if w in ('coil', 'grab') and not (p.get('two') or p.get('rot') or p.get('dropped')) or p.get('nocoil'): return
     g1 = s.g + 1; coil(b, b.pel + b.H @ V(1.0, 1.6, -11.6), norm(V(.18, 0, -1)), 6.6, 4); s.shift(set(range(g1, s.g + 1)), -8 * b.k)
 # ================================================================================================ heads
+def glint(L_, k):      # a star of light on each lens, the near one bigger
+    def f(size, fr, q=1):
+        from PIL import Image; a = np.zeros((size[1], size[0], 4), np.uint8); P = sorted((fr(c) for c in L_), key=lambda p: p[2])
+        for j, (x, y, _) in enumerate(P):
+            n = int(round((2 + 3 * k - 3 * j) * q)); X, Y = int(round(x + 2 * q)), int(round(y - 2 * q))
+            for r in range(-n, n + 1):
+                al = 255 if abs(r) <= n * .6 else 150
+                for X_, Y_ in ((X + r, Y), (X, Y + r)):
+                    if 0 <= X_ < size[0] and 0 <= Y_ < size[1]: a[Y_, X_] = (255, 255, 255, al)
+            for u, w in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
+                if n > 4 and 0 <= X + u < size[0] and 0 <= Y + w < size[1]: a[Y + w, X + u] = (255, 255, 255, 255)
+        return Image.fromarray(a, 'RGBA')
+    return f
 def madprof(b):
     """grey hair in every direction, a moustache like a brush, round glasses nobody can see through"""
     import heads
@@ -169,10 +190,10 @@ def madprof(b):
     s.group(1.0)      # the moustache
     for z in (-1, 1): s.chain(m('tache'), [hl(16.6, -7.8, z * .8), hl(16.2, -9.0, z * 3.6), hl(13.8, -10.8 - .6 * bl, z * 7.4), hl(11.4, -10.6 + 2.2 * bl, z * 10.0)], [2.2, 2.7, 2.0, .5])
     tg = s.g; s.tex.append(((tg,), lambda P, N: (lambda q: np.where(np.mod(q[:, 2] * 1.0 + q[:, 1] * .25 + 40, 1.9) < .55, -1, 0))((P - b.hc) @ HR)))
-    G = []; tilt = b.p.get('askew', 0); GR_ = HR @ rx(tilt)
+    G = []; tilt = b.p.get('askew', 0); GR_ = HR @ rx(tilt); gd = b.p.get('gdrop', 0)      # gdrop = how far they have slid down his nose
     for z in (-1, 1):      # bushy brows, lenses, wire
-        c = hl(14.0, -.6 + tilt * .05 * z, z * 6.0); n = norm(HR @ V(1, .04, z * .30)); F = frame_from(n, UP); s.group(); s.ring(m('rim'), c, n, 5.7, 1.0); s.group(); s.ell(m('lens'), c + n * .9, (1.1, 4.7, 4.7), F); G.append((s.g, c + n * .9, F)); s.group(); s.cone(m('rim'), c + HR @ V(-1.0, .8, z * 4.6), hl(1.0, .4, z * 14.0), .7); s.group(.8); s.chain(m('tache'), [hl(14.6, 5.2 + b.p.get('brow', 0), z * 2.2), hl(14.4, 6.8 + 1.4 * b.p.get('brow', 0), z * 6.0), hl(11.6, 6.2 + b.p.get('brow', 0), z * 9.8)], [1.0, 1.7, .6])
-    s.group(); s.cone(m('rim'), hl(15.4, .2, -1.4), hl(15.4, .2, 1.4), .75)
+        c = hl(14.0 + .3 * gd, -.6 - gd + tilt * .05 * z, z * 6.0); n = norm(HR @ V(1, .04, z * .30)); F = frame_from(n, UP); s.group(); s.ring(m('rim'), c, n, 5.7, 1.0); s.group(); s.ell(m('lens'), c + n * .9, (1.1, 4.7, 4.7), F); G.append((s.g, c + n * .9, F)); s.group(); s.cone(m('rim'), c + HR @ V(-1.0, .8, z * 4.6), hl(1.0, .4, z * 14.0), .7); s.group(.8); s.chain(m('tache'), [hl(14.6, 5.2 + b.p.get('brow', 0), z * 2.2), hl(14.4, 6.8 + 1.4 * b.p.get('brow', 0), z * 6.0), hl(11.6, 6.2 + b.p.get('brow', 0), z * 9.8)], [1.0, 1.7, .6])
+    s.group(); s.cone(m('rim'), hl(15.4 + .3 * gd, .2 - gd, -1.4), hl(15.4 + .3 * gd, .2 - gd, 1.4), .75)
     if vis:
         def shine(z_):
             U = z_.R * b.k
@@ -181,7 +202,9 @@ def madprof(b):
                 if b.st.get('soot'): z_.stroke([(x - 2.6 * U, y - 2.8 * U), (x - .4 * U, y - .2 * U), (x - 1.4 * U, y + .8 * U), (x + 2.2 * U, y + 3.0 * U)], .7 * U, (70, 70, 80), [g]); z_.stroke([(x - .4 * U, y - .2 * U), (x + 2.6 * U, y - 1.4 * U)], .6 * U, (70, 70, 80), [g])      # cracked
                 elif b.st.get('variant'): z_.stroke([(x - 2.4 * U, y - .2 * U), (x + .2 * U, y - 2.7 * U)], .85 * U, (150, 160, 176), [g]); z_.oval(x + 1.0 * U, y + 3.0 * U, 2.8 * U, 1.1 * U, (44, 48, 60), [g], .8)      # sunglasses
                 else: z_.stroke([(x - 2.6 * U, y + 1.4 * U), (x + 1.6 * U, y - 2.8 * U)], 1.5 * U, (255, 255, 255), [g]); z_.stroke([(x + .2 * U, y + 2.6 * U), (x + 2.8 * U, y + .0 * U)], .7 * U, (255, 255, 255), [g]); z_.oval(x + 1.2 * U, y + 3.2 * U, 3.4 * U, 1.5 * U, (110, 176, 196), [g], .5)
-        s.hd.append(shine)
+                if gm: z_.oval(x, y, (3.0 + gm * .8) * U, (3.0 + gm * .8) * U, (255, 255, 255) if not b.st.get('variant') else (196, 236, 246), [g], .6)      # the light runs over them
+        gm = b.p.get('gleam', 0); s.hd.append(shine)
+        if gm: s.over.append(glint([q[1] + q[2] @ V(0, 0, 0) for q in G], gm))
 def _hatweave(b, B, c): return lambda P, N: (lambda q: (lambda r, a: np.where(np.abs(np.mod(r * .42, 1) - .5) < .13, -1, np.where((np.mod(a * r * .30 + np.floor(r * .42 + .5) * 1.7, 2.6) < .4), -1, 0)))(np.hypot(q[:, 0], q[:, 2]) + np.clip(q[:, 1], 0, 40) * -1.0 + 30, np.arctan2(q[:, 2], q[:, 0])))((P - c) @ B)
 def strawhat(b):
     """an old straw hat, brown hair under it, a straw in the corner of his mouth"""
@@ -338,11 +361,16 @@ def after(b):
 FEET = dict(fn=(-12, 0, -9, -10), ff=(9, 0, 9), px=-2, py=-7, angry=1, noclear=1, nochest=1)
 BLOCKS = dict(jasper=K(FEET, lean=4, twist=6, hf=(27, 42, 7), hn=(17, 37, -17), sd=(.10, .99, .02), nod=5, near=''), jackson=K(FEET, lean=5, twist=-8, hip=-4, two=1, near='', hf=(27, 40, 6), sd=(.22, .97, .05), nod=4))
 def wins(sway, STANCE):
-    WJ = K(STANCE, fn=(-8, 0, -9), ff=(9, 0, 9), py=0, lean=-8, twist=-4, hf=(12, 38, 22), sd=(.10, .98, .1), hn=(-9, 86, -28), nod=-14, mouth=1.1, lag=3, lift=4, near='flask')
-    A = [K(STANCE, py=-2, lean=4, hf=(14, 38, 20), sd=(.10, .98, .1), hn=(18, 44, -17), nod=8, near='flask'), K(STANCE, py=-2, lean=6, hf=(14, 38, 20), sd=(.10, .98, .1), hn=(21, 49, -15), nod=9, near='flask'), K(STANCE, py=-2, lean=7, hf=(14, 38, 20), sd=(.10, .98, .1), hn=(18, 50, -18), nod=9, near='flask'), K(STANCE, py=-2, lean=6, hf=(14, 38, 20), sd=(.10, .98, .1), hn=(22, 48, -14), nod=8, near='flask', mouth=.2),
-        K(STANCE, py=-4, lean=9, hf=(14, 37, 20), sd=(.10, .98, .1), hn=(15, 42, -20), nod=5, near='flask', mouth=.4), K(WJ, py=1, lean=-11, nod=-19, mouth=1.3, lag=8, lift=10)] + [K(o, mouth=1.2 - .5 * (k % 2), nod=o['nod'] - 3 * (k % 2)) for k, o in enumerate(sway(WJ, 4))]
-    WF = K(STANCE, fn=(-7, 0, -9), ff=(10, 0, 10), py=0, lean=-2, twist=8, hf=(26, 47, 14), sd=(.06, -.99, .02), hn=(-4, 80, -28), near='', nod=8, lag=2, edge=-1)
-    B = [K(STANCE, py=-2, lean=3, hf=(18, 44, 18), sd=(-.55, .82, .14), hn=(8, 38, -21), nod=3), K(STANCE, py=-1, lean=2, near='', hf=(26, 50, 14), sd=(.60, .78, .1), hn=(6, 38, -22), nod=2), K(STANCE, py=-1, lean=3, near='', hf=(28, 50, 14), sd=(.96, -.20, .1), hn=(5, 38, -22), nod=2, edge=-1), K(STANCE, py=-2, lean=5, near='', hf=(27, 46, 14), sd=(.10, -.99, .02), hn=(6, 38, -22), nod=3, edge=-1), K(WF, hn=(2, 58, -27), nod=4), K(WF, nod=12)] + sway(WF, 4, nod=1.6)
+    BD = dict(hf=(20, 38, 18), sd=(.14, .98, .1), near='')
+    WJ = K({**STANCE, **BD}, py=0, lean=-2, twist=0, hn=(-7, 37, -24), nod=1, lag=1)
+    UPG = dict(hn=(9, 65, -20), brow=.5)      # two fingers at the near side of the rim
+    A = [K({**STANCE, **BD}, py=-2, lean=6, hn=(8, 40, -22), nod=12, gdrop=2.2), K({**STANCE, **BD}, py=-2, lean=6, hn=(17, 54, -21), nod=12, gdrop=2.2), K({**STANCE, **BD, **UPG}, py=-2, lean=5, nod=11, gdrop=2.2), K({**STANCE, **BD, **UPG}, py=-1.4, lean=3, nod=7, gdrop=1.1), K({**STANCE, **BD, **UPG}, py=-1, lean=1, nod=3, gdrop=0), K({**STANCE, **BD, **UPG}, py=-1, lean=1, nod=2, gdrop=0),
+        K({**STANCE, **BD}, py=-.5, lean=0, hn=(14, 50, -22), nod=1, gleam=1), K(WJ, gleam=2), K(WJ, gleam=3), K(WJ, gleam=2), K(WJ, gleam=1)] + sway(WJ, 4, nod=.6)
+    HOE = dict(weapon=None, dropped='hoe', planted=1, drop=(44.3, 23, 10, .24, -.97, .0), near='')
+    WF = K({**STANCE, **HOE}, fn=(-9, 0, -9), ff=(9, 0, 10), py=0, lean=-5, twist=0, hf=(15, 46, -7), hn=(16, 51, 6), nod=-3, smug=1, nostraw=1, lag=1)
+    B = [K(STANCE, py=-2, lean=3, near='', hf=(18, 44, 18), sd=(-.55, .82, .14), hn=(8, 38, -21), nod=3), K(STANCE, py=1, lean=-7, near='', two=1, hf=(18, 74, 14), sd=(-.42, .90, .1), nod=-5, lag=-2, angry=1), K(STANCE, py=1, lean=-9, near='', two=1, hf=(14, 77, 14), sd=(-.70, .71, .1), nod=-6, lag=-3, angry=1),
+        K({**STANCE, **HOE}, fn=(-11, 0, -9), ff=(13, 0, 10), py=-7, lean=20, hf=(38, 44, 9), hn=(10, 33, -19), nod=2, lag=7, angry=1, mouth=.5, planted=2), K({**STANCE, **HOE}, fn=(-11, 0, -9), ff=(13, 0, 10), py=-8, lean=21, hf=(38, 43, 9), hn=(12, 34, -18), nod=3, lag=4, angry=1),
+        K({**STANCE, **HOE}, py=-3, lean=8, hf=(30, 42, 13), hn=(18, 38, -16), nod=3, nostraw=1), K({**STANCE, **HOE}, py=-1, lean=0, hf=(22, 47, 4), hn=(22, 49, -11), nod=0, nostraw=1), K(WF, smug=0, nod=0), K(WF, nod=-1)] + sway(WF, 4, nod=.8)
     return dict(jasper=A, jackson=B)
 # ================================================================================================ the other looks
 DGREY = ('#15171c', '#272a32', '#3c404b', '#565b68', '#787e8e'); EDGEW = ('#8a90a0', '#bcc2ce', '#eef0f4', '#fbfcfd', '#ffffff'); BLK3 = ('#07070a', '#101015', '#1b1b22', '#2b2b35', '#444452'); ORNG = ('#7a2c06', '#bc4e0c', '#f47a1c', '#ffa650', '#ffd49c')

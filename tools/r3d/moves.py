@@ -468,7 +468,10 @@ def get_(st, anim, i, n):
         if p: return p
     p = attacks.get(st, anim, i, n)
     if p: return p
-    if anim == 'combo' and st['id'] == 'jragon': return firebreath(i)
+    if anim in ('combo', 'combo_u', 'combo_d') and st['id'] == 'jragon':      # (up or down the street: he turns his head and leans on the other hand)
+        p = firebreath(i); k = {'combo': 0, 'combo_u': -1, 'combo_d': 1}[anim]
+        if k: p.update(hy=29 + 22 * k, twist=(9 if k > 0 else 3) * k, nod=p['nod'] - 4 * k)
+        return p
     if anim in ('fly', 'wind', 'dive'): return flying(st, anim, i, n)
     base = anim.replace('_ww', '').replace('_sw', '')
     if base == 'stand': return stand(st, i, n)
