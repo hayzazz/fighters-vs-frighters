@@ -152,7 +152,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 
 **A stage** is three waves, then the boss alone. After the third wave's perk the fighter walks to his mark and the boss makes his entrance (`ENTER` and the `enter...` functions in `js/game.js`). Health and ammo carry over from the waves. During the fight an ammo drop or a heart appears every 16 s (`bossSupplies`). The last stage has its own numbers for that (`supplies`), and no perk after its boss.
 
-**The stages:** graveyard (Grave Giant), desert (Cursed Pharaoh), forest (Alpha Wolf), cave (Count), mad scientist's laboratory (the Professor's Monster), haunted farming town (Jack the Reaper), abandoned Japanese village (the Shinigami), haunted harbour (Drowned Dreamer), witch's swamp (the Swamp Witch), cursed castle (the Betrayed Baron), creepy carnival (the Possessed Doll), Hell (Infernal Drake), the fallen heaven (God Emperor).
+**The stages:** graveyard (Grave Giant), desert (Cursed Pharaoh), forest (Alpha Wolf), cave (Count), mad scientist's laboratory (the Professor's Monster), haunted farming town (Jack the Reaper), abandoned Japanese village (the Shinigami), haunted harbour (Drowned Dreamer), witch's swamp (the Swamp Witch), cursed castle (the Betrayed Baron), creepy carnival (the Possessed Doll), Hell (Infernal Drake), the fallen heaven (the Fallen Deity).
 
 **The harbour** has undead pirates with cutlasses, gunners who fire once and then have to load for two seconds (`reload` on the ability), and flying octopuses that spit ink (`arrow.ink`): slower for two seconds. The flying horrors, which come close and slap instead of diving (`slap`, `updSlap`), live in the laboratory now.
 
@@ -195,7 +195,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | Masked Murderer | vanishes and appears, spinning, where the red ring was |
 | Drowned Dreamer | makes it rain for 5 seconds: everybody walks at half speed (dashes and jumps are as fast as ever) |
 | Infernal Drake | hovers at the right edge and breathes a stream of fire at the ground for 5 seconds. It goes for where you were half a second ago and has a top speed, so a dash or Juno's kunai shakes it off |
-| God Emperor | calls five grey angels down from the sky, who fight as ordinary enemies |
+| Fallen Deity | calls five grey angels down from the sky, who fight as ordinary enemies |
 
 **Damage** has one bonus: whatever raises it raises every attack (melee, ranged, Special, Ultimate, fire, dogs and the perks that hurt). Each attack keeps its own base strength.
 
@@ -331,7 +331,7 @@ Runs played in Developer mode unlock nothing. While it is on, Options has two mo
 - **The letters** are TeX Gyre Pagella Bold (GUST Font License, free for commercial use too), the same in the menus and in the fight. `tools/font/make.py` puts them into `index.html`, so there is no font file to load. The canvas has two or three dots for every pixel of the game (`fitCanvas`), so letters and edges stay sharp on a large screen; a computer that cannot keep up gets fewer.
 - **The logo** is `pics/logo.webp`.
 - **Names:** the player characters are Fighters, everything they fight is a Frighter. A Frighter that is not a boss is a Frighter minion.
-- **The loading picture** is `pics/loading.webp`. In a browser it ends with "Press any key", because a browser plays no sound before that; the desktop version goes on by itself, and the menu music with it.
+- **The loading picture** is `pics/loading.webp`, with the logo of the studio (`pics/studio.webp`) in its corner. In a browser it ends with "Press any key", because a browser plays no sound before that; the desktop version goes on by itself, and the menu music with it.
 - **The fire scene** behind the main menu: `drawCamp` in `js/game.js`, pictures from `tools/r3d/camp.py` in `art/camp`. `EYES` = who is watching, and from where.
 - **The pause picture:** `pauseView`, `renderPaused`. The picture moves in on the fighter, and everything stands still.
 

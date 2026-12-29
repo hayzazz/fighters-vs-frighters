@@ -1,5 +1,9 @@
 # Changelog
 
+- **v85**
+  - Jones' Variant wears a deep purple cloak instead of a grey one.
+  - The God Emperor is called the Fallen Deity.
+  - The logo of the studio, Dood Workshop, stands in the corner of the loading screen.
 - **v84**
   - Jones' Variant: his legs no longer come through the tunic, and the tunic no longer through the cloak.
   - An error costs one picture now. Before, any error stopped the game for good. The last one is kept and stands on the next note (F2).

@@ -141,6 +141,7 @@
   /* ---- while the pictures are on their way */
   #loading { position:absolute; inset:0; z-index:20; background:#0b0810 url(pics/loading.webp) center/cover no-repeat; transition:opacity .5s; cursor:default; } #loading.gone { opacity:0; }
   #loading::after { content:''; position:absolute; left:0; right:0; bottom:0; height:30%; background:linear-gradient(rgba(6,4,10,0), rgba(6,4,10,.86)); }
+  #ldBy { position:absolute; right:2.6cqw; bottom:4.4cqh; width:17cqw; height:auto; z-index:1; pointer-events:none; }
   #ldBar { position:absolute; left:25%; right:25%; bottom:7cqh; height:2.6cqh; padding:.5cqh; background:rgba(8,5,12,.9); border:.21cqw solid var(--bone); z-index:1; } #ldBar i { display:block; height:100%; width:0; background:linear-gradient(#d8404c 50%, var(--blood) 50%); }
   #ldTxt { position:absolute; left:0; right:0; bottom:12cqh; text-align:center; font-size:2.188cqw; font-family:var(--f21); color:var(--bone); text-shadow:.21cqw .21cqw 0 #000; z-index:1; }
   #loading.ready #ldBar { visibility:hidden; } #loading.ready #ldTxt { bottom:8cqh; font-size:2.917cqw; font-family:var(--f28); animation:beat 1.5s steps(1) infinite; } @keyframes beat { 60% { opacity:0; } }
@@ -443,7 +444,7 @@
     <div class="tb" id="btnSpec">ULTIMATE</div>
   </div>
   <div id="topbtns"><button id="btnTest" class="hidden" title="Practice menu (T)"></button><button id="btnPause" title="Pause (P)"></button><button id="btnMute" title="Mute (M)"></button><button id="btnFs" title="Fullscreen"></button></div>
-  <div id="loading"><div id="ldTxt">Loading&hellip;</div><div id="ldBar"><i></i></div></div>
+  <div id="loading"><div id="ldTxt">Loading&hellip;</div><div id="ldBar"><i></i></div><img id="ldBy" src="pics/studio.webp" alt="Dood Workshop" draggable="false"></div>
 </div></div>
 
 <script src="js/balance.js"></script>

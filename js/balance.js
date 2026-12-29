@@ -602,7 +602,7 @@ window.BALANCE = {
                      abilities: [ { type: 'shoot', interval: [3.0, 4.2], windup: 0.75, count: 3, spread: 0.26, speed: 240, dmg: 16, kind: 'fire', muzzle: [123, 55], rest: 0.6 },      // on all fours: muzzle = where his mouth is, px ahead of him and off the ground
                                   { type: 'slam',  interval: [7, 9], windup: 0.6, riseTime: 0.35, airTime: 1.05, lockAt: 0.6, fallTime: 0.22, radius: 126, dmg: 45 } ] },
 
-    corruptedGod:  { sprite: 'god', boss: true, title: 'THE GOD EMPEROR', smash: true,
+    corruptedGod:  { sprite: 'god', boss: true, title: 'THE FALLEN DEITY', smash: true,
                      phase2: { at: 0.5, aura: '255,44,30', kind: 'fury', every: 4.5, first: 1.2, windup: 0.8, time: 3, gap: 0.27, aimed: 0.3, warn: 1.15, radius: 50, dmg: 30,
                                alt: { kind: 'host', windup: 0.9, count: 5, max: 3, spawn: ['fallenAngel', 'fallenAngelSpear'], fall: 0.6 } },
                      speed: 58, dmg: 0, ai: 'chase', swing: { windup: 0.85, recover: 0.6, dmg: 32, cooldown: 0.8 },

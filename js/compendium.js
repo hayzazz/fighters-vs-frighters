@@ -32,7 +32,7 @@ window.LORE = {
       notes: ['The most health of all, but the slowest to turn a fight around on foot.', 'Fire stacks: the more a Frighter burns, the longer every new flame lasts.'] },
     jerome: { desc: 'An exorcist with a very heavy book and a very short temper. Heaven answers when he calls.',
       notes: ['The angels he summons cannot be killed.', 'One of the few who can heal himself in the middle of a fight.'] },
-    jupiter: { desc: 'The God Emperor himself, joining the fight against evil at last.',
+    jupiter: { desc: 'The king of the gods himself, joining the fight against evil at last.',
       notes: ['Stronger than all the other Fighters.', 'Everything that his lightning touches is paralysed for a moment.'] }
   },
   frighters: {
@@ -85,7 +85,7 @@ window.LORE = {
     fallenAngel: { name: 'Fallen Angel', desc: 'His wings turned grey on the day that heaven fell.', attacks: [['Sword', 'A quick cut.']] },
     fallenAngelSpear: { name: 'Fallen Spearman', desc: 'He still stands guard, but no longer knows for whom.', attacks: [['Spear', 'A thrust that reaches further than any sword.']] },
     fallenAngelArcher: { name: 'Fallen Archer', desc: 'He never comes down again. Only his arrows do.', attacks: [['Arrow', 'Shoots from the air. Jump to reach him.']] },
-    corruptedGod: { name: 'The God Emperor', desc: 'He ruled the heavens until there was nothing left up there to rule.', attacks: [['Giant fists', 'Crushes whatever is in front of him.'], ['Smite', 'Lightning strikes where you stand.'], ['Thunderbolt', 'Throws a bolt that hurts more than anything else.'], ['Fury', 'Lightning everywhere.', 'rage'], ['Heavenly host', 'Calls his angels.', 'rage']] },
+    corruptedGod: { name: 'The Fallen Deity', desc: 'He ruled the heavens until there was nothing left up there to rule.', attacks: [['Giant fists', 'Crushes whatever is in front of him.'], ['Smite', 'Lightning strikes where you stand.'], ['Thunderbolt', 'Throws a bolt that hurts more than anything else.'], ['Fury', 'Lightning everywhere.', 'rage'], ['Heavenly host', 'Calls his angels.', 'rage']] },
     // ---- Spooky Swamp
     toad: { name: 'Mutated Toad', desc: 'Do not kiss it. Somebody already tried.', attacks: [['Bite', 'Hops up and snaps.'], ['Tongue', 'Catches you from far away and pulls you in.']] },
     gspider: { name: 'Giant Spider', desc: 'You have seen it. You will not sleep tonight.', attacks: [['Leap', 'Runs in, crouches and jumps.'], ['Web', 'Slows you down.']] },
