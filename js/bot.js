@@ -21,7 +21,7 @@ const STYLE = {
   jupiter: { near: 70, keep: 290, shoot: .7,  rush: .45, leap: .12, sm: (d, dz) => d < 104 && dz < 38, sr: (d, dz) => d > 60 && dz < 14, ult: () => true }
 };
 // how far away each Special attack is still dangerous: [distance, depth]. (Not in the list: what comes as a shot or as a cloud is judged further down)
-const FAR = { whirl: [112, 62], goldcut: [330, 30], tornado: [330, 52], polekick: [104, 52], firespin: [122, 66], burst: [124, 62], ravage: [400, 200], drain: [235, 40], beam: [900, 24], joltbeam: [900, 24], strike: [116, 52], anchorswing: [140, 56], bang: [122, 54], lashes: [140, 56], lasso: [330, 34] }, LINE = { goldcut: 1, tornado: 1, beam: 1, drain: 1, joltbeam: 1, anchorswing: 1, lasso: 1 };
+const FAR = { whirl: [112, 62], goldcut: [330, 30], tornado: [330, 52], polekick: [104, 52], firespin: [122, 66], burst: [124, 62], ravage: [400, 200], drain: [235, 40], beam: [900, 24], holybeam: [900, 24], joltbeam: [900, 24], strike: [116, 52], anchorswing: [140, 56], bang: [122, 54], lashes: [140, 56], lasso: [330, 34] }, LINE = { goldcut: 1, tornado: 1, beam: 1, holybeam: 1, drain: 1, joltbeam: 1, anchorswing: 1, lasso: 1 };
 const y0 = s => s.y < 6;
 const make = L => ({ L, t: 0, mem: [], plan: null, planT: 0, seen: new WeakMap(), roll: 0, wait: 0, seq: null, side: chance(.5) ? 1 : -1, sway: 0, swayT: 0, tap: 0, lost: null, guard: 0, fall: null, over: 0 });
 function see(b, v) {      // remembers what the other one did and looks at what he did `react` seconds ago
@@ -47,7 +47,7 @@ function think(b, v, dt) {
   if (act && act.type === 'grab') { if (act.ph === 'hold') { if (act.age < .06) b.kn = chance(L.combo) ? 1 + Math.floor(Math.random() * 3) : 0; if (act.n < b.kn) { if (b.tap <= 0) { out.melee = true; b.tap = .1; } } else if (act.age > .2) out.ax = me.x < v.x0 + 200 ? -1 : me.x > v.x1 - 200 ? 1 : act.d && act.d[0] !== '0' ? 0 : me.face; } return out; }
   // ---- Jracula drinks for as long as he can; the flamethrower and the machine gun keep going
   if (act && act.type === 'combo') { if (act.mv === 'drain') out.range = !(act.ph === 'reach' && act.t > .75); if (act.mv === 'flame' && dz > 12) out.az = sgn(dzs); return out; }      // (the fire follows him up and down the street)
-  const special = k => { out.block = true; out[k === 'smelee' ? 'melee' : 'range'] = true; b.guard = 0; return out; }, afford = k => { const A = me.c[k]; return !me.anc && (me.power >= A.energy || me.buff > 0 && ['john', 'jane', 'jaggy', 'juno', 'jackson'].includes(me.id)) && !(A.ammo && me.ammo < A.ammo); };
+  const special = k => { out.block = true; out[k === 'smelee' ? 'melee' : 'range'] = true; b.guard = 0; return out; }, afford = k => { const A = me.c[k]; return !me.anc && !(me.spCd > 0) && (me.power >= A.energy || me.buff > 0 && ['john', 'jane', 'jaggy', 'juno', 'jackson'].includes(me.id)) && !(A.ammo && me.ammo < A.ammo); };
   // ---- what is coming at him?
   let dodge = null, face0 = 0; const keep = (t, q) => { b.guard = Math.max(b.guard, t); face0 = q; return 'guard'; };
   for (const q of v.shots) {

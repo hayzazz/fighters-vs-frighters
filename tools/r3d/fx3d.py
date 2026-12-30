@@ -505,16 +505,6 @@ def wisps(A, r, t, cols):
     Y, X = np.mgrid[:A.shape[0], :A.shape[1]].astype(float)
     for k in range(9):
         q = (t + r.rand()) % 1; y = 92 + ((k + .5 + r.uniform(-.3, .3)) / 9 - .5) * 84; x = 104 - q * 62; L_ = (18 + r.rand() * 20) * (1 - .55 * q); w = (3.4 + 1.6 * (k % 2)) * (1 - q) ** .6; u = (x - X) / L_; c = y + 2.2 * np.sin(u * 2.6 + k); on = (u > -.12) & (u < 1) & (np.abs(Y - c) < w * np.where(u < 0, np.sqrt(np.clip(1 - (u / .12) ** 2, 0, 1)), (1 - np.clip(u, 0, 1)) ** .8)); A[on] = (*cols[k % 3], 235)
-@fx('holyspirit', (196, 160, 122, 96), [('fly', 8, 16, True)])
-def holyspirit(a, i, n):      # Jerome's shot: the spirit itself, with streaks of light torn off behind it
-    import jerome; s, m = jerome.spirit(i, n); im = render(s, m.l, 196, 160, 122, 96); A = np.zeros((160, 196, 4), np.uint8); r = np.random.RandomState(8)
-    wisps(A, r, i / n, ((255, 214, 84), (255, 240, 170), (240, 168, 44)))
-    B_ = Image.fromarray(A, 'RGBA'); B_.alpha_composite(im); return B_
-@fx('holyspirit_r', (196, 160, 122, 96), [('fly', 8, 16, True)])
-def holyspirit_r(a, i, n):      # the corrupted Jerome's: ash with red lights for eyes, tearing red streaks behind it
-    import jerome; s, m = jerome.spirit(i, n, 1); im = render(s, m.l, 196, 160, 122, 96); A = np.zeros((160, 196, 4), np.uint8); r = np.random.RandomState(8)
-    wisps(A, r, i / n, ((214, 40, 44), (120, 16, 26), (150, 154, 166)))
-    B_ = Image.fromarray(A, 'RGBA'); B_.alpha_composite(im); d = ImageDraw.Draw(B_, 'RGBA'); return B_
 SAIC = dict(kblade=('#4a5262', '#7c8698', '#b4bece', '#dbe2ec', '#ffffff'), wrapk=('#0b0c11', '#171920', '#252832', '#373b48', '#555a6a'), skin='#ffffff')
 @fx('sai', (52, 30, 26, 15), [('fly', 1, 1, True), ('air', 1, 1, True)])
 def sai(a, i, n):
@@ -1028,7 +1018,7 @@ def taper(im, N=12):
                     h = (y1 - y0) / 2; k = h * (1 - math.sqrt(1 - ((N - d) / (N + .5)) ** 2)); c = int(math.ceil(k)); a_[y0:min(y1, y0 + c), d] = 0; a_[max(y0, y1 - c):y1, d] = 0
     return Image.fromarray(A, 'RGBA')
 # v73: light, fire and lightning let the picture behind them through: the darker the shade, the thinner it is, and a halo in two steps goes round it.  name = (alpha of the darkest shade, of the brightest, strength of the halo)
-LUCENT = dict(holyburst=(96, 250, 1), holyspirit=(150, 224, .8), holyspirit_r=(150, 224, .8), shine=(96, 250, 1), spark=(100, 250, 1), depthorb=(132, 250, 1), slash=(110, 246, .7), stab=(100, 250, 1), wisp=(110, 236, 1), zapbit=(150, 250, 1), hexring=(120, 236, .8), swordfall=None)
+LUCENT = dict(holyburst=(96, 250, 1), shine=(96, 250, 1), spark=(100, 250, 1), depthorb=(132, 250, 1), slash=(110, 246, .7), stab=(100, 250, 1), wisp=(110, 236, 1), zapbit=(150, 250, 1), hexring=(120, 236, .8), swordfall=None)
 def lucent(im, lo, hi, halo, lum=(.30, .95)):
     import cv2
     A = np.array(im); on = A[..., 3] > 200

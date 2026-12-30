@@ -1,5 +1,15 @@
 # Changelog
 
+- **0.1.100**
+  - Jerome: his holy bolts mark Frighters. A marked Frighter that he kills with the book heals him by 4% of his health. Mark of Judgement adds the holy explosion to that.
+  - Jerome's Special ranged attack is the Holy Beam (50 energy) and no longer the Holy Spirit: little damage, but it stuns and marks everybody in its line.
+  - Jones' Beam of Light is the Arcane Laser: a purple and pink beam that hits everybody in its line at once for 75 damage. It does not stun.
+  - Jasper carries the flask he throws next, in the colour of what it does.
+  - Riposte (John): every blocked attack has a 15% chance that he strikes back for 50% of his current health. Both add up with every copy. No more blocks saved up.
+  - John and Jane have to wait half a second after a Special attack before the next one.
+  - Jack's Little Helper: 40 damage every 5 seconds, no longer 80 every 2 seconds.
+  - The Carrion Crow lets its legs hang while it hovers.
+  - The Fighters only shout in their Ultimates.
 - **0.1.99**
   - The lamp posts on The Road stand on the ground. By day they floated a little above it, by night their foot was cut off.
 - **0.1.98**

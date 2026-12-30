@@ -233,7 +233,7 @@ const wears = id => SKINS[id] && skinOpen(id) ? 1 : 0;      // ... and which one
 function makePlayer(id, i, cfg) {      // cfg = his numbers, if they are not the campaign's (Versus)
   const c = cfg || B.players[id];
   return { id, skin: wears(id), i: i || 0, box: newBox(), ctl: null, out: false, outT: 0, kills: 0, c, x: 140, z: 430, y: 0, vy: 0, face: 1, hp: c.maxHp, maxHp: c.maxHp, power: 0, powerMax: 100, ready: false, buff: 0, buffMax: 1, inv: 0, flash: 0, state: 'idle', t: 0, act: null, log: [],
-    latch: null, up: { dmg: 0, hp: 0, regen: 0, taken: 1, energy: 0, gain: 0, specDur: 0, dogs: c.startDogs || 0, ammo: 0, cmd: 0 }, perks: new Set(), seen: new Set(), offer: null, passT: 0, shove: 0, leafT: 0, leafMax: 1, bRaw: false, hitN: 0, sgT: -9, dreamT: -9, hamA: 0, riseT: 0, minors: {}, dashCd: 0, dashT: 0, uniq: 0, uniq2: 0, uniq3: 0, rip: 0, ripBy: null, demN: 0, mageT: 0, magBy: null, pactT: 0, disT: 0, pools: [], lastSp: null, spK: 1, swK: 1, leafK: 1, moonX: 0, veilT: 0, dance: 0, danceAt: 0, danceBy: null, duel: null, gotBy: null, foes: 0, lackT: 0, dk: null, necroN: 0, ankhN: 0, relic: {}, tapDir: 0, tapT: 9, lastDir: 0, tapZ: 0, tapZT: 9, lastZ: 0, dashQ: 0, dashDir: 1, dashV: false, healAcc: 0, healT: 0, ammo: c.ammo, ammoMax: c.ammo, chainT: 0, nextHit: 0, mBuf: 0, mPrev: false, emptyT: 0, pull: null, auraT: 0, at: 0, moving: false, orbit: 0, spell: null, chillT: 0, webT: 0, chillMax: 1, sBuf: 0, sKind: 'smelee', rPrev: false, bPrev: false, upB: 0, spells: 0, shotN: 0, chillTicks: 0, chillAcc: 0, cmdCd: 0, hj: null, stoneT: 0, stoneCd: 0, dv: null, diveCd: 0, wetT: 0, blkT: -9, dtN: 0, kx: 0, kn: null, hidden: false, rBuf: 0, rode: false, rowN: 0, rowT: -9, flipT: 0, stunT: 0, hurtT: 0, held: false, w: SP[c.sprite || id].body[0], h: SP[c.sprite || id].body[1] };
+    latch: null, up: { dmg: 0, hp: 0, regen: 0, taken: 1, energy: 0, gain: 0, specDur: 0, dogs: c.startDogs || 0, ammo: 0, cmd: 0 }, perks: new Set(), seen: new Set(), offer: null, passT: 0, shove: 0, leafT: 0, leafMax: 1, bRaw: false, hitN: 0, sgT: -9, dreamT: -9, hamA: 0, riseT: 0, minors: {}, dashCd: 0, dashT: 0, uniq: 0, uniq2: 0, uniq3: 0, ripT: 0, spCd: 0, flNext: null, demN: 0, mageT: 0, magBy: null, pactT: 0, disT: 0, pools: [], lastSp: null, spK: 1, swK: 1, leafK: 1, moonX: 0, veilT: 0, dance: 0, danceAt: 0, danceBy: null, duel: null, gotBy: null, foes: 0, lackT: 0, dk: null, necroN: 0, ankhN: 0, relic: {}, tapDir: 0, tapT: 9, lastDir: 0, tapZ: 0, tapZT: 9, lastZ: 0, dashQ: 0, dashDir: 1, dashV: false, healAcc: 0, healT: 0, ammo: c.ammo, ammoMax: c.ammo, chainT: 0, nextHit: 0, mBuf: 0, mPrev: false, emptyT: 0, pull: null, auraT: 0, at: 0, moving: false, orbit: 0, spell: null, chillT: 0, webT: 0, chillMax: 1, sBuf: 0, sKind: 'smelee', rPrev: false, bPrev: false, upB: 0, spells: 0, shotN: 0, chillTicks: 0, chillAcc: 0, cmdCd: 0, hj: null, stoneT: 0, stoneCd: 0, dv: null, diveCd: 0, wetT: 0, blkT: -9, dtN: 0, kx: 0, kn: null, hidden: false, rBuf: 0, rode: false, rowN: 0, rowT: -9, flipT: 0, stunT: 0, hurtT: 0, held: false, w: SP[c.sprite || id].body[0], h: SP[c.sprite || id].body[1] };
 }
 const might = () => 1 + P.up.dmg + loneK('dmg') + (UQ(P.id).might || 0) * P.uniq + (P.boon === 'dmg' ? B.campaign.meets.boons.dmg.amount : 0);      // one damage bonus for everything he does: melee, ranged, Ultimate, perks and dogs
 // the perk that belongs to one fighter alone: how many of it he has (0 for everybody else), and what that many are worth
@@ -282,11 +282,11 @@ function updPlayer(dt, canAct) {
   const c = P.c; P.at += dt; P.calmT = (P.calmT || 0) + dt; P.inv -= dt; P.flash -= dt; P.emptyT -= dt; P.lackT -= dt; if (P.id === 'jracula' && P.uniq) P.foes = enemies.reduce((n, e) => n + (!e.dead && !(e.spawnT > 0) && !e.isBat && e.x > cam.x - 10 && e.x < cam.x + W + 10 ? 1 : 0), 0);
   if (P.cmdCd > 0) P.cmdCd -= dt; if (P.chainT > 0) P.chainT -= dt; if (P.mBuf > 0) P.mBuf -= dt; if (P.rBuf > 0) P.rBuf -= dt; if (P.id === 'jackson') updHorse(dt);
   if (P.buff > 0) { P.buff -= dt; if (P.buff <= 0) { P.spell = null; P.moonX = 0; if (P.id === 'juno') reappear(); else if (P.id === 'jacques') ; else if (P.id !== 'jackson') addFx('poof', P.x, P.z, 0, { dur: .5 }); if (P.id === 'jaggy') recalc(); } }
-  if (P.veilT > 0) { P.veilT -= dt; if (P.veilT <= 0 && !P.hidden) for (const e of enemies) e.dcy = null; } if (P.mageT > 0) { P.mageT -= dt; if (Math.random() < dt * 12) addFx('glint', P.x + P.face * rnd(8, 26), P.z - 1, P.y + rnd(6, 40), { dur: rnd(.2, .4), vx: 0, vy: rnd(20, 70), cold: true }); } if (P.pactT > 0) { P.pactT -= dt; if (Math.random() < dt * 14) addFx('gore', P.x + rnd(-18, 18), P.z - 1, P.y + rnd(4, 30), { dur: rnd(.3, .5), vx: 0, vy: rnd(60, 130), s: 3 }); } if (P.pools.length) updPools(dt); if (P.uniq3 && P.id === 'jupiter' && G.state === 'fight' && P.state !== 'down' && P.hp > 0 && (P.disT += dt) >= disEvery(P.uniq3)) { P.disT = 0; discharge(); } if ((P.dance > 0 || P.rip > 0) && Math.random() < dt * 14) addFx('glint', P.x + rnd(-18, 18), P.z - 1, P.y + rnd(8, 44), { dur: rnd(.2, .4), vx: 0, vy: rnd(20, 70) });
+  if (P.veilT > 0) { P.veilT -= dt; if (P.veilT <= 0 && !P.hidden) for (const e of enemies) e.dcy = null; } if (P.mageT > 0) { P.mageT -= dt; if (Math.random() < dt * 12) addFx('glint', P.x + P.face * rnd(8, 26), P.z - 1, P.y + rnd(6, 40), { dur: rnd(.2, .4), vx: 0, vy: rnd(20, 70), cold: true }); } if (P.pactT > 0) { P.pactT -= dt; if (Math.random() < dt * 14) addFx('gore', P.x + rnd(-18, 18), P.z - 1, P.y + rnd(4, 30), { dur: rnd(.3, .5), vx: 0, vy: rnd(60, 130), s: 3 }); } if (P.pools.length) updPools(dt); if (P.uniq3 && P.id === 'jupiter' && G.state === 'fight' && P.state !== 'down' && P.hp > 0 && (P.disT += dt) >= disEvery(P.uniq3)) { P.disT = 0; discharge(); } if (P.dance > 0 && Math.random() < dt * 14) addFx('glint', P.x + rnd(-18, 18), P.z - 1, P.y + rnd(8, 44), { dur: rnd(.2, .4), vx: 0, vy: rnd(20, 70) });
   if (P.chillT > 0) P.chillT -= dt; if (P.leafT > 0) P.leafT -= dt; if (P.passT > 0) P.passT -= dt; if (P.webT > 0) P.webT -= dt;
   if (isWW() && P.hp > 0 && G.state !== 'dying') P.hp = Math.min(P.maxHp, P.hp + P.maxHp * P.c.special.regenPct * dt);   // werewolf: passive regeneration
   if (P.chillTicks > 0) { P.chillAcc += dt; if (P.chillAcc >= 1) { P.chillAcc -= 1; P.chillTicks--; if (G.state === 'fight' || G.state === 'advance' || G.state === 'intro') chillTick(); } }
-  if (P.dashCd > 0) P.dashCd -= dt; if (P.y === 0) P.jumps = 0;
+  if (P.dashCd > 0) P.dashCd -= dt; if (P.spCd > 0) P.spCd -= dt; if (P.ripT > 0) P.ripT -= dt; if (P.id === 'jasper' && !P.flNext) P.flNext = pick(Object.keys(P.c.flasks)); if (P.y === 0) P.jumps = 0;
   const rdy = G.dev || P.power >= costOf(ULT) - 0.001; if (rdy && !P.ready && P.id !== 'jones') AU.sfx('ready'); P.ready = rdy; if (P.id === 'jones') { const n = spellsLeft(); if (n > P.spells) AU.sfx('ready', n > 1 ? 1.12 : 1); P.spells = n; }
   if (P.y > 0 || P.vy !== 0) { P.vy -= G0.gravity * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.vy = 0; } }
   if (P.state === 'down') {
@@ -320,7 +320,7 @@ function updPlayer(dt, canAct) {
   }
   if ((!P.act || P.act.type === 'block' && !(P.act.lock > 0)) && Math.abs(I.ax) > 0.15) P.face = sgn(I.ax);      // (behind his guard he can still turn round)
   if (guard && P.act && P.act.type === 'block' && !(P.act.lock > 0)) blockGrab(I);
-  const doJump = () => { P.vy = c.jumpVelocity * (isWW() ? c.special.jumpMult : 1); AU.sfx('jump', 1, .6); vox('jump'); };
+  const doJump = () => { P.vy = c.jumpVelocity * (isWW() ? c.special.jumpMult : 1); AU.sfx('jump', 1, .6); };
   if (jumpQ) {
     jumpQ = false;
     if (canAct && !P.act) {
@@ -336,7 +336,7 @@ function updPlayer(dt, canAct) {
   if (guard && !(P.stoneT > 0) && (!P.act || /block|melee|range|getup/.test(P.act.type))) { if (tapM && !P.kn) { P.sBuf = .4; P.sKind = 'smelee'; } else if (tapR) { P.sBuf = .4; P.sKind = 'srange'; } }
   if (P.id === 'jacques') updAnchorAct();
   const done = P.act && P.act.fired && !P.act.air && !P.act.anchor && (P.act.type === 'melee' || P.act.type === 'range');
-  if (P.sBuf > 0) { P.sBuf -= dt; if (P.y === 0 && (!P.act || P.act.type === 'block' || done)) { P.sBuf = 0; if (!(P.kn && P.sKind === 'smelee')) trySpecial(P.sKind); } }
+  if (P.sBuf > 0) { P.sBuf -= dt; if (P.y === 0 && !(P.spCd > 0) && (!P.act || P.act.type === 'block' || done)) { P.sBuf = 0; if (!(P.kn && P.sKind === 'smelee')) trySpecial(P.sKind); } }
   if (both && !guard && !I.special) wantGrab(); if (P.gBuf > 0) { P.gBuf -= dt; if (P.y === 0 && (!P.act || done)) startGrab(); }
   if (guard && (!P.act || done && P.act.t >= P.act.dur * .75)) startBlock();
   if (P.act) {
@@ -415,10 +415,16 @@ function blockGrab(I) {      // behind his guard left or right is a grab that wa
   const a = P.act, X = Math.abs(I.ax), Z = Math.abs(I.az), d = Math.max(X, Z) < .55 ? '' : X >= Z ? I.ax < 0 ? 'l' : 'r' : I.az < 0 ? 'u' : 'd', side = d === 'l' || d === 'r'; if (a.d == null) { a.d = d; if (!side || P.tapT > G0.grab.together) return; } else if (d === a.d) return; a.d = d; if (!side || P.pull) return;
   P.gBuf = 0; wantGrab(); if (P.gBuf > 0) { P.act = null; P.face = d === 'l' ? -1 : 1; }
 }
-function guardHit(x, strong) {      // something has just hit his guard
-  const a = P.act, f = P.face, y = P.y + 50, gx = P.x + f * 32; a.hitT = .2; dreamStare(); if (uniq3('john')) { if (P.ripBy) { P.rip = 0; P.ripBy = null; } if (P.rip < UQ3('john').max) { P.rip++; P.ripAt = G.clock; } } if (G.vs) a.lock = BK().hold; AU.sfx(GUARDS[P.id] || 'guard', strong ? .8 : 1); if (strong) cam.shake = Math.max(cam.shake, 4);
+function guardHit(x, strong, src) {      // something has just hit his guard
+  const a = P.act, f = P.face, y = P.y + 50, gx = P.x + f * 32; a.hitT = .2; dreamStare(); if (uniq3('john') && Math.random() < UQ3('john').chance * P.uniq3) riposte(src); if (G.vs) a.lock = BK().hold; AU.sfx(GUARDS[P.id] || 'guard', strong ? .8 : 1); if (strong) cam.shake = Math.max(cam.shake, 4);
   addFx('guard', gx, P.z + 1, y, { dur: strong ? .3 : .22, face: f, s: strong ? 1.3 : 1 }); for (let k = 0; k < (strong ? 9 : 5); k++) addFx('glint', gx, P.z + 2, y + rnd(-14, 14), { dur: rnd(.14, .32), vx: f * rnd(20, 200), vy: rnd(-60, 190), cold: true });
 }
+function riposte(src) {      // John strikes back out of his guard: at whoever struck him, or, if that was a shot, at the closest one in front of him. The damage is a share of the health he has left, whatever his other bonuses are
+  const ok = q => q && !q.dead && !(q.spawnT > 0) && !q.air && !q.cut && !(q.rival && q.q === P), f = P.face, e = ok(src) ? src : enemies.filter(q => ok(q) && (q.x - P.x) * f > -10 && q.x > cam.x - 20 && q.x < cam.x + W + 20).sort((a, b) => Math.abs(a.x - P.x) - Math.abs(b.x - P.x))[0]; if (!e || P.hp <= 0) return;
+  P.ripT = RIPT; AU.sfx('slashBig', 1.1); AU.sfx('crit', 1.1, .8); addText(P.x, P.z, P.h + 26, 'RIPOSTE', '#ffd24a', 17); addFx('gash', e.x, e.z + 2, e.y + e.h * .55, { dur: .22, face: f, rot: -.5, n: 1, s: 1.4 * (e.sf || 1), hue: null }); addFx('crit', e.x, e.z + 2, e.y + e.h * .55, { dur: .26, s: .9 * (e.sf || 1), rot: rnd(-.5, .5) }); hitStop('heavy');
+  hurtEnemy(e, P.hp * UQ3('john').hp * P.uniq3, { mel: true, near: true, srcX: P.x, kb: 300, col: '#ffd24a' });
+}
+const RIPT = .3;      // how long his sword is seen on its way
 const GUARDS = { jasper: 'guardSoft', jaggy: 'guardSoft', jracula: 'guardSoft', jerome: 'guardSoft' };      // the ones who stop a blow with something that does not ring
 // ---- GRAB: melee and ranged together, or left or right behind the guard (blockGrab). A short reach with the free hand. Whoever he gets hold of can be struck with the knee (melee) and is thrown wherever a direction points; left alone he tears himself loose. Everybody can do it and it costs nothing.
 // a.ph: 'reach' (the hand goes out, and comes back empty), 'hold', 'hit' (the knee), 'throw', 'off' (torn loose). The numbers are global.grab in js/balance.js and `grab` in js/versus.js
@@ -462,11 +468,11 @@ function updGrab(a, I, dt, tap, minX, maxX) {
     if (a.pt < C.hitTime) return; a.ph = 'hold'; a.pt = 0; a.left = Math.max(a.left, C.after); return;
   }
   const d = aimed(I), [ax, az] = d.split(',').map(Number); if (d !== a.d) { a.d = d; a.dT = 0; if ((ax || az) && a.age > .06) { startThrow(a, ax || P.face, az); return; } } else if (ax || az) { a.dT += dt; if (a.dT > C.lean) { startThrow(a, ax || P.face, az); return; } }
-  if ((tap || a.more) && a.n < C.hits) { a.more = false; a.n++; a.ph = 'hit'; a.pt = 0; a.done = false; AU.sfx('leap', 1.2, .5); vox(a.n >= C.hits ? 'heavy' : 'light'); return; } a.left -= dt; if (a.left <= 0) breakGrab(a, e, C);
+  if ((tap || a.more) && a.n < C.hits) { a.more = false; a.n++; a.ph = 'hit'; a.pt = 0; a.done = false; AU.sfx('leap', 1.2, .5); return; } a.left -= dt; if (a.left <= 0) breakGrab(a, e, C);
 }
 function startThrow(a, dir, az) { P.face = dir; a.ph = 'throw'; a.pt = 0; a.az = az; AU.sfx('grabHold', .8, .6); }
 function hurl(a, e, C) {
-  const f = P.face; a.prey = null; e.held = false; e.hooked = false; e.lift = false; if (e.rival) e.q.lift = false; AU.sfx('throwBody'); vox('heave'); cam.shake = Math.max(cam.shake, 4); addFx('puff', P.x - f * 14, P.z + 1, 0, { dur: .35 });
+  const f = P.face; a.prey = null; e.held = false; e.hooked = false; e.lift = false; if (e.rival) e.q.lift = false; AU.sfx('throwBody'); cam.shake = Math.max(cam.shake, 4); addFx('puff', P.x - f * 14, P.z + 1, 0, { dur: .35 });
   if (e.rival) { hurtRival(e, P.c.melee.damage * C.hurl * might(), { kb: 520, mel: true, charge: true, srcX: P.x - f * 30, snd: 'thump' }); if (e.q.state === 'down') { e.q.kx = f * C.speed; e.q.vy = Math.max(e.q.vy, C.up); } return; }
   Object.assign(e, { lau: true, thr: { by: me, dir: f, hit: new Set([e]), dmg: P.c.melee.damage * C.hurl * might(), crash: P.c.melee.damage * C.crash * might() }, kx: f * C.speed, vz: (a.az || 0) * C.side, vy: C.up, y: Math.max(e.y, 26), state: 'recover', rt: .3, cur: null, stun: 0, fell: 0, moving: false, face: -f });
 }
@@ -530,12 +536,12 @@ function startAct(type) {
 }
 // which sound each fighter's three melee hits make: [sound, pitch]
 const SWINGS = { john: [['slash'], ['slash', 1.14], ['slashBig']], jane: [['rifleSwing'], ['rifleSwing', 1.12], ['rifleSwing', .8]], jones: [['staff'], ['staff', 1.15], ['staffBig']], jaggy: [['claw'], ['claw', 1.14], ['claw', .84]], jragon: [['axe'], ['axe', 1.12], ['axeBig']], jerome: [['book'], ['book', 1.14], ['bookBig']], juno: [['kunai'], ['kunai', 1.12], ['kunai', 1.24], ['kunai', .94], ['kunai', 1.16], ['kunaiBig']], jracula: [['talon'], ['talon', 1.14], ['talon', .8]], jacques: [['rapier'], ['rapier', 1.12], ['rapier', .86], ['rapierBig']], jasper: [['clip'], ['clip', 1.14], ['clip', .8]], jackson: [['hoe'], ['hoe', 1.12], ['hoe', .92], ['hoeBig']], jupiter: [['volt'], ['volt', 1.14], ['voltBig']] };
-const vox = kind => { if (!P.fake) AU.say(P.id, kind, (P.skin ? .88 : 1) * (isWW() ? .8 : 1), P.id + me); };      // the Fighter whose turn it is opens his mouth: jump, light, heavy, heave, hurt, floor, cry, death (THROAT and UTTER in js/audio.js)
+const cry = () => { if (!P.fake) AU.say(P.id, (P.skin ? .88 : 1) * (isWW() ? .8 : 1)); };      // the shout of an Ultimate, the only thing a Fighter ever says (cryJohn, cryJane ... in js/audio.js)
 const NOBIG = new Set(['jane', 'jaggy', 'jracula', 'jasper']);      // the last blow of these is the same sound, lower: it gets some weight
-function swingSound(hit) { const end = lastHit(hit); vox(end ? 'heavy' : 'light'); if (end && (NOBIG.has(P.id) || isWW())) AU.sfx('heft'); if (jonesSword()) AU.sfx('energySword', [1, 1.16, .82][hit]); else if (isWW()) AU.sfx('clawBig', [1, 1.13, .84][hit]); else AU.sfx(...SWINGS[P.id][hit]); }
+function swingSound(hit) { const end = lastHit(hit); if (end && (NOBIG.has(P.id) || isWW())) AU.sfx('heft'); if (jonesSword()) AU.sfx('energySword', [1, 1.16, .82][hit]); else if (isWW()) AU.sfx('clawBig', [1, 1.13, .84][hit]); else AU.sfx(...SWINGS[P.id][hit]); }
 const meleeHit = () => jonesSword() ? 'fizz' : { john: 'cut', jane: 'crack', jones: 'staffHit', jaggy: 'maul', jragon: 'chop', jerome: 'thump', juno: 'nick', jracula: 'rake', jacques: 'pierce', jasper: 'smack', jackson: 'till', jupiter: 'voltHit' }[P.id];
 function startSpecial() {
-  const c = P.c; pay(ULT); vox('cry');
+  const c = P.c; pay(ULT); cry();
   if (P.id === 'jragon') { P.act = { type: 'special', t: 0, dur: 1.05, at: .52, fired: false }; P.inv = Math.max(P.inv, 1.05); AU.sfx('special', 1, .7); AU.sfx('axeBig', .8); return; }   // instant Ultimate: the slam itself is in jragonSlam()
   if (P.id === 'juno') { P.act = { type: 'special', t: 0, dur: .95, at: c.special.vanishAt, fired: false }; P.inv = Math.max(P.inv, .95); AU.sfx('jutsu'); return; }      // the hand sign first, then she is gone: see vanish()
   if (P.id === 'jracula') { P.act = { type: 'special', t: 0, dur: .82, at: .5, fired: false, calm: true }; P.inv = Math.max(P.inv, .82); AU.sfx('cloak', .8); return; }      // the bats leave when his arms fly open: see swarm()
@@ -738,10 +744,6 @@ function angelDraw(a) {
   glow(x, a.z - a.y - 50, 50, '255,214,90', .16); drawSpr(sn, an, f, x, a.z - a.y - 4 - 2 * Math.sin(a.at * 3.4), a.face < 0, { alpha: up ? clamp(k * 1.6, 0, 1) : 1 });
 }
 function sendBolt(y, v, dmg) { const r = P.c.range, f = P.face; shots.push({ x: P.x + f * 46, z: P.z, y, vx: f * v, vy: 0, g: 0, dmg, type: 'holybolt', life: 3, maxD: r.maxDistance, dist: 0, t: 0 }); addFx('holyburst', P.x + f * 42, P.z + 1, y, { dur: .18, scale: .16 }); AU.sfx('holybolt'); }      // Jerome's ordinary shot: a bolt of light
-function sendSpirit(y, v, dmg) {      // the Holy Spirit leaves the book: straight on, through everybody in its way
-  const r = P.c.srange, x = P.x + P.face * 52; shots.push({ x, z: P.z, y, vx: P.face * v, vy: 0, g: 0, dmg, type: 'holyspirit', pierce: true, hit: new Set(), hw: r.hitWidth, hd: r.hitDepth, kb: r.knockback, life: 4, t: 0 });
-  AU.sfx('soulcall'); addFx('holyburst', P.x + P.face * 40, P.z + 1, y, { dur: .24, scale: .3 }); cam.shake = Math.max(cam.shake, 2);
-}
 // CHANT: waves of holy light around him, each healing him a little
 function updChant(a) {
   const c = P.c.smelee, gap = (c.duration - c.startAt) / c.pulses;
@@ -780,8 +782,8 @@ function doCommand(all, at) {
   AU.sfx('bark', isWW() ? .6 : .74); if (all) addText(P.x, P.z, 100, 'ATTACK', '#ffd24a');
 }
 const jonesSword = () => P && P.id === 'jones' && P.spell === 'sword' && P.buff > 0;
-const OLDNAMES = { fireball: 'Fireball', sword: 'Spell Sword', earthquake: 'Earthquake', blizzard: 'Blizzard', beam: 'Beam of Light', nature: 'Nature Shield' }, SPELL_NAMES = { fireball: 'FIREBALL', sword: 'SPELL SWORD', earthquake: 'EARTHQUAKE', blizzard: 'BLIZZARD', beam: 'BEAM OF LIGHT', nature: 'NATURE SHIELD' }, SPELL_COLS = { fireball: '#ff9a3a', sword: '#8fd0ff', earthquake: '#d8a868', blizzard: '#a8e0ff', beam: '#fff0b0', nature: '#8fdc5a' };
-// CASTING: while the Ultimate button is held he stands with his staff raised and glowing. Left or right throws a fireball that way, up is the blizzard, down the earthquake, melee draws the spell sword, ranged is the beam of light, block the nature shield; letting go casts nothing. Each spell costs half the bar
+const OLDNAMES = { fireball: 'Fireball', sword: 'Spell Sword', earthquake: 'Earthquake', blizzard: 'Blizzard', beam: 'Arcane Laser', nature: 'Nature Shield' }, SPELL_NAMES = { fireball: 'FIREBALL', sword: 'SPELL SWORD', earthquake: 'EARTHQUAKE', blizzard: 'BLIZZARD', beam: 'ARCANE LASER', nature: 'NATURE SHIELD' }, SPELL_COLS = { fireball: '#ff9a3a', sword: '#8fd0ff', earthquake: '#d8a868', blizzard: '#a8e0ff', beam: '#ee8cff', nature: '#8fdc5a' };
+// CASTING: while the Ultimate button is held he stands with his staff raised and glowing. Left or right throws a fireball that way, up is the blizzard, down the earthquake, melee draws the spell sword, ranged is the arcane laser, block the nature shield; letting go casts nothing. Each spell costs half the bar
 const AIM = { l: 'fireball', r: 'fireball', u: 'blizzard', d: 'earthquake' }, spellCost = () => P.c.spells.cost, spellsLeft = () => Math.floor((G.dev ? P.powerMax : P.power) / costOf(spellCost()) + .001);
 function aimSpell(I, canAct, tapM, tapR, tapB) {
   const a = P.act, X = Math.abs(I.ax), Z = Math.abs(I.az), d = Math.max(X, Z) < .55 ? '' : X >= Z ? I.ax < 0 ? 'l' : 'r' : I.az < 0 ? 'u' : 'd';
@@ -801,8 +803,8 @@ function doSpell(sp) {
     const f = S_.fireball; AU.sfx('fireball'); cam.shake = Math.max(cam.shake, 6);
     shots.push({ x: P.x + P.face * 34, z: P.z, y: 40, vx: P.face * f.speed, vy: 0, g: 0, dmg: f.damage * K * might(), type: 'fireball_big', pierce: true, burn: 1, hit: new Set(), hw: f.hitWidth, hd: f.hitDepth, life: 4, t: 0 });
   } else if (sp === 'sword') {
-    P.buff = P.buffMax = S_.spellSword.duration + P.up.specDur; P.spell = 'sword'; P.swK = K; vox('cry'); AU.sfx('energySword', .6); AU.sfx('unsheathe', 1.2); addFx('ring', P.x, P.z, 20, { dur: .8, col: '140,200,255', r: 180 }); addFx('poof', P.x, P.z, 0, { dur: .5 });
-  } else if (sp === 'earthquake') quake(K > 1 ? Object.assign({}, S_.earthquake, { damagePct: S_.earthquake.damagePct * K, bossDamagePct: S_.earthquake.bossDamagePct * K }) : null); else if (sp === 'beam') fireBeamOfLight(K > 1 ? Object.assign({}, S_.beam, { damage: S_.beam.damage * K, stun: S_.beam.stun * K }) : S_.beam);
+    P.buff = P.buffMax = S_.spellSword.duration + P.up.specDur; P.spell = 'sword'; P.swK = K; cry(); AU.sfx('energySword', .6); AU.sfx('unsheathe', 1.2); addFx('ring', P.x, P.z, 20, { dur: .8, col: '140,200,255', r: 180 }); addFx('poof', P.x, P.z, 0, { dur: .5 });
+  } else if (sp === 'earthquake') quake(K > 1 ? Object.assign({}, S_.earthquake, { damagePct: S_.earthquake.damagePct * K, bossDamagePct: S_.earthquake.bossDamagePct * K }) : null); else if (sp === 'beam') straightBeam(K > 1 ? Object.assign({}, S_.beam, { damage: S_.beam.damage * K }) : S_.beam, 66);
   else if (sp === 'nature') { P.leafK = K; P.leafT = P.leafMax = S_.nature.duration + P.up.specDur; AU.sfx('nature'); addFx('ring', P.x, P.z, 10, { dur: .7, col: '130,220,80', r: 150 }); addFx('ring', P.x, P.z, 40, { dur: .5, col: '200,250,140', r: 90, delay: .08 }); for (let k = 0; k < 22; k++) { const q = rnd(0, 6.28); addFx('leaf', P.x + Math.cos(q) * 16, P.z + 2, rnd(10, 80), { dur: rnd(.6, 1.2), vx: Math.cos(q) * rnd(60, 190), vy: rnd(20, 150), k: k % 3 }); } }
   else if (sp === 'blizzard') { P.chillT = P.chillMax = (S_.blizzard.duration + P.up.specDur) * K; P.chillTicks = Math.round(P.chillT); P.chillAcc = 0; AU.sfx('blizzard'); addFx('ring', P.x, P.z, 10, { dur: 1.0, col: '170,225,255', r: 520 }); addFx('ring', P.x, P.z, 10, { dur: 1.4, col: '210,240,255', r: 760, delay: .15 }); cam.shake = Math.max(cam.shake, 5); }
 }
@@ -891,10 +893,10 @@ function skip(s, e) {      // Bouncing Knives: a shuriken or a dart goes on to t
 function throwStar(y, sp, dmg, far) { const r = P.c.range, g = dropG(P.act && P.act.air ? 90 : y, r.maxDistance, sp); shots.push({ x: P.x + P.face * 44, z: P.z, y, vx: P.face * sp, vy: far ? Math.min(150, g * far / sp / 2) : 0, g, dmg, type: 'shuriken', life: 3, t: 0, bn: uniq3('juno') * UQ3('juno').bounces }); AU.sfx('starThrow'); }      // it falls in an arc; far = how far off the flyer is that it is aimed at: thrown a little upwards, it comes down right on him
 function comboFree() { return G.dev; }   // dev mode never pays
 /* THE SPECIAL ATTACKS. P.c.smelee and P.c.srange say which `move` each fighter has and what it costs (js/balance.js); while it runs, P.act.mv is its name and P.act.k which of the two it is.
-   whirl, goldcut (John) | polekick, grenade (Jane) | zap, beam (Jones) | howl, ravage (Jaggy) | chant, spirit (Jerome) | kunai, dart (Juno) | firespin, flame (Jragon) | burst, drain (Jracula) | anchorswing, anchorhook (Jacques) | bang, flask (Jasper) | lashes, lasso (Jackson) | strike, joltbeam (Jupiter) */
+   whirl, goldcut (John) | polekick, grenade (Jane) | zap, beam (Jones) | howl, ravage (Jaggy) | chant, holybeam (Jerome) | kunai, dart (Juno) | firespin, flame (Jragon) | burst, drain (Jracula) | anchorswing, anchorhook (Jacques) | bang, flask (Jasper) | lashes, lasso (Jackson) | strike, joltbeam (Jupiter) */
 function trySpecial(k) {      // can he, and can he pay for it?
   const c = P.c[k], no = t => { if (P.emptyT <= 0) { P.emptyT = .5; AU.sfx('empty'); addText(P.x, P.z, 84, t, '#ffd24a'); } return false; };
-  if (P.id === 'jacques' && (anchorOut() || P.anc)) return false; if (c.ammo && !comboFree() && P.ammo < c.ammo) return no('No shuriken'); if (c.move === 'ravage' && !leapTarget()) return no('No target'); if (!canPay(spCost(k))) return pay(spCost(k)); startCombo(k); vox('heavy'); return true;
+  if (P.id === 'jacques' && (anchorOut() || P.anc)) return false; if (c.ammo && !comboFree() && P.ammo < c.ammo) return no('No shuriken'); if (c.move === 'ravage' && !leapTarget()) return no('No target'); if (!canPay(spCost(k))) return pay(spCost(k)); startCombo(k); return true;
 }
 function leapAt(a, c) {
   const e = leapTarget() || { x: P.x + P.face * 160, z: P.z, w: 30 }, d = sgn(e.x - P.x) || P.face; P.face = d; a.tg = e; a.x0 = P.x; a.z0 = P.z; a.x1 = clamp(e.x - d * (e.w * .5 + 22), cam.x + 26, cam.x + W - 26); a.z1 = clamp(e.z + 2, ZMIN, ZMAX); if ((a.x1 - a.x0) * d < 0) a.x1 = a.x0; a.fly = clamp(Math.hypot(a.x1 - a.x0, a.z1 - a.z0) / c.speed, .2, .6); a.dur = c.crouch + a.fly + c.land; a.high = c.high * clamp(Math.abs(a.x1 - a.x0) / 170, .35, 1) * (1 + .35 * clamp((Math.abs(a.x1 - a.x0) - 400) / 400, 0, 1)); AU.sfx(isWW() ? 'roar' : 'snarl', isWW() ? 1.5 : 1.3, .6); if (!uniq3('jaggy')) doCommand(true, e);
@@ -905,10 +907,10 @@ function ownLeap() {      // Lone Wolf: there is nobody left to command, so he g
 function leapTarget() { const e = cmdTarget(); return e && ((e.x - P.x) * P.face >= 0 || Math.abs(e.x - P.x) < P.c.srange.range) ? e : null; }      // in front of him however far away, behind him only up to `range`
 function startCombo(k) {
   k = k || 'smelee'; const c = P.c[k], mv = c.move; if (c.ammo && !comboFree()) P.ammo -= c.ammo; if (mv !== 'drain') pay(spCost(k));      // (Jracula pays for his grip when he has caught somebody)
-  const a = P.act = { type: 'combo', k, mv, t: 0, dur: c.duration, fired: false, n: 0, at: 2 }; P.mBuf = 0; P.chainT = 0;
-  if (mv === 'anchorhook') { a.dur = 99; a.anchor = true; a.preys = []; AU.sfx('anchorGrab', 1, .6); } else if (mv === 'anchorswing') AU.sfx('anchorGrab', 1, .6); else if (mv === 'strike') AU.sfx('boltcharge', 1.6, .6); else if (mv === 'joltbeam') AU.sfx('boltcharge', 1.9, .5); else if (mv === 'bang') AU.sfx('fuse'); else if (mv === 'flask') { a.item = pick(Object.keys(P.c.flasks)); AU.sfx('clink', 1.2, .5); } else if (mv === 'lashes' || mv === 'lasso') AU.sfx('ropeWhirl');
+  const a = P.act = { type: 'combo', k, mv, t: 0, dur: c.duration, fired: false, n: 0, at: 2 }; P.mBuf = 0; P.chainT = 0; if (P.c.specialWait) P.spCd = c.duration + P.c.specialWait;      // John and Jane catch their breath after every Special attack
+  if (mv === 'anchorhook') { a.dur = 99; a.anchor = true; a.preys = []; AU.sfx('anchorGrab', 1, .6); } else if (mv === 'anchorswing') AU.sfx('anchorGrab', 1, .6); else if (mv === 'strike') AU.sfx('boltcharge', 1.6, .6); else if (mv === 'joltbeam') AU.sfx('boltcharge', 1.9, .5); else if (mv === 'bang') AU.sfx('fuse'); else if (mv === 'flask') { a.item = P.flNext || pick(Object.keys(P.c.flasks)); AU.sfx('clink', 1.2, .5); } else if (mv === 'lashes' || mv === 'lasso') AU.sfx('ropeWhirl');
   if (mv === 'drain') { a.ph = 'reach'; a.prey = null; AU.sfx('grasp'); } else if (mv === 'howl') AU.sfx('wolfhowl', isWW() ? .84 : 1); else if (mv === 'goldcut') { AU.sfx('goldblade'); addFx('ring', P.x, P.z, 10, { dur: .4, col: '255,207,58', r: 70 }); } else if (mv === 'polekick') AU.sfx('rifleSwing', .8);
-  else if (mv === 'tornado') AU.sfx('cast', .9); else if (mv === 'spirit') { AU.sfx('chant', 1.25, .7); a.sig = 1; } else if (mv === 'firespin') { AU.sfx('fireball', 1.2, .7); AU.sfx('axe', .9); } else if (mv === 'burst') { AU.sfx('cloak', .9); P.inv = Math.max(P.inv, c.out[0]); }
+  else if (mv === 'tornado') AU.sfx('cast', .9); else if (mv === 'holybeam') { AU.sfx('chant', 1.25, .7); a.sig = 1; } else if (mv === 'firespin') { AU.sfx('fireball', 1.2, .7); AU.sfx('axe', .9); } else if (mv === 'burst') { AU.sfx('cloak', .9); P.inv = Math.max(P.inv, c.out[0]); }
   else if (mv === 'ravage') leapAt(a, c);
 }
 function updCombo(a, dt) {
@@ -944,7 +946,7 @@ function updCombo(a, dt) {
     case 'burst': updBurst(a, c); break;
     case 'tornado': if (!a.fired) { a.mote = (a.mote || 0) - dt; if (a.mote <= 0) { a.mote = .03; const q = rnd(0, 6.28), d = rnd(40, 80); addFx('windbit', P.x + f * 12 + Math.cos(q) * d, P.z + 1, 116 + Math.sin(q) * d * .5, { dur: .3, vx: -Math.cos(q) * d * 3, vy: -Math.sin(q) * d * 1.5 }); } }
       if (go) { a.fired = true; AU.sfx('palm'); AU.sfx('tornado'); addFx('ring', P.x + f * 46, P.z, P.y + 60, { dur: .26, col: '190,226,255', r: 54 }); cam.shake = Math.max(cam.shake, 7); aoes.push({ kind: 'gale', t: 0, dur: c.travel + .28, travel: c.travel, x: P.x + f * 30, z: P.z, face: f, len: c.range, d: c.depth, c, K, hit: new Set() }); if (hasPerk('ventdoll')) { dollSpeaks(); aoes.push({ kind: 'gale', t: -.1, dur: c.travel + .28, travel: c.travel, x: P.x - f * 36, z: P.z - 2, face: f, len: c.range, d: c.depth, c, K: K * PN().ventdoll.dmg, hit: new Set(), small: true }); } addFx('dust', P.x + f * 84, P.z - 1, 0, { dur: .5, scale: .55, face: f }); } break;
-    case 'spirit': { if (!a.fired) { a.mote = (a.mote || 0) - dt; if (a.mote <= 0) { a.mote = .035; const q = rnd(0, 6.28), d = rnd(40, 90); addFx('cross', P.x + f * 36 + Math.cos(q) * d, P.z + 1, rnd(6, 40), { dur: rnd(.4, .8), s: rnd(0, 1) < .3 ? 3 : 2 }); } } if (go) { a.fired = true; sendSpirit(50, c.speed, c.damage * K); AU.sfx('heaven', 1.5, .5); cam.shake = Math.max(cam.shake, 6); addFx('ring', P.x + f * 50, P.z, 4, { dur: .5, col: '255,220,100', r: 150 }); addFx('holyburst', P.x + f * 58, P.z + 2, 50, { dur: .34, scale: .6 }); for (let k = 0; k < 14; k++) addFx('glint', P.x + f * 50, P.z + 2, 50, { dur: rnd(.25, .6), vx: f * rnd(-40, 300), vy: rnd(-120, 220) }); } break; }
+    case 'holybeam': { if (!a.fired) { a.mote = (a.mote || 0) - dt; if (a.mote <= 0) { a.mote = .035; const q = rnd(0, 6.28), d = rnd(40, 90); addFx('cross', P.x + f * 36 + Math.cos(q) * d, P.z + 1, rnd(6, 40), { dur: rnd(.4, .8), s: rnd(0, 1) < .3 ? 3 : 2 }); } } if (go) { a.fired = true; straightBeam(c, 52, true); AU.sfx('heaven', 1.5, .5); cam.shake = Math.max(cam.shake, 6); addFx('ring', P.x + f * 50, P.z, 4, { dur: .5, col: '255,220,100', r: 150 }); addFx('holyburst', P.x + f * 58, P.z + 2, 50, { dur: .34, scale: .6 }); for (let k = 0; k < 14; k++) addFx('glint', P.x + f * 50, P.z + 2, 50, { dur: rnd(.25, .6), vx: f * rnd(-40, 300), vy: rnd(-120, 220) }); } break; }
     case 'firespin': {      // the burning axe leaves a ring of flames where it goes
       const u0 = .16, u1 = .72, N_ = 18; for (; a.n < N_ && a.t >= a.dur * (u0 + (u1 - u0) * a.n / N_); a.n++) { const q = -a.n / N_ * 6.283; addFx('flame', P.x + Math.cos(q) * f * c.radius * .86, P.z + Math.sin(q) * c.radius * .3, 0, { dur: rnd(.34, .5), scale: rnd(.72, .92) }); }
       if (Math.random() < dt * 40) { const q = -a.t / a.dur * 7 + rnd(-.4, .4); addFx('cinder', P.x + Math.cos(q) * f * 62, P.z + Math.sin(q) * 14, rnd(30, 56), { dur: rnd(.3, .6), vx: rnd(-60, 60), vy: rnd(40, 160) }); } if (!go) break;
@@ -958,7 +960,7 @@ function updCombo(a, dt) {
 function fireSpecial(a, c, K) {      // the ones that happen all at once
   const f = P.face;
   if (a.mv === 'kunai') throwKunai();
-  else if (a.mv === 'flask') { shots.push({ type: 'flask', kind: a.item, power: 1, x: P.x + f * 40, z: P.z, y: P.y + 58, vx: f * c.vx, vz: 0, vy: c.vy, g: c.gravity, spin: f * 9, t: 0, life: 4 }); AU.sfx('labThrow', .9); for (let i = 0; i < uniq2('jasper'); i++) shots.push({ type: 'flask', kind: pick(Object.keys(P.c.flasks)), power: UQ2('jasper').dmg, x: P.x + f * 36, z: clamp(P.z + (i % 2 ? 12 : -12), ZMIN, ZMAX), y: P.y + 62, vx: f * c.vx * (i % 2 ? .86 : 1.14), vz: 0, vy: c.vy, g: c.gravity, spin: f * 9, t: 0, life: 4, wait: .1 * (i + 1), hx: f * 36, hy: P.y, vq: true }); }
+  else if (a.mv === 'flask') { P.flNext = null; shots.push({ type: 'flask', kind: a.item, power: 1, x: P.x + f * 40, z: P.z, y: P.y + 58, vx: f * c.vx, vz: 0, vy: c.vy, g: c.gravity, spin: f * 9, t: 0, life: 4 }); AU.sfx('labThrow', .9); for (let i = 0; i < uniq2('jasper'); i++) shots.push({ type: 'flask', kind: pick(Object.keys(P.c.flasks)), power: UQ2('jasper').dmg, x: P.x + f * 36, z: clamp(P.z + (i % 2 ? 12 : -12), ZMIN, ZMAX), y: P.y + 62, vx: f * c.vx * (i % 2 ? .86 : 1.14), vz: 0, vy: c.vy, g: c.gravity, spin: f * 9, t: 0, life: 4, wait: .1 * (i + 1), hx: f * 36, hy: P.y, vq: true }); }
   else if (a.mv === 'grenade') { shots.push({ x: P.x + f * 24, z: P.z, y: P.y + 44, vx: f * c.vx, vy: c.vy, g: c.gravity, dmg: c.damage * K, type: 'grenade', splash: c.radius * (1 + uniq3('jane') * UQ3('jane').wide), life: 3, t: 0 }); AU.sfx('grenade'); }
   else if (a.mv === 'dart') { shots.push({ x: P.x + f * 50, z: P.z, y: P.y + 62, vx: f * c.speed, vy: 0, g: 0, dmg: c.damage * K, type: 'dart', life: 2, t: 0, pois: c.poison, bn: uniq3('juno') * UQ3('juno').bounces }); AU.sfx('blowdart'); addFx('puff', P.x + f * 48, P.z + 1, P.y + 60, { dur: .22, scale: .35 }); }
   else if (a.mv === 'zap') {
@@ -985,13 +987,13 @@ function updGale(a, dt) {
   }
   if (Math.random() < dt * 50 && u < 1) addFx('windbit', a.x + a.face * rnd(0, front), a.z + rnd(-14, 14), rnd(4, 100), { dur: rnd(.2, .4), vx: a.face * rnd(200, 420), vy: rnd(-20, 60) }); if (Math.random() < dt * 26 && u < 1) addFx('dust', a.at, a.z + 2, 0, { dur: .45, scale: .5, face: a.face, alpha: .7 });
 }
-// JONES: a beam of pure light from the staff to the edge of the screen. Whoever stands in it is dazed, bosses too
-function fireBeamOfLight(c) {
-  const f = P.face, x0 = P.x + f * 66; AU.sfx('lightbeam'); cam.shake = Math.max(cam.shake, 6); aoes.push({ kind: 'light', t: 0, dur: c.time, ticks: 0, n: 0, step: 1, tt: 0, x: x0, y: 50, z: P.z, face: f, follow: true }); addFx('ring', x0, P.z, 6, { dur: .4, col: '255,244,200', r: 90 });
+// A straight beam to the edge of the screen: everybody in its line is hit at once. holy = Jerome's Holy Beam (dazes, bosses too, and marks), otherwise Jones' Arcane Laser (nothing but damage)
+function straightBeam(c, ahead, holy) {
+  const f = P.face, x0 = P.x + f * ahead; AU.sfx(holy ? 'lightbeam' : 'ray', holy ? 1 : 1.3); if (!holy) AU.sfx('lightbeam', .7, .5); cam.shake = Math.max(cam.shake, 6); aoes.push({ kind: 'light', arcane: !holy, pal: palOf(P), t: 0, dur: c.time, ticks: 0, n: 0, step: 1, tt: 0, x: x0, y: 50, z: P.z, face: f, follow: true }); addFx('ring', x0, P.z, 6, { dur: .4, col: holy ? '255,244,200' : '226,110,255', r: 90 }); let n = 0;
   for (const e of enemies) {
     if (e.dead || e.spawnT > 0 || e.air || e.cut) continue; const dx = (e.x - P.x) * f; if (dx < 10 || e.x < cam.x - 30 || e.x > cam.x + W + 30 || Math.abs(e.z - P.z) > c.depth + 6 || e.y > 50 + c.height) continue;
-    hurtEnemy(e, c.damage * might(), { direct: true, kb: 40, srcX: P.x, snd: 'holyhit' }); daze(e, c.stun); for (let k = 0; k < 6; k++) addFx('glint', e.x + rnd(-14, 14), e.z + 2, e.y + rnd(10, e.h), { dur: rnd(.25, .6), vx: f * rnd(20, 160), vy: rnd(-20, 130) });
-  }
+    n++; const hit = hurtEnemy(e, c.damage * might(), { direct: true, kb: c.knockback || 40, srcX: P.x, snd: holy ? 'holyhit' : 'fizz', col: holy ? undefined : '#f0a0ff' }); if (holy) { daze(e, c.stun); if (hit) anoint(e); } for (let k = 0; k < 6; k++) addFx('glint', e.x + rnd(-14, 14), e.z + 2, e.y + rnd(10, e.h), { dur: rnd(.25, .6), vx: f * rnd(20, 160), vy: rnd(-20, 130), cold: !holy });
+  } if (n && !holy) hitStop('heavy');
 }
 function daze(e, t) {      // he stands there and sees nothing but light. A boss in the middle of one of his great attacks finishes it first
   if (e.dead || e.isBat) return; if (!e.rival && (/^p2/.test(e.state) || e.state === 'slam' || e.state === 'leap')) return; if (e.flyer) { e.fs = 'hover'; e.ft = 0; e.nextDive = Math.max(e.nextDive || 0, t); e.dazeT = t; return; }
@@ -1488,7 +1490,7 @@ function hurtPlayer(d, srcX, src) {
   if (src && !src.boss) d *= G0.minionDmg; d *= P.up.taken * takenK();   // Angel Wings
   if (hasPerk('thorns') && src && !src.dead) hurtEnemy(src, d * PN().thorns.reflect, { quiet: true, noKb: true, col: '#d97fb0' });   // Thorns aura
   const sh = G.dev ? 0 : Math.max(1, Math.round(d)); if (!G.dev) P.hp -= d; if (G.test && G.test.hp) P.hp = P.maxHp; P.inv = G0.hurtIframes;      /* dev mode: struck, pushed, grabbed and floored like anybody else, but no blow costs any health */
-  if (grd) { guardHit(srcX, strong); addText(P.x, P.z, 78, sh, '#a9c4e0'); } else if (spg) { spiritBlock(); addText(P.x, P.z, 78, sh, '#7ab8ff'); } else { P.calmT = 0; P.flash = .15; struckBy(src); vox('hurt'); addText(P.x, P.z, 78, sh, '#ff5a5a'); cam.shake = Math.max(cam.shake, 3); }
+  if (grd) { guardHit(srcX, strong, src); addText(P.x, P.z, 78, sh, '#a9c4e0'); } else if (spg) { spiritBlock(); addText(P.x, P.z, 78, sh, '#7ab8ff'); } else { P.calmT = 0; P.flash = .15; struckBy(src); addText(P.x, P.z, 78, sh, '#ff5a5a'); cam.shake = Math.max(cam.shake, 3); }
   if (!grd && !spg && uniq2('jragon')) scorch(src, srcX);
   if (!P.latch && !P.pull) { const K = G0.hurtKnockback; P.kx = (sgn(P.x - (srcX == null ? P.x - P.face : srcX)) || -P.face) * K.px * 7.1 * (P.c.knockbackMult || 1) * (grd || spg ? B_.push : 1); }   // pushed a little way off the attacker, so nobody can stand inside you and keep hitting
   if (!grd && !spg && P.act && P.act.anchor && P.act.type === 'range' && P.act.fired) P.act = null;      // Jacques is hit while his anchor is out: it comes straight home
@@ -1500,7 +1502,7 @@ function hurtPlayer(d, srcX, src) {
 }
 const inSpecial = () => !!P && P.buff > 0;   // a timed Ultimate (John flurry, Jane machine gun, Jaggy werewolf, Jones spell sword, Jerome's holy army, Juno out of sight): cannot be knocked down
 function knockDown(x) {      // x = where a blow comes from that floors everybody, whatever its damage: a guard turned that way stops it
-  if (P.state === 'down' || inSpecial() || P.sgT === G.clock) return; if (x != null && guarding(x)) { guardHit(x, true); P.kx = (sgn(P.x - x) || -P.face) * 260; return; } P.state = 'down'; P.t = 0; P.upB = 0; P.act = null; P.pull = null; P.log = []; P.vy = Math.max(P.vy, 180); AU.sfx('fall'); vox('floor');
+  if (P.state === 'down' || inSpecial() || P.sgT === G.clock) return; if (x != null && guarding(x)) { guardHit(x, true); P.kx = (sgn(P.x - x) || -P.face) * 260; return; } P.state = 'down'; P.t = 0; P.upB = 0; P.act = null; P.pull = null; P.log = []; P.vy = Math.max(P.vy, 180); AU.sfx('fall');
   if (P.latch) detach(P.latch); cam.shake = Math.max(cam.shake, 6);
 }
 function die() {
@@ -1508,12 +1510,12 @@ function die() {
   if (G.test) { P.hp = P.maxHp; P.inv = 1.5; P.state = 'idle'; P.act = null; addText(P.x, P.z, 90, 'Respawned', '#6f6'); return; }   // practice: no game over
   if (G.state === 'dying' || P.out) return; if (duo() && players.some(q => q !== P && q.hp > 0)) { fall(); return; }      // the other one fights on
   G.state = 'dying'; G.t = 0; P.state = 'down'; P.t = 0.5; P.act = null; P.vy = Math.max(P.vy, 180); if (P.latch) detach(P.latch);
-  AU.stopMusic(); AU.sfx('over'); vox('death');
+  AU.stopMusic(); AU.sfx('over');
 }
 
 // LOCAL MULTIPLAYER: one of the two has no health left. He is out until the wave is won (see `revive`) or the boss is beaten
 function fall() {
-  vox('death'); if (P.latch) detach(P.latch); if (P.act && P.act.prey) letGo(P.act.prey); if (P.act && P.act.preys) P.act.preys.forEach(letGo); P.krk = null; P.anc = null; dogs.forEach(d => addFx('poof', d.x, d.z, 6, { dur: .5, scale: PX * .4 })); dogs = []; embers = []; zones = [];
+  if (P.latch) detach(P.latch); if (P.act && P.act.prey) letGo(P.act.prey); if (P.act && P.act.preys) P.act.preys.forEach(letGo); P.krk = null; P.anc = null; dogs.forEach(d => addFx('poof', d.x, d.z, 6, { dur: .5, scale: PX * .4 })); dogs = []; embers = []; zones = [];
   Object.assign(P, { out: true, outT: 0, state: 'down', t: .5, act: null, pull: null, kn: null, latch: null, hidden: false, buff: 0, spell: null, chillT: 0, webT: 0, numbT: 0, frogT: 0, slT: 0, dots: null, fh: null, chillTicks: 0, kx: 0, moving: false, ghosts: [], vy: Math.max(P.vy, 180) }); recalc(); P.hp = 0;
   AU.sfx('fall'); AU.sfx('over', 1.3, .55); cam.shake = Math.max(cam.shake, 9); setBanner('Player ' + (P.i + 1) + ' is down', (R && R.boss ? 'Beat the boss' : 'Finish the wave') + ' to bring ' + P.c.name + ' back', 2.6);
 }
@@ -2118,7 +2120,7 @@ function updEnemy(e, dt) {
       if (!e.leapHit && P.state !== 'down' && P.inv <= 0 && Math.abs(P.x - e.x) < (e.w + 30) / 2 && Math.abs(P.z - e.z) < 20 && P.y < e.y + e.h * .7 && e.y < P.y + P.h * .8) {
         e.leapHit = true; if (a.type !== 'suck') AU.sfx(...(e.type === 'hellhound' ? ['bite', .8] : e.d.hop ? ['squelch', .8] : ['clawBig', e.boss ? .75 : 1]));
         if (a.type === 'pounce') strike(e, () => { if (!(P.state !== 'down' && P.inv <= 0 && Math.abs(P.x - e.x) < (e.w + 30) / 2 && Math.abs(P.z - e.z) < 20 && P.y < e.y + e.h * .7)) return false; hurtPlayer(a.dmg * S().dmgMult, e.x, e); return true; });
-        else if (guarding(e.x)) { guardHit(e.x); e.y = Math.max(e.y, 1); e.lvx = -e.lvx * .5; e.kx = -e.face * 160; e.state = 'recover'; e.rt = .9; e.y = 0; e.vy = 0; break; }
+        else if (guarding(e.x)) { guardHit(e.x, false, e); e.y = Math.max(e.y, 1); e.lvx = -e.lvx * .5; e.kx = -e.face * 160; e.state = 'recover'; e.rt = .9; e.y = 0; e.vy = 0; break; }
         else if (!P.latch) { e.state = 'latch'; P.latch = e; e.latchT = a.latchTime; e.tick = .25; e.hitsL = 0; e.y = 24; AU.sfx('suck'); break; }
       }
       if ((e.y <= 0 && e.lt > .1) || e.lt >= e.leapT + .2) { e.y = 0; e.vy = 0; e.state = 'recover'; e.rt = a.type === 'pounce' ? .55 : .7; if (e.d.hop) { e.rt = .34; AU.sfx('squelch', clamp(40 / e.h, .8, 1.7), .5); for (const s of [-1, 1]) addFx('rind', e.x + s * e.w * .4, e.z + 2, 4, { dur: .45, vx: s * rnd(50, 120), vy: rnd(60, 130), s: 2, col: '#5ccc4c' }); } }
@@ -2236,7 +2238,7 @@ function critFx(e) {      // Deadly Precision: everything red, bigger and louder
 const MADE = {}; for (const [m, l] of Object.entries({ Bone: 'skeleton skeletonArcher reaperBoss', Metal: 'armour baron', Stone: 'gargoyle', Wood: 'doll jackbox', Slime: 'slimeL slimeM slimeS mutant horror octopus abyssBoss toad lurker lurkling', Cloth: 'mummy mummyGrabber pharaoh pharaohBoss stalker farmer jackBoss', Ghost: 'ghost spectre onryo yureiChild', Scale: 'dragonBoss gspider jorogumo' })) for (const k of l.split(' ')) MADE[k] = m;
 function landOn(m, o, big) { if (!(o.mel || o.charge || o.direct)) return; AU.sfx('on' + (m && m !== 'flesh' ? m : 'Flesh'), big ? .8 : 1, o.mel ? 1 : .7); if (o.mel && o.fin) AU.sfx('heavyHit', big ? .85 : 1, o.fin); }
 function hurtEnemy(e, dmg, o) {
-  if (e.rival) { o = o || {}; const hit = hurtRival(e, dmg * (P.uniq2 ? ownK(e, o) : 1) * (P.uniq3 ? own3K(e, o) : 1), o); if (hit && P.uniq2) ownHit(e, o); if (hit && P.uniq3) own3Hit(e, o); return hit; } if (e.limb) return limbHit(e, dmg, o || {});
+  if (e.rival) { o = o || {}; const hit = hurtRival(e, dmg * (P.uniq2 ? ownK(e, o) : 1) * (P.uniq3 ? own3K(e, o) : 1), o); if (hit && P.uniq2) ownHit(e, o); if (hit && P.uniq3) own3Hit(e, o); if (hit && P.id === 'jerome') bookHit(e, o); return hit; } if (e.limb) return limbHit(e, dmg, o || {});
   if (e.dead || e.spawnT > 0 || e.air || e.cut) return false; o = o || {}; if (e.hard) { if (!o.quiet && !((e.tink || 0) > G.clock)) { e.tink = G.clock + .12; AU.sfx('clink', .7); addFx('spark', e.x - sgn(e.x - P.x) * 20, e.z + 2, e.h * .5, { dur: .2 }); } return false; }
   const low = e.big && lowHit(e, o), T = o.limb || e, ty = low ? 62 : T.y + T.h * .8, sy = low ? 46 : T.y + T.h * .55; if (e.big) { if (o.limb || low) { dmg *= e.big.limb; if (!o.col) o = Object.assign({}, o, { col: '#b9b4c4' }); } if (!o.limb && !o.quiet) e.bodyT = G.clock; }      // (an arm or a leg of the Doll counts for half)
   dmg *= dealtK() * farK(e);   // Demon Wings, Berserker's Blindness, the Mechanical Eye
@@ -2252,7 +2254,7 @@ function hurtEnemy(e, dmg, o) {
   if (!o.noKb && !e.boss && !e.isBat && !e.flyer && e.state !== 'latch' && e.state !== 'leap') { e.stun = Math.max(e.stun, .22); e.kx = sgn(e.x - (o.srcX == null ? P.x : o.srcX)) * (o.kb || 150); }
   if (o.charge && (P.buff <= 0 || P.id === 'jerome')) gain(P.c.powerPerHit || G0.powerPerHit);
   if (!o.quiet && (o.snd === 'nick' || P.id === 'jracula' && o.snd === 'rake')) addFx('gash', T.x - P.face * 4, T.z + 2, sy, { dur: .17, face: P.face, rot: GASH[P.act && P.act.hit || 0], n: P.id === 'jracula' ? 3 : 1, s: e.sf || 1, hue: P.id === 'juno' ? SH : null });
-  if (P.uniq2) ownHit(e, o); if (P.uniq3) own3Hit(e, o); if (!o.quiet) e.ouch = 0; if (e.d.dummy) lessonHit(e, o); if (e.hp <= 0 && !e.dead) { e.byPet = !!o.pet; killEnemy(e); } if ((o.charge || o.direct) && hasPerk('ankh')) ankhHit(e); return true;
+  if (P.uniq2) ownHit(e, o); if (P.uniq3) own3Hit(e, o); if (P.id === 'jerome') bookHit(e, o); if (!o.quiet) e.ouch = 0; if (e.d.dummy) lessonHit(e, o); if (e.hp <= 0 && !e.dead) { e.byPet = !!o.pet; killEnemy(e); } if ((o.charge || o.direct) && hasPerk('ankh')) ankhHit(e); return true;
 }
 // THE SECOND PERKS OF THE FIGHTERS (perks.unique2). ownK = what a hit is worth more because of one, ownHit = what a hit sets off, slain = what a kill does
 function ownK(e, o) {
@@ -2271,15 +2273,11 @@ function ownHit(e, o) {
   const n = P.uniq2, near = o.mel || o.near, by = ZON || G.clock;
   if (P.id === 'jane' && near && P.gotBy !== by) { P.gotBy = by; ammoBack(n * UQ2('jane').back); }
   if (P.id === 'john' && near && !e.rival && e.hp <= 0 && !e.dead) ammoBack(n * UQ2('john').back);
-  if (P.id === 'jerome' && o.mel && e.jdg > G.clock) judge(e);
 }
 // THE THIRD PERKS (perks.unique3), in the same way
 let FLASKN = false;      // a flask of Jasper's is breaking at this moment
 function own3K(e, o) {
   const n = P.uniq3, Q = UQ3(P.id), by = ZON || G.clock;
-  if (P.id === 'john' && P.rip > 0 && o.mel) {      // Riposte: one blow, however many it catches
-    if (!P.ripBy) { P.ripBy = by; AU.sfx('crit', 1.1, .8); hitStop('heavy'); } else if (P.ripBy !== by) { P.rip = 0; P.ripBy = null; return 1; } addFx('crit', e.x, e.z + 2, e.y + e.h * .55, { dur: .26, s: .8 * (e.sf || 1), rot: rnd(-.5, .5) }); return 1 + Q.dmg * n * P.rip;
-  }
   if (P.id === 'jones') return P.mageT > 0 && o.mel ? 1 + Q.dmg * n : 1;
   if (P.id === 'jracula') return P.pactT > 0 ? 1 + Q.dmg * n : 1;
   if (P.id === 'jasper' && FLASKN && (e.fires && e.fires.length || e.pois || e.frzT > 0 || e.shockT > 0)) { addFx('ring', e.x, e.z + 1, e.h * .5, { dur: .3, col: '214,140,255', r: 70 }); return 1 + Q.dmg * n; }
@@ -2316,10 +2314,16 @@ function moltenDraw() {      // it wells up, boils and cools down again
   const Q = UQ3('jragon'), S = SP.lavapool.anims; for (const q of P.pools) { const x = q.x - cam.x, left = Q.life - q.t, out = S.out.frames / S.out.fps, on = q.t < S.in.frames / S.in.fps ? 'in' : left < out ? 'out' : 'fx'; ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, q.z, Q.radius * 1.35, Q.depth * 1.5, '255,90,20', .3 * clamp(left / .5, 0, 1)); ctx.restore(); drawSpr('lavapool', on, frameAt('lavapool', on, on === 'in' ? q.t : on === 'out' ? out - left : q.t + q.x * .01), x, q.z, false, { scale: PX * Q.radius / 70 }); }
 }
 function ammoBack(n) { if (G.dev || P.ammo >= P.ammoMax) return; P.ammo = Math.min(P.ammoMax, P.ammo + n); addText(P.x, P.z, P.h + 10, '+' + n, '#ffd24a', 13); }
-function anoint(e) { if (!uniq2('jerome')) return; if (!(e.jdg > G.clock)) AU.sfx('holy', 1.5, .4); e.jdg = G.clock + UQ2('jerome').time; }      // Mark of Judgement: a golden cross over its head ...
-function judge(e) {      // ... and what happens when the book comes down on it. The burst is no blow of his own, so it never sets off another mark
-  const Q = UQ2('jerome'), x = e.x, z = e.z, y = e.y + e.h * .5, d = Q.damage * P.uniq2 * might(); e.jdg = 0; AU.sfx('holy'); cam.shake = Math.max(cam.shake, 5); addFx('holyburst', x, z + 2, y, { dur: .42, scale: Q.radius / 90 * .86 }); addFx('ring', x, z, 4, { dur: .45, col: '255,214,84', r: Q.radius * 1.25 });
-  for (const q of enemies) if (!q.dead && !(q.spawnT > 0) && !q.air && !q.cut && (q === e || Math.abs(q.x - x) < Q.radius + q.w * .3 && Math.abs(q.z - z) < Q.depth && Math.abs(q.y - e.y) < 90)) hurtEnemy(q, d, { srcX: x, kb: Q.knockback, col: '#ffe27a', noSpark: true, snd: 'burn', noKb: q === e });
+function anoint(e) {      // Jerome's mark, a golden cross over its head: from the holy bolt and the Holy Beam
+  if (P.id !== 'jerome' || e.dead || e.rival && !uniq2('jerome')) return; if (!(e.jdg > G.clock)) AU.sfx('holy', 1.5, .4); e.jdg = G.clock + P.c.mark.time; e.jdgX = false;
+}
+function bookHit(e, o) {      // the book comes down on a marked one. If that kills it, he is healed; with Mark of Judgement the first blow also sets off an explosion, and whoever that kills counts as well
+  if (!(e.jdg > G.clock) || !o.mel && !o.judged) return; if (e.hp <= 0 && !e.dead && !e.rival) { e.jdg = 0; AU.sfx('heart', 1.1, .7); heal(P.maxHp * P.c.mark.heal); for (let k = 0; k < 7; k++) addFx('cross', P.x + rnd(-22, 22), P.z + 1, rnd(10, 60), { dur: rnd(.5, .9), s: k % 3 ? 2 : 3 }); addFx('ring', e.x, e.z, 4, { dur: .35, col: '255,214,84', r: 60 }); }
+  if (o.mel && uniq2('jerome') && !e.jdgX) { e.jdgX = true; judge(e); }
+}
+function judge(e) {      // The burst is no blow of his own, so it never sets off another mark
+  const Q = UQ2('jerome'), x = e.x, z = e.z, y = e.y + e.h * .5, d = Q.damage * P.uniq2 * might(); if (e.rival) e.jdg = 0; AU.sfx('holy'); cam.shake = Math.max(cam.shake, 5); addFx('holyburst', x, z + 2, y, { dur: .42, scale: Q.radius / 90 * .86 }); addFx('ring', x, z, 4, { dur: .45, col: '255,214,84', r: Q.radius * 1.25 });
+  for (const q of enemies) if (!q.dead && !(q.spawnT > 0) && !q.air && !q.cut && (q === e || Math.abs(q.x - x) < Q.radius + q.w * .3 && Math.abs(q.z - z) < Q.depth && Math.abs(q.y - e.y) < 90)) hurtEnemy(q, d, { srcX: x, kb: Q.knockback, col: '#ffe27a', noSpark: true, snd: 'burn', noKb: q === e, judged: true });
 }
 const CROSSM = ['..o..', '..o..', 'ooooo', '..o..', '..o..', '..o..', '..o..'];
 function markDraw(e) {
@@ -2401,7 +2405,7 @@ function resetStage() {
 const laneOf = q => 430 + (duo() ? q.i ? 22 : -18 : 0);      // where each of the two stands when they line up
 function resetFighter() {
   shots = []; zones = []; aoes = []; embers = []; allies = []; angels = []; vbats = []; motes = []; phantoms = [];
-  Object.assign(P, { out: false, outT: 0, x: 140 - P.i * 44, z: laneOf(P), y: 0, vy: 0, hp: P.maxHp, power: 0, buff: 0, anc: null, act: null, state: 'idle', latch: null, log: [], inv: .6, ready: false, ammo: P.ammoMax, pull: null, emptyT: 0, spell: null, chillT: 0, webT: 0, numbT: 0, frogT: 0, slT: 0, dots: null, acT: 0, fh: null, bellT: null, hexT: null, leafT: 0, passT: 0, shove: 0, riseT: 0, sBuf: 0, upB: 0, rPrev: false, spells: 0, chillTicks: 0, chillAcc: 0, cmdCd: 0, hj: null, stoneT: 0, stoneCd: 0, dv: null, diveCd: 0, wetT: 0, blkT: -9, dtN: 0, kx: 0, kn: null, hidden: false, rip: 0, ripBy: null, demN: 0, mageT: 0, magBy: null, pactT: 0, disT: 0, pools: [], lastSp: null, spK: 1, swK: 1, leafK: 1, moonX: 0, veilT: 0, dance: 0, danceAt: 0, danceBy: null, duel: null, gotBy: null, ghosts: [], drink: 0, krk: null, rBuf: 0, rode: false, rowN: 0, rowT: -9 });
+  Object.assign(P, { out: false, outT: 0, x: 140 - P.i * 44, z: laneOf(P), y: 0, vy: 0, hp: P.maxHp, power: 0, buff: 0, anc: null, act: null, state: 'idle', latch: null, log: [], inv: .6, ready: false, ammo: P.ammoMax, pull: null, emptyT: 0, spell: null, chillT: 0, webT: 0, numbT: 0, frogT: 0, slT: 0, dots: null, acT: 0, fh: null, bellT: null, hexT: null, leafT: 0, passT: 0, shove: 0, riseT: 0, sBuf: 0, upB: 0, rPrev: false, spells: 0, chillTicks: 0, chillAcc: 0, cmdCd: 0, hj: null, stoneT: 0, stoneCd: 0, dv: null, diveCd: 0, wetT: 0, blkT: -9, dtN: 0, kx: 0, kn: null, hidden: false, ripT: 0, spCd: 0, flNext: null, demN: 0, mageT: 0, magBy: null, pactT: 0, disT: 0, pools: [], lastSp: null, spK: 1, swK: 1, leafK: 1, moonX: 0, veilT: 0, dance: 0, danceAt: 0, danceBy: null, duel: null, gotBy: null, ghosts: [], drink: 0, krk: null, rBuf: 0, rode: false, rowN: 0, rowT: -9 });
   recalc(); P.hp = P.maxHp;   // (also drops the werewolf bonus HP if Jaggy was transformed)
   dogs = []; syncDogs();
 }
@@ -2756,7 +2760,7 @@ function relicDraw() {      // they trail a little behind his movements and swin
 }
 const wingOf = () => hasPerk('demon') ? 'demon' : hasPerk('angel') ? 'angel' : hasPerk('celestial') ? 'celestial' : null, WINGC = { demon: '255,70,40', angel: '255,236,170', celestial: '150,205,255' };
 function airJump() {   // the jump in mid-air: a somersault, or one great beat of the wings for whoever has a pair. Juno has one of her own, Feather Boots give everybody one more. Theirs comes with a puff of air that blows away whoever is underneath
-  const N = PN().boots, cloud = hasPerk('boots') && !P.jumps, wing = wingOf(), up = P.c.jumpVelocity * (isWW() ? P.c.special.jumpMult : 1); P.jumps = (P.jumps || 0) + 1; P.vy = up * (cloud ? N.jumpMult : wing && !P.c.doubleJump ? PN().wings.jumpMult : P.c.doubleJump); AU.sfx('jump', 1 + .15 * P.jumps, .6); vox('jump'); if (!wing) P.flipT = FLIP; else { P.flipT = 0; P.flapT = PN().wings.flap; AU.sfx('wingbeat'); AU.sfx('cloak', .7, .7); addFx('ring', P.x, P.z, P.y, { dur: .34, col: WINGC[wing], r: 64 }); for (let k = 0; k < 12; k++) addFx('boonmote', P.x - P.face * rnd(-6, 40) + rnd(-26, 26), P.z - 1, P.y + rnd(20, 80), { dur: rnd(.3, .7), vx: rnd(-90, 90), vy: rnd(-190, -40), col: WINGC[wing] }); }
+  const N = PN().boots, cloud = hasPerk('boots') && !P.jumps, wing = wingOf(), up = P.c.jumpVelocity * (isWW() ? P.c.special.jumpMult : 1); P.jumps = (P.jumps || 0) + 1; P.vy = up * (cloud ? N.jumpMult : wing && !P.c.doubleJump ? PN().wings.jumpMult : P.c.doubleJump); AU.sfx('jump', 1 + .15 * P.jumps, .6); if (!wing) P.flipT = FLIP; else { P.flipT = 0; P.flapT = PN().wings.flap; AU.sfx('wingbeat'); AU.sfx('cloak', .7, .7); addFx('ring', P.x, P.z, P.y, { dur: .34, col: WINGC[wing], r: 64 }); for (let k = 0; k < 12; k++) addFx('boonmote', P.x - P.face * rnd(-6, 40) + rnd(-26, 26), P.z - 1, P.y + rnd(20, 80), { dur: rnd(.3, .7), vx: rnd(-90, 90), vy: rnd(-190, -40), col: WINGC[wing] }); }
   if (P.jumps > 1) P.vy = Math.min(P.vy, Math.sqrt(2 * G0.gravity * Math.max(26, P.z - P.h + 12 - P.y)));      // a third jump never carries her out of the picture
   if (!cloud) { addFx('puff', P.x, P.z + 1, P.y, { dur: .3 }); return; }
   addFx('cloud', P.x, P.z, P.y, { dur: .55 }); addFx('ring', P.x, P.z, 2, { dur: .4, col: '226,238,255', r: N.pushRadius * 1.5 });
@@ -2992,7 +2996,7 @@ function vsBreak() {      // whatever P was doing is over
 function vsStun(q, v) { if (!(v > 0)) { q.stunT = 0; return; } if (q.state === 'down' || q.hp <= 0 || gripping(q)) return; as(q, vsBreak); q.stunT = Math.max(q.stunT, v); q.freeT = 0; q.hurtT = 0; }
 function vsDown(q, dir, kb) {
   if (gripping(q)) return;
-  as(q, () => { if (P.held) P.held = false; vsBreak(); Object.assign(P, { state: 'down', t: 0, upB: 0, jug: false, slam: false, dazeT: 0, stunT: 0, vy: Math.max(P.vy, VB.down.pop), kx: dir * clamp(kb * .85, 230, 420) * VB.push * (P.c.knockbackMult || 1), freeT: 0 }); vox(P.hp > 0 ? 'floor' : 'death'); }); AU.sfx('fall'); cam.shake = Math.max(cam.shake, 6);
+  as(q, () => { if (P.held) P.held = false; vsBreak(); Object.assign(P, { state: 'down', t: 0, upB: 0, jug: false, slam: false, dazeT: 0, stunT: 0, vy: Math.max(P.vy, VB.down.pop), kx: dir * clamp(kb * .85, 230, 420) * VB.push * (P.c.knockbackMult || 1), freeT: 0 }); }); AU.sfx('fall'); cam.shake = Math.max(cam.shake, 6);
 }
 // how long a blow of the combo has to hold him so that the next one still finds him there
 function chainStun(a) { if (a.type === 'range') return Math.max(0, a.dur - a.t) + P.c.range.duration * P.c.range.fireAt * 1.3 + VB.stun.chain; const h = chainOf().hits, n = h[(a.hit + 1) % h.length], d = a.dur / h[a.hit].dur * n.dur; return Math.max(0, a.dur - a.t) + d * (n.hitAt || P.c.melee.hitAt) + VB.stun.chain; }
@@ -3006,7 +3010,7 @@ function hurtRival(e, dmg, o) {
   }
   if (!soft) { q.cN = q.cN > 0 ? q.cN + 1 : 1; dmg *= Math.max(VB.combo.min, 1 - VB.combo.step * (q.cN - 1)); q.freeT = 0; me_.landed = G.clock; } dmg *= VB.damage * (P.c.power || 1); if (dmg <= 0) return false;
   const was = q.hp; q.hp = Math.max(0, q.hp - dmg); if (q.hp < .05) q.hp = 0; q.cD = (q.cN > 0 ? q.cD || 0 : 0) + (soft && !(q.cN > 0) ? 0 : dmg); if (V.log) V.log(me_, q, was - q.hp, o); if (!dot) { q.flash = .12; q.calmT = 0; } if (q.cN > 1 && !soft) { q.showN = q.cN; q.showT = 1.3; }
-  addText(q.x, q.z, q.y + q.h * .8, Math.max(1, Math.round(dmg)), o.col || '#fff'); if (!o.quiet) { if (!o.noSpark) addFx('spark', q.x + q.face * 4, q.z, q.y + q.h * .55, { dur: .24 }); AU.sfx(o.snd || 'hit'); landOn('flesh', o); if (!soft && dmg > q.maxHp * .03) as(q, () => vox('hurt')); }
+  addText(q.x, q.z, q.y + q.h * .8, Math.max(1, Math.round(dmg)), o.col || '#fff'); if (!o.quiet) { if (!o.noSpark) addFx('spark', q.x + q.face * 4, q.z, q.y + q.h * .55, { dur: .24 }); AU.sfx(o.snd || 'hit'); landOn('flesh', o); }
   if (!o.quiet && (o.snd === 'nick' || P.id === 'jracula' && o.snd === 'rake')) addFx('gash', q.x - P.face * 4, q.z + 2, q.y + q.h * .55, { dur: .17, face: P.face, rot: GASH[P.act && P.act.hit || 0], n: P.id === 'jracula' ? 3 : 1, s: 1 });
   if (o.charge && (P.buff <= 0 || P.id === 'jerome')) gain(P.c.powerPerHit || VB.energy.hit); if (q.buff <= 0) as(q, () => gain((was - q.hp) / q.maxHp * 100 * VB.energy.hurt));
   if (soft) { if (o.pet) q.kx += sgn(q.x - (o.srcX == null ? P.x : o.srcX)) * 40; return true; }
@@ -4080,7 +4084,7 @@ function tuxItems(s, items) {      // u = how far he is on his way: up in both h
     const bx = b.x - cam.x, my = b.z - 92, f = b.face, u = n.u, up = ease(u / .55), dn = clamp((u - .58) / .42, 0, 1), x = bx + f * (72 - 60 * up), y = b.z - (up * 128) + dn * dn * 120, k = 1 - .62 * dn; ctx.save(); if (dn > 0) { ctx.beginPath(); ctx.rect(0, -200, W, my + 212); ctx.clip(); } ctx.translate(Math.round(x), Math.round(y)); ctx.scale(k, 1 - .2 * dn); drawSpr('showman', 'held', frameAt('showman', 'held', n.t), 0, 0, n.face < 0, { rot: .1 * Math.sin(n.t * 22) * (1 - dn) }); ctx.restore(); } });
 }
 // VENTRILOQUIST'S DOLL: whatever he shoots or throws himself, ordinary shots and Special ranged attacks, the doll behind his shoulder sends after it once more. Not Ultimates that are thrown, not what his other perks and pets do
-const DOLLOWN = new Set(['quarrel', 'bullet', 'bolt', 'fireball_big', 'vbat', 'holybolt', 'holyspirit', 'shuriken', 'dart', 'grenade', 'flask', 'lab', 'jolt', 'anchor']);
+const DOLLOWN = new Set(['quarrel', 'bullet', 'bolt', 'fireball_big', 'vbat', 'holybolt', 'shuriken', 'dart', 'grenade', 'flask', 'lab', 'jolt', 'anchor']);
 function dollSpeaks() { if (P.vdT !== G.clock) AU.sfx('clack', 1.4, .5); P.vdT = G.clock; }
 function dollCopies() {
   const N = PN().ventdoll, L = []; for (const s of shots) {
@@ -4141,14 +4145,6 @@ function updShots(dt) {
     s.x += s.vx * dt; s.y += s.vy * dt; if (s.vz) s.z += s.vz * dt; s.vy -= s.g * dt; s.life -= dt; s.t = (s.t || 0) + dt; if (s.type === 'drakefire' && Math.random() < dt * 24) addFx('cinder', s.x - sgn(s.vx) * 10, s.z, s.y, { dur: rnd(.2, .4), vx: s.vx * .2, vy: rnd(0, 60) });
     if (s.maxD) { s.dist += Math.hypot(s.vx, s.vy) * dt; if (s.dist >= s.maxD) { s.life = 0; continue; } }   // energy bolts fade out after their max distance
     if (s.type === 'jolt') { updJolt(s); continue; }
-    if (s.type === 'holyspirit') {      // through everything in its path, once per enemy, trailing light
-      for (const e of enemies) {
-        if (e.dead || e.spawnT > 0 || e.air || s.hit.has(e) || Math.abs(e.x - s.x) > e.w / 2 + s.hw || Math.abs(e.z - s.z) > s.hd || e.y > s.y + 40 || e.y + e.h < s.y - 40) continue;
-        s.hit.add(e); hurtEnemy(e, s.dmg, { kb: s.kb, srcX: s.x - sgn(s.vx) * 60, snd: 'holyhit', direct: true, noSpark: true, by: s.type }); addFx('holyburst', e.x, e.z + 1, Math.max(e.y, 0) + e.h * .5, { dur: .26, scale: .26 });
-      }
-      if (Math.random() < dt * 40) addFx('glint', s.x - sgn(s.vx) * rnd(20, 90), s.z + rnd(-4, 4), s.y + rnd(-24, 26), { dur: rnd(.25, .5), vx: s.vx * .2, vy: rnd(0, 60) });
-      if (s.x < cam.x - 160 || s.x > cam.x + W + 160) s.life = 0; continue;
-    }
     if (s.pierce) {   // Fireball: burns through everything in its path, once per enemy
       for (const e of enemies) {
         if (e.dead || e.spawnT > 0 || s.hit.has(e)) continue;
@@ -4345,9 +4341,6 @@ function mageAura(q, front) {      // BATTLE MAGE: his weapon is charged. Light 
   for (let i = 0; i < 16; i++) { const u = (i / 16 + t * .55) % 1, a = u * 15 + t * 5 + (i % 2) * Math.PI, w = Math.sin(a) * (6 + 3 * u); if (Math.cos(a) < -.2) continue; const X = x0 + (x1 - x0) * u + nx * w, Y = y0 + (y1 - y0) * u + ny * w; if (Math.hypot(X - P.x + cam.x, Y - P.z + P.y + P.h * .82) < 20) continue; const s = i % 3 ? 2 : 3; ctx.globalAlpha = k * .95; ctx.fillStyle = i % 3 ? P.skin ? '#d79aff' : '#8fd0ff' : '#ffffff'; ctx.fillRect(Math.round(X) - 1, Math.round(Y) - 1, s, s); } ctx.restore();      // (never across his face)
 }
 function timeBar(u, up, col) { bar(Math.round(P.x - cam.x) - 22, Math.round(P.z - P.y - up), 44, 4, u, col); }      // how long something still lasts, above his head
-function ripCount() {      // Riposte: the blocks he has saved up
-  const x = Math.round(P.x - cam.x), y = Math.round(P.z - P.y - P.h - 26), k = 1 + .35 * clamp(1 - (G.clock - (P.ripAt || 0)) / .18, 0, 1); drawSpr('perk_icons', 'icons', PERK_ICONS.indexOf('riposte'), x - 13, y - 8, false, { scale: .78 * k }); text('x' + P.rip, x + 4, y - 2, 18, '#ffd24a', 'left');
-}
 function goldSpiral(q, k, front) {      // HANDS OF THE WOLF (`agility`): two golden arms of a spiral turning round each hand, wider on the outside
   const [x, y] = q, t = G.clock * (k ? -9 : 9) + k * 2, near = Math.hypot(x - P.x + cam.x, y - P.z + P.y + P.h * .82) < 30, z = near ? .55 : 1; ctx.save();      // (a hand right before his face: small and faint)
   if (!front) { ctx.globalCompositeOperation = 'lighter'; lightPool(x, y, 22 * z, 20 * z, '255,190,50', .42 * z); ctx.restore(); return; }
@@ -4359,7 +4352,7 @@ function aimGlow() {      // the head of the staff gathers light: motes run in, 
   for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4 * b, L = (22 + 12 * b) * k; ctx.fillStyle = 'rgba(220,240,255,.7)'; for (let q = 5; q < L; q += 3) ctx.fillRect(Math.round(x + Math.cos(a) * q) - 1, Math.round(y + Math.sin(a) * q) - 1, 2, 2); } ctx.restore();
 }
 function comboFrame(a, sp, A) {      // which picture of which row a Special attack is showing
-  const t = a.t, c = a.spell ? P.c.spells.beam : P.c[a.k], own = { goldcut: 'srange', tornado: 'gale', ravage: 'srange', spirit: 'srange', dart: 'srange', polekick: 'smelee', firespin: 'smelee', burst: 'smelee', zap: 'smelee', anchorswing: 'smelee', strike: 'smelee', joltbeam: 'srange', bang: 'smelee', flask: 'srange', lashes: 'smelee', lasso: 'srange' }[a.mv], an = A(own || 'combo'), n = sp.anims[an].frames, even = Math.min(n - 1, Math.floor(t / a.dur * n));
+  const t = a.t, c = a.spell ? P.c.spells.beam : P.c[a.k], own = { goldcut: 'srange', tornado: 'gale', ravage: 'srange', holybeam: 'srange', dart: 'srange', polekick: 'smelee', firespin: 'smelee', burst: 'smelee', zap: 'smelee', anchorswing: 'smelee', strike: 'smelee', joltbeam: 'srange', bang: 'smelee', flask: 'srange', lashes: 'smelee', lasso: 'srange' }[a.mv], an = A(own || 'combo'), n = sp.anims[an].frames, even = Math.min(n - 1, Math.floor(t / a.dur * n));
   if (a.mv === 'anchorswing') { const u = swingU(a, c, 0); return [an, u < 0 ? t / a.dur < .1 ? 0 : 1 : u < 1 ? 2 + Math.min(3, Math.floor(u * 4)) : u < 1.25 ? 6 : 7]; }
   if (a.mv === 'strike') { const h = a.dur * c.hitAt; return [an, t < h * .22 ? 0 : t < h * .5 ? 1 : t < h ? 2 : t < h + .16 ? 3 + Math.floor(t * 16) % 2 : t < h + .28 ? 5 : 6]; }
   if (a.mv === 'joltbeam') { const h = a.dur * c.hitAt; return [an, t < h * .4 ? 0 : t < h * .8 ? 1 : t < h ? 2 : t < h + c.time ? 3 + Math.floor(t * 16) % 3 : 6]; }
@@ -4370,6 +4363,7 @@ function comboFrame(a, sp, A) {      // which picture of which row a Special att
   if (a.mv === 'polekick') { const turn = (a.dur - c.plant - .12) / c.turns; return [an, t < c.plant * .5 ? 0 : t < c.plant ? 1 : t > a.dur - .12 ? 7 : 2 + Math.floor((t - c.plant) / turn % 1 * 5)]; }
   if (a.mv === 'zap') { const h = a.dur * c.hitAt, v = (t - h) / (a.dur - h); return [an, t < h * .28 ? 0 : t < h * .6 ? 1 : t < h - .09 ? 2 : v < .2 ? 3 : v < .8 ? 4 + Math.floor(t * 14) % 2 : 6]; }      // (the fist lands a moment before the lightning starts)
   if (a.mv === 'tornado') { const h = a.dur * c.hitAt, v = (t - h) / (a.dur - h); return [an, t < h * .2 ? 0 : t < h * .42 ? 1 : t < h ? 2 + Math.floor(t * 12) % 2 : v < .2 ? 4 : v < .78 ? 5 : 6]; }
+  if (a.mv === 'holybeam') return [an, Math.min(n - 1, Math.floor(t / c.pose * n))];
   if (a.spell === 'beam') { const h = a.dur * c.hitAt; return ['srange', t < h * .5 ? 0 : t < h ? 1 : t < h + .06 ? 2 : t < h + c.time + .05 ? 3 + Math.floor(t * 14) % 2 : 5]; }
   if (a.mv === 'ravage') { const u = (t - c.crouch) / a.fly, v = (t - c.crouch - a.fly) / c.land; return [an, u < 0 ? 0 : u < .25 ? 1 : u < .7 ? 2 : u < 1 ? 3 : v < .3 ? 4 : v < .72 ? 5 : 6]; }
   if (a.mv === 'burst') return [an, t < c.out[0] * .5 ? 0 : t < c.out[0] ? 1 : Math.min(5, 3 + Math.floor((t - c.out[1]) / (a.dur - c.out[1]) * 3))];
@@ -4377,7 +4371,7 @@ function comboFrame(a, sp, A) {      // which picture of which row a Special att
   if (a.mv === 'drain') return a.ph === 'drain' ? ['drain', frameAt(lookOf(), 'drain', a.sip)] : ['combo', t < .14 ? Math.floor(t / .07) : 2 + Math.floor((t - .14) * 10) % 4];
   return [an, even];
 }
-// JEROME, Holy Spirit: a wheel of light stands up behind him, and light breaks out of the ground. It flies apart as the spirit leaves
+// JEROME, Holy Beam: a wheel of light stands up behind him, and light breaks out of the ground. It flies apart as the beam leaves
 function sigilDraw(a) {
   const c = P.c.srange, go = a.dur * c.fireAt, out = a.fired ? clamp((a.t - go) / .24, 0, 1) : 0, k = clamp(a.t / .22, 0, 1) * (1 - out); if (k <= 0) return; const x = P.x - cam.x + P.face * 4, y = P.z - P.y - 60;
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(P.x - cam.x, P.z, 130 * k, 36 * k, '255,206,80', .5);
@@ -4385,9 +4379,11 @@ function sigilDraw(a) {
   drawSpr('sigil', a.t < .36 ? 'open' : 'turn', a.t < .36 ? Math.floor(a.t / .06) : Math.floor((a.t - .36) * 12) % 8, x, y, false, { alpha: .92 * (1 - out), scale: PX * .86 * (1 + .5 * out) });
 }
 const LIGHTC = ['rgba(255,190,70,.28)', 'rgba(255,220,120,.6)', '#ffeeb0', '#fffbe6', '#ffffff'];
-function lightDraw(a) {      // Jones' beam
-  const k = Math.min(1, a.t / .06) * clamp((a.dur - a.t) / .14, 0, 1), x = a.x - cam.x, y = a.z - a.y, X = a.face > 0 ? W + 40 : -40; if (k <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool((x + X) / 2, a.z, Math.abs(X - x) * .6, 28, '255,220,130', .42 * k); ctx.restore(); pxBeam(x, y, X, y, 24, LIGHTC, k); glow(x, y, 26, '255,246,214', .55 * k);
-  for (let q = 0; q < 16; q++) { ctx.fillStyle = q % 3 ? '#ffe9a0' : '#fff'; ctx.fillRect(Math.round(x + (X - x) * ((q * .618 + G.clock * 1.7) % 1)), Math.round(y + Math.sin(q * 9 + G.clock * 11) * 30), 4, 4); }
+const ARCANEC = ['rgba(104,28,214,.38)', 'rgba(176,58,246,.85)', '#ea78ff', '#ffc4f4', '#ffffff'];
+function lightDraw(a) {      // Jerome's Holy Beam in gold, Jones' Arcane Laser in purple and pink
+  const q_ = a.arcane, k = Math.min(1, a.t / .06) * clamp((a.dur - a.t) / .14, 0, 1), x = a.x - cam.x, y = a.z - a.y, X = a.face > 0 ? W + 40 : -40; if (k <= 0) return; ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool((x + X) / 2, a.z, Math.abs(X - x) * .6, 28, q_ ? '190,70,255' : '255,220,130', .42 * k); ctx.restore(); pxBeam(x, y, X, y, q_ ? 21 : 24, q_ ? ARCANEC : LIGHTC, k); glow(x, y, q_ ? 38 : 26, q_ ? '240,130,255' : '255,246,214', .6 * k);
+  for (let q = 0; q < 16; q++) { ctx.fillStyle = q_ ? q % 3 ? '#ff9cf0' : '#c78aff' : q % 3 ? '#ffe9a0' : '#fff'; ctx.fillRect(Math.round(x + (X - x) * ((q * .618 + G.clock * 1.7) % 1)), Math.round(y + Math.sin(q * 9 + G.clock * 11) * 30), 4, 4); }
+  if (q_) for (const s of [0, Math.PI]) for (let d = 0, L = Math.abs(X - x); d < L; d += 7) { const v = Math.sin(d * .035 - G.clock * 30 + s); ctx.fillStyle = v > 0 ? '#ffb0f6' : '#a050f0'; ctx.fillRect(Math.round(x + a.face * d), Math.round(y + 20 * k * Math.cos(d * .035 - G.clock * 30 + s)) - 1, 5, 3); }      // two threads of energy wind round it
 }
 function galeDraw(a) {      // Jones' tornado: the funnel itself, and the wind it drags along the ground behind it
   if (a.t < 0) return;
@@ -4429,6 +4425,7 @@ function playerDraw2() {
   else if (P.act && P.act.type === 'range' && P.gunWalk && P.y === 0 && P.id === 'jane') { an = 'walkfire'; fi = frameAt(me_, an, P.at); }   // machine gun: walking and firing
   else if (P.act && P.act.type === 'aim') { an = 'cast'; fi = P.act.t < .07 ? 1 : 2 + Math.floor(P.act.t * 6) % 2; }      // Jones, staff up, waiting for a direction
   else if (P.act && P.act.type === 'win') { an = 'win'; fi = winPic(P.act.t); winLight(); }
+  else if (P.act && P.act.type === 'block' && P.ripT > 0) { an = A('melee'); fi = Math.min(sp.anims[an].frames - 1, Math.floor((1 - P.ripT / RIPT) * sp.anims[an].frames)); }      // Riposte: one quick cut out of the guard
   else if (P.act && P.act.type === 'block') { const a = P.act; an = A('block'); fi = a.hitT > 0 ? 3 : a.t < .06 ? 0 : 1 + Math.floor(a.t * 1.8) % 2; }
   else if (P.act && P.act.type === 'grab') [an, fi] = grabFrame(P.act, A);
   else if (P.act && P.act.type === 'getup') { an = A('getup'); fi = Math.min(7, Math.floor(P.act.t / P.act.dur * 8)); rev = fi > 3; }      // (the second blow goes the other way)
@@ -4457,13 +4454,13 @@ function playerDraw2() {
     ctx.fillStyle = jt ? P.skin ? '#ffb8a8' : '#bfe6ff' : da.th ? '#bfe6ff' : '#eef2ff'; for (let k = 0; k < 6; k++) { ctx.globalAlpha = .7 - k * .08; ctx.fillRect(Math.round(x - P.face * (L * (.5 + (k * .37) % .6)) - (P.face > 0 ? 34 : 0)), Math.round(y - 12 - k * 14), 34, k % 2 ? 2 : 3); } ctx.globalAlpha = 1;
   }
   withHue(palOf(P), ghostsDraw); if (P.id === 'jracula') thirstDraw(); if (P.boon && !P.out) boonAura(P.boon, me_, an, fi, da && !da.v ? P.face * .16 : 0); if (hasPerk('vamp') && !P.out) vampAura(me_, an, fi, da && !da.v ? P.face * .16 : 0); if (!P.out) { if (hasPerk('stoneform')) headSmoke('176,182,190', P.stoneCd > 0 ? .12 : .8, 8); if (hasPerk('frenzy')) { const n = minionsHere(); headSmoke('226,28,40', .22 + .78 * Math.min(1, n / 14), 5 + Math.min(9, n)); } } const hands = (hasPerk('icy') || hasPerk('agility') || hasPerk('deathtouch') || hasPerk('poison')) && !P.out && P.state !== 'down' && !rev ? handsOf(me_, an, fi, da && !da.v ? P.face * .16 : 0) : null, cold = hasPerk('icy') && hands, gold = hasPerk('agility') && hands; if (gold) goldSpiral(gold[0], 0, false); if (cold) frostHand(cold[0], 0, false); if (hands && hasPerk('deathtouch')) { deathHand(hands[0], 0); deathHand(hands[1], 1); } const tox = hasPerk('poison') && hands; if (tox) { greenHand(tox[0], 0, false); greenHand(tox[1], 1, false); }
-  if (P.act && P.act.shine && P.id === 'jerome') withHue(palOf(P), () => tinted(shineDraw)); if (mv === 'spirit') withHue(palOf(P), () => sigilDraw(P.act));
+  if (P.act && P.act.shine && P.id === 'jerome') withHue(palOf(P), () => tinted(shineDraw)); if (mv === 'holybeam') withHue(palOf(P), () => sigilDraw(P.act));
   const mage = P.mageT > 0 && !P.out && P.state !== 'down' && !rev && !da ? weaponOf(me_, an, fi) : null; if (mage) mageAura(mage, false);
-  drawSpr(me_, an, fi, P.x - cam.x + ox, P.z - P.y, flip, { flash: P.flash > 0, tint: P.slT > 0 && P.slC ? { '#8fd8ff': 'rgba(120,200,255,.42)', '#9be04a': 'rgba(120,200,50,.32)' }[P.slC] || 'rgba(14,12,24,.55)' : P.stand && P.stand.frzT > 0 ? 'rgba(120,200,255,.46)' : P.stoneT > 0 ? 'rgba(112,116,124,.74)' : P.twin ? 'rgba(40,70,230,.3)' : undefined, rot: da && !da.v ? P.face * .16 : 0, alpha: !da && !lu && P.inv > 0 && !(P.stoneT > 0) && P.state !== 'down' && !(P.act && (P.act.shine || P.act.calm || P.act.type === 'getup' || mv || P.act.spell || P.id === 'juno' && (P.act.type === 'blink' || P.act.type === 'special'))) && Math.floor(G.clock * 20) % 2 ? .6 * vis : vis });
+  const how = { flash: P.flash > 0, tint: P.slT > 0 && P.slC ? { '#8fd8ff': 'rgba(120,200,255,.42)', '#9be04a': 'rgba(120,200,50,.32)' }[P.slC] || 'rgba(14,12,24,.55)' : P.stand && P.stand.frzT > 0 ? 'rgba(120,200,255,.46)' : P.stoneT > 0 ? 'rgba(112,116,124,.74)' : P.twin ? 'rgba(40,70,230,.3)' : undefined, rot: da && !da.v ? P.face * .16 : 0, alpha: !da && !lu && P.inv > 0 && !(P.stoneT > 0) && P.state !== 'down' && !(P.act && (P.act.shine || P.act.calm || P.act.type === 'getup' || mv || P.act.spell || P.id === 'juno' && (P.act.type === 'blink' || P.act.type === 'special'))) && Math.floor(G.clock * 20) % 2 ? .6 * vis : vis }; drawSpr(me_, an, fi, P.x - cam.x + ox, P.z - P.y, flip, how); if (P.flNext && P.id === 'jasper' && /^jasper(_v)?$/.test(me_)) drawSpr('jflask_' + P.flNext + (P.skin ? '_v' : ''), an, fi, P.x - cam.x + ox, P.z - P.y, flip, how);      // what is in the flask he carries: the next one he throws (tools/flaskhand.py)
   if (!rev && (hasPerk('berserk') || hasPerk('mecheye'))) perkEyes(me_, an, fi, da && !da.v ? P.face * .16 : 0); if (tox) { greenHand(tox[0], 0, true); greenHand(tox[1], 1, true); }
   if (cold) { frostHand(cold[0], 0, true); frostHand(cold[1], 1, false); frostHand(cold[1], 1, true); } if (gold) { goldSpiral(gold[0], 0, true); goldSpiral(gold[1], 1, false); goldSpiral(gold[1], 1, true); }
   if (mage) mageAura(mage, true);
-  if (P.act && P.act.shine && P.id !== 'jerome') withHue(ultPal(P), () => spawnHue(ultPal(P), shineDraw)); if (P.act && P.act.type === 'aim') aimGlow(); if (P.act && P.act.item && !P.act.fired) inHand(me_, an, fi); if (P.id === 'jackson' && P.uniq) rowCount(); if (!P.out) { if (riding()) timeBar(P.buff / P.buffMax, P.h + 32, '#e0a13a'); if (P.veilT > 0 && uniq2('juno')) timeBar(P.veilT / (UQ2('juno').time * P.uniq2), P.h + 20, '#e05a6a'); if (P.rip > 0 && !P.ripBy) ripCount(); } if (P.id === 'jacques' && P.uniq2) duelCount();
+  if (P.act && P.act.shine && P.id !== 'jerome') withHue(ultPal(P), () => spawnHue(ultPal(P), shineDraw)); if (P.act && P.act.type === 'aim') aimGlow(); if (P.act && P.act.item && !P.act.fired) inHand(me_, an, fi); if (P.id === 'jackson' && P.uniq) rowCount(); if (!P.out) { if (riding()) timeBar(P.buff / P.buffMax, P.h + 32, '#e0a13a'); if (P.veilT > 0 && uniq2('juno')) timeBar(P.veilT / (UQ2('juno').time * P.uniq2), P.h + 20, '#e05a6a'); } if (P.id === 'jacques' && P.uniq2) duelCount();
   if (P.leafT > 0 && !P.out) leafShield(P.x - cam.x, P.z - P.y, true); if (!P.out) perkFront(P.x - cam.x, P.z - P.y);
 }
 // ------------------------------------------------------------------ v11: perk overlays (drawn procedurally on and around the player)
@@ -4619,11 +4616,11 @@ function perkNow(id, n) {      // [name, what it does] for fighter P
     chain: () => `From the ${r.from}th hit in a row on, every hit does ${pc(r.step * n)} more damage than the one before, without a limit.`,
     mastery: () => `Crossbow damage +${pc(r.dmg * n)}. Bolts pierce ${n} Frighter${n > 1 ? 's' : ''}. Every melee kill gives ${n} bolt${n > 1 ? 's' : ''} back.`, pointblank: () => `Bullets do up to ${pc(r.max * n)} more damage the closer the target is. Every melee attack that hits gives ${n} bullet${n > 1 ? 's' : ''} back.`,
     weaver: () => `A spell is ${pc(r.more * n)} stronger if it is not the same as the one before.${P.lastSp ? ' Last spell: ' + OLDNAMES[P.lastSp] + '.' : ''}`, fullmoon: () => `Every kill as a Werewolf adds ${one(r.time * n)} seconds to the transformation, up to ${one(r.max * n)} seconds in all.`,
-    judgement: () => `Holy bolts mark Frighters for ${r.time} seconds. A melee hit on a marked one sets off an explosion: ${dmg(r.damage * n)} damage to it and everybody close by.`, shadowdance: () => `Jumping to the kunai: unseen for ${one(r.time * n)} seconds, and the next attack does ${pc(r.dmg * n)} more damage. Another jump while you are unseen does not make it last longer.`,
+    judgement: () => `The first melee hit on a marked Frighter also sets off an explosion: ${dmg(r.damage * n)} damage to it and everybody close by.`, shadowdance: () => `Jumping to the kunai: unseen for ${one(r.time * n)} seconds, and the next attack does ${pc(r.dmg * n)} more damage. Another jump while you are unseen does not make it last longer.`,
     scales: () => `Damage taken \u2212${pc(r.reduce * n)}. Whoever lands a melee attack on you catches fire, ${n} stack${n > 1 ? 's' : ''}: ${dmg((F.dps + U.dps * H) * n)} damage a second for ${one(r.burn + U.time * H)} seconds.`, vthrall: () => `Every Frighter minion you kill yourself has a ${pc(r.chance * n)} chance to rise and fight for you for ${r.life} seconds: ${dmg(r.damage)} damage a blow.`,
     duellist: () => `Every rapier hit in a row on the same Frighter does ${pc(r.step * n)} more damage than the one before, up to +${pc(r.max * n)}.`, stocktake: () => `${n} more random ${n > 1 ? 'items' : 'item'} with every throw, and ${n} more ${n > 1 ? 'flasks' : 'flask'} with every flask, for ${pc(r.dmg)} of the damage.`,
     borntoride: () => `The horse stays ${one(r.time * n)} seconds longer and tramples whoever it runs into: ${dmg(r.dmg * n * P.c.melee.damage)} damage.`, chainbolt: () => `Your lightning bolt jumps on to ${n} more Frighter${n > 1 ? 's' : ''} for ${pc(r.dmg)} of its damage.`,
-    riposte: () => `Every attack you block makes your next sword blow ${pc(r.dmg * n)} stronger, up to ${r.max} blocks. Saved up now: ${P.rip}.`, demolition: () => `Every ${r.every}th bullet that hits explodes for ${dmg(r.damage * n)} damage (${r.every - P.demN % r.every} more to go). Grenade blasts are ${pc(r.wide * n)} bigger.`,
+    riposte: () => `Every attack you block has a ${pc(Math.min(1, r.chance * n))} chance that you strike back for ${pc(r.hp * n)} of your current health: ${Math.round(P.hp * r.hp * n)} damage right now.`, demolition: () => `Every ${r.every}th bullet that hits explodes for ${dmg(r.damage * n)} damage (${r.every - P.demN % r.every} more to go). Grenade blasts are ${pc(r.wide * n)} bigger.`,
     battlemage: () => `For ${r.time} seconds after a spell: staff damage +${pc(r.dmg * n)}, and ${one(r.energy * n)} more energy for every blow that hits.${P.mageT > 0 ? ' Still ' + Math.ceil(P.mageT) + ' seconds.' : ''}`,
     lonewolf: () => `No more wolves. Damage +${pc(loneK('dmg'))}, max health +${pc(loneK('hp'))}.${P.uniq ? ` ${pc(r.wolf * P.uniq)} of each comes from the ${P.uniq} extra ${P.uniq > 1 ? 'wolves' : 'wolf'} you gave up.` : ''} Command is your own leap.`,
     guardangel: () => `${P.c.special.angels + r.angels * n} angels come with your Ultimate instead of ${P.c.special.angels}, and each of them hits ${pc(r.dmg * n)} harder.`, bounceknife: () => `Your kunai, shuriken and blow darts bounce on to ${n > 1 ? n + ' more Frighters, one after another,' : '1 more Frighter'} for full damage. The dart poisons ${n > 1 ? 'all of them' : 'that one'} too.`,
@@ -4652,7 +4649,7 @@ function drawMoves(H, side, w0) {      // side: on the right, for player 2. w0 =
     if (note) words(note, x + 2, y, fnt(11), ok ? '#7ab8ff' : '#6d7686', 3, 'rgba(0,0,0,.8)');
   };
   ctx.save(); ctx.textBaseline = 'alphabetic'; const nm = k => (GUIDE[P.id].moves.find(m => m[0] === k) || [])[1].toUpperCase();
-  for (const [k, y] of [['smelee', y1 - 19], ['srange', y1]]) { const c = P.c[k]; if (k === 'smelee' && P.kn) row('TELEPORT', y, true, '#ff6a72', [keyName('melee')], 'to the kunai'); else row(nm(k), y, !P.anc && canPay(spCost(k)) && !(c.ammo && P.ammo < c.ammo && !G.dev), '#e0a13a', [keyName('block'), keyName(k === 'smelee' ? 'melee' : 'range')], (ultMode() ? 'free' : Math.round(costOf(c.energy) * 10) / 10 + ' energy') + (c.move === 'drain' ? ', hold' : '')); }
+  for (const [k, y] of [['smelee', y1 - 19], ['srange', y1]]) { const c = P.c[k]; if (k === 'smelee' && P.kn) row('TELEPORT', y, true, '#ff6a72', [keyName('melee')], 'to the kunai'); else row(nm(k), y, !P.anc && !(P.spCd > 0 && !(P.act && P.act.type === 'combo')) && canPay(spCost(k)) && !(c.ammo && P.ammo < c.ammo && !G.dev), '#e0a13a', [keyName('block'), keyName(k === 'smelee' ? 'melee' : 'range')], (ultMode() ? 'free' : Math.round(costOf(c.energy) * 10) / 10 + ' energy') + (c.move === 'drain' ? ', hold' : c.move === 'flask' && P.flNext ? ', next: ' + { boom: 'explosion', flame: 'fire', poison: 'poison', freeze: 'cold', shock: 'shock' }[P.flNext] : '')); }
   names.forEach(([id, n], i) => { const x = side ? W_ - 12 - (names.length - i) * 28 : 14 + i * 28, y = H - 28; ICONS.push({ x: (x - 2) * ICONK, y: (y - 20) * ICONK, s: 28 * ICONK, id, n, q: P }); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x - 2, y - 20, 28, 28); drawSpr('perk_icons', 'icons', PERK_ICONS.indexOf(id), x + 12, y - 6, false, { scale: .78 }); if (n > 1) words('x' + n, x + 14, y + 6, fnt(11), '#ffd24a', 3, '#000'); });
   ctx.restore();
 }
@@ -4660,7 +4657,7 @@ function drawMoves(H, side, w0) {      // side: on the right, for player 2. w0 =
 const SPELL_ART = {
   fireball: ['....o....', '...oo....', '...ooo.o.', '.o.oyo.oo', '.oooyyooo', 'ooyyyyyoo', 'ooyywyyoo', '.oyywyyo.', '..oyyyo..'], blizzard: ['....w....', '.b..w..b.', '..b.w.b..', '...bwb...', 'wwwwwwwww', '...bwb...', '..b.w.b..', '.b..w..b.', '....w....'],
   sword: ['.......ww', '......wbw', '.....wbw.', '....wbw..', '.o.wbw...', '..obw....', '...o.....', '.so.o....', 'ss.......'], earthquake: ['....s....', '..s.ss.s.', '..sssy.ss', '.ssyyssss', 'ddddddddd', 'd.dd.d.dd', '..d..d..d', '.d..d....', '....d....'],
-  beam: ['.y..y..y.', '..y.y.y..', '...www...', 'yywwwwwww', 'yywwwwwww', '...www...', '..y.y.y..', '.y..y..y.', '.........'], nature: ['......ggg', '....ggGGg', '...gGGgGg', '..gGGgGGg', '..gGgGGg.', '..ggGGgg.', '..gggg...', '.gg......', 'g........'] }, SPELL_INK = { g: '#3f8a2a', G: '#8fdc5a', o: '#ff8a2a', y: '#ffd24a', w: '#ffffff', b: '#7ab8ff', s: '#c09a62', d: '#7a5634' };
+  beam: ['.v.......', '..v.p....', '.pvpp....', 'pwwwppppp', 'wwwwwwwww', 'pwwwppppp', '.pvpp....', '..v.p....', '.v.......'], nature: ['......ggg', '....ggGGg', '...gGGgGg', '..gGGgGGg', '..gGgGGg.', '..ggGGgg.', '..gggg...', '.gg......', 'g........'] }, SPELL_INK = { g: '#3f8a2a', G: '#8fdc5a', o: '#ff8a2a', y: '#ffd24a', w: '#ffffff', b: '#7ab8ff', s: '#c09a62', d: '#7a5634', p: '#ff8cf0', v: '#a050f0' };
 function aimGuide() {
   const a = P.act; if (!a || a.type !== 'aim' || G.state === 'entrance') return; const k = Math.min(1, a.t / .12), ok = spellsLeft() > 0, x = clamp(P.x - cam.x, 150, W - 150), y = clamp(P.z - P.y - 50, 150, H - 134), f = P.face; ctx.save(); ctx.textBaseline = 'alphabetic';
   for (const [d, dx, dy] of [['u', 0, -100], ['d', 0, 94], [f > 0 ? 'r' : 'l', f * 112, 0], ['melee', -f * 116, -86], ['range', -f * 130, 0], ['block', -f * 116, 86]]) {
@@ -4672,7 +4669,7 @@ function aimGuide() {
     text(P.skin ? OLDNAMES[sp] : SPELL_LABEL[sp], X, d === 'u' ? Y - 40 : d === 'd' ? Y + 52 : Y + 40, P.skin ? 17 : 13, c, 'center', P.skin ? 'old' : '');
   } ctx.restore();
 }
-const SPELL_LABEL = { fireball: 'Fireball', sword: 'Spell sword', earthquake: 'Earthquake', blizzard: 'Blizzard', beam: 'Beam of light', nature: 'Nature shield' };
+const SPELL_LABEL = { fireball: 'Fireball', sword: 'Spell sword', earthquake: 'Earthquake', blizzard: 'Blizzard', beam: 'Arcane laser', nature: 'Nature shield' };
 // Jones' bar: a marker at every spell's worth of energy, gold as far as whole spells reach, blue for what is on its way to the next one
 const lackBar = (x, y, w, h) => { if (P.lackT > 0 && Math.floor(P.lackT * 12) % 2) { ctx.fillStyle = 'rgba(255,40,40,.75)'; ctx.fillRect(x - 2, y - 2, w + 4, h + 4); } };      // he has just tried something he has no energy for
 const notch = (x, y, h) => { ctx.fillStyle = '#120a14'; ctx.fillRect(Math.round(x) - 2, y - 2, 4, h + 4); ctx.fillStyle = '#e8dfc6'; ctx.fillRect(Math.round(x) - 1, y - 3, 2, h + 6); }, ultNotch = (x, y, w, h) => { if (P.powerMax > costOf(ULT) + .5) notch(x + w * costOf(ULT) / P.powerMax, y, h); };
@@ -4832,7 +4829,6 @@ function shotDraw(s) {
     const fk = s.type === 'flask', k = clamp(1 - (s.y || 0) / 420, .35, 1); ctx.fillStyle = `rgba(0,0,0,${.16 + .16 * k})`; ctx.beginPath(); ctx.ellipse(x, s.z, 11 * k, 4 * k, 0, 0, 7); ctx.fill(); drawSpr(fk ? P.skin ? 'flasks_v' : 'flasks' : 'labgear', fk ? s.kind : s.item, (Math.floor(s.t * (fk ? 13 : 17)) % 8 + 8) % 8, x, y, (s.vx || P.face) < 0); return;
   }
   if (s.type === 'dart') { const f = sgn(s.vx), X = Math.round(x), Y = Math.round(y), bar_ = (a, w, dy, h, c) => { ctx.fillStyle = c; ctx.fillRect(f > 0 ? X + a : X - a - w, Y + dy, w, h); }; bar_(-46, 40, 0, 1, 'rgba(190,240,120,.35)'); bar_(-30, 24, -1, 2, 'rgba(210,250,150,.4)'); bar_(-9, 20, -2, 4, '#14180f'); bar_(-8, 18, -1, 2, '#d5dce4'); bar_(8, 5, -1, 2, '#8fe03c'); bar_(-13, 6, -3, 6, '#14180f'); bar_(-12, 4, -2, 4, '#c23a4a'); return; }
-  if (s.type === 'holyspirit') { const g = Math.min(1, .35 + s.t * 5), b = 3 * Math.sin(s.t * 7); ctx.fillStyle = 'rgba(255,220,110,.3)'; ctx.beginPath(); ctx.ellipse(x, s.z, 40 * g, 11 * g, 0, 0, 7); ctx.fill(); glow(x, y, 76 * g, '255,214,90', .3); flySpr('holyspirit', 'fly', frameAt('holyspirit', 'fly', s.t), x, y + b, s, { scale: PX * g }); return; }
   if (s.type === 'drakefire') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, s.z, 34, 9, '255,110,30', .3); lightPool(x, y, 30, 26, '255,96,20', .3); ctx.restore(); drawSpr('drakefire', 'fly', frameAt('drakefire', 'fly', s.t), x, y, s.vx < 0); return; }
   if (s.type === 'shuriken') { ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, s.z, 9, 3, 0, 0, 7); ctx.fill(); drawSpr('shuriken', 'fly', frameAt('shuriken', 'fly', s.t), x, y, s.vx < 0); return; }
   if (s.type === 'vbat') { ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(x, s.z, 14, 4, 0, 0, 7); ctx.fill(); glow(x, y, 26, BATC(), .24); drawSpr(BATS(), 'fly', frameAt('vbat', 'fly', s.t), x, y + 2 * Math.sin(s.t * 26), s.vx < 0); return; }
@@ -5008,7 +5004,7 @@ function aoeDraw(a) {
     drawSpr('zapburst', 'fx', fr, x, a.oz, a.face < 0, { scale: PX * q, alpha: .35 + .65 * out }); ctx.save(); ctx.globalCompositeOperation = 'lighter'; drawSpr('zapburst', 'fx', fr, x, a.oz, a.face < 0, { scale: PX * q, alpha: .4 * out }); ctx.restore(); return;
   }
   if (a.kind === 'wrath' || a.kind === 'jstrike') return; if (a.kind === 'joltbeam') { joltBeamDraw(a); return; }
-  if (a.kind === 'light') { lightDraw(a); return; } if (a.kind === 'gale') { galeDraw(a); return; }
+  if (a.kind === 'light') { withHue(a.pal, () => lightDraw(a)); return; } if (a.kind === 'gale') { galeDraw(a); return; }
   // flame breath: a looping jet that shoots out of the mouth, clipped to how far it has got
   const jt = P.act && P.act.tilt || 0, gx = P.x - cam.x + a.face * (a.off + (jt > .4 ? -2 : jt < -.4 ? 3 : 0)), sl = a.face * jetSlope(), gy = P.z - P.y - a.hy, L = Math.min(1, a.t * 6) * (p > .93 ? (1 - p) / .07 : 1) * 324;
   const fr = loopFx('flamejet', a.t), wb = 1 + .08 * Math.sin(a.t * 37); ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(gx + a.face * L * .5, P.z + L * .5 * sl * a.face, L * .55, 26 * wb, '255,96,20', .34); lightPool(gx + a.face * L * .55, gy + L * .55 * sl * a.face, L * .5, 62 * wb, '255,84,16', .20); ctx.restore();      // see-through fire: the light it throws, the flames, and once more a little of them as pure light
@@ -5442,7 +5438,7 @@ function init() {
   fitCanvas(); addEventListener('resize', fitCanvas); if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
   requestAnimationFrame(loop);
 }
-window.GAME_VERSION = '0.1.99';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
+window.GAME_VERSION = '0.1.100';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
 window.NB = { setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { if (OWNS.includes(id)) as(players[i], () => { fixDogs(); recalc(); syncDogs(); }); else givePerk(players[i], id); }, toMenu, PV, trySpecial, poison, shock, flaskBurst, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, startLesson, endLesson, LMARKS, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
 // ---- THE START: a picture and a bar while the pictures and letters are on their way. A browser lets nothing be heard before a key is pressed or the screen is touched, so there it waits for that; the desktop version goes on by itself
 const DESK = window.FOF_DESKTOP, FIRSTL = ['camp', 'effects', 'map', ...HEROES], REST = () => ['road', ...LOOKS.slice(1), ...HEROES.filter(wears).flatMap(id => artOf(id, 1)), ...new Set(B.stages.flatMap((s, i) => stageArt(i)))];      // (the other looks are fetched when somebody asks for them)

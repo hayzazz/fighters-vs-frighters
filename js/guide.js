@@ -47,7 +47,7 @@
         ['', 'Melee: Spell Sword', `${s(P.jones.spells.spellSword.duration)} of twice the reach and twice the speed.`],
         ['', 'Up: Blizzard', `Slows and freezes every Frighter for ${s(P.jones.spells.blizzard.duration)}.`],
         ['', 'Down: Earthquake', 'Shakes and damages everybody on the screen.'],
-        ['', 'Ranged: Beam of light', `Weak, but dazes everybody in its line for ${s(P.jones.spells.beam.stun)}.`],
+        ['', 'Ranged: Arcane laser', 'Cuts through everybody in its line at once.'],
         ['', 'Block: Nature shield', `${pc(P.jones.spells.nature.reduce)} less incoming damage for ${s(P.jones.spells.nature.duration)}.`],
         ...own('jones')
       ] },
@@ -65,9 +65,9 @@
     jerome: {
       moves: [
         ['melee', 'Book slam', 'Three swings.'],
-        ['range', 'Holy bolt', `Flies half the screen. Costs ${P.jerome.range.energy} energy.`],
+        ['range', 'Holy bolt', `Marks a Frighter. Kill it with the book: heals ${pc(P.jerome.mark.heal)}. ${P.jerome.range.energy} energy.`],
         ['smelee', 'Healing chant', `Hurts everybody around him and heals him by ${pc(P.jerome.smelee.heal)}.` + en('jerome', 'smelee')],
-        ['srange', 'Holy Spirit', 'Flies through everybody in its way.' + en('jerome', 'srange')],
+        ['srange', 'Holy Beam', `Marks everybody in its line and dazes them for ${s(P.jerome.srange.stun)}.` + en('jerome', 'srange')],
         ['air', 'Overhead swing', 'Brings the book down on whoever is below.'],
         ['dash', 'Charge', 'Runs them down behind the raised book.'],
         ['ult', 'Holy Army', `${P.jerome.special.angels} angels fight beside him for ${s(P.jerome.special.duration)}.`],
@@ -124,7 +124,7 @@
         ['melee', 'Clipboard', 'Three slaps.'],
         ['range', 'Whatever is at hand', `Throws random lab equipment, with varying range and damage. ${P.jasper.range.energy} energy.`],
         ['smelee', 'Explosive beaker', 'Explosive material that goes off in his face and throws everybody back.' + en('jasper', 'smelee')],
-        ['srange', 'Elemental flask', 'Throws a chemical flask with a random effect: explosion, fire, poison, cold or shock.' + en('jasper', 'srange')],
+        ['srange', 'Elemental flask', 'Throws the flask in his hand. Its colour is its effect: explosion, fire, poison, cold or shock.' + en('jasper', 'srange')],
         ['air', 'Clipboard slap', 'Down on whoever is below.'],
         ['dash', 'Paperwork', 'Clipboard first, straight into them.'],
         ['ult', 'It’s in here somewhere', `For ${s(P.jasper.special.time)}, he throws one flask after the other at everybody on the screen.`],

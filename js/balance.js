@@ -106,14 +106,14 @@ window.BALANCE = {
   /* ---------------- PLAYER CHARACTERS ---------------- */
   players: {
     john: {
-      name: 'John', maxHp: 174, moveSpeed: 150, airMove: 1, jumpVelocity: 608, ammo: 10, ammoBag: 5,        // ammo = crossbow bolts per stage, ammoBag = how many an ammo bag gives back
+      name: 'John', maxHp: 174, moveSpeed: 150, airMove: 1, jumpVelocity: 608, ammo: 10, ammoBag: 5, specialWait: 0.5,        // specialWait = seconds after a Special attack is over until he can begin another one (both share it). ammo = crossbow bolts per stage, ammoBag = how many an ammo bag gives back
       melee:   { damage: 20, duration: 0.42, hitAt: 0.45, reach: 64, depth: 26, reachMult: 1.1 },     // reachMult = how far every blow of the sword reaches, x what is measured on the model. duration = whole swing; hitAt = fraction when the hit lands
       range:   { damage: 10, duration: 0.62, fireAt: 0.5, projectileSpeed: 620, gravity: 107 },  // the bolt arcs downward (gravity) and lands after about 635 px
       finisher: { depthMult: 1.9, flat: true },                                       // 3rd hit of the chain: a flat two-handed slash. It reaches further in depth, but only at the height the blade sweeps
       special: { duration: 10, flurryCount: 5, flurrySpacing: 46, flurryDelay: 0.07 }  // sword flurry: every melee swing, rising slash (45 degrees up) and dash attack (straight ahead) sends out 5 flying blades, each as strong as the blow that threw it
     },
     jane: {
-      name: 'Jane', maxHp: 168, moveSpeed: 150, jumpVelocity: 608, ammo: 50, ammoBag: 10,        // ammo = bullets per stage, ammoBag = how many an ammo bag gives back (unlimited during Machine gun)
+      name: 'Jane', maxHp: 168, moveSpeed: 150, jumpVelocity: 608, ammo: 50, ammoBag: 10, specialWait: 0.5,        // ammo = bullets per stage, ammoBag = how many an ammo bag gives back (unlimited during Machine gun)
       melee:   { damage: 20, duration: 0.40, hitAt: 0.45, reach: 56, depth: 26 },
       range:   { damage: 19, duration: 0.26, fireAt: 0.3, projectileSpeed: 900, gravity: 0 },    // bullets fly straight
       special: { duration: 10, attackSpeedBonus: 2.0, damageBonus: 1.0, moveFactor: 0.65 }              // machine gun: +200% attack speed, +100% damage, unlimited ammo; she can walk while firing at moveFactor x her speed
@@ -123,14 +123,14 @@ window.BALANCE = {
       melee:   { damage: 20, duration: 0.40, hitAt: 0.45, reach: 56, depth: 26 },       // staff strike (same damage as Jane)
       range:   { damage: 8, duration: 0.40, fireAt: 0.35, projectileSpeed: 560, gravity: 0, maxDistance: 480, energy: 5 },   // energy bolt: straight, fades out after maxDistance (about half the 960px screen)
       special: { duration: 10 },
-      /* CASTING: hold the Ultimate button and he raises his staff; left or right = Fireball that way, up = Blizzard, down = Earthquake, the melee button = Spell sword, the ranged button = Beam of light, Block = Nature shield. Letting go casts nothing. */
+      /* CASTING: hold the Ultimate button and he raises his staff; left or right = Fireball that way, up = Blizzard, down = Earthquake, the melee button = Spell sword, the ranged button = Arcane laser, Block = Nature shield. Letting go casts nothing. */
       spells: {
         cost: 50,                                                                       // energy for each spell
         fireball:   { damage: 50, speed: 430, hitWidth: 44, hitDepth: 44 },             // large fireball that passes through every enemy and sets each on fire
         spellSword: { duration: 10, damageMult: 1, reachMult: 2, areaMult: 2, attackSpeedMult: 2 },   // staff becomes a sword: normal melee damage, x2 reach, x2 depth (area), double swing speed
         earthquake: { damagePct: 0.375, bossDamagePct: 0.10, knockback: 520, bossKnockbackFactor: 0.5 },   // % of each enemy's MAX health; every enemy on screen is knocked back
         blizzard:   { duration: 8, speedFactor: 0.5, tickPct: 0.025, bossTickPct: 0.01 },   // all enemy movement speed x0.5 for the duration, and every second each enemy loses tickPct of its MAX health (bosses bossTickPct)
-        beam:       { damage: 10, stun: 2, duration: 0.8, hitAt: 0.32, time: 0.42, depth: 20, height: 44 },      // the beam of light: little damage, but whoever stands in its line is dazed for `stun` s, bosses too
+        beam:       { damage: 75, knockback: 160, duration: 0.8, hitAt: 0.32, time: 0.42, depth: 20, height: 44 },      // the ARCANE LASER: hits everybody in its line at once, right to the edge of the screen. Nothing but damage
         nature:     { duration: 10, reduce: 0.25 }                                      // NATURE SHIELD: `reduce` less damage from everything for `duration` s
       }
     },
@@ -142,11 +142,13 @@ window.BALANCE = {
       command: { cooldown: 0.5, leapSpeed: 950, damageMult: 1.0, timeout: 1.5, wwCooldownMult: 0.5 },   // the enemy closest to Jaggy among those in front of him, or behind him if there is nobody in front, is attacked by the ONE wolf that is nearest to it: it leaps, bites it once (damageMult x a normal dog bite), then goes on fighting by itself. timeout = give up if it hasn't arrived. wwCooldownMult = cooldown multiplier while in werewolf mode
       special: { duration: 10, hpBonus: 0.15, lunge: 60, moveMult: 1.95, jumpMult: 1.2, attackSpeedMult: 1.35, damageMult: 2.3, regenPct: 0.003 }   // WEREWOLF: +15% max HP (kept as extra current HP), faster, 2.3x claw damage, and regenPct of max health regained every second
     },
-    /* JEROME: exorcist. He has no ammunition. His holy bolt is weak and costs only a little energy; the Holy Spirit and the chant are his Special attacks. Ammo drops are energy crystals (+manaGain), as for Jones. */
+    /* JEROME: exorcist. He has no ammunition. His holy bolt is weak and costs only a little energy; the Holy Beam and the chant are his Special attacks. Both the bolt and the beam MARK whoever they hit: a marked Frighter that he kills with the book heals him. Ammo drops are energy crystals (+manaGain), as for Jones. */
     jerome: {
       name: 'Jerome', maxHp: 148, moveSpeed: 150, jumpVelocity: 608, ammo: 0, ammoDrop: 'mana',
       melee:   { damage: 17, duration: 0.40, hitAt: 0.45, reach: 56, depth: 26 },                                     // the holy book, swung
-      range:   { damage: 9, duration: 0.46, fireAt: 0.5, projectileSpeed: 540, maxDistance: 480, energy: 5 },   // a bolt of holy light out of the book: straight, fades out after maxDistance (half the screen)
+      range:   { damage: 9, duration: 0.46, fireAt: 0.5, projectileSpeed: 540, maxDistance: 480, energy: 5 },
+      mark:    { time: 8, heal: 0.04 },                                                                                 // how long a mark stays, and the share of his max health he gets for killing a marked Frighter with the book
+      // the bolt: a bolt of holy light out of the book: straight, fades out after maxDistance (half the screen)
       special: { duration: 10, angels: 5, damage: 10.5, attackEvery: 1.4, speed: 250, reach: 66, depth: 26 }            // HOLY ARMY: angels come down and fight on their own; each picks another target. damage (x his damage bonus) per blow. He keeps gaining energy while they are here
     },
     /* JUNO: kunoichi. The fastest hands in the game and very little health. She has her own 6-hit chain and a double jump from the start.
@@ -301,7 +303,7 @@ window.BALANCE = {
       { id: 'stone',   name: 'Philosopher\u2019s Stone', road: true, desc: 'The next time you would die, you come back to life with half your health. Once. Carrying it costs you 25% of your maximum health.' },
       { id: 'dream',   name: 'Eyes of the Dreamer', boss: 'abyssBoss', desc: 'When you block an attack, all Frighter minions close in front of you are stunned for 1.5 seconds.' },
       { id: 'kraken',  name: 'Kraken\u2019s Tentacles', desc: 'Six tentacles grow out of your back. Now and then they strike whoever comes near you: 10 damage (scales with your damage), and they throw him back.' },
-      { id: 'helper',  name: 'Jack\u2019s Little Helper', boss: 'jackBoss', desc: 'A tiny Jack walks behind you. For every 2 seconds that your energy is full he throws a pumpkin bomb at a random Frighter: 80 damage to everyone close by (scales with your damage).' },
+      { id: 'helper',  name: 'Jack\u2019s Little Helper', boss: 'jackBoss', desc: 'A tiny Jack walks behind you. For every 5 seconds that your energy is full he throws a pumpkin bomb at a random Frighter: 40 damage to everyone close by (scales with your damage).' },
       // the monsters on the road give these
       { id: 'stoneform',  name: 'Stone Form', road: true, desc: 'Tap Block twice: you turn to stone for 2 seconds. Nothing can hurt you, and you get 10% of your health back. Ready again after 15 seconds.' },
       { id: 'deathtouch', name: 'Death\u2019s Touch', road: true, desc: 'Every 5th hit you land on a Frighter minion kills it at once.' },
@@ -331,9 +333,9 @@ window.BALANCE = {
     unique2: {
       john:    { id: 'mastery',     name: 'Crossbow Mastery',   desc: 'Crossbow bolts do 150% more damage and pierce through 1 more Frighter. Every melee kill gives 2 bolts back.', dmg: 1.5, pierce: 1, back: 2 },
       jane:    { id: 'pointblank',  name: 'Point Blank',        desc: 'Bullets do up to 50% more damage the closer the target is. Every melee attack that hits gives 1 bullet back.', max: 0.5, near: 90, far: 420, back: 1 },      // near = the full bonus up to this distance (px), none from `far` on
-      jones:   { id: 'weaver',      name: 'Weaver of Elements', desc: 'A spell is 40% stronger if it is not the same as the one before.', more: 0.4 },      // fireball, earthquake, spell sword: damage. Blizzard: lasts longer. Beam: damage and paralysis. Nature shield: protects better
+      jones:   { id: 'weaver',      name: 'Weaver of Elements', desc: 'A spell is 40% stronger if it is not the same as the one before.', more: 0.4 },      // fireball, earthquake, spell sword, laser: damage. Blizzard: lasts longer. Nature shield: protects better
       jaggy:   { id: 'fullmoon',    name: 'Full Moon',          desc: 'Every kill in Werewolf form makes the transformation last 1 second longer, up to 12 seconds in all.', time: 1, max: 12 },
-      jerome:  { id: 'judgement',   name: 'Mark of Judgement',  desc: 'Holy bolts mark Frighters. A melee hit on a marked Frighter causes a holy explosion: 40 damage to it and everyone close by (scales with your damage).', damage: 40, time: 8, radius: 95, depth: 48, knockback: 170 },
+      jerome:  { id: 'judgement',   name: 'Mark of Judgement',  desc: 'Your first melee hit on a marked Frighter also causes a holy explosion: 40 damage to it and everyone close by (scales with your damage).', damage: 40, radius: 95, depth: 48, knockback: 170 },
       juno:    { id: 'shadowdance', name: 'Shadow Dance',       desc: 'Jumping to your kunai makes you unseen for 1.5 seconds, and your next attack does 150% more damage.', time: 1.5, dmg: 1.5 },
       jragon:  { id: 'scales',      name: 'Dragon Scales',      desc: 'You take 10% less damage, and every Frighter that lands a melee attack on you catches fire for 2 seconds (1 stack).', reduce: 0.1, stacks: 1, burn: 2 },      // every copy has a stack of its own, and the next blow winds it up again instead of adding one
       jracula: { id: 'vthrall',     name: 'Vampire Thrall',     desc: 'Every Frighter minion you kill yourself has a 20% chance to rise again and fight for you for 5 seconds.', chance: 0.2, life: 5, damage: 40, max: 4 },      // damage = of each of its blows, max = at once
@@ -344,7 +346,7 @@ window.BALANCE = {
     },
     // the third perk of every fighter, offered next to the other two. It stacks in the same way
     unique3: {
-      john:    { id: 'riposte',    name: 'Riposte',            desc: 'Every attack you block makes your next sword blow 50% stronger, up to three blocks saved up.', dmg: 0.5, max: 3 },
+      john:    { id: 'riposte',    name: 'Riposte',            desc: 'Every time you successfully block an attack, there is a 15% chance you attack back for 50% of your current health in damage.', chance: 0.15, hp: 0.5 },      // chance and hp both add up with every copy. No other bonus changes the damage
       jane:    { id: 'demolition', name: 'Demolition Expert',  desc: 'Every 12th bullet that hits explodes: 45 damage to everyone close by (scales with your damage). Your grenade blasts are 20% bigger.', every: 12, damage: 45, radius: 85, wide: 0.2 },
       jones:   { id: 'battlemage', name: 'Battle Mage',        desc: 'For 8 seconds after every spell your staff hits 30% harder, and every blow that hits gives 1 more energy.', time: 8, dmg: 0.3, energy: 1 },
       jaggy:   { id: 'lonewolf',   name: 'Lone Wolf',          desc: 'Your wolves leave for good, and Wolf Pack is no longer offered. 20% more damage and 10% more health, and Command is your own leap. Every extra wolf you give up adds another 10% of both.',
@@ -393,7 +395,7 @@ window.BALANCE = {
     lurkfeet:   { cooldown: 5, far: 0.5 },      // far = at least this share of the field away
     frenzy:     { each: 0.03 },
     kraken:  { arms: 6, damage: 10, range: 140, depth: 52, every: [6.4, 9.0], knockback: 260, stun: 0.25 },      // every arm strikes the nearest enemy within `range` px once every `every` s (at random between the two)
-    helper:  { every: 2, damage: 80, radius: 84, depth: 38, knockback: 240 },      // Jack's Little Helper: a bomb for every `every` seconds of full energy
+    helper:  { every: 5, damage: 40, radius: 84, depth: 38, knockback: 240 },      // Jack's Little Helper: a bomb for every `every` seconds of full energy
     dream:   { stun: 1.5, range: 240, depth: 80 }      // range = how far in front of him (a quarter of the screen)
   },
   dogs: { damageFactor: 0.42, guard: 250, leash: 370, run: 330, stroll: 90, biteEvery: 0.7, cmdCooldownFloor: 0.2, biteHeight: 46 },   // a bite does damageFactor x the player's melee damage (with upgrades), one every biteEvery s. An enemy within `guard` px of the player is attacked until it is dead; a dog more than `leash` px from the player lets go and runs after him
@@ -697,7 +699,7 @@ Object.assign(_P.jerome, {
   jumpMelee: { damageMult: 1.5, duration: 0.4, hitAt: 0.55, reach: 66, depth: 32 },                              // book swung down in an arc below him
   jumpRange: { duration: 0.46, fireAt: 0.45, speed: 540, energy: 5 },                                            // the same holy bolt, level with the nearest flyer
   smelee:  { move: 'chant', energy: 30, duration: 1.2, startAt: 0.2, pulses: 4, damage: 8, heal: 0.06, radius: 150, depth: 56 },   // CHANT: `pulses` waves of holy light (damage x his damage bonus each) to everything around him, healing him for `heal` of his max health in all. Being knocked down ends it
-  srange:  { move: 'spirit', energy: 15, duration: 0.95, fireAt: 0.67, damage: 17, speed: 460, hitWidth: 34, hitDepth: 24, knockback: 190 }   // HOLY SPIRIT: flies straight across the screen and hits everything in its way once
+  srange:  { move: 'holybeam', energy: 50, duration: 1.1, fireAt: 0.58, pose: 0.95, damage: 10, stun: 2, time: 0.42, depth: 20, height: 44 }   // HOLY BEAM: little damage, but everybody in its line, right to the edge of the screen, is dazed for `stun` s (bosses too) and marked. pose = seconds his movement takes; he holds the end of it until the beam is over
 });
 Object.assign(_P.juno, {
   dashAttack: { damageMult: 2.9, dist: 128, time: 0.2, duration: 0.38, depth: 30, knockback: 220 },              // one long cut as she runs past them (x her small melee damage)

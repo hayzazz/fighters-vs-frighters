@@ -49,7 +49,6 @@
   // S = syllables [start, length, pitch at the start, pitch at the end, vowel, vowel it moves to, loudness]; hiss = [start, length, pitch, loudness] for s, sh, t, k
   // o: size (1 = a man, smaller = a bigger throat), sub, breath, growl (how fast it rattles), rattle (how much), drive, jit (cents), vib, send, wide (cents between the two tones), type
   const VOW = { a: [790, 1220, 2600], e: [520, 1800, 2550], i: [310, 2250, 3000], o: [470, 860, 2450], u: [330, 760, 2300], y: [610, 1180, 2450], m: [250, 1000, 2100] };
-  let lastOut = null;      // the voice that was started last, so that it can be cut short
   function voice(S, o) {
     o = o || {}; const t0 = o.t || ac.currentTime, pf = PF, end = Math.max(...S.map(q => q[0] + q[1])) + .25, G = (v, to) => { const g = ac.createGain(); g.gain.value = v; if (to) g.connect(to); return g; }, k = (o.size || 1) * (1 + (pf - 1) * .5), stop = t0 + end;
     const out = G((o.vol == null ? .5 : o.vol) * VF, bus); if (o.send) G(o.send, sfxEcho) && out.connect(G(o.send, sfxEcho)); const env = G(0), rat = G(1, env), pre = G(1); let post = out;
@@ -65,7 +64,7 @@
     if (o.growl) { const l = ac.createOscillator(); l.type = 'sawtooth'; l.frequency.value = o.growl; l.connect(G((o.rattle || .4) * .5, rat.gain)); rat.gain.value = 1 - (o.rattle || .4) * .5; l.start(t0); l.stop(stop); }
     env.gain.setValueAtTime(0, t0); S.forEach((y, i) => { const a = t0 + y[0], b = a + y[1], v = y[6] == null ? 1 : y[6], nx = S[i + 1], gap = nx ? nx[0] - y[0] - y[1] : 9; env.gain.linearRampToValueAtTime(v, a + Math.min(.05, y[1] * .3)); env.gain.setValueAtTime(v, b - y[1] * .25); env.gain.linearRampToValueAtTime(gap < .03 ? .25 * v : 0, b + (nx ? Math.min(.03, gap) : .16)); if (gap > .06 && nx) env.gain.setValueAtTime(0, t0 + nx[0]);
       F.forEach((f, j) => { f.frequency[i ? 'linearRampToValueAtTime' : 'setValueAtTime'](VOW[y[4]][j] * k, a + (i ? .02 : 0)); f.frequency.linearRampToValueAtTime(VOW[y[5] || y[4]][j] * k, b); }); });
-    (o.hiss || []).forEach(([a, d, f, v]) => noise(d, { t: t0 + a, type: 'bandpass', f: f * k, q: 1.1, vol: v, attack: d * .3, send: o.send })); lastOut = out;
+    (o.hiss || []).forEach(([a, d, f, v]) => noise(d, { t: t0 + a, type: 'bandpass', f: f * k, q: 1.1, vol: v, attack: d * .3, send: o.send }));
   }
 
   // Every attack has its own sound. Swings are the weapon moving through the air, hits are what it does when it lands.
@@ -387,43 +386,8 @@
     try { SFX[n](); } finally { PF = VF = 1; }
   }
 
-  // ---- THE VOICES OF THE FIGHTERS. One throat each, the one of the shout of the Ultimate, and everything that comes out of its owner is made with it.
-  // p = the pitch he speaks at, v = his vowels [open, closed], d = how long he takes over it, vol = measured, low = his last cry comes out too loud by itself, o = the throat (see voice)
-  const THROAT = {
-    john: { cry: 'cryJohn', p: 150, v: ['a', 'y'], d: 1, vol: .42, o: { drive: 1.8, breath: .3 } },
-    jane: { cry: 'cryJane', p: 300, v: ['a', 'e'], d: .85, vol: .32, o: { size: 1.24, breath: .75, drive: 2.6, jit: 30, growl: 58, rattle: .16, wide: 14 } },
-    jones: { cry: 'cryJones', p: 122, v: ['o', 'e'], d: 1.1, vol: .6, o: { size: .95, breath: .6, vib: 6, vibd: 40, fifth: .2 } },
-    jaggy: { cry: 'cryJaggy', p: 112, v: ['a', 'o'], d: 1, vol: .34, o: { size: .76, growl: 29, rattle: .8, sub: .4, breath: .8, drive: 3, jit: 60 } },
-    jragon: { cry: 'cryJragon', p: 78, v: ['o', 'a'], d: 1.3, vol: .28, o: { size: .64, growl: 26, rattle: .8, sub: .5, breath: .9, drive: 3.4, jit: 60 } },
-    jerome: { cry: 'cryJerome', p: 131, v: ['a', 'o'], d: 1.1, vol: .68, o: { fifth: .3, vib: 5, vibd: 24, breath: .15 } },
-    juno: { low: .7, cry: 'cryJuno', p: 330, v: ['i', 'a'], d: .75, vol: .56, o: { size: 1.22, breath: 1.1 } },
-    jracula: { cry: 'cryJracula', p: 142, v: ['a', 'y'], d: 1.05, vol: .45, o: { size: .95, breath: .5, drive: 1.6 } },
-    jacques: { cry: 'cryJacques', p: 100, v: ['a', 'o'], d: 1.15, vol: .36, o: { size: .84, growl: 24, rattle: .55, sub: .35, breath: .6, drive: 2.4, jit: 40 } },
-    jasper: { low: .5, cry: 'cryJasper', p: 245, v: ['i', 'a'], d: .85, vol: .4, o: { size: 1.1, breath: .7, growl: 33, rattle: .35, drive: 1.8, jit: 30 } },
-    jackson: { cry: 'cryJackson', p: 186, v: ['a', 'i'], d: 1, vol: .4, o: { size: .98, breath: .4, growl: 21, rattle: .25, drive: 2, jit: 26 } },
-    jupiter: { cry: 'cryJupiter', p: 110, v: ['o', 'a'], d: 1.25, vol: .3, o: { size: .8, sub: .35, fifth: .15, growl: 20, rattle: .2, drive: 2.2, breath: .2, wide: 14 } }
-  };
-  // what he does with it: rank = who may cut off whom, odds = how often he bothers, gap = seconds until the next of its kind, S = syllables (pitches as multiples of p; 0 = the open vowel, 1 = the closed one)
-  const UTTER = {
-    jump: { rank: 0, odds: .4, gap: .9, vol: .5, S: [[0, .08, 1.02, 1.28, 1, 0]] },
-    light: { rank: 1, odds: .4, gap: .45, vol: .6, S: [[0, .09, 1.2, .96, 0, 1]] },
-    heavy: { rank: 2, odds: .85, gap: .6, vol: .95, S: [[0, .05, 1.05, 1.36, 1, 0, .8], [.05, .19, 1.42, .98, 0, 0]] },
-    heave: { rank: 2, odds: 1, gap: .5, vol: .9, S: [[0, .14, .84, .94, 'm', 1, .7], [.15, .2, 1.36, 1.02, 0, 0]] },
-    hurt: { rank: 3, odds: 1, gap: .4, vol: .9, S: [[0, .04, 1.3, 1.5, 1, 0], [.04, .14, 1.5, .94, 0, 1]] },
-    floor: { rank: 4, odds: 1, gap: .8, vol: 1, S: [[0, .06, 1.25, 1.6, 1, 0], [.06, .3, 1.6, .86, 0, 'u']] },
-    cry: { rank: 5, odds: 1, gap: 0, len: 1 },
-    death: { rank: 6, odds: 1, gap: 1, vol: 1, S: [[0, .1, 1.3, 1.62, 1, 0], [.1, .34, 1.62, 1.14, 0, 0], [.44, .55, 1.08, .56, 0, 'u', .7]] }
-  };
-  const mouths = {};
-  function utter(id, kind, pitch, who) {      // who = one name for every Fighter in play: nobody can say two things at once
-    const H = THROAT[id], K = UTTER[kind], t = ac.currentTime, m = mouths[who] || (mouths[who] = { end: -9, rank: 0, out: null, next: {} }); if (!H || !K) return;
-    if (t < m.end && K.rank <= m.rank || t < (m.next[kind] || 0) || MR() > K.odds) return;
-    if (m.out && t < m.end) m.out.gain.setTargetAtTime(0, t, .012);
-    m.rank = K.rank; m.next[kind] = t + K.gap; lastOut = null;
-    if (!K.S) { m.end = t + K.len; last[H.cry] = -9; play(H.cry, pitch); m.out = lastOut; return; }
-    const V = q => typeof q === 'number' ? H.v[q] : q, k = rnd(.95, 1.06), S = K.S.map(s => [s[0] * H.d, s[1] * H.d, H.p * s[2] * k, H.p * s[3] * k * rnd(.96, 1.04), V(s[4]), V(s[5]), s[6]]), e = S[S.length - 1];
-    PF = pitch || 1; try { voice(S, Object.assign({}, H.o, { vol: H.vol * K.vol * (kind === 'death' && H.low || 1), send: .12 })); } finally { PF = 1; } m.out = lastOut; m.end = t + e[0] + e[1];
-  }
+  // ---- THE VOICES OF THE FIGHTERS: the shout of the Ultimate (cryJohn, cryJane ...) and nothing else.
+  function shout(id, pitch) { const n = 'cry' + id[0].toUpperCase() + id.slice(1); if (!SFX[n]) return; last[n] = -9; play(n, pitch); }
 
   // ------------------------------------------------------------------ music
   const SC = { min: [0, 2, 3, 5, 7, 8, 10], phr: [0, 1, 4, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], dim: [0, 1, 3, 4, 6, 7, 9, 10], chrom: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
@@ -526,7 +490,7 @@
   window.NBAudio = {
     resume() { if (init() && ac.state !== 'running') ac.resume(); }, sleep(on) { if (ac) { if (on) ac.suspend(); else ac.resume(); } },
     count: 0, sfx(n, pitch, vol) { this.count++; if (ac && sfxOn && SFX[n]) play(n, pitch, vol); }, names: Object.keys(SFX),
-    say(id, kind, pitch, who) { if (ac && sfxOn) utter(id, kind, pitch, who || id); }, throats: Object.keys(THROAT),
+    say(id, pitch) { if (ac && sfxOn) shout(id, pitch); },
     music(i, isBoss) {
       if (!init()) { stageI = i; return; }
       if (theme === THEMES[i] && boss === !!isBoss) return;

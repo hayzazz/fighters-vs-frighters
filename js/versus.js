@@ -25,7 +25,7 @@ B.versus = {
   push: 1,                   // how far blows push, x the campaign's push
   /* DASH ATTACKS. Against one careful fighter a dash attack would be the answer to everything, so here it is a risk: power = x the campaign's damage, recover = x the time it takes, guard = the share of the lunge in which nothing can hit him, wait = extra seconds until he can dash again, push = how hard it shoves. It holds the other one for stun.air, a little less than its own recovery */
   dashAttack: { power: 0.6, recover: 1.45, guard: 0, wait: 0.8, push: 420 },
-  /* BLOCK and RECOVERY ATTACK: what differs from global.block and global.recover in balance.js. hold = how long a blocked hit keeps him behind his guard, even if he lets go of the button. Jracula's grip and the light of Jones' spells go through a guard */
+  /* BLOCK and RECOVERY ATTACK: what differs from global.block and global.recover in balance.js. hold = how long a blocked hit keeps him behind his guard, even if he lets go of the button. Jracula's grip goes through a guard */
   block: { hold: 0.16, push: 0.7 },
   recover: { damageMult: 0.7, knockback: 230, guard: 0.72 },
   /* GRAB: what differs from global.grab in balance.js. It goes through a guard, but anything that lands first beats it. Whoever is held cannot get loose by himself: he is thrown, or the hold runs out. speed / up = how he flies when he is thrown */
@@ -39,7 +39,7 @@ B.versus = {
      power = one dial for everything he does to the other one (1.1 = 10% more). reload = seconds for one bolt, bullet or shuriken to come back by itself (nobody drops ammo here). startPower = energy at the start of the first round */
   fighters: {
     john: {
-      power: 0.793, maxHp: 168, ammo: 5, reload: 3,
+      power: 0.815, maxHp: 168, ammo: 5, reload: 3,
       melee: { damage: 11 }, range: { damage: 9 },
       smelee: { damageMult: 0.9 }, srange: { damageMult: 1.3, energy: 30 }, special: { duration: 6, flurryCount: 3, bladeDmg: 0.45 }
     },
@@ -49,10 +49,10 @@ B.versus = {
       smelee: { damageMult: 0.85, radius: 76, depth: 40 }, srange: { damage: 22, radius: 90 }, special: { duration: 5, damageBonus: 0, attackSpeedBonus: 1.6 }
     },
     jones: {
-      power: 0.991, maxHp: 162, startPower: 50,
+      power: 0.965, maxHp: 162, startPower: 50,
       melee: { damage: 10 }, range: { damage: 6 },
       smelee: { damage: 5, radius: 130, depth: 50 }, srange: { near: { damage: 20, knockback: 620 }, far: { damage: 8, knockback: 200 } },
-      spells: { fireball: { damage: 24, hitDepth: 26 }, spellSword: { duration: 6, reachMult: 1.5, attackSpeedMult: 1.4, areaMult: 1.3 }, earthquake: { damagePct: 0.15 }, blizzard: { duration: 5, speedFactor: 0.6, tickPct: 0.012 }, beam: { damage: 7, stun: 1.1, depth: 16 }, nature: { duration: 8 } }
+      spells: { fireball: { damage: 24, hitDepth: 26 }, spellSword: { duration: 6, reachMult: 1.5, attackSpeedMult: 1.4, areaMult: 1.3 }, earthquake: { damagePct: 0.15 }, blizzard: { duration: 5, speedFactor: 0.6, tickPct: 0.012 }, beam: { damage: 24, depth: 16 }, nature: { duration: 8 } }
     },
     jaggy: {
       power: 0.914, maxHp: 116,
@@ -61,9 +61,9 @@ B.versus = {
       smelee: { near: { damage: 18, knockback: 700, stun: 0.5 } }, srange: { damageMult: 1.7, range: 380, radius: 54, depth: 28 }, special: { duration: 6, moveMult: 1.4, attackSpeedMult: 1.2, damageMult: 1.4, regenPct: 0.004 }
     },
     jerome: {
-      power: 1.346, maxHp: 135, startPower: 50,
+      power: 1.26, maxHp: 135, startPower: 50,
       melee: { damage: 9 }, range: { damage: 5 }, dashAttack: { damageMult: 1.05, knockback: 300 },
-      smelee: { damage: 8, heal: 0.06, radius: 130 }, srange: { damage: 12.5 }, special: { duration: 8, angels: 3, damage: 3.8 }
+      smelee: { damage: 8, heal: 0.06, radius: 130 }, srange: { damage: 7, stun: 1.1, depth: 16 }, special: { duration: 8, angels: 3, damage: 3.8 }
     },
     juno: {
       power: 0.782, maxHp: 122, ammo: 4, reload: 3, powerPerHit: 3,
