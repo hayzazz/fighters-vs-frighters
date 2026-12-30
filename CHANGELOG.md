@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.102**
+  - The perk a Fighter has from the start stands on the left of the three (also in Practice mode).
+  - The victory screen shows a new perk with its icon and what it does.
+
 - **0.1.101**
   - The perks of a Fighter's own now have to be unlocked. Each Fighter starts with one. Winning the campaign with them on Normal or Hard unlocks one of the other two: one for Fallen Heaven as the last stage, one for Demon's Inferno (which is which: `unlocks.perks` in `js/balance.js`).
   - A locked perk is a black box with question marks, after a boss and in Practice mode; choosing it says how to unlock it. The screen after a won campaign names a new perk.
