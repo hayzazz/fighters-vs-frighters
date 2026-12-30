@@ -652,13 +652,15 @@ def holyburst(a, i, n):      # holy light breaking out of a body: a white heart,
     for k in range(30): b = r_.rand() * 6.283; v = 50 + 46 * r_.rand(); z = (u + .08) ** .6; D += [(108 + math.cos(b) * v * (z - .05 * j), 102 + math.sin(b) * v * (z - .05 * j) + 16 * u * u, 3 if j == 0 and u < .5 else 2 if j < 2 else 1, [(255, 255, 255), (255, 240, 160), (255, 208, 78)][(k + j) % 3], 255 if u < .92 else 0) for j in range(3)]
     return L.dots(im, D)
 NEW71 = ('berserk', 'gravebell', 'evade', 'mecheye', 'poison', 'monhand', 'hex', 'ventdoll')
-ICONS3 = ['hp', 'dmg', 'dr', 'dur', 'boots', 'flame', 'thunder', 'heal', 'flameA', 'guard', 'thorns', 'dog', 'demon', 'angel', 'celestial', 'necro', 'ankh', 'spirit', 'energy', 'vamp', 'icy', 'drake', 'blade', 'ricochet', 'clear', 'wolf', 'restore', 'crit', 'hellfire', 'taste', 'shroud', 'agility', 'effic', 'hammer', 'stone', 'dream', 'anchor2', 'shock', 'lasting', 'chain', 'kraken', 'helper', 'stoneform', 'deathtouch', 'frenzy', 'lurkfeet', 'berserk', 'gravebell', 'evade', 'mecheye', 'poison', 'monhand', 'hex', 'ventdoll']
+NEW91 = ('mastery', 'pointblank', 'weaver', 'fullmoon', 'judgement', 'shadowdance', 'scales', 'vthrall', 'duellist', 'stocktake', 'borntoride', 'chainbolt')      # the second perk of every fighter
+ICONS3 = ['hp', 'dmg', 'dr', 'dur', 'boots', 'flame', 'thunder', 'heal', 'flameA', 'guard', 'thorns', 'dog', 'demon', 'angel', 'celestial', 'necro', 'ankh', 'spirit', 'energy', 'vamp', 'icy', 'drake', 'blade', 'ricochet', 'clear', 'wolf', 'restore', 'crit', 'hellfire', 'taste', 'shroud', 'agility', 'effic', 'hammer', 'stone', 'dream', 'anchor2', 'shock', 'lasting', 'chain', 'kraken', 'helper', 'stoneform', 'deathtouch', 'frenzy', 'lurkfeet', 'berserk', 'gravebell', 'evade', 'mecheye', 'poison', 'monhand', 'hex', 'ventdoll', *NEW91]
 ICOL = dict(reap=('#6a240a', '#a8400e', '#e8701c', '#ff9c3c', '#ffd49a'), fur_=('#33241a', '#553d2c', '#7d6350', '#9c8069', '#c2a78d'), pale_=('#6e5842', '#9a8166', '#c4ac90', '#dcc8b0', '#f2e6d6'), grey=('#3c424e', '#5e6674', '#858e9c', '#a9b2be', '#ccd3dc'), skin='#ffffff', red=('#6a0c20', '#a8182c', '#e0344a', '#f4687a', '#ffb4bc'), white='#f2f0ea', gold=('#6a4614', '#a87424', '#e0ac3c', '#f4d070', '#fff0b4'), steel=('#4a5668', '#7c8ca2', '#b4c4d6', '#dce8f2', '#ffffff'), wood='#7a4a2a', wood2='#4a2c1a', glass=('#4a7a94', '#7ab0c8', '#b0dcec', '#d8f2fa', '#ffffff'), sand='#f0c050', leath=('#3c2014', '#643820', '#8f5430', '#b47444', '#d49c68'), sole='#2c1c14',
             blue=('#2a4a9a', '#4a7ed0', '#86b8f4', '#b4d8ff', '#e4f2ff'), green=('#14502a', '#228a40', '#3fcf62', '#80ec98', '#d0ffd8'), vine=('#1f3a16', '#3d6628', '#5f923c', '#86b85a', '#b4dc88'), cloud=('#7c86a4', '#a8b2cc', '#d8def0', '#f2f4fc', '#ffffff'), pad=('#5c3418', '#8f5a2c', '#c08448', '#dcaa70', '#f4d4a4'), fire=('#8a1a10', '#d03c16', '#ff7a1e', '#ffa63a', '#ffd070'), fire2='#ffd84a', ember='#4a1810', spike='#e8dcb8', smoke=('#14121f', '#2a2640', '#443e62', '#645c88', '#8a82b0'), void='#07060c', sand2=('#8a5a34', '#c08a56', '#e4b880', '#f6d8ac', '#fff0d8'), sand3='#fffbe0', ruby=RUBY, sea=('#12322e', '#1f5a50', '#348a78', '#58b49c', '#94dcc4'))
 def _star(im, x, y, r, c=(255, 255, 255)):      # a four-point twinkle with the usual dark edge
     X, Y = grid(*im.size); F = np.abs(X - x - .5) ** .62 + np.abs(Y - y - .5) ** .62 < r ** .62; A = np.array(im); e = np.zeros_like(F); e[1:] |= F[:-1]; e[:-1] |= F[1:]; e[:, 1:] |= F[:, :-1]; e[:, :-1] |= F[:, 1:]; A[e & ~F & (A[..., 3] == 0)] = (24, 18, 32, 255); A[F] = (*c, 255); return Image.fromarray(A, 'RGBA')
 def _icon(k):
     if k in NEW71: return ic71(k)
+    if k in NEW91: return ic91(k)
     if k == 'necro': return _star(_star(solid((48, 48, 24, 24), BOOK, book_build(6, 1.24), 10, 8), 42, 7, 4.0, (226, 190, 255)), 6, 42, 3.2, (200, 140, 255))
     if k == 'ankh': return _star(_star(solid((48, 48, 24, 24), ANKH, ankh_build(1.08), 14, 6), 41, 12, 4.4), 7, 38, 3.2, (255, 236, 150))
     if k == 'drake':      # Baby Drake himself
@@ -799,6 +801,55 @@ def _icon(k):
     if k == 'helper':      # Jack's little helper: his head, a small pumpkin with lit eyes
         import harvest, creatures as cr; m_ = cr.Mats(dict(harvest.COLS)); s_ = cr.Scene(1.0, 30, 7); harvest.pumpkin(s_, m_, V(0, 0, 0), ry(14), 15.5, 1, .5); return render(s_, m_.l, 48, 48, 24, 27)
     im = solid((48, 48, 24, 24), ICOL, B, *(dict(boots=(0, 8), dur=(0, 6), dr=(12, 6), flameA=(0, 0)).get(k, (0, 0)))); return _star(_star(im, 41, 8, 4.0), 6, 40, 3.4) if k == 'heal' else _star(im, 20, 33, 5.4, (255, 244, 190)) if k == 'ricochet' else im
+def ic91(k):      # v0.1.91: the second perk of every fighter
+    def B(s, m):
+        if k == 'mastery':      # a crossbow with a bolt on it
+            d = norm(V(.8, 1, 0)); w = V(-d[1], d[0], 0); s.group(.6); s.cone(m('leath'), d * -20, d * 9, 3.4, 2.6); s.group(); s.box(m('gold'), d * -8 + V(0, 0, -2), (3.6, 1.6, 3), frame_from(w, d))
+            tips = [d * 1 + w * q * 17 for q in (-1, 1)]; s.group(); s.chain(m('white'), [tips[0], d * -7, tips[1]], [.8, .8, .8]); s.group(.5); s.chain(m('steel'), [tips[0], d * 7 - w * 11, d * 10, d * 7 + w * 11, tips[1]], [1.3, 2.3, 2.9, 2.3, 1.3])
+            s.group(); s.cone(m('gold'), d * -7 + V(0, 0, -6), d * 15 + V(0, 0, -6), 1.4); s.group(); s.cone(m('steel'), d * 14 + V(0, 0, -6), d * 23 + V(0, 0, -6), 3.4, .3)
+        elif k == 'pointblank':      # looking down the barrel
+            for q in range(8): a_ = q * math.pi / 4 + .2; u = V(math.cos(a_), math.sin(a_), 0); s.group(.6); s.cone(m('fire'), u * 8 + V(0, 0, 5), u * (22 if q % 2 else 17) + V(0, 0, 5), 5.6, .5); s.group(); s.cone(m('fire2'), u * 8 + V(0, 0, 1), u * (17 if q % 2 else 13.5) + V(0, 0, 1), 2.8, .4)
+            s.group(); s.ell(m('steel'), V(0, 0, -3), (11.6, 11.6, 4)); s.group(); s.ell(m('void'), V(0, 0, -8), (7.2, 7.2, 2.4)); s.group(); s.ell(m('gold'), V(0, 0, -11), (3.4, 3.4, 1.4)); s.group(); s.cone(m('gold'), V(0, 12, -6), V(0, 16, -6), 1.6, 1.3)
+        elif k == 'weaver':      # fire, ice and leaf, one after the other round a circle
+            for q, c in enumerate(('fire', 'blue', 'green')):
+                a0 = math.pi / 2 - q * TAU_ / 3; s.group(.4); s.chain(m(c), [V(math.cos(a0 + t) * 14.5, math.sin(a0 + t) * 14.5 - 1, 0) for t in np.linspace(0, 1.45, 12)], list(np.linspace(3.4, .6, 12))); s.group(); s.ell(m(c), V(math.cos(a0) * 14.5, math.sin(a0) * 14.5 - 1, -3), (6.6, 6.6, 5)); s.group(); s.ell(m('white'), V(math.cos(a0) * 14.5 - 2.2, math.sin(a0) * 14.5 + 1.2, -8), (1.5, 1.8, .6))
+        elif k == 'fullmoon':      # the moon, and three claw marks across it
+            s.group(); s.ell(m('sand2'), V(0, 0, 2), (18.5, 18.5, 7))
+            for x, y, r_ in ((-8, 8, 3.6), (9, 9, 2.6), (-11, -5, 2.4), (6, -12, 3.0)): s.group(); s.ell(m('sand'), V(x, y, -3.6), (r_, r_, 1.2))
+            for q in (-1, 0, 1): s.group(); P_ = [V(8 + q * 7 - t * 15, 13 - t * 26 + abs(q) * (t - .5) * 3, -9) for t in np.linspace(0, 1, 9)]; s.chain(m('red'), P_, [.4 + 2.1 * math.sin(math.pi * t) for t in np.linspace(.04, .96, 9)])
+        elif k == 'judgement':      # a golden cross in a ring of rays
+            for q in range(12): a_ = q * math.pi / 6; u = V(math.cos(a_), math.sin(a_), 0); s.group(); s.cone(m('fire2'), u * 15 + V(0, 0, 4), u * (22 if q % 3 else 19) + V(0, 0, 4), 1.7, .4)
+            s.group(); s.ring(m('red'), V(0, 0, 3), V(0, 0, 1), 14, 1.8); s.group(.8); s.box(m('gold'), V(0, 0, -4), (3.0, 16.5, 2.6), rd=1); s.box(m('gold'), V(0, 5, -4), (10.5, 3.0, 2.6), rd=1)
+        elif k == 'shadowdance':      # a kunai coming out of dark smoke
+            for x, y, r_ in ((-12, -10, 8.5), (-3, -14, 7.4), (-14, 1, 6.6), (6, -15, 5.6), (-4, -4, 7.5)): s.group(1.6); s.ell(m('smoke'), V(x, y, 4), (r_, r_ * .9, 5))
+            d = norm(V(1, 1, 0)); w = V(-d[1], d[0], 0); z = V(0, 0, -6); s.group(.3); s.cone(m('steel'), d * 4 + z, d * 9 + z, 1.8, 5.6); s.cone(m('steel'), d * 9 + z, d * 25 + z, 5.6, .3); g = s.g; s.tex.append(((g,), lambda P, N: np.where(P @ w > .6, -1, 0))); s.group(); s.cone(m('red'), d * 4 + z, d * -8 + z, 2.2); s.group(); s.ring(m('steel'), d * -12.4 + z, V(0, 0, 1), 3.4, 1.4)
+        elif k == 'scales':      # a coat of overlapping red scales
+            for j in range(5):
+                for i in range(-2, 3):
+                    x = i * 7.8 + (3.9 if j % 2 else 0); y = 17 - j * 6.6
+                    if abs(x) < 17 - max(0, j - 2) * 4.4: s.group(.3); s.cone(m('reds'), V(x, y, 4 + j * 1.8), V(x, y - 5, -5 + j * 1.8), 4.4, 3.9); s.cone(m('reds'), V(x, y - 5, -5 + j * 1.8), V(x, y - 9.6, -5 + j * 1.8), 3.9, .8)
+        elif k == 'vthrall':      # a coffin with its lid ajar, red light inside
+            H_ = [(-5, 16.5), (5, 16.5), (10, 7.5), (6, -17.5), (-6, -17.5), (-10, 7.5)]
+            for c, z, o, k_, t_ in (('leath', 5, -3, 1.0, 2.0), ('red', 0, -3, .80, 1.2), ('dark', -6, 5, .92, 2.0)):
+                R_ = rz(0 if o < 0 else -13); s.group(1); Q = [R_ @ V(x * k_, y * k_, 0) + V(o, 0, z) for x, y in H_]; ce = V(o, 0, z); [s.tri(m(c), ce, Q[i], Q[(i + 1) % 6], t_) for i in range(6)]
+            R_ = rz(-13); p = lambda x, y: R_ @ V(x, y, 0) + V(5, 0, -10); s.group(); s.cone(m('gold'), p(0, 10), p(0, -7), 1.4); s.cone(m('gold'), p(-4, 5), p(4, 5), 1.4)
+        elif k == 'duellist':      # a rapier, and three marks for three hits
+            d = norm(V(1, 1.05, 0)); w = V(-d[1], d[0], 0); s.group(.4); s.cone(m('steel'), d * -8, d * 26, 1.9, .5); s.group(); s.chain(m('gold'), [d * -9 - w * 8, d * -7 - w * 4, d * -7 + w * 4, d * -5 + w * 8], [1.3, 1.6, 1.6, 1.3]); s.group(.6); s.ell(m('gold'), d * -8.5 + V(0, 0, -3), (5.6, 5.6, 3.6)); s.group(); s.chain(m('gold'), [d * -9 + w * 6, d * -15 + w * 6.4, d * -20 + w * 1], [1.2, 1.2, 1.0]); s.group(); s.cone(m('leath'), d * -10, d * -19, 2.1); s.group(); s.ell(m('gold'), d * -21, (2.8, 2.8, 2.8))
+            for q in range(3): s.group(); o = V(5 + q * 6.4, -17 + q * 5.4, 0); s.cone(m('red'), o - w * 3.6, o + w * 3.6, 1.7, 1.7)
+        elif k == 'stocktake':      # a round flask and a tube, more than one hand can hold
+            R_ = rz(14); p = lambda x, y, z=0: R_ @ V(x, y, z) + V(-7, -4, 0); s.group(1); s.ell(m('glass'), p(0, -5, 0), (11, 11, 8)); s.cone(m('glass'), p(0, 2, 0), p(0, 17, 0), 3.8, 3.4); s.group(); s.ell(m('fire'), p(0, -8, -6), (8.4, 6.4, 4)); s.group(); s.ell(m('leath'), p(0, 19, 0), (4, 2.8, 4)); s.group(); s.ell(m('white'), p(-5, -1, -8), (1.5, 2.6, .6))
+            R2 = rz(-22); t = lambda x, y, z=-6: R2 @ V(x, y, z) + V(12, 1, 0); s.group(); s.cone(m('glass'), t(0, -14), t(0, 14), 4.6, 4.6); s.group(); s.cone(m('green'), t(0, -13, -10), t(0, 3, -10), 3.0, 3.0); s.group(); s.cone(m('leath'), t(0, 14), t(0, 18), 4.2, 3.6)
+        elif k == 'borntoride':      # a horseshoe
+            P_ = [V(math.sin(t) * 13.5, 1 + math.cos(t) * 15, 0) for t in np.linspace(-2.62, 2.62, 26)]; s.group(.6); s.chain(m('steel'), P_, [4.6 - .9 * abs(j / 12.5 - 1) for j in range(26)])
+            for t in (-2.1, -1.45, -.8, .8, 1.45, 2.1): s.group(); s.ell(m('leath'), V(math.sin(t) * 13.5, 1 + math.cos(t) * 15, -5), (1.5, 1.5, .8))
+        elif k == 'chainbolt':      # lightning from one to the next
+            N_ = [V(-15, -13, -4), V(3, 13, -4), V(17, -9, -4)]
+            for a_, b_ in ((0, 1), (1, 2)): u = N_[b_] - N_[a_]; w = norm(V(-u[1], u[0], 0)); Z = [N_[a_], N_[a_] + u * .36 + w * 4.4, N_[a_] + u * .48 - w * 3.4, N_[a_] + u * .72 + w * 3.0, N_[b_]]; s.group(.3); s.chain(m('blue'), [q + V(0, 0, 5) for q in Z], [2.6, 2.4, 2.4, 2.2, 1.8])
+            for q, r_ in zip(N_, (6.4, 5.4, 4.6)): s.group(); s.ell(m('gold'), q, (r_, r_, 4)); s.group(); s.ell(m('white'), q + V(-r_ * .3, r_ * .3, -4), (r_ * .3, r_ * .3, .6))
+    im = solid((48, 48, 24, 24), dict(ICOL, reds=('#4a0a12', '#8a1620', '#c42c2c', '#ec5a3c', '#ffa070'), dark=('#1c1420', '#322436', '#4c3850', '#6a5270', '#927a98')), B, 0, 0)
+    if k == 'fullmoon': return im
+    if k == 'vthrall': im = L.stack(L.aura(np.where(np.array(im)[..., 3] > 0, 1.0, 0), (255, 40, 50), 5), im)
+    at = dict(shadowdance=(40, 7), duellist=(39, 8), borntoride=(10, 12), stocktake=(39, 40), judgement=(35, 10)).get(k); return _star(im, *at, 4.0) if at else im
 TAU_ = 2 * math.pi
 def _rescene(k, m):      # one wing, folded to fit the frame
     s = wing_scene(k, -1, .15, .54)[0]; return render(s, m.l, 48, 48, *((43, 31) if k != 'demon' else (41, 29)), 5)

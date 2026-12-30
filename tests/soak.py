@@ -9,7 +9,7 @@ with P() as p:
     for i,s in enumerate(S0):
         for hi in range(12):
           for boss in (0,1):
-            r=E("""([s,hi,boss,k])=>{const h=H[hi];try{NB.toMenu();NB.startRun(h);go(5);NB.gotoStage(ST(s),1);let q=0;while(NB.G.state!=='fight'&&q++<1500)NB.update(1/60);const P=NB.players[0];const W=['demon','angel','celestial'];MJ.forEach((m,j)=>{if(!W.includes(m)||m===W[(hi+k)%3])if(boss||(j+hi+k)%2)NB.givePerk(P,m)});P.uniq=1;if(boss){NB.enemies.length=0;NB.startBossFight()}
+            r=E("""([s,hi,boss,k])=>{const h=H[hi];try{NB.toMenu();NB.startRun(h);go(5);NB.gotoStage(ST(s),1);let q=0;while(NB.G.state!=='fight'&&q++<1500)NB.update(1/60);const P=NB.players[0];const W=['demon','angel','celestial'];MJ.forEach((m,j)=>{if(!W.includes(m)||m===W[(hi+k)%3])if(boss||(j+hi+k)%2)NB.givePerk(P,m)});P.uniq=1;P.uniq2=1+hi%3;if(boss){NB.enemies.length=0;NB.startBossFight()}
               for(let f=0;f<1000;f++){P.hp=Math.max(P.hp,P.maxHp*.5);P.power=P.powerMax;if(f%47===0){key('KeyJ',0);key('KeyK',0);NB.update(1/60);key('KeyJ',1);key('KeyK',1)}else if(f%6===0){const c=ks[Math.floor(Math.random()*ks.length)];key(c,Math.random()<.6)}if(f===350)for(const e of NB.enemies)if(e.boss&&!e.limb)e.hp=Math.min(e.hp,e.maxHp*.5);NB.update(1/60);if(f%5===0)NB.render();if(NB.G.state!=='fight')break}for(const c of ks)key(c,0);return ''}catch(e){for(const c of ks)key(c,0);return h+' '+s+' '+boss+' '+(e.stack||e).slice(0,260)}}""",[s,hi,boss,i]); n+=1
             if r: bad+=1; print(r,flush=True)
     print('runs',n,'crashes',bad,er[:3]); b.close()

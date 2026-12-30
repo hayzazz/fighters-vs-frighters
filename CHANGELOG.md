@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.91**
+  - After a boss everybody chooses twice: first one of three perks (two neutral ones and the boss's own), then one of the two that belong to his Fighter.
+  - Every Fighter has a second perk of his own, with its icon: Crossbow Mastery (John), Point Blank (Jane), Weaver of Elements (Jones), Full Moon (Jaggy), Mark of Judgement (Jerome), Shadow Dance (Juno), Dragon Scales (Jragon), Vampire Thrall (Jracula), Duellist (Jacques), Lab Stocktake (Jasper), Born to Ride (Jackson), Chain Lightning (Jupiter). They stack like the first ones.
+  - The first ones were balanced against them: Art of the Blade 15% instead of 20%, Restorative Mastery 50% instead of 60%, Hellfire 3 more damage a second instead of 2, Another Anchor 40% instead of 45%, Harvest Rhythm 4% a hit up to 40% instead of 5% up to 50%.
+  - Stages 2 to 5 are harder, a little more with each stage, because there are twice as many perks by then.
 - **0.1.90**
   - Every Frighter minion has pictures of being hurt: thrown back by a hit, then doubled over. As long as one is stunned it stays bent and sways, instead of standing there as if nothing had happened.
   - Versus mode opens the choice of Fighters at once. Difficulty and rounds are at the top of that page, the arena is chosen when both Fighters are. Until then each of them can be changed; the Back button says whom it takes back. Two players on one computer see the page with the controls first only the first time (or if a controller is missing).
