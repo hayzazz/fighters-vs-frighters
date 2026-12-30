@@ -1,0 +1,1 @@
+{"w": 230, "h": 220, "ax": 110, "ay": 190, "res": 1.5, "rows": [["stand", 8, 6, true], ["walk", 8, 9, true], ["talk", 8, 8, true], ["point", 8, 8, true], ["toss", 5, 11, false], ["cheer", 8, 7, true]]}

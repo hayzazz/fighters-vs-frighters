@@ -154,4 +154,31 @@
         ...own('jupiter')
       ] }
   };
+
+  /* THE TUTORIAL (startLesson in js/game.js): what the instructor says, one step after the other. do = what has to be done, n = how often, dummy: the straw dummy stands there, any = there is nothing to do but to read.
+     {move} {jump} {dash} {melee} {range} {block} {ult} {smelee} {srange} {grab} become the player's own buttons, [melee] [smelee] ... the name of that move of his Fighter, {name} his name, {drop} what he picks up besides hearts. */
+  window.LESSON = {
+    who: 'Instructor',
+    offer: ['Is this your first time here?', 'An old swordsman offers to teach you how to fight. It takes a few minutes.'],
+    good: ['Good!', 'Well done!', 'That is it!', 'Not bad at all!', 'Just like that!'],
+    steps: [
+      { any: true, say: 'So you are {name}. I have fought Frighters for thirty years, and these scars are what I paid for it. Let me teach you, so that you pay less.' },
+      { id: 'move', n: 3, say: 'First, your feet. You can walk up and down the road as well, not only along it.', task: 'Walk to the marks with {move}' },
+      { id: 'jump', n: 1, say: 'Off the ground, many things pass below you.', task: 'Jump with {jump}' },
+      { id: 'dash', n: 2, say: 'Nothing can hit you during a dash. It works in every direction.', task: 'Dash with {dash}' },
+      { id: 'melee', n: 3, dummy: true, say: 'Meet my friend here. He never complains. Keep pressing, and your blows become a combo.', task: 'Land 3 hits in a row with {melee}' },
+      { id: 'air', n: 1, dummy: true, say: 'You can strike from above as well.', task: 'Jump with {jump} next to the dummy, and hit him with {melee} on the way down' },
+      { id: 'dashatk', n: 1, dummy: true, say: 'Put the speed of a dash into a blow.', task: 'Dash at the dummy with {dash} and press {melee} on the way' },
+      { id: 'range', n: 1, dummy: true, say: 'Not everything has to be done up close. This is your [range].', task: 'Step back and hit the dummy with {range}' },
+      { id: 'grab', n: 1, dummy: true, say: 'When they come too close, take hold of them. {melee} while you hold one is a knee, a direction throws him into his friends.', task: 'Stand close, grab the dummy with {grab}, then throw him with left or right' },
+      { id: 'block', n: 2, say: 'Now I throw things at you. A guard only helps against what is in front of you.', task: 'Look at me and hold {block}' },
+      { id: 'getup', n: 1, say: 'Sooner or later something knocks you down. Do not just lie there.', task: 'On the ground, press {melee} to get up fighting' },
+      { id: 'pick', n: 2, say: 'Fallen Frighters leave things behind. Hearts heal you, {drop}.', task: 'Walk over both of them' },
+      { id: 'smelee', n: 1, dummy: true, say: 'Now the Special attacks. They cost energy, the bar below your health, and your blows fill it again. The first one is your [smelee].', task: 'Hit the dummy with {smelee}' },
+      { id: 'srange', n: 1, dummy: true, say: 'The other one is your [srange].', task: 'Hit the dummy with {srange}' },
+      { id: 'ult', n: 1, dummy: true, say: 'And when the bar is full, your Ultimate: [ult].', task: 'Use it with {ult}', hold: 'Hold {ult} and press a direction or another button for a spell' },
+      { any: true, say: 'Every stage has three waves and a boss. After a wave you choose a stat upgrade, after a boss a perk. All your moves stand in the pause menu.' },
+      { any: true, end: true, say: 'I have nothing left to teach you, {name}. The night is coming. Go, and come back in one piece.' }
+    ]
+  };
 })();

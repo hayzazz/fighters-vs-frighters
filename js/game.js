@@ -94,7 +94,7 @@ function press(a, i) {
 function setDevice(d) { if (device === d) return; device = d; document.body.classList.toggle('padon', d === 'pad'); if (d !== 'key') document.body.classList.toggle('nav', d === 'pad'); if (d !== 'touch') { tch.ax = tch.az = 0; } if (G && (G.screen === 'select' || G.tmenu)) showMoves(INFO.id); }
 // ---- menus with the arrow keys or a controller: the highlight jumps to the nearest button in that direction
 const ARROWS = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }, WAYS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const menuRoot = () => ['unlock', 'controls', 'movesPage', 'tmenu', 'pause', 'reward', 'meet', 'map', 'finish', 'vsend', 'book', 'wipe', 'options', 'coop', 'versus', 'select', 'mode', 'online', 'multi', 'quit', 'title'].map(i => $(i)).find(e => e && !e.classList.contains('hidden')) || null;
+const menuRoot = () => ['unlock', 'controls', 'movesPage', 'tmenu', 'pause', 'reward', 'meet', 'map', 'finish', 'vsend', 'book', 'wipe', 'offer', 'options', 'coop', 'versus', 'select', 'mode', 'online', 'multi', 'quit', 'title'].map(i => $(i)).find(e => e && !e.classList.contains('hidden')) || null;
 const menuItems = root => [...root.querySelectorAll('button, .card, input')].filter(e => e.offsetParent && !e.disabled && !e.closest('.locked'));
 function navMove(root, dx, dy) {
   if (root.id === 'book') { bookNav(dx, dy); return; }
@@ -2080,6 +2080,7 @@ function updEnemy(e, dt) {
   if (e.limb) { updArm(e, dt); return; } if (e.type === 'dragonBoss') drakeFx(e, dt);
   if (e.boss && updPhase2(e, dt)) return;
   if (e.flyer) return updFlyer(e, dt); if (e.d.loose) return updHand(e, dt);
+  if (e.d.dummy) { updDummy(e, dt); return; }
   const d = e.d; if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.002, dt); if (Math.abs(e.kx) < 8) e.kx = 0; }
   for (const ab of e.ab) ab.cd -= dt; e.swCd -= dt;
   if (e.stun > 0) { e.stun -= dt; e.moving = false; return; }
@@ -2251,7 +2252,7 @@ function hurtEnemy(e, dmg, o) {
   if (!o.noKb && !e.boss && !e.isBat && !e.flyer && e.state !== 'latch' && e.state !== 'leap') { e.stun = Math.max(e.stun, .22); e.kx = sgn(e.x - (o.srcX == null ? P.x : o.srcX)) * (o.kb || 150); }
   if (o.charge && (P.buff <= 0 || P.id === 'jerome')) gain(P.c.powerPerHit || G0.powerPerHit);
   if (!o.quiet && (o.snd === 'nick' || P.id === 'jracula' && o.snd === 'rake')) addFx('gash', T.x - P.face * 4, T.z + 2, sy, { dur: .17, face: P.face, rot: GASH[P.act && P.act.hit || 0], n: P.id === 'jracula' ? 3 : 1, s: e.sf || 1, hue: P.id === 'juno' ? SH : null });
-  if (P.uniq2) ownHit(e, o); if (P.uniq3) own3Hit(e, o); if (!o.quiet) e.ouch = 0; if (e.hp <= 0 && !e.dead) { e.byPet = !!o.pet; killEnemy(e); } if ((o.charge || o.direct) && hasPerk('ankh')) ankhHit(e); return true;
+  if (P.uniq2) ownHit(e, o); if (P.uniq3) own3Hit(e, o); if (!o.quiet) e.ouch = 0; if (e.d.dummy) lessonHit(e, o); if (e.hp <= 0 && !e.dead) { e.byPet = !!o.pet; killEnemy(e); } if ((o.charge || o.direct) && hasPerk('ankh')) ankhHit(e); return true;
 }
 // THE SECOND PERKS OF THE FIGHTERS (perks.unique2). ownK = what a hit is worth more because of one, ownHit = what a hit sets off, slain = what a kill does
 function ownK(e, o) {
@@ -2384,7 +2385,7 @@ function startRun(id) {
 }
 function seat(ids) { hold(null); players = ids.map((id, i) => makePlayer(id, i)); if (NET.play) players.forEach(q => { q.ctl = netCtl(q.i); q.skin = NET.skins[q.i]; }); else if (CP.on) players.forEach(q => { q.ctl = ctlOf(q.i); }); P = players[0]; hold(P); document.body.classList.toggle('coop', duo() && !NET.play); document.body.classList.toggle('net', NET.play); document.body.classList.remove('vs'); }      // who is playing this run
 function beginRun(ids) {
-  meetOff();
+  meetOff(); lessonOff();
   G.test = null; $('btnTest').classList.add('hidden'); AU.resume(); AU.stopMusic(); seat(ids); stats = { kills: 0, stages: 0, time: 0, ids }; stageIdx = FIRST; G.depth = 0; G.route = { path: [], seen: FIRSTS.slice(), next: FIRSTS.slice(), duel: 1 + Math.floor(Math.random() * (LEVELS - 1)), met: {}, meet: null, last: null, fought: false }; G.meet = null; G.clock = 0;
   G.stop = 0; G.stopReady = 0; if (tally()) for (const q of mineOnly()) SAVE.played(q.id);
   hideScreens(); openMap();
@@ -2871,12 +2872,84 @@ function spawnTestZombie() {
   e.hp = e.maxHp = t.zombieHp; return e;
 }
 function updTest(dt) {
+  if (G.test.les) { updLesson(dt); return; }
   const T = G.test, t = G0.test;
   if (T.hp) P.hp = P.maxHp; if (T.power) P.power = P.powerMax; if (T.ammo) P.ammo = P.ammoMax;
   if (T.zombies) { T.zt -= dt; if (T.zt <= 0 && enemies.filter(e => !e.dead).length < t.maxZombies) { spawnTestZombie(); T.zt = t.interval; } }
 }
+// ---- THE TUTORIAL: offered once, when somebody who has never played a campaign alone picks his first Fighter. An old swordsman, a straw dummy and The Road on a sunny day. It is a practice room (G.test) with a lesson in it (G.test.les), so nothing in it is saved or counted. The steps and all texts: LESSON in js/guide.js
+const LS = { id: 'john' }, LT = window.LESSON, LX = 580, LZ = 430, LMARKS = [[360, 500], [250, 350], [470, 400]], offering = () => !$('offer').classList.contains('hidden');
+const firstTime = () => !NET.on && !VSM.on && !CP.on && store.get('tutorial', '') !== 'done' && !HEROES.some(id => SAVE.runs(id).played), taught = () => store.set('tutorial', 'done');
+function offerLesson(id) {
+  LS.id = id; AU.resume(); AU.sfx('pick'); $('ofText').textContent = LT.offer[0]; $('ofSub').textContent = LT.offer[1]; $('offer').classList.remove('hidden'); ART.queue(stageArt(stageNo('lesson')).concat(artOf(id, wears(id)))); NAV.since = 0; if (device !== 'touch') setTimeout(() => $('ofYes').focus({ preventScroll: true }), 60);
+}
+function startLesson(id) {
+  meetOff(); AU.resume(); AU.stopMusic(); G.test = { hp: false, power: false, ammo: false, zombies: false, zt: 0, les: { i: -1, n: 0, t: 0, ok: 0, at: {}, act: null, last: null, hitAt: -9, ball: null, wait: 0, ready: false, them: { spr: 'teacher', an: 'stand', x: 850, z: 378, face: -1, t: 0 } } };
+  G.tmenu = false; CP.on = VSM.on = false; seat([id]); stats = { kills: 0, stages: 0, time: 0 }; stageIdx = stageNo('lesson'); G.clock = 0; G.stop = 0; G.stopReady = 0; R = null; G.meet = null; G.paused = false; hideScreens(); resetStage(); P.x = 200; G.state = 'fight'; G.t = 0; G.fadeA = 1; G.banner = null; AU.music(stageIdx, false); rangeLabel();
+}
+function lessonOff() { $('lesson').classList.add('hidden'); $('offer').classList.add('hidden'); }
+function endLesson() {      // done, or skipped in the pause menu: on to the map
+  if (!G.test || !G.test.les) return; const id = P.id; taught(); if (G.paused) setPaused(false); clearGame(); hideScreens(); beginRun([id]);
+}
+function lessonText(s) {      // the buttons and moves in it are his own
+  const dev = device, tap = dev === 'touch', n = a => tap ? { melee: 'Melee', range: P.id === 'jaggy' ? 'Command' : 'Ranged', block: 'Block', special: 'Ultimate', jump: 'Jump' }[a] : IN.show(a, dev), k = v => `<kbd>${v.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</kbd>`, nd = tap ? '\u2013' : n('dash'), two = tap ? 'a double flick of the stick' : dev === 'pad' ? 'a double flick' : 'a direction twice';
+  const K = { move: () => tap ? 'your left thumb' : dev === 'pad' ? 'the left stick' : ['up', 'left', 'down', 'right'].map(a => k(n(a))).join(' '), jump: () => k(n('jump')), dash: () => nd === '\u2013' ? two : 'a direction and ' + k(nd), melee: () => k(n('melee')), range: () => k(n('range')), block: () => k(n('block')), ult: () => k(n('special')), smelee: () => k(n('block')) + ' + ' + k(n('melee')), srange: () => k(n('block')) + ' + ' + k(n('range')), grab: () => k(n('block')) + ' + left or right', name: () => P.c.name, drop: () => ({ mana: 'crystals give you energy', heart: 'so pick up every one you see' }[P.c.ammoDrop] || 'bags refill your ammo') };
+  return s.replace(/\{(\w+)\}/g, (m, a) => K[a]()).replace(/\[(\w+)\]/g, (m, a) => { const q = GUIDE[P.id].moves.find(v => v[0] === a); return `<i>${q ? q[1] : ''}</i>`; });
+}
+function lessonShow() {
+  const L = G.test.les, s = LT.steps[L.i], good = L.ok > 0; L.dev = device; $('lsWho').textContent = LT.who; $('lsSay').innerHTML = good ? L.praise : lessonText(s.say); $('lsTask').innerHTML = good ? '' : s.any ? lessonText('{melee} to go on') : lessonText(s.hold && P.id === 'jones' ? s.hold : s.task); $('lsPips').innerHTML = s.any ? '' : Array.from({ length: s.n }, (v, i) => `<i class="${i < L.n ? 'on' : ''}"></i>`).join(''); $('lesson').classList.toggle('good', good); $('lesson').classList.remove('hidden');
+}
+function lessonStep() {
+  const L = G.test.les; L.i++; const s = LT.steps[L.i]; if (!s) { endLesson(); return; } Object.assign(L, { n: 0, t: 0, ok: 0, at: {}, last: null, hitAt: -9, ball: null, wait: 1.6 }); L.them.an = 'talk'; L.them.t = 0; AU.sfx('sayTeacher', rnd(.96, 1.04), .8);
+  const d = enemies.find(e => e.d.dummy && !e.dead); if (s.dummy && !d) addDummy(); else if (!s.dummy && d) { enemies = enemies.filter(e => e !== d); addFx('poof', d.x, d.z, 0, { dur: .5 }); }
+  if (s.id === 'pick') { P.hp = Math.min(P.hp, P.maxHp * .5); const k = P.c.ammoDrop || 'ammo'; if (k === 'ammo') P.ammo = 0; else if (k === 'mana') P.power = 0; L.drops = ['heart', k].map((kind, i) => ({ kind, x: P.x > 480 ? 200 + 130 * i : 560 + 110 * i, z: 400 + 60 * i, t: 0, life: 1e8 })); drops.push(...L.drops); L.drops.forEach(q => addFx('poof', q.x, q.z, 0, { dur: .5 })); }
+  lessonShow();
+}
+function lessonDone(n) {      // one more time right. n = how often altogether
+  const L = G.test.les, s = LT.steps[L.i]; if (L.ok > 0 || !s) return; L.n = Math.min(n == null ? L.n + 1 : n, s.n || 1); if (L.n < (s.n || 1)) { AU.sfx('pickup', 1 + .12 * L.n, .8); lessonShow(); return; }
+  if (s.any) { lessonStep(); return; } L.ok = 1.5; L.praise = pick(LT.good); L.them.an = 'cheer'; L.them.t = 0; AU.sfx('reward', 1, .7); lessonShow();
+}
+function addDummy() { const e = spawnEnemy('strawman', LX, LZ, { poof: true }); e.maxHp = e.hp = 5000; e.quietT = 0; e.face = -1; return e; }
+function updDummy(e, dt) {      // he stands where he stands: blows only shake him. Whoever carries him off finds him back in his place a moment later
+  e.moving = false; e.hp = e.maxHp; e.state = 'move'; if (e.stun > 0) e.stun -= dt; if (e.kx) { e.x = clamp(e.x + e.kx * .3 * dt, cam.x + 40, cam.x + W - 40); e.kx *= Math.pow(.0005, dt); if (Math.abs(e.kx) < 8) e.kx = 0; } if (!(e.stun > 0) && Math.abs(P.x - e.x) > 10) e.face = P.x > e.x ? 1 : -1;
+  e.quietT = e.ouch < .5 ? 0 : (e.quietT || 0) + dt; if (e.quietT > 1.6 && (Math.abs(e.x - LX) > 50 || Math.abs(e.z - LZ) > 20) && !(e.stun > 0)) { addFx('poof', e.x, e.z, 0, { dur: .5 }); e.x = LX; e.z = LZ; e.y = 0; addFx('poof', e.x, e.z, 0, { dur: .5 }); e.quietT = 0; }
+}
+function lessonHit(e, o) {      // the dummy has been struck: by what?
+  if (!G.test || !G.test.les) return; const L = G.test.les, s = LT.steps[L.i], a = P.act; if (!s || !s.dummy || L.ok > 0) return;
+  if (s.id === 'melee') { if (o.pet || !a || a.type !== 'melee' || a.air || a === L.last) return; L.last = a; const n = G.clock - L.hitAt < 1.5 ? L.n + 1 : 1; L.hitAt = G.clock; lessonDone(n); return; }
+  if (s.id === 'grab' || s.id === 'ult' || L.at[s.id] == null) return; if (s.id !== 'air' && a && a.type === 'melee') return; if (G.clock - L.at[s.id] < (s.id === 'air' || s.id === 'dashatk' ? 1 : 3.5)) lessonDone();
+}
+function lessonThrow(big) { const L = G.test.les, a = L.them; a.an = 'toss'; a.t = 0; L.ball = { t: -.2, dur: .8, x0: a.x + a.face * 26, z0: a.z + 2, x1: P.x, z1: P.z, big }; }
+function updBall(dt) {
+  const L = G.test.les, b = L.ball, a = b.t; b.t += dt; if (a < 0) { b.x1 = P.x; b.z1 = P.z; if (b.t >= 0) AU.sfx('throwBody', 1.3, .6); return; } if (b.t < b.dur) return; L.ball = null; const hit = Math.abs(P.x - b.x1) < 34 && Math.abs(P.z - b.z1) < 24 && P.y < 60; AU.sfx('onCloth', 1, .8);
+  for (let k = 0; k < 7; k++) fx.push({ kind: 'debris', x: b.x1 + rnd(-8, 8), z: b.z1 + 2, y: hit ? 46 : 4, vy: rnd(60, 190), t: 0, delay: 0, dur: .5, rot: rnd(0, 6), sc: rnd(.3, .6) }); if (!hit || P.state === 'down') return;
+  if (b.big) { P.inv = 0; knockDown(null); return; } const g = guarding(b.x0); hurtPlayer(P.maxHp * .06, b.x0, null); if (g && LT.steps[L.i].id === 'block') lessonDone();
+}
+function updLesson(dt) {
+  const L = G.test.les, a = P.act, m = L.them; if (!L.ready) { if (!ART.ready(stageArt(stageIdx).concat(artOf(P.id, P.skin)))) { G.fadeA = 1; return; } L.ready = true; lessonStep(); }
+  let s = LT.steps[L.i]; L.t += dt; m.t += dt; m.face = P.x > m.x ? 1 : -1; if (m.an === 'talk' && m.t > 2 && (s.dummy || s.id === 'move' || s.id === 'pick')) { m.an = 'point'; m.t = 0; } else if ((m.an === 'talk' || m.an === 'point') && m.t > 2 || m.an === 'toss' && m.t > .5) { m.an = 'stand'; m.t = 0; } if (L.dev !== device) lessonShow();
+  if (s.id !== 'pick') { P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .25 * dt); if (P.ammo < 2) P.ammo = P.ammoMax; if (!a && !(P.buff > 0)) P.power = P.powerMax; P.ready = P.power >= costOf(ULT) - .001; }
+  if (L.ball) updBall(dt); if (a && a !== L.act) { const k = a.type === 'combo' ? a.k : a.type === 'melee' ? a.air ? 'air' : 'melee' : a.type === 'cast' || a.type === 'slam' ? 'ult' : a.type === 'special' ? 'ult' : a.type; L.at[k] = G.clock; if (k === 'ult' && s.id === 'ult' && !(L.ok > 0) || k === 'dash' && s.id === 'dash' || k === 'getup' && s.id === 'getup' || k === 'melee' && s.any && L.t > .6) lessonDone(); } L.act = P.act;
+  if (P.cmdCd > (L.cmd || 0)) L.at.range = G.clock; L.cmd = P.cmdCd || 0;      // (Jaggy's wolf)
+  if (L.ok > 0) { if ((L.ok -= dt) <= 0 && P.state !== 'down') lessonStep(); else if (L.ok <= 0) L.ok = .01; return; }
+  s = LT.steps[L.i]; if (!s) return;
+  if (s.id === 'move') { const q = LMARKS[L.n]; if (Math.abs(P.x - q[0]) < 26 && Math.abs(P.z - q[1]) < 16) { addFx('ring', q[0], q[1], 2, { dur: .4, col: '160,230,130', r: 60 }); lessonDone(); } }
+  if (s.id === 'jump' && P.y > 24) lessonDone(); if (s.id === 'melee' && L.n && G.clock - L.hitAt > 1.5) { L.n = 0; lessonShow(); }
+  if (s.id === 'grab') { const e = enemies.find(q => q.d.dummy); if (e && e.lau && e.thr) lessonDone(); }
+  if (s.id === 'pick') { const n = L.drops.filter(q => q.t >= 1e8).length; if (n > L.n) lessonDone(n); }
+  if (s.id === 'block' && !L.ball && (L.wait -= dt) <= 0) { lessonThrow(false); L.wait = 1.5; }
+  if (s.id === 'getup') { if (P.state === 'down') { P.t = Math.min(P.t, RC().after + .06); L.wait = 1.8; } else if (!L.ball && (L.wait -= dt) <= 0) { lessonThrow(true); L.wait = 1.8; } }      // (he stays down until the button is pressed)
+}
+function lessonItems(items) {
+  const L = G.test.les, s = LT.steps[L.i]; if (!L.ready) return; items.push({ z: L.them.z, f: () => meetActDraw(L.them) });
+  if (s && s.id === 'move' && !(L.ok > 0)) { const q = LMARKS[L.n], u = .5 + .5 * Math.sin(G.clock * 5); pxRing(q[0] - cam.x, q[1], 30 + 4 * u, 11 + u, 3, '255,236,120', .95); const y = q[1] - 34 - 6 * u, x = q[0] - cam.x; ctx.fillStyle = '#2a1a14'; for (let i = 0; i < 7; i++) ctx.fillRect(Math.round(x) - 14 + 2 * i, Math.round(y) + 2 * i - 2, 28 - 4 * i, 6); ctx.fillStyle = '#ffec78'; for (let i = 0; i < 6; i++) ctx.fillRect(Math.round(x) - 11 + 2 * i, Math.round(y) + 2 * i, 22 - 4 * i, 2); }
+  const b = L.ball; if (b && b.t >= 0) { const u = Math.min(1, b.t / b.dur), x = b.x0 + (b.x1 - b.x0) * u, z = b.z0 + (b.z1 - b.z0) * u, y = 62 + (48 - 62) * u + 190 * u * (1 - u), r = b.big ? 17 : 10; items.push({ z: z + 2, f: () => { shadow(x, z, r); ballDraw(x - cam.x, z - y, r, b.t); } }); }
+}
+function ballDraw(x, y, r, t) {      // a ball of straw, in dots of 2 pixels
+  const D = 2, n = Math.ceil(r / D) + 1; x = Math.round(x); y = Math.round(y); for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) { const d = Math.hypot(i, j) * D; if (d > r + 1.6) continue; const c = Math.cos(t * 9), s = Math.sin(t * 9), p = i * c + j * s, q = j * c - i * s; ctx.fillStyle = d > r - .6 ? '#3a2414' : Math.abs(p * D - 1) < 1.6 ? '#7a4a2c' : (Math.floor(q + 40) + (Math.floor(p + 40) >> 2)) % 3 === 0 ? '#b8862e' : i + j < -r / 4 ? '#f2d478' : '#d8ae4a'; ctx.fillRect(x + i * D, y + j * D, D, D); }
+}
 function setTestMenu(v) {
-  if (v && !G.test) return; G.tmenu = !!v; if (v) G.banner = null; $('tmenu').classList.toggle('hidden', !v);
+  if (v && (!G.test || G.test.les)) return; G.tmenu = !!v; if (v) G.banner = null; $('tmenu').classList.toggle('hidden', !v);
   if (v) { for (const k in keys) keys[k] = false; refreshTestMenu(); showLocks(); showMoves(P.id); testTab(TM.tab); $('tmenu').scrollTop = 0; if (device !== 'touch') setTimeout(() => (TM.tab ? $('tmT' + TM.tab) : document.querySelector('#tmCards .card[data-id="' + P.id + '"]') || $('tmClose')).focus(), 30); $('tmClose').textContent = device === 'key' ? 'Close (T)' : 'Close'; }
 }
 const TM = { tab: 0 };
@@ -2900,7 +2973,7 @@ function bindTest() {
   [['tmHp', 'hp'], ['tmPower', 'power'], ['tmAmmo', 'ammo'], ['tmZomb', 'zombies']].forEach(([id, k]) => $(id).addEventListener('click', () => { G.test[k] = !G.test[k]; if (k === 'zombies') G.test.zt = 0; refreshTestMenu(); }));
   $('tmSpawn').addEventListener('click', () => spawnTestZombie());
   $('tmClear').addEventListener('click', () => { enemies.length = 0; eshots.length = 0; });
-  [0, 1, 2].forEach(i => $('tmT' + i).addEventListener('click', () => testTab(i))); $('pmTest').addEventListener('click', () => { setPaused(false); setTestMenu(true); }); $('tmClose').addEventListener('click', () => setTestMenu(false)); $('tmExit').addEventListener('click', toMenu);
+  [0, 1, 2].forEach(i => $('tmT' + i).addEventListener('click', () => testTab(i))); $('pmTest').addEventListener('click', () => { setPaused(false); setTestMenu(true); }); $('pmLesson').addEventListener('click', endLesson); $('ofYes').addEventListener('click', () => { $('offer').classList.add('hidden'); startLesson(LS.id); }); $('ofNo').addEventListener('click', () => { $('offer').classList.add('hidden'); taught(); startRun(LS.id); }); $('tmClose').addEventListener('click', () => setTestMenu(false)); $('tmExit').addEventListener('click', toMenu);
   $('btnTest').addEventListener('click', () => setTestMenu(!G.tmenu));
 }
 // ------------------------------------------------------------------ VERSUS: one fighter against another, a friend or the computer
@@ -5061,10 +5134,10 @@ function hudBody(W, H, rx, pt) {
   else if (P.id === 'jracula') { const q = thirst(); text('Bloodthirst ' + Math.round(q * 100) + '%', 14, 92, 13, q > .66 ? '#ff4a5c' : q > .33 ? '#e88a7a' : '#a3967c'); bar(122, 84, 60, 6, q, '#d01f3c'); }
   else if (P.c.ammo > 0) { const inf = G.dev || (P.id === 'jane' && P.buff > 0); text((P.id === 'juno' ? 'Shuriken ' : P.id === 'john' ? 'Bolts ' : 'Bullets ') + (inf ? '\u221E' : P.ammo + ' / ' + P.ammoMax), 14, 92, 13, !inf && P.ammo === 0 ? '#ff6a5a' : '#e8dfc6'); }
   drawMoves(H - (pt && enemies.some(e => e.boss && !e.dead) ? enemies.some(e => e.d.minor && !e.dead) ? 72 : 36 : 0));
-  if (G.test) text((devNow() === 'key' ? 'T: practice menu' : '') + (G.dev ? '  \u00B7  DEV MODE' : ''), W - 18, H - 14, 13, '#7ad0ff', 'right');
+  if (G.test) text((devNow() === 'key' && !G.test.les ? 'T: practice menu' : '') + (G.dev ? '  \u00B7  DEV MODE' : ''), W - 18, H - 14, 13, '#7ad0ff', 'right');
   if (G.dev && !G.test) text(devLine(), W - 18, H - 14, 13, '#ff6a5a', 'right');
   const left = G.state === 'fight' && R ? (R.quota - R.spawned) + enemies.filter(e => !e.dead && !e.isBat && !e.boss).length : 0;
-  text(G.test ? 'PRACTICE' : G.meet ? 'The Road' : 'Stage ' + (G.depth + 1) + (R && R.boss || G.state === 'entrance' ? '  ·  ' + (lastStage() ? 'Final boss' : 'Boss') : '  ·  Wave ' + Math.min(3, round + 1) + '/3') + (G.diff !== 'normal' && !G.test ? '  ·  ' + DF().name : ''), G.test && !PT ? rx - 58 : rx, 22, 15, G.test ? '#7ad0ff' : '#e8dfc6', 'right');
+  text(G.test ? G.test.les ? 'TUTORIAL' : 'PRACTICE' : G.meet ? 'The Road' : 'Stage ' + (G.depth + 1) + (R && R.boss || G.state === 'entrance' ? '  ·  ' + (lastStage() ? 'Final boss' : 'Boss') : '  ·  Wave ' + Math.min(3, round + 1) + '/3') + (G.diff !== 'normal' && !G.test ? '  ·  ' + DF().name : ''), G.test && !G.test.les && !PT ? rx - 58 : rx, 22, 15, G.test ? '#7ad0ff' : '#e8dfc6', 'right');
   if (G.state === 'fight' && !G.test && !(R && R.boss)) text('Frighters left ' + left, rx, 42, 13, '#c9bda0', 'right'); if (!G.test) text('Kills ' + stats.kills, rx, 60, 13, '#c9bda0', 'right');
   const bs = enemies.find(e => e.boss && !e.dead);
   if (bs) { const bw = pt ? W - 40 : 340; bossBars(bs, bw, (W - bw) / 2, pt ? H - 40 : 30, pt); }
@@ -5110,6 +5183,7 @@ function renderGame() {
     hazards.forEach(h => { if (h.kind === 'acid') return; if (h.kind === 'beam') { items.push({ z: h.z - 3, f: () => drawBeam(h, false) }); items.push({ z: h.z + h.r * .42, f: () => drawBeam(h, true) }); } else if (h.kind === 'wave') { for (let i = 0; i < WV.lanes; i++) items.push({ z: waveZ(i), f: () => drawWaveSlice(h, i) }); items.push({ z: 1e9, f: () => drawWaveText(h) }); } else items.push({ z: h.kind === 'ray' ? h.z + 3 : h.z + 1, f: () => drawHazard(h) }); });
     if (P) each(() => { mine(P.z + (P.act && P.act.type === 'dashatk' ? 14 : 0), G.vs ? vsDraw : playerDraw); if (P.kn) mine(P.kn.z, () => withHue(palOf(P), kunaiDraw)); if (P.webT > 0 && !P.out) mine(P.z + 1, () => drawSpr('websnare', 'fx', 0, P.x - cam.x, P.z - P.y + 3, false, { alpha: clamp(P.webT / .2, 0, 1) })); });
     if (!G.vs) enemies.forEach(e => items.push({ z: e.state === 'latch' && (e.tgt || P) ? (e.tgt || P).z + 1 : e.z, f: () => enemyDraw(e) }));
+    if (G.test && G.test.les) lessonItems(items);
     monItems(items); if (G.meet && G.meet.act && (G.state === 'meet' || G.state === 'reward')) { const a = G.meet.act; items.push({ z: a.z, f: () => meetActDraw(a) }); } each(() => { if (P.hj) helperItems(mine); if (P.fh) friendHandItems(mine); });
     enemies.forEach(e => { if (e.type === 'witch' && !e.dead && e.state === 'mon') items.push({ z: e.z + .5, f: () => pourDraw(e) }); });
     enemies.forEach(e => { if (e.lz && e.lz.st === 'burn' && !e.dead) items.push({ z: Math.max(e.lz.z, e.z + 1), f: () => drawGaze(e) }); });
@@ -5126,7 +5200,7 @@ function renderGame() {
     drawRain(); drawDark();
   }
   ctx.restore();
-  if (!still) ctx.drawImage(vig, 0, 0);
+  if (!still) { if (G.test && G.test.les) ctx.globalAlpha = .25; ctx.drawImage(vig, 0, 0); ctx.globalAlpha = 1; }      // (hardly any dark corners on the sunny road)
   if (P && G.state !== 'title') { const q = players.find(o => o.chillT > 0); if (q) as(q, drawChill); }
   if (S().id === 'hell') { ctx.fillStyle = `rgba(255,70,0,${.04 + .03 * Math.sin(G.clock * 1.6)})`; ctx.fillRect(0, 0, W, H); }
   if (G.white > 0) { ctx.fillStyle = `rgba(255,236,230,${clamp(G.white * 1.9, 0, 1)})`; ctx.fillRect(0, 0, W, H); }
@@ -5171,12 +5245,12 @@ function refreshOpts() {
   for (const x of OPTSETS) {
     for (const [n, k] of [['Sfx', 'sfx'], ['Music', 'music']]) { const v = Math.round(AU.vol(k) * 100), el = $(x + n); el.value = v; el.style.setProperty('--v', v + '%'); $(x + n + 'V').textContent = AU.sfxOn || AU.musicOn ? v ? v + '%' : 'Off' : 'Muted'; }
   }
-  $('pmDev').classList.toggle('hidden', !G.dev || !!G.vs || !!G.test || NET.play); $('pmMeet').classList.toggle('hidden', $('pmDev').classList.contains('hidden')); $('pmMeet').textContent = 'Next encounter: ' + (G.devMeet || 'random'); $('pmTest').classList.toggle('hidden', !G.test); $('opSave').classList.toggle('hidden', !G.dev || !B.unlocks.on); icon('btnMute', AU.muted ? 'mute' : 'sound');
+  $('pmDev').classList.toggle('hidden', !G.dev || !!G.vs || !!G.test || NET.play); $('pmMeet').classList.toggle('hidden', $('pmDev').classList.contains('hidden')); $('pmMeet').textContent = 'Next encounter: ' + (G.devMeet || 'random'); $('pmTest').classList.toggle('hidden', !G.test || !!G.test.les); $('pmLesson').classList.toggle('hidden', !G.test || !G.test.les); $('opSave').classList.toggle('hidden', !G.dev || !B.unlocks.on); icon('btnMute', AU.muted ? 'mute' : 'sound');
 }
 function refreshPause() { $('pmTitle').textContent = 'Paused'; refreshOpts(); $('pmMenu').textContent = NET.play ? 'Leave the game' : 'Main menu'; menuArm = false; }
 function setPaused(v, far) {      // far = the other player did it, at his computer
   if (v && (G.state === 'title' || G.state === 'over')) return; if (NET.play && !far && v !== G.paused) NBNet.send({ t: 'pause', v });
-  G.paused = v; pauseView(v); $('pause').classList.toggle('hidden', !v); $('pause').classList.toggle('solid', !!v && ['map', 'meet', 'reward'].includes(G.state)); if (v) refreshPause(); else { const m = menuRoot(), b = m && ['map', 'meet', 'reward'].includes(m.id) && device !== 'touch' && menuItems(m)[0]; if (b) setTimeout(() => b.focus({ preventScroll: true }), 30); } if (v && far) $('pmTitle').textContent = 'Player ' + (2 - NET.me) + ' has paused the game';
+  G.paused = v; pauseView(v); $('pause').classList.toggle('hidden', !v); if (G.test && G.test.les) $('lesson').classList.toggle('hidden', v); $('pause').classList.toggle('solid', !!v && ['map', 'meet', 'reward'].includes(G.state)); if (v) refreshPause(); else { const m = menuRoot(), b = m && ['map', 'meet', 'reward'].includes(m.id) && device !== 'touch' && menuItems(m)[0]; if (b) setTimeout(() => b.focus({ preventScroll: true }), 30); } if (v && far) $('pmTitle').textContent = 'Player ' + (2 - NET.me) + ' has paused the game';
 }
 function togglePause() { setPaused(!G.paused); }
 // ---- THE MAIN MENU: who plays (alone, two here, two online) > what (campaign or versus) > its settings > the fighters
@@ -5219,6 +5293,7 @@ function drawPicks() {      // whose turn it is, and who has been taken
   if (CP.on || vs && t && document.body.classList.contains('nav')) { document.body.classList.add('nav'); setTimeout(() => { const c = $('cards').querySelector('.card:not(.taken):not(.locked)'); if (c && G.screen === 'select') c.focus(); }, 40); }
 }
 function goBack() {
+  if (offering()) { $('offer').classList.add('hidden'); const c = $('cards').querySelector(`.card[data-id="${INFO.id}"]`); if (c) c.focus(); return; }
   const at = G.screen; if (at === 'book') { bookKeyBack(); return; } if (at === 'online') { netLeave(); showScreen('multi'); return; } if (at === 'mode') { if (NET.on) { netLeave(); showScreen('online'); } else showScreen(MENU.who === 'duo' ? 'multi' : 'title'); return; }
   if (at === 'select') { if (NET.on) { netBack(); return; } if (CP.picks.length) { CP.picks.pop(); VSM.picks.pop(); drawPicks(); return; } VSM.kept = null; if (CP.on) { showScreen('coop'); return; } leaveVs(); return; }
   if (at === 'coop') { CP.on = false; leaveVs(); return; } if (at === 'versus') { vsChange(NET.on ? 0 : 1); return; } if (at === 'wipe') { showScreen('options'); return; } showScreen('title');
@@ -5232,7 +5307,7 @@ function bindCoop() {
 }
 function toMenu() { if (NET.on) netLeave(); clearGame(); showScreen('title'); }
 function clearGame() {      // whatever was being played is over
-  meetOff(); vsLeave(); VSM.on = false; $('vsend').classList.add('hidden');
+  lessonOff(); meetOff(); vsLeave(); VSM.on = false; $('vsend').classList.add('hidden');
   if (UN.u) { UN.u = null; UN.list = []; $('unlock').classList.add('hidden'); }
   G.meet = null; $('meet').classList.add('hidden'); setPaused(false, true); AU.stopMusic(); G.state = 'title'; G.banner = null; stageIdx = 0; enemies = []; shots = []; eshots = []; fx = []; zones = []; dogs = []; drops = []; aoes = []; hazards = []; allies = []; phantoms = []; embers = []; angels = []; vbats = []; motes = []; hold(null); players = []; P = null; CP.on = false; document.body.classList.remove('coop', 'net'); R = null; ART.use(['camp']); G.test = null; setTestMenu(false); $('btnTest').classList.add('hidden');
   $('reward').classList.add('hidden'); closeMap(); $('finish').classList.add('hidden');
@@ -5293,7 +5368,7 @@ function bindPause() {
   $('tOptions').addEventListener('click', () => { AU.resume(); showScreen('options'); });
   $('tSelBack').addEventListener('click', goBack); $('opBack').addEventListener('click', () => showScreen('title')); $('opWipe').addEventListener('click', () => showScreen('wipe')); $('wpNo').addEventListener('click', goBack);
   $('wpYes').addEventListener('click', () => { SAVE.wipe(); location.reload(); });      // the game starts anew, as on the first day
-  $('dvNext').addEventListener('click', () => { const l = SAVE.next(true).slice(0, 1); if (l.length) showUnlocks(l, () => showScreen('options')); }); $('dvNone').addEventListener('click', () => { SAVE.reset(); showLocks(); AU.sfx('empty'); });
+  $('dvNext').addEventListener('click', () => { const l = SAVE.next(true).slice(0, 1); if (l.length) showUnlocks(l, () => showScreen('options')); }); $('dvNone').addEventListener('click', () => { SAVE.reset(); store.set('tutorial', ''); showLocks(); AU.sfx('empty'); });
 }
 // ---- CHOOSING A FIGHTER: ten cards. In the practice menu they have what the highlighted one can do next to them (js/guide.js)
 const INFO = { id: 'john' };
@@ -5321,7 +5396,7 @@ function showLocks() {      // who can be chosen. The others are a dark shape wi
 }
 function shade(c) { const x = c.getContext('2d'); x.globalCompositeOperation = 'source-atop'; x.fillStyle = '#07040b'; x.fillRect(0, 0, c.width, c.height); x.globalCompositeOperation = 'source-over'; }      // only his outline is left
 function chooseCard(id) {
-  if (canPick(id)) { startRun(id); return; } shake($('cards').querySelector(`.card[data-id="${id}"]`));
+  if (offering()) return; if (canPick(id)) { if (firstTime()) offerLesson(id); else startRun(id); return; } shake($('cards').querySelector(`.card[data-id="${id}"]`));
 }
 function shake(c) { AU.resume(); AU.sfx('empty'); c.classList.remove('no'); void c.offsetWidth; c.classList.add('no'); }
 function buildTitle() {
@@ -5367,8 +5442,8 @@ function init() {
   fitCanvas(); addEventListener('resize', fitCanvas); if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
   requestAnimationFrame(loop);
 }
-window.GAME_VERSION = '0.1.97';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
-window.NB = { setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { if (OWNS.includes(id)) as(players[i], () => { fixDogs(); recalc(); syncDogs(); }); else givePerk(players[i], id); }, toMenu, PV, trySpecial, poison, shock, flaskBurst, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
+window.GAME_VERSION = '0.1.98';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
+window.NB = { setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { if (OWNS.includes(id)) as(players[i], () => { fixDogs(); recalc(); syncDogs(); }); else givePerk(players[i], id); }, toMenu, PV, trySpecial, poison, shock, flaskBurst, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, startLesson, endLesson, LMARKS, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
 // ---- THE START: a picture and a bar while the pictures and letters are on their way. A browser lets nothing be heard before a key is pressed or the screen is touched, so there it waits for that; the desktop version goes on by itself
 const DESK = window.FOF_DESKTOP, FIRSTL = ['camp', 'effects', 'map', ...HEROES], REST = () => ['road', ...LOOKS.slice(1), ...HEROES.filter(wears).flatMap(id => artOf(id, 1)), ...new Set(B.stages.flatMap((s, i) => stageArt(i)))];      // (the other looks are fetched when somebody asks for them)
 const LOADS = DESK ? [...new Set([...FIRSTL, ...REST()])].filter(k => window.ATLAS[k]) : FIRSTL;

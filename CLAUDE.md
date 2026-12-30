@@ -52,6 +52,7 @@ This needs `sh tools/setup.sh` once (Python packages and a C++ compiler). It wor
 
     node --check js/game.js
     python3 tests/menus.py                 menus, Compendium, abandoned campaign
+    python3 tests/lesson.py                the tutorial from beginning to end, the offer and skipping it
     python3 tests/ownperks.py              the own perks of every Fighter, the choice after a boss
     python3 tests/soak.py castle grave     every Fighter in these stages, must end with 0 crashes
     python3 tests/build.py                 builds release/ and starts it, computer and phone

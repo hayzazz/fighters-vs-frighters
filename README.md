@@ -306,6 +306,8 @@ The third ones (`own3K`, `own3Hit`, same test):
 
 **Feather Boots** and the **Baby Drake** (`updDrake`, `drakeShot`; sprites `babydrake`, `drakefire`) are drawn by `breeze` and `drakeDraw`. Every fighter has a `flip` row for the second jump (`somersault` in `tools/r3d/moves.py`). Three major perks (`necro`, `ankh`, `spirit`) hang an item behind the fighter's head: `relicDraw` in `js/game.js`, sprite `relics`. **The Count's Presence** follows the outline of the sprite (`vampAura`); **Icy Touch** hangs on the fighter's hands: `hands` in `sprites/layouts.js` holds both hand positions for every frame, measured on the 3D models by `tools/r3d/hands.py` (`build3d.py` does it too). Numbers: `perks` and `perkNums` in `js/balance.js`.
 
+**The tutorial** (texts and steps: `LESSON` in `js/guide.js`; `offerLesson`, `startLesson`, `updLesson`, `lessonHit` in `js/game.js`) is offered in the solo campaign as long as nobody has played a campaign on this save and the setting `tutorial` is not `done` (`firstTime`). It is a practice room with a lesson in it (`G.test.les`), so nothing is saved. Its place is the last stage in `js/balance.js` (`lesson`, `road: true`: never offered on the map), its pictures are `stage15` in `tools/r3d/stages.py` and `tools/r3d/lesson.py` (the instructor and the straw dummy). `python3 tests/lesson.py` plays it from beginning to end.
+
 **Practice mode** starts at once with the fighter you practised with last. Its menu (T, or in the pause screen) has every fighter and look you have unlocked, his moves, all perks and the settings of the room. Nothing done there is saved.
 
 **Cheat codes** (Options; `CODES` in `js/game.js`):
@@ -326,7 +328,7 @@ The third ones (`own3K`, `own3Hit`, same test):
 | `js/art.js` | Loads the sprite files a stage needs, lets go of the others, draws single frames |
 | `js/bgfx.js` | Living backgrounds and weather. A stage with `indoor: true` in `js/balance.js` (the laboratory) stands still: nothing slides behind anything else |
 | `js/audio.js` | All sound effects and music, generated while you play (no sound files) |
-| `js/guide.js` | The list of every fighter's moves |
+| `js/guide.js` | The list of every fighter's moves, and the texts of the tutorial |
 | `js/net.js` | Online play: codes, connection, sending |
 | Variant effects | Jragon green (`_g`), Jerome red (`_r`), John's Ultimate blue (`_b`), Jane's rifle blue during hers (`jane_gold_v`), Juno purple (`_p`): `palOf`, `hueOf` in `js/game.js`, `hue` in `tools/r3d/skins.py`. Jane: `dynamite`; bullets are grey in both looks (`bullet_grey`), golden during the Ultimate (`bullet`) and blue during the one of her Variant (`bullet_blue`). Jaggy: `wolf_v`. Jracula: `vbat_v`. Jones: spell names in UnifrakturMaguntia (SIL Open Font License), inside `index.html` |
 | `js/vendor/` | PeerJS 1.5.5 (MIT licence), only loaded when somebody opens Online multiplayer |

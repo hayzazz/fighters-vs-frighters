@@ -107,8 +107,15 @@
   /* ---- a chance encounter: a box of text, black behind it (or the road, .over) */
   #meet { background:#000; } #meet.over { background:none; justify-content:flex-start; padding-top:calc(3*var(--uh)); pointer-events:none; } #meet.over .mtbox { pointer-events:auto; }
   .mtbox { width:calc(64*var(--u)); padding:calc(2.4*var(--u)) calc(3*var(--u)); background:#130c18; border:calc(.3*var(--u)) solid #6b4a58; box-shadow:0 0 0 calc(.25*var(--u)) #0b0810, 0 calc(1*var(--u)) calc(4*var(--u)) rgba(0,0,0,.6); animation:mtin .35s ease-out; } @keyframes mtin { from { opacity:0; transform:translateY(calc(1.6*var(--u))); } }
+  /* the tutorial: the offer (#offer looks like the texts on the road) and what the instructor says (#lesson) */
+  #offer { background:rgba(4,2,8,.86); z-index:4; } #ofText { margin:0; font-size:calc(2.604*var(--u)); font-family:var(--f25,var(--f21)); line-height:1.35; color:var(--bone); } #ofSub { margin:calc(.8*var(--u)) 0 0; font-size:calc(1.771*var(--u)); font-family:var(--f17); line-height:1.4; color:var(--amber); } #ofOpts { margin-top:calc(2*var(--u)); display:flex; gap:calc(2*var(--u)); } #ofOpts .btn { flex:1; } #ofOpts .sec2 { background:#a99d84; }
+  #lesson { position:absolute; z-index:2; left:50%; top:calc(15.5*var(--uh)); transform:translateX(-50%); width:calc(56*var(--u)); box-sizing:border-box; padding:calc(1*var(--u)) calc(1.8*var(--u)) calc(1.1*var(--u)); background:rgba(19,12,24,.93); border:calc(.25*var(--u)) solid #6b4a58; box-shadow:0 0 0 calc(.2*var(--u)) #0b0810; text-align:center; pointer-events:none; }
+  #lesson b { display:block; font-size:calc(1.458*var(--u)); font-family:var(--f14); color:#8fc07a; } #lesson p { margin:calc(.4*var(--u)) 0 0; font-size:calc(1.771*var(--u)); font-family:var(--f17); line-height:1.35; color:var(--bone); } #lsTask { color:var(--amber) !important; } #lsTask:empty { display:none; }
+  #lesson kbd { font:inherit; color:#fff; background:#3a2434; border:calc(.12*var(--u)) solid #8a6474; padding:0 calc(.5*var(--u)); white-space:nowrap; } #lsPips { display:flex; gap:calc(.8*var(--u)); justify-content:center; margin-top:calc(.7*var(--u)); } #lsPips:empty { display:none; } #lsPips i { width:calc(1.3*var(--u)); height:calc(1.3*var(--u)); background:#2a1a24; border:calc(.2*var(--u)) solid #8a6474; } #lsPips i.on { background:#8fc07a; border-color:#cfeebc; } #lesson.good { border-color:#8fc07a; }
   #mtText { margin:0; font-size:calc(2.188*var(--u)); font-family:var(--f21); line-height:1.35; color:var(--bone); } #mtSub { margin:calc(.8*var(--u)) 0 0; font-size:calc(1.771*var(--u)); font-family:var(--f17); color:var(--amber); } #mtSub:empty { display:none; } #mtOpts { margin-top:calc(2*var(--u)); display:flex; gap:calc(2*var(--u)); justify-content:center; } #mtOpts.two .btn { flex:1; } #mtOpts small { display:block; margin-top:calc(.3*var(--u)); font-size:calc(1.458*var(--u)); font-family:var(--f14); } #mtOpts .sec2 { background:#a99d84; } #meet.wait #mtOpts { opacity:.5; }
   #meet.over .mtbox { width:auto; min-width:calc(44*var(--u)); padding:calc(1.6*var(--u)) calc(2.6*var(--u)); } #meet.over #mtOpts { margin-top:calc(1.2*var(--u)); }
+  body.pt #ofText { font-size:5.6vw; } body.pt #ofSub { font-size:4.2vw; } body.pt #ofOpts { flex-direction:column; gap:3vw; margin-top:5vw; }
+  body.pt #lesson { top:calc(100% + 15vw); width:96vw; padding:2vw 3vw; z-index:5; } body.pt #lesson b { font-size:3.2vw; } body.pt #lesson p { font-size:3.9vw; margin-top:1vw; } body.pt #lsPips { gap:2vw; margin-top:1.6vw; } body.pt #lsPips i { width:3vw; height:3vw; }
   body.pt #meet { padding:0 4vw; justify-content:center; } body.pt #meet.over { justify-content:flex-start; padding-top:64vw; } body.pt .mtbox, body.pt #meet.over .mtbox { width:92vw; padding:5vw; } body.pt #mtText { font-size:5.2vw; } body.pt #mtSub { font-size:3.8vw; } body.pt #mtOpts { margin-top:5vw; gap:3vw; } body.pt #mtOpts.two { flex-direction:column; } body.pt #mtOpts small { font-size:3.6vw; }
   .rw.bo { border-color:#8a2f3c; background:linear-gradient(#2a131b,#150f1a); } .rw.bo .only { color:#ff8a7a; }
   /* a new fighter joins */
@@ -375,6 +382,7 @@
       <label class="opt"><span>Music</span><input type="range" id="pmMusic" min="0" max="100" step="5"><b id="pmMusicV"></b></label>
       <button class="btn sec" id="pmMoves">Moves</button>
       <button class="btn sec" id="pmCtl">Controls</button>
+      <button class="btn sec hidden" id="pmLesson">Skip the tutorial</button>
       <button class="btn sec hidden" id="pmTest">Practice menu</button>
       <div id="pmDev" class="two hidden"><button class="btn sec" id="pmSkip">Skip this wave</button><button class="btn sec" id="pmBoss">Boss at half health</button></div>
       <button class="btn sec hidden" id="pmMeet">Next encounter: random</button>
@@ -413,6 +421,10 @@
   </div>
 
   <div id="reward" class="ov hidden"><h2 id="rwTitle"></h2><div id="rwCards"></div></div>
+
+  <div id="offer" class="ov hidden"><div class="mtbox"><p id="ofText"></p><p id="ofSub"></p><div id="ofOpts"><button class="btn" id="ofYes">Play the tutorial</button><button class="btn sec2" id="ofNo">Skip it</button></div></div></div>
+
+  <div id="lesson" class="hidden"><b id="lsWho"></b><p id="lsSay"></p><p id="lsTask"></p><div id="lsPips"></div></div>
 
   <div id="meet" class="ov hidden"><div class="mtbox"><p id="mtText"></p><p id="mtSub"></p><div id="mtOpts"></div></div></div>
 

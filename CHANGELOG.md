@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.98**
+  - A tutorial for the Campaign mode. Whoever has never played a campaign is asked after picking a Fighter whether he wants it, and can say no. It can be skipped at any time in the pause menu, and it ends on the campaign map.
+  - It takes place on The Road on a sunny day, with music of its own. An old, bald, scarred swordsman with a claymore on his back, in a worn and faded coat like John's, explains one thing after the other: walking, jumping, dashing, a combo of 3 hits, blows from the air and out of a dash, the ranged attack, grabbing and throwing, blocking, getting up fighting, hearts and ammo, both Special attacks and the Ultimate.
+  - A straw dummy to practise on. The tutorial sees what was done right and goes on by itself. All buttons are shown the way the player has set them, for keyboard and controller. Nothing done there is saved or counted.
 - **0.1.97**
   - Every Fighter has a voice of his own that stays the same in everything he does: jumps, swings, last blows of a chain, special attacks, throws, being hurt, being floored, the Ultimate and his defeat. Nobody says two things at once, and not every swing is heard.
   - Blows sound like what they land on: flesh, bone, metal, stone, wood, slime, cloth, ghosts, scales. The last blow of a chain has a deep thud under it, and the last swing of Jane, Jaggy, Jracula and Jasper more weight.

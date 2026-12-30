@@ -29,7 +29,7 @@ def hills(l, seed, y, hh, col, out=None, n=9, tex=None, fog=None, fl=1.0):
         for o in (-W, 0, W): s.ell(m('a'), V(x + o, 0, rnd.uniform(-20, 20) if 0 else (i % 3 - 1) * 16), (r, a, 46))
     if tex: s.tex.append(({G}, tex))
     im = rend(s, m, W, int(hh * 1.3) + 40, 0, int(hh * 1.3) + 10, out=out, contrast=.75); l.put(tint(im, *fog) if fog else im, 0, y - int(hh * 1.3) - 10)
-THIN = [1.0]; QUIET = {1: (.30, .62, .74), 2: (.34, .60, .70), 4: (.40, .60, .74), 5: (.32, .62, .74), 6: (.30, .55, .62), 7: (.34, .70, .74), 8: (.36, .70, .74), 10: (.30, .60, .74), 11: (.34, .60, .70), 14: (.34, .55, .70)}      # stage: how much lies about on the floor, how far its colours are apart, how strong its relief is
+THIN = [1.0]; QUIET = {1: (.30, .62, .74), 2: (.34, .60, .70), 4: (.40, .60, .74), 5: (.32, .62, .74), 6: (.30, .55, .62), 7: (.34, .70, .74), 8: (.36, .70, .74), 10: (.30, .60, .74), 11: (.34, .60, .70), 14: (.34, .55, .70), 15: (.34, .60, .70)}      # stage: how much lies about on the floor, how far its colours are apart, how strong its relief is
 def spots(rnd, n, y0, y1, gap=26):
     """scattered places on the ground, never on top of each other, far ones first. (v73: far fewer of them where the picture had become too busy)"""
     p = []; t = 0; n, gap = round(n * THIN[0]), gap / max(.55, THIN[0]) ** .7
@@ -718,10 +718,38 @@ def stage14():
         elif k == 3: r_ = pebble(i, rnd.uniform(3, 5), '#86706c'); drop(g, tint(r_[0], '#28122a', .22), x, y, r_[1], r_[2], 6)
         else: r_ = litter(i // 2 + k); drop(g, tint(r_[0], '#28122a', .16), x, y, r_[1], r_[2], 8)
     S.img['bg_ground_14'] = g.im; return S
-ALL = (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13, stage14)
+def stage15():
+    """The Road on a sunny day, for the tutorial: the same track and the same wood, nothing to be afraid of"""
+    S = Stage(15); rnd = random.Random(11)
+    f = sky(['#4a9ade', '#62aee6', '#80c2ec', '#a4d6f0', '#cce8f2']); glow(f, 720, 84, [(150, '#fff6d0', .10), (100, '#fff2c0', .18), (62, '#fff4c8', .32)]); s = scene(0, 0); m = Mats(a=dict(c='#fff8d8', flat=True)); s.group(); s.ell(m('a'), V(0, 0, 0), (30, 30, 30)); f.put(rend(s, m, 64, 64, 32, 32, out=None), 688, 52); S.img['bg_far_15'] = f.im
+    S.add('cloud1', ([cloud(5, 170, 30, '#f4f8fc')], 0, 0), 'far', [(90, 50, 0), (820, 90, 0)], vx=5); S.add('cloud2', ([cloud(12, 120, 22, '#ffffff')], 0, 0), 'far', [(420, 104, 0)], vx=9)
+    b = Layer(300); hills(b, 5, 306, 84, '#7fae8e', fog=('#a8d0d8', .45)); fg = ('#8cb8a0', .42)
+    for i in range(12):      # the far wood
+        x = i * 80 + rnd.randint(-12, 12)
+        if i % 3 == 0: one(fin(*foliage(40 + i, 92, 62, '#5c9a58', 18)), x, 262, b, tint=fg) if 0 else one(pine(40 + i, rnd.uniform(.7, .9)), x, 282, b, tint=('#7cb48c', .5))
+        else: one(pine(i + 1, rnd.uniform(.62, .86)), x, 280 + rnd.randint(-5, 5), b, tint=('#78b088', .5))
+    hills(b, 9, 322, 50, '#6aa25c', fog=('#8cbc84', .2)); b.fog('#cfe8e4', 236, 300, .28); S.img['bg_back_15'] = b.im
+    M = Layer(300); tn = ('#ffe9b0', .06)
+    for i in range(7):      # the edge of the wood in full leaf
+        x = i * 137 + rnd.randint(-14, 14); one(pine(20 + i, rnd.uniform(1.0, 1.25)), x, 296, M, tint=('#5fa552', .40))
+    for x0 in (30, 610): one(railfence(3 + x0 % 5, 0, 180), x0, 300, M, tint=tn) if isinstance(railfence(3, 0, 180)[0], Image.Image) else one(fin(*railfence(3 + x0 % 5, 0, 180), 230, 70, 20, 56), x0, 300, M, tint=tn)
+    for x, sd, sq in ((300, 1, False), (338, 4, True), (556, 7, False)): r = hay(sd, 14, sq); one(r if isinstance(r[0], Image.Image) else fin(*r, 80, 70, 40, 56), x, 301, M, tint=tn)
+    for i in range(13): x = i * 74 + rnd.randint(-19, 19); one(fin(*grass(i, 12, rnd.randint(12, 20), ('#5fa84c', '#458a3c', '#8ccc64')), 60, 50, 30, 38), x, 301, M, tint=tn)
+    S.img['bg_mid_15'] = M.im
+    S.add('lamp', ([roadlamp_day()[0]], 30, 146), 'mid', [(160, 302, 0), (480, 302, 0), (800, 302, 0)], fps=0)
+    X, Y = floor_xy(); q = fbm(X, Y * 3.2, 240, 5, 4); n = fbm(X, Y, 28, 11, 3); yy = Y / Y.max(); ed = np.minimum(yy, 1 - yy) + .10 * (q - .5) + .05 * (n - .5); grassy = ed < .115; w1, w2 = (np.abs(yy + .05 * (q - .5) - c) < .035 + .02 * (n - .5) for c in (.36, .66)); m = Mats(dirt='#c09a68', pale='#d0ac78', rut='#a8845a', grass='#5c9c48', tuft='#74b456'); Mx = np.where(n > .60, m('pale'), m('dirt')); Mx = np.where(w1 | w2, m('rut'), Mx); Mx = np.where(grassy, np.where(n > .55, m('tuft'), m('grass')), Mx)
+    H = 14 * q + 8 * n + 2 * fbm(X, Y, 12, 3, 1) - 4.5 * (w1 | w2) + 3 * grassy; g = relief(H, Mx, m, 1.0, .64, .62); lip(g, '#3c6a34')
+    for i, (x, y) in enumerate(spots(rnd, 70, 10, 236, 30)):
+        if y < 34 or y > 208:
+            r = fin(*grass(i, 9, 11, ('#62aa4c', '#4a903e', '#94d068')), 60, 40, 30, 30, out=(40, 70, 36)); drop(g, r[0], x, y, r[1], r[2])
+            if i % 2: d = ImageDraw.Draw(g.im); c = ('#f4d24a', '#f6f2ea', '#e0708c', '#8a7ae0')[i // 2 % 4]; X0, Y0 = int(x) % 950 + 2, int(y) - 7; [d.rectangle((X0 + a, Y0 + e, X0 + a + 1, Y0 + e + 1), fill=c) for a, e in ((-2, 0), (2, 0), (0, -2), (0, 2))]; d.rectangle((X0, Y0, X0 + 1, Y0 + 1), fill='#8a5a1c' if c != '#f4d24a' else '#c07820')      # flowers
+        else: r = pebble(i, rnd.uniform(2.6, 5), '#b0a698'); drop(g, r[0], x, y, r[1], r[2], sh=7)
+    S.img['bg_ground_15'] = g.im; return S
+def roadlamp_day(): f, a, b = many(lambda p: roadlamp(p, False), 1, 80, 160, 30, 146); return f
+ALL = (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13, stage14, stage15)
 if __name__ == '__main__':
     os.makedirs(OUTD, exist_ok=True)
-    for n in [int(a) for a in sys.argv[1:]] or range(1, 15):
+    for n in [int(a) for a in sys.argv[1:]] or range(1, 16):
         t = time.time(); q = QUIET.get(n, (1., 1., 1.)); THIN[0] = q[0]; bgcore.CALM[:] = q[1:]; S = ALL[n - 1]()
         for f in os.listdir(OUTD):
             if f.startswith('bg_prop_%d_' % n): os.remove(os.path.join(OUTD, f))

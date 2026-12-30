@@ -435,7 +435,9 @@ window.BALANCE = {
     { id: 'castle', name: 'Cursed Castle', indoor: true, sub: 'He was betrayed. He has not forgotten.', tune: { hp: 1, boss: 1, dmg: 0.8, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.26, rareChance: 0.20,
       minions: ['spectre'], uncommon: ['ghost'], rares: ['armour'], boss: 'baron' },
     { id: 'carnival', name: 'Creepy Carnival', sub: 'The show was never over.', tune: { hp: 1, boss: 1, dmg: 0.86, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.32, rareChance: 0.20,
-      minions: ['clown'], uncommon: ['jester'], rares: ['jackbox'], boss: 'doll' }
+      minions: ['clown'], uncommon: ['jester'], rares: ['jackbox'], boss: 'doll' },
+    // The Road by day: only for the tutorial (startLesson in js/game.js). Always the last one in this list
+    { id: 'lesson', name: 'The Road by day', sub: '', road: true, tune: { hp: 1, boss: 1, dmg: 1, crowd: 1 }, spawnInterval: 1, uncommonChance: 0, rareChance: 0, minions: ['strawman'], uncommon: [], rares: [] }
   ],
 
   /* ---------------- ENEMIES ----------------
@@ -467,6 +469,7 @@ window.BALANCE = {
        whirl: he lifts the scythe level and spins for `time` s, after the player all the while.
        host : `count` corrupted angels come down from the sky and fight as ordinary enemies. Not used while `max` or more of the last ones are still alive.  */
   enemies: {
+    strawman:      { sprite: 'strawman', speed: 0, dmg: 0, hpMult: 1, dummy: true },      // the straw dummy of the tutorial
     zombie:        { sprite: 'zombie',         speed: 42,  dmg: 0,  hpMult: 1.0, ai: 'chase', swing: { windup: 0.5, recover: 0.4, dmg: 8, cooldown: 0.9 } },
     zombieThrower: { sprite: 'zombie_thrower', speed: 34,  dmg: 0,  hpMult: 1.0, ai: 'ranged', keepDist: 280,
                      abilities: [ { type: 'lob', shot: 'rock', interval: [2.6, 4], windup: 0.6, speed: 300, gravity: 520, dmg: 10 } ] },

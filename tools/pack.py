@@ -6,7 +6,7 @@ from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sheets
 
-ORDER = (1, 2, 3, 4, 9, 5, 10, 6, 7, 8, 11, 12, 13, 14)      # which scenery (tools/r3d/stages.py: stage1 ... stage10) is which stage of the game
+ORDER = (1, 2, 3, 4, 9, 5, 10, 6, 7, 8, 11, 12, 13, 14, 15)      # which scenery (tools/r3d/stages.py: stage1 ... stage10) is which stage of the game
 SPR = os.path.join(os.path.dirname(sheets.ART), 'sprites')
 SMALL = ('bat', 'dog', 'wolf', 'frog', 'frankhand')      # little creatures that turn up everywhere travel with the effects
 WITH = {'labgear': 'jasper', 'flasks_v': 'jasper_v', 'jackson_ride': 'jackson', 'jackson_ride_v': 'jackson_v', 'jacques_free': 'jacques', 'jacques_free_v': 'jacques_v', 'anchorfly': 'jacques', 'anchorfly_v': 'jacques_v', 'joltbolt': 'jupiter', 'joltstrike': 'jupiter', 'joltbeam': 'jupiter', 'joltburst': 'jupiter', 'joltbolt_v': 'jupiter_v', 'joltstrike_v': 'jupiter_v', 'joltbeam_v': 'jupiter_v', 'joltburst_v': 'jupiter_v', 'shuriken': 'juno', 'kunai': 'juno', 'kunaiground': 'juno', 'redpoof': 'juno', 'angel': 'jerome', 'angel_spear': 'jerome', 'holyspirit': 'jerome', 'holybolt': 'jerome', 'tornado': 'jones', 'sigil': 'jerome', 'sanctum': 'jerome', 'vbat': 'jracula', 'vbat_v': 'jracula_v', 'dynamite': 'jane_v', 'wolf_v': 'jaggy_v', 'lavawave': 'jragon', 'sai': 'juno_v', 'saiground': 'juno_v', 'angel_v': 'angel_bow_v', 'angel_spear_v': 'angel_bow_v', 'angelarrow': 'angel_bow_v'}
