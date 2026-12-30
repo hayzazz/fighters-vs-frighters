@@ -3,7 +3,7 @@
    What everybody can do in the same way (block, recovery attack) stands once in `all` and is shown under every list.
    Numbers come from js/balance.js, so they stay right when that changes. Keep the texts short: two lines each, or the list no longer fits next to the fighters. */
 (function () {
-  const P = window.BALANCE.players, U = window.BALANCE.perks.unique, own = id => ['', 'Own perk: ' + U[id].name, U[id].desc + ' Offered after every boss, stacks.'], pc = v => Math.round(v * 100) + '%', F = window.BALANCE.fire, s = v => v + ' s', G = window.BALANCE.global, en = (id, k) => ` ${P[id][k].energy} energy.`;
+  const P = window.BALANCE.players, U = window.BALANCE.perks, own = id => [U.unique[id], U.unique2[id], U.unique3[id]].map(r => ['', 'Own perk: ' + r.name, r.desc]), pc = v => Math.round(v * 100) + '%', F = window.BALANCE.fire, s = v => v + ' s', G = window.BALANCE.global, en = (id, k) => ` ${P[id][k].energy} energy.`;
   window.GUIDE_ALL = [
     ['block', 'Block', `Takes ${pc(G.block.reduce)} less from the front.`],
     ['dashbtn', 'Dash', 'In any direction. Nothing can hit you meanwhile.'],
@@ -20,7 +20,7 @@
         ['air', 'Air slash', 'Upwards: throws enemies into the air. Downwards: strikes enemies down.'],
         ['dash', 'Lunge', 'A thrust straight through the line.'],
         ['ult', 'Sword Flurry', `For ${s(P.john.special.duration)} every swing sends out ${P.john.special.flurryCount} flying blades.`],
-        own('john')
+        ...own('john')
       ] },
     jane: {
       moves: [
@@ -31,7 +31,7 @@
         ['air', 'Overhead swing', 'Clubs whoever is below her.'],
         ['dash', 'Slide', 'Slides in boot first and trips everybody.'],
         ['ult', 'Golden Gun', `For ${s(P.jane.special.duration)}, her gun shoots 3x as fast, with double damage, unlimited bullets, and can walk while firing.`],
-        own('jane')
+        ...own('jane')
       ] },
     jones: {
       hold: true,
@@ -49,7 +49,7 @@
         ['', 'Down: Earthquake', 'Shakes and damages everybody on the screen.'],
         ['', 'Ranged: Beam of light', `Weak, but dazes everybody in its line for ${s(P.jones.spells.beam.stun)}.`],
         ['', 'Block: Nature shield', `${pc(P.jones.spells.nature.reduce)} less incoming damage for ${s(P.jones.spells.nature.duration)}.`],
-        own('jones')
+        ...own('jones')
       ] },
     jaggy: {
       moves: [
@@ -60,7 +60,7 @@
         ['air', 'Air rake', 'Both claws straight down.'],
         ['dash', 'Pounce', 'Flies at them with both claws for double damage.'],
         ['ult', 'Werewolf', `For ${s(P.jaggy.special.duration)} becomes twice as fast, more than twice as strong, and regenerates health.`],
-        own('jaggy')
+        ...own('jaggy')
       ] },
     jerome: {
       moves: [
@@ -71,7 +71,7 @@
         ['air', 'Overhead swing', 'Brings the book down on whoever is below.'],
         ['dash', 'Charge', 'Runs them down behind the raised book.'],
         ['ult', 'Holy Army', `${P.jerome.special.angels} angels fight beside him for ${s(P.jerome.special.duration)}.`],
-        own('jerome')
+        ...own('jerome')
       ] },
     juno: {
       moves: [
@@ -82,7 +82,7 @@
         ['air', 'Air cut', 'A quick cut downwards. She can jump twice.'],
         ['dash', 'Passing cut', 'One long cut as she runs past them.'],
         ['ult', 'Vanish', `Unseen for ${s(P.juno.special.duration)}, ${pc(P.juno.special.moveMult - 1)} faster and stronger. Bosses still see her.`],
-        own('juno')
+        ...own('juno')
       ] },
     jragon: {
       moves: [
@@ -94,7 +94,7 @@
         ['dash', 'Shoulder charge', 'Ploughs through a crowd and sets it on fire.'],
         ['ult', 'Lava Wave', 'A wave of lava rolls in from behind him over the whole stage.'],
         ['', 'Fire stacks', `${F.dps} damage a second for each stack. The more somebody burns, the longer every new stack lasts.`],
-        own('jragon')
+        ...own('jragon')
       ] },
     jracula: {
       moves: [
@@ -106,7 +106,7 @@
         ['dash', 'Swoop', 'Low over the ground with both claws.'],
         ['ult', 'Swarm', 'Spawns a bat for every Frighter on the screen, which latches on and leeches health back to him.'],
         ['', 'Bloodthirst', 'The less health he has left, the faster and the stronger he gets.'],
-        own('jracula')
+        ...own('jracula')
       ] },
     jacques: {
       moves: [
@@ -117,7 +117,7 @@
         ['air', 'Air thrust', 'Straight down in front of him.'],
         ['dash', 'Lunge', 'A long thrust, point first.'],
         ['ult', 'Cursed Anchor', `For ${s(P.jacques.special.duration)} the anchor floats behind him and flies at whoever comes near in front of him. He cannot use it himself meanwhile.`],
-        own('jacques')
+        ...own('jacques')
       ] },
     jasper: {
       moves: [
@@ -128,7 +128,7 @@
         ['air', 'Clipboard slap', 'Down on whoever is below.'],
         ['dash', 'Paperwork', 'Clipboard first, straight into them.'],
         ['ult', 'It’s in here somewhere', `For ${s(P.jasper.special.time)}, he throws one flask after the other at everybody on the screen.`],
-        own('jasper')
+        ...own('jasper')
       ] },
     jackson: {
       moves: [
@@ -139,7 +139,7 @@
         ['air', 'Hoe from above', 'Down on whoever is below.'],
         ['dash', 'Charge', 'The hoe straight ahead.'],
         ['ult', 'Horse', `For ${s(P.jackson.special.duration)}: twice the speed, twice the reach with the lasso.`],
-        own('jackson')
+        ...own('jackson')
       ] },
     jupiter: {
       moves: [
@@ -151,7 +151,7 @@
         ['dash', 'Double punch', 'Both fists first.'],
         ['ult', 'Wrath of Heaven', `For ${s(P.jupiter.special.time)} lightning strikes all over the place.`],
         ['', 'Living storm', `Every dash paralyses for ${s(P.jupiter.dash.stun)}.`],
-        own('jupiter')
+        ...own('jupiter')
       ] }
   };
 })();

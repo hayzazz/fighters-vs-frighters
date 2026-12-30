@@ -62,10 +62,10 @@ window.BALANCE = {
      `tune` in a stage evens the places out: its enemies hit harder or softer by nature, and at the same level every stage should be equally hard */
   campaign: { first: ['grave', 'forest'], last: ['heaven', 'hell'], choices: 2, levels: [
     { minionHp: 35, bossHp: 1313, dmgMult: 1, crowd: [40, 40, 38] },
-    { minionHp: 48, bossHp: 1800, dmgMult: 0.88, crowd: [36, 36, 34] },
-    { minionHp: 66, bossHp: 2500, dmgMult: 1.02, crowd: [34, 34, 32] },
-    { minionHp: 86, bossHp: 3300, dmgMult: 1.2, crowd: [32, 32, 30] },
-    { minionHp: 108, bossHp: 4000, dmgMult: 1.22, crowd: [28, 28, 26] }
+    { minionHp: 52, bossHp: 2000, dmgMult: 0.95, crowd: [36, 36, 34] },
+    { minionHp: 74, bossHp: 2850, dmgMult: 1.13, crowd: [34, 34, 32] },
+    { minionHp: 100, bossHp: 4000, dmgMult: 1.36, crowd: [32, 32, 30] },
+    { minionHp: 132, bossHp: 5300, dmgMult: 1.42, crowd: [28, 28, 26] }
   ],
     /* CHANCE ENCOUNTERS, one on the road before every stage but the first (MEETS in js/game.js). odds = how likely each is against the others (never the same twice running; the challenger once in a campaign at most).
        challenger: who = the fighters he can be, in their Variant look (first of all those who have not joined yet, see `unlocks`). hp / dmg = how much stronger than in Versus, before the 2nd, 3rd, 4th and 5th stage. coopHp = x his health against two. level = how well he plays (versus.bot)
@@ -254,11 +254,11 @@ window.BALANCE = {
 
   /* ---------------- PERKS ----------------
      After every wave you pick a perk. Each of the three waves of a stage: one of 3 STAT UPGRADES (`minor`) (picking the same one again stacks it. Damage reductions multiply: two of 5% let 90.25% through). hp = more max health, regen = health per second, dmg = bonus on ALL damage, reduce = less damage taken, specDur = seconds, charge = energy comes in this much faster, energy = room for more energy, only = the fighters who are offered it (the third one depends on who you play).
-     The boss: a choice of five PERKS (`major`): three random neutral ones, the fighter's own (`unique`) and the one that only this boss gives (`boss` = whose it is). The Grave Giant has none of his own: a fourth neutral one takes its place. After the last boss there is nothing left to choose.
+     The boss: first a choice of three PERKS (`major`): two random neutral ones and the one that only this boss gives (`boss` = whose it is; whoever has it already gets a third neutral one). Then a choice between the three perks of his own fighter (`unique`, `unique2`, `unique3`). After the last boss there is nothing left to choose.
      A perk you already own is never offered again this run. The three `wing` perks are neutral like the others, but nobody can wear two pairs.
      Developer mode offers every perk that has not been picked yet so any of them can be tested.
      All damage shares one bonus (`dmg`): melee, ranged, Ultimate, Special attacks, dogs, and the damaging perks below (Flamewalker, Demon's Fury, Baby Drake, Thunder Dashers, Necronomicon, Holy Ankh).
-     After every boss there is a fourth choice, `unique`: a perk of the fighter's own that is always offered and stacks. Jaggy's is one more wolf; the Alpha Wolf's Animal Companion is a real dog for him too.
+     `unique`, `unique2` and `unique3` are always offered and stack (Lone Wolf puts an end to Wolf Pack). Jaggy's is one more wolf; the Alpha Wolf's Animal Companion is a real dog for him too.
      Fighter-specific wording: a perk with `jaggy: { name, desc }` shows that text for Jaggy. */
   perks: {
     minor: [
@@ -312,20 +312,51 @@ window.BALANCE = {
       { id: 'angel',     name: 'Angel Wings',     wing: true, desc: 'You take 75% less damage, and you can jump once more in mid-air.' },
       { id: 'celestial', name: 'Celestial Wings', wing: true, desc: 'You gain 5 energy every second, and you can jump once more in mid-air.' }
     ],
-    // the fourth choice after every boss: one perk that belongs to the fighter, always offered, and it stacks with itself. The numbers are for one copy; two copies do twice as much
+    // the second choice after every boss: perks that belong to the fighter, always offered, and each stacks with itself. The first one: The numbers are for one copy; two copies do twice as much
     unique: {
-      john:    { id: 'blade',    name: 'Art of the Blade',     desc: 'Melee attacks do 20% more damage and are 20% faster.', dmg: 0.2, speed: 0.2 },
+      john:    { id: 'blade',    name: 'Art of the Blade',     desc: 'Melee attacks do 15% more damage and are 15% faster.', dmg: 0.15, speed: 0.15 },
       jane:    { id: 'ricochet', name: 'Ricochet Bullet',      desc: 'Every 5th bullet bounces and hits a second nearby Frighter.', every: 5, range: 300, depth: 110 },      // taken again: every 4th, 3rd, 2nd, then every bullet. range / depth = how far away the second enemy may be, along the street and across it
       jones:   { id: 'clear',    name: 'Clear Mind',           desc: 'You regain 2 more energy every second.', regen: 2 },
       jaggy:   { id: 'wolf',     name: 'Wolf Pack',            desc: 'One more wolf joins your pack, and all of them bite 20% harder.', bite: 0.2 },
-      jerome:  { id: 'restore',  name: 'Restorative Mastery',  desc: 'Everything that heals you heals 60% more.', heal: 0.6 },
+      jerome:  { id: 'restore',  name: 'Restorative Mastery',  desc: 'Everything that heals you heals 50% more.', heal: 0.5 },
       juno:    { id: 'crit',     name: 'Deadly Precision',     desc: 'All your attacks have a 15% chance to land a critical hit for double damage.', chance: 0.15, mult: 2 },
-      jragon:  { id: 'hellfire', name: 'Hellfire',             desc: 'Frighters you set on fire burn 1 second longer and take 2 more damage per second.', time: 1, dps: 2 },
+      jragon:  { id: 'hellfire', name: 'Hellfire',             desc: 'Frighters you set on fire burn 1 second longer and take 3 more damage per second.', time: 1, dps: 3 },
       jracula: { id: 'taste',    name: 'Taste for Blood',      desc: 'Your Bloodthirst also grows with every Frighter on the screen, as if you had lost 5 more health for each.', hp: 5 },
-      jacques: { id: 'anchor2',  name: 'Another Anchor',       desc: 'One more anchor flies with every anchor attack, a step further up or down the street.', dmg: 0.45, gap: 24 },      // dmg = the damage of every anchor but the first, x the normal one. gap = px between their paths
+      jacques: { id: 'anchor2',  name: 'Another Anchor',       desc: 'One more anchor flies with every anchor attack, a step further up or down the street.', dmg: 0.4, gap: 24 },      // dmg = the damage of every anchor but the first, x the normal one. gap = px between their paths
       jasper:  { id: 'lasting',  name: 'Lasting Reactions',    desc: 'Whenever your flasks apply a status effect (fire, poison, cold, paralysis), it lasts 50% longer, and all your damage is 10% higher.', more: 0.5, might: 0.1 },
-      jackson: { id: 'chain',    name: 'Harvest Rhythm',       desc: 'From the 4th hit in a row on, every hit of the same combo does 5% more damage than the one before, up to 50% more.', from: 4, step: 0.05, max: 0.5, gap: 1.5 },      // step = what every further hit adds, max = the most it can add up to (both for one copy). gap = seconds between two hits after which the count starts again
+      jackson: { id: 'chain',    name: 'Harvest Rhythm',       desc: 'From the 4th hit in a row on, every hit of the same combo does 4% more damage than the one before, up to 40% more.', from: 4, step: 0.04, max: 0.4, gap: 1.5 },      // step = what every further hit adds, max = the most it can add up to (both for one copy). gap = seconds between two hits after which the count starts again
       jupiter: { id: 'shock',    name: 'Lingering Shock',      desc: 'Every Frighter minion you paralyse stays paralysed 1 second longer, and all your damage is 10% higher.', time: 1, might: 0.1 }
+    },
+    // the second perk of every fighter, offered next to the one above. It stacks in the same way: two copies do twice as much, limits included
+    unique2: {
+      john:    { id: 'mastery',     name: 'Crossbow Mastery',   desc: 'Crossbow bolts do 150% more damage and pierce through 1 more Frighter. Every melee kill gives 2 bolts back.', dmg: 1.5, pierce: 1, back: 2 },
+      jane:    { id: 'pointblank',  name: 'Point Blank',        desc: 'Bullets do up to 50% more damage the closer the target is. Every melee attack that hits gives 1 bullet back.', max: 0.5, near: 90, far: 420, back: 1 },      // near = the full bonus up to this distance (px), none from `far` on
+      jones:   { id: 'weaver',      name: 'Weaver of Elements', desc: 'A spell is 40% stronger if it is not the same as the one before.', more: 0.4 },      // fireball, earthquake, spell sword: damage. Blizzard: lasts longer. Beam: damage and paralysis. Nature shield: protects better
+      jaggy:   { id: 'fullmoon',    name: 'Full Moon',          desc: 'Every kill in Werewolf form makes the transformation last 1 second longer, up to 12 seconds in all.', time: 1, max: 12 },
+      jerome:  { id: 'judgement',   name: 'Mark of Judgement',  desc: 'Holy bolts mark Frighters. A melee hit on a marked Frighter causes a holy explosion: 40 damage to it and everyone close by (scales with your damage).', damage: 40, time: 8, radius: 95, depth: 48, knockback: 170 },
+      juno:    { id: 'shadowdance', name: 'Shadow Dance',       desc: 'Jumping to your kunai makes you unseen for 1.5 seconds, and your next attack does 150% more damage.', time: 1.5, dmg: 1.5 },
+      jragon:  { id: 'scales',      name: 'Dragon Scales',      desc: 'You take 10% less damage, and every melee hit sets the Frighter on fire for 2 seconds (1 stack).', reduce: 0.1, stacks: 1, burn: 2 },      // every copy has a stack of its own, and the next blow winds it up again instead of adding one
+      jracula: { id: 'vthrall',     name: 'Vampire Thrall',     desc: 'Every Frighter minion you kill has a 20% chance to rise again and fight for you for 5 seconds.', chance: 0.2, life: 5, damage: 40, max: 4 },      // damage = of each of its blows, max = at once
+      jacques: { id: 'duellist',    name: 'Duellist',           desc: 'Every rapier hit in a row on the same Frighter does 5% more damage than the one before, up to 50% more.', step: 0.05, max: 0.5 },
+      jasper:  { id: 'stocktake',   name: 'Lab Stocktake',      desc: 'Every time you throw lab equipment or a flask, another random one flies after it for 40% of the damage.', dmg: 0.4 },
+      jackson: { id: 'borntoride',  name: 'Born to Ride',       desc: 'Your horse stays 3 seconds longer and tramples whoever it runs into, for 200% of your melee damage.', time: 3, dmg: 2, reach: 44, depth: 24, again: 0.7 },      // again = seconds until it can trample the same one once more
+      jupiter: { id: 'chainbolt',   name: 'Chain Lightning',    desc: 'Your lightning bolt jumps on to 1 more Frighter for 75% of its damage.', jumps: 1, dmg: 0.75, range: 260, depth: 100 }
+    },
+    // the third perk of every fighter, offered next to the other two. It stacks in the same way
+    unique3: {
+      john:    { id: 'riposte',    name: 'Riposte',            desc: 'Every attack you block makes your next sword blow 50% stronger, up to three blocks saved up.', dmg: 0.5, max: 3 },
+      jane:    { id: 'demolition', name: 'Demolition Expert',  desc: 'Every 12th bullet that hits explodes: 45 damage to everyone close by (scales with your damage). Your grenade blasts are 20% bigger.', every: 12, damage: 45, radius: 85, wide: 0.2 },
+      jones:   { id: 'battlemage', name: 'Battle Mage',        desc: 'For 8 seconds after every spell your staff hits 30% harder, and every blow that hits gives 1 more energy.', time: 8, dmg: 0.3, energy: 1 },
+      jaggy:   { id: 'lonewolf',   name: 'Lone Wolf',          desc: 'Your wolves leave for good, and Wolf Pack is no longer offered. 20% more damage and 10% more health, and Command is your own leap. Every extra wolf you give up adds another 10% of both.',
+                 more: '20% more damage and 10% more health.', dmg: 0.2, hp: 0.1, wolf: 0.1, leap: 0.5, wait: 2 },      // wolf = for every copy of Wolf Pack he had. more = the text once he has it. leap = damage of the leap, x Ravage. wait = seconds until the next
+      jerome:  { id: 'guardangel', name: 'Guardian Angel',     desc: 'One more angel comes with your Ultimate, and all of them hit 10% harder.', angels: 1, dmg: 0.1 },
+      juno:    { id: 'starfan',    name: 'Fan of Stars',       desc: 'With every shuriken two more fly out to the sides, for 80% of the damage. They cost no ammo.', dmg: 0.8, angle: 0.1 },      // angle = between two of them, in radians
+      jragon:  { id: 'moltencore', name: 'Molten Core',        desc: 'Your fireballs leave a burning pool on the ground for 3 seconds: 18 damage a second to whoever stands in it (scales with your damage), and it sets them on fire.', life: 3, dps: 18, radius: 70, depth: 26 },
+      jracula: { id: 'bloodpact',  name: 'Blood Pact',         desc: 'Draining a Frighter to death gives you 50% more damage for 10 seconds.', dmg: 0.5, time: 10 },
+      jacques: { id: 'deadweight', name: 'Dead Weight',        desc: 'Your anchor slows whoever it hits by 75% for 1 second, bosses by 40%.', slow: 0.75, boss: 0.4, time: 1 },
+      jasper:  { id: 'chainreact', name: 'Chain Reaction',     desc: 'Your flasks do 40% more damage to Frighters that are already burning, poisoned, frozen or paralysed.', dmg: 0.4 },
+      jackson: { id: 'hogtie',     name: 'Hogtie',             desc: 'Every time your lasso hits a Frighter minion there is a 10% chance that it is tied up for good and can do nothing any more.', chance: 0.1 },
+      jupiter: { id: 'discharge',  name: 'Static Discharge',   desc: 'When a Frighter minion stops being paralysed, it stuns all minions close to it for 0.5 seconds.', stun: 0.5, radius: 120, depth: 60 }
     }
   },
   perkNums: {

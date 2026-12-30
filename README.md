@@ -44,7 +44,7 @@ Two players on one computer (hidden on phones). Choose keyboard + controller, tw
 | **Player 2** | Arrows | K or Num 1 | L or Num 2 | J or Num 0 | ; or Num 3 | U or Num . |
 
 - Player 1 picks a fighter, then player 2 picks a different one. Perks go in the same order; each player gets his own random perks, and both may have the same one.
-- When one falls, the other fights on. After the wave he may revive him at half health **instead of** taking a perk. Beating the boss brings everybody back: both choose a perk and start the next stage at full health. When both are down the run is over.
+- When one falls, the other fights on. After the wave he may revive him at half health **instead of** taking a perk. Beating the boss brings everybody back: both choose twice and start the next stage at full health. When both are down the run is over.
 - Players cannot hurt each other. Whoever touches a pickup gets it. An enemy goes for the nearer player and a crowd shares itself out; a blow or a hazard hits everybody it reaches.
 - Balance: `global.coop` in `js/balance.js`. Enemies have 1.5x health and normal damage, waves are 1.5x as big and arrive faster, bosses have 2.2x health. `node tools/balance_bot.js john+jane` plays a whole run with two.
 - In the code (`js/game.js`): `P` is the fighter being worked on. Everything that belongs to one fighter is swapped in and out with him by `as(q, fn)`; `each(fn)` runs something for both, `seek` picks whom an enemy goes for, `strike` lets a blow hit both.
@@ -209,22 +209,58 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | Lasting Power (John, Jane, Jaggy, Juno, Jacques, Jackson) | Ultimate ability 2 s longer, energy comes in 10% faster |
 | Energy Boost (Jones, Jerome, Jragon, Jracula, Jasper, Jupiter) | Room for 10 more energy, and it comes in 15% faster |
 
-**Perks** (`perks.major`) come from bosses, five to choose from: three random neutral ones, the one that only this boss gives (`boss` in `perks.major`), and the fighter's own (`perks.unique`), which stacks. What one boss has offered no later boss offers again (`P.seen`). The three pairs of wings are neutral perks (`wing`): they are meant to be far stronger than everything else, for whoever is lucky enough to meet the dying angel. Nobody can have two pairs. The fighters' own:
+**Perks** (`perks.major`) come from bosses, and everybody chooses twice (`openReward`, `G.turns`). First one of three: two random neutral ones and the one that only this boss gives (`boss` in `perks.major`; whoever has it already gets a third neutral one). Then one of the three that belong to his fighter (`perks.unique`, `unique2`, `unique3`; `P.uniq`, `P.uniq2`, `P.uniq3` = how many of each). Those are always offered and stack (only Lone Wolf takes Wolf Pack out of the choice): two copies do twice as much, limits included. What one boss has offered no later boss offers again (`P.seen`). The three pairs of wings are neutral perks (`wing`): they are meant to be far stronger than everything else, for whoever is lucky enough to meet the dying angel. Nobody can have two pairs. The first of the fighters' own:
 
 | | |
 |---|---|
-| John: Art of the Blade | Melee damage and melee speed +20% |
+| John: Art of the Blade | Melee damage and melee speed +15% |
 | Jane: Ricochet Bullet | Every 5th bullet bounces to a second enemy nearby; with every further copy every 4th, 3rd, 2nd, then every one. The bullet glows (`loaded`, `glanceOff` in `js/game.js`) |
 | Jones: Clear Mind | 2 more energy every second |
 | Jaggy: Wolf Pack | One more wolf, and all of them bite 20% harder (`packK`). Jaggy gets an Animal Companion only from the stray dog on the road |
-| Jerome: Restorative Mastery | Everything that heals him heals 60% more |
+| Jerome: Restorative Mastery | Everything that heals him heals 50% more |
 | Juno: Deadly Precision | 15% chance of a critical hit for double damage |
-| Jragon: Hellfire | His fire burns 1 s longer and does 2 more damage a second |
+| Jragon: Hellfire | His fire burns 1 s longer and does 3 more damage a second |
 | Jracula: Taste for Blood | Every enemy on the screen counts as 5 lost health for his thirst |
-| Jacques: Another Anchor | One more anchor with every anchor attack, on a line of its own, for 45% of the damage |
+| Jacques: Another Anchor | One more anchor with every anchor attack, on a line of its own, for 40% of the damage |
 | Jasper: Lasting Reactions | What his flasks do to somebody (fire, poison, cold, paralysis) lasts 50% longer, and all his damage is 10% higher |
-| Jackson: Harvest Rhythm | From the 4th hit in a row on, every further hit of the same combo does 5% more damage than the one before, up to 50% more. A pause of 1.5 s ends the combo; a blow counts once, however many it hits |
+| Jackson: Harvest Rhythm | From the 4th hit in a row on, every further hit of the same combo does 4% more damage than the one before, up to 40% more. A pause of 1.5 s ends the combo; a blow counts once, however many it hits |
 | Jupiter: Lingering Shock | Minions he paralyses stay paralysed 1 s longer, and all his damage is 10% higher |
+
+The second ones (`ownK`, `ownHit`, `slain` in `js/game.js`; tested by `tests/ownperks.py`):
+
+| | |
+|---|---|
+| John: Crossbow Mastery | Bolts do 150% more damage and pierce 1 more enemy; every melee kill gives 2 bolts back |
+| Jane: Point Blank | Bullets do up to 50% more damage the closer the target is; every melee attack that hits gives 1 bullet back |
+| Jones: Weaver of Elements | A spell is 40% stronger if it differs from the last one (`P.lastSp`, `P.spK`). The blizzard lasts longer, the beam also dazes longer, the shield protects better |
+| Jaggy: Full Moon | Every kill as a werewolf makes it last 1 s longer, up to 12 s in all |
+| Jerome: Mark of Judgement | Holy bolts mark whoever they hit for 8 s (`anoint`); a melee hit on him bursts for 40 damage all round (`judge`) |
+| Juno: Shadow Dance | Jumping to the kunai: unseen for 1.5 s (`veilT`, `gone`), and the attack after it does 150% more damage |
+| Jragon: Dragon Scales | 10% less damage taken; every melee hit sets on fire for 2 s. Every copy has one stack of its own, which the next hit only renews |
+| Jracula: Vampire Thrall | 20% chance that a minion he kills gets up and fights for him for 5 s, four at most (`raiseGhost`, in red) |
+| Jacques: Duellist | Every rapier hit in a row on the same enemy does 5% more damage, up to 50%. A thrust that also catches somebody else does not end the row |
+| Jasper: Lab Stocktake | One more random item with every throw and one more flask with every flask, for 40% of the damage |
+| Jackson: Born to Ride | The horse stays 3 s longer and tramples whoever is in its way for 200% of his melee damage (`trample`) |
+| Jupiter: Chain Lightning | His bolt jumps on to 1 more enemy for 75% of the damage and paralyses him too (`chainBolt`) |
+
+The third ones (`own3K`, `own3Hit`, same test):
+
+| | |
+|---|---|
+| John: Riposte | Every blocked attack makes his next sword blow 50% stronger, up to three saved up (`P.rip`) |
+| Jane: Demolition Expert | Every 12th bullet that hits explodes for 45 damage (`demolish`); grenade blasts 20% bigger |
+| Jones: Battle Mage | For 8 s after a spell the staff hits 30% harder and every blow that hits gives 1 more energy (`P.mageT`) |
+| Jaggy: Lone Wolf | The wolves leave for good (`fixDogs`), Wolf Pack is no longer offered. 20% more damage, 10% more health, and 10% of both for every extra wolf he had (`loneK`). Command is a light Ravage of his own every 2 s (`ownLeap`). A dog from the road stays |
+| Jerome: Guardian Angel | One more angel with his Ultimate, and all of them hit 10% harder |
+| Juno: Fan of Stars | Two more shuriken to the sides with every throw, for 80% of the damage, no ammo |
+| Jragon: Molten Core | A fireball leaves a burning pool for 3 s: 18 damage a second and fire (`P.pools`, `updPools`, `moltenDraw`) |
+| Jracula: Blood Pact | A minion drained to death: 50% more damage for 10 s (`P.pactT`) |
+| Jacques: Dead Weight | The anchor slows whoever it hits by 75% for 1 s, bosses by 40% |
+| Jasper: Chain Reaction | Flasks do 40% more damage to whoever is burning, poisoned, frozen or paralysed |
+| Jackson: Hogtie | 10% chance with every lasso hit that a minion is tied up for good (`bind`): it stands there and has to be finished off |
+| Jupiter: Static Discharge | A minion that stops being paralysed stuns the others close to it for 0.5 s (`discharge`). A stun, no paralysis, so it never sets off another one |
+
+**How the own perks were balanced (0.1.91, 0.1.92):** `tools/balance_bot.js` with `PERK=uniq`, `uniq2` and `uniq3` (named twice = two copies) against campaigns without any. It hardly shoots and does not play up to a perk, so the crossbow, the holy bolts, the kunai, the lightning and the thrown things were measured by damage a second against dummies, and set by hand. The levels of stages 2 to 5 (`campaign.levels`) were raised until a whole campaign cost the bot as much health as in 0.1.90, stage by stage.
 
 **The other perks** (numbers: `perkNums`):
 
@@ -297,7 +333,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | `js/save.js` | The save file: settings, stages beaten, unlocks |
 | `desktop/` | The Windows and macOS version (Electron), for Steam |
 | `js/notes.js` | Notes while playing: with the cheat code DEV, F2 stops the game and keeps your words, a picture (not when the game was opened by double-click) and what was going on. "Download notes" makes one file; `tools/notes.py` takes it apart |
-| `tests/` | Tests: `menus.py`, `soak.py`, `build.py` |
+| `tests/` | Tests: `menus.py`, `ownperks.py`, `soak.py`, `build.py` |
 | `promo/` | The Steam pictures, made by `tools/promo/capsules.py` |
 | `CLAUDE.md` | What Claude Code reads before it works on the game |
 | `js/input.js` | Keyboard and controller, and what each button does |
