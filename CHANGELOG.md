@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.97**
+  - Every Fighter has a voice of his own that stays the same in everything he does: jumps, swings, last blows of a chain, special attacks, throws, being hurt, being floored, the Ultimate and his defeat. Nobody says two things at once, and not every swing is heard.
+  - Blows sound like what they land on: flesh, bone, metal, stone, wood, slime, cloth, ghosts, scales. The last blow of a chain has a deep thud under it, and the last swing of Jane, Jaggy, Jracula and Jasper more weight.
+  - Jones and Jaggy have hit sounds of their own. New swings for the Shinigami, the Spectral Soldier, the Onryo, the Crawling Child, the Swamp Lurker and his young, and the Possessed Doll.
+  - Being struck sounds like the weapon that struck: cut, clawed, stabbed, slapped or punched, no longer always the same beep.
 - **0.1.96**
   - The blur of the Baron's sword goes over his head and round his face, in front of him, and no longer behind his head. The same for the Murderer's axe.
   - Nothing covers a face any more in Jupiter's overhead blow, the throws of Jupiter, Jaggy and Jracula, the Murderer's axe swings, the flurry of the Shinigami, the swoop and the rock of the Gargoyle and the bottle of the Witch.
