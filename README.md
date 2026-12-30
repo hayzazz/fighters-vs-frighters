@@ -223,7 +223,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | Jracula: Taste for Blood | Every enemy on the screen counts as 5 lost health for his thirst |
 | Jacques: Another Anchor | One more anchor with every anchor attack, on a line of its own, for 40% of the damage |
 | Jasper: Lasting Reactions | What his flasks do to somebody (fire, poison, cold, paralysis) lasts 50% longer, and all his damage is 10% higher |
-| Jackson: Harvest Rhythm | From the 4th hit in a row on, every further hit of the same combo does 4% more damage than the one before, up to 40% more. A pause of 1.5 s ends the combo; a blow counts once, however many it hits |
+| Jackson: Harvest Rhythm | From the 4th hit in a row on, every further hit of the same combo does 4% more damage than the one before, without a limit. A pause of 1.5 s ends the combo; a blow counts once, however many it hits |
 | Jupiter: Lingering Shock | Minions he paralyses stay paralysed 1 s longer, and all his damage is 10% higher |
 
 The second ones (`ownK`, `ownHit`, `slain` in `js/game.js`; tested by `tests/ownperks.py`):
@@ -235,9 +235,9 @@ The second ones (`ownK`, `ownHit`, `slain` in `js/game.js`; tested by `tests/own
 | Jones: Weaver of Elements | A spell is 40% stronger if it differs from the last one (`P.lastSp`, `P.spK`). The blizzard lasts longer, the beam also dazes longer, the shield protects better |
 | Jaggy: Full Moon | Every kill as a werewolf makes it last 1 s longer, up to 12 s in all |
 | Jerome: Mark of Judgement | Holy bolts mark whoever they hit for 8 s (`anoint`); a melee hit on him bursts for 40 damage all round (`judge`) |
-| Juno: Shadow Dance | Jumping to the kunai: unseen for 1.5 s (`veilT`, `gone`), and the attack after it does 150% more damage |
-| Jragon: Dragon Scales | 10% less damage taken; every melee hit sets on fire for 2 s. Every copy has one stack of its own, which the next hit only renews |
-| Jracula: Vampire Thrall | 20% chance that a minion he kills gets up and fights for him for 5 s, four at most (`raiseGhost`, in red) |
+| Juno: Shadow Dance | Jumping to the kunai: unseen for 1.5 s (`veilT`, `gone`), which another jump does not renew, and the attack after it does 150% more damage |
+| Jragon: Dragon Scales | 10% less damage taken; whoever lands a melee attack on him burns for 2 s (`scorch`; `FAR` tells shots and hazards apart). Every copy has one stack of its own, which the next hit only renews |
+| Jracula: Vampire Thrall | 20% chance that a minion he kills himself (not a thrall: `pet`) gets up and fights for him for 5 s, four at most (`raiseGhost`, in red) |
 | Jacques: Duellist | Every rapier hit in a row on the same enemy does 5% more damage, up to 50%. A thrust that also catches somebody else does not end the row |
 | Jasper: Lab Stocktake | One more random item with every throw and one more flask with every flask, for 40% of the damage |
 | Jackson: Born to Ride | The horse stays 3 s longer and tramples whoever is in its way for 200% of his melee damage (`trample`) |
@@ -252,13 +252,13 @@ The third ones (`own3K`, `own3Hit`, same test):
 | Jones: Battle Mage | For 8 s after a spell the staff hits 30% harder and every blow that hits gives 1 more energy (`P.mageT`) |
 | Jaggy: Lone Wolf | The wolves leave for good (`fixDogs`), Wolf Pack is no longer offered. 20% more damage, 10% more health, and 10% of both for every extra wolf he had (`loneK`). Command is a light Ravage of his own every 2 s (`ownLeap`). A dog from the road stays |
 | Jerome: Guardian Angel | One more angel with his Ultimate, and all of them hit 10% harder |
-| Juno: Fan of Stars | Two more shuriken to the sides with every throw, for 80% of the damage, no ammo |
+| Juno: Bouncing Knives | Kunai, shuriken and dart bounce on to 1 more enemy for full damage (`skip`, `updKunai`); the dart poisons him too |
 | Jragon: Molten Core | A fireball leaves a burning pool for 3 s: 18 damage a second and fire (`P.pools`, `updPools`, `moltenDraw`) |
 | Jracula: Blood Pact | A minion drained to death: 50% more damage for 10 s (`P.pactT`) |
 | Jacques: Dead Weight | The anchor slows whoever it hits by 75% for 1 s, bosses by 40% |
 | Jasper: Chain Reaction | Flasks do 40% more damage to whoever is burning, poisoned, frozen or paralysed |
 | Jackson: Hogtie | 10% chance with every lasso hit that a minion is tied up for good (`bind`): it stands there and has to be finished off |
-| Jupiter: Static Discharge | A minion that stops being paralysed stuns the others close to it for 0.5 s (`discharge`). A stun, no paralysis, so it never sets off another one |
+| Jupiter: Static Discharge | Every 5 s a field breaks out of him: 10 damage to everybody close by, minions stunned for 1 s (`discharge`). Every further copy only makes it 1 s faster, down to 1 s (`disEvery`) |
 
 **How the own perks were balanced (0.1.91, 0.1.92):** `tools/balance_bot.js` with `PERK=uniq`, `uniq2` and `uniq3` (named twice = two copies) against campaigns without any. It hardly shoots and does not play up to a perk, so the crossbow, the holy bolts, the kunai, the lightning and the thrown things were measured by damage a second against dummies, and set by hand. The levels of stages 2 to 5 (`campaign.levels`) were raised until a whole campaign cost the bot as much health as in 0.1.90, stage by stage.
 

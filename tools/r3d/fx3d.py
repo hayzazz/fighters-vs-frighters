@@ -653,7 +653,7 @@ def holyburst(a, i, n):      # holy light breaking out of a body: a white heart,
     return L.dots(im, D)
 NEW71 = ('berserk', 'gravebell', 'evade', 'mecheye', 'poison', 'monhand', 'hex', 'ventdoll')
 NEW91 = ('mastery', 'pointblank', 'weaver', 'fullmoon', 'judgement', 'shadowdance', 'scales', 'vthrall', 'duellist', 'stocktake', 'borntoride', 'chainbolt')      # the second perk of every fighter
-NEW92 = ('riposte', 'demolition', 'battlemage', 'lonewolf', 'guardangel', 'starfan', 'moltencore', 'bloodpact', 'deadweight', 'chainreact', 'hogtie', 'discharge')      # and the third
+NEW92 = ('riposte', 'demolition', 'battlemage', 'lonewolf', 'guardangel', 'bounceknife', 'moltencore', 'bloodpact', 'deadweight', 'chainreact', 'hogtie', 'discharge')      # and the third
 ICONS3 = ['hp', 'dmg', 'dr', 'dur', 'boots', 'flame', 'thunder', 'heal', 'flameA', 'guard', 'thorns', 'dog', 'demon', 'angel', 'celestial', 'necro', 'ankh', 'spirit', 'energy', 'vamp', 'icy', 'drake', 'blade', 'ricochet', 'clear', 'wolf', 'restore', 'crit', 'hellfire', 'taste', 'shroud', 'agility', 'effic', 'hammer', 'stone', 'dream', 'anchor2', 'shock', 'lasting', 'chain', 'kraken', 'helper', 'stoneform', 'deathtouch', 'frenzy', 'lurkfeet', 'berserk', 'gravebell', 'evade', 'mecheye', 'poison', 'monhand', 'hex', 'ventdoll', *NEW91, *NEW92]
 ICOL = dict(reap=('#6a240a', '#a8400e', '#e8701c', '#ff9c3c', '#ffd49a'), fur_=('#33241a', '#553d2c', '#7d6350', '#9c8069', '#c2a78d'), pale_=('#6e5842', '#9a8166', '#c4ac90', '#dcc8b0', '#f2e6d6'), grey=('#3c424e', '#5e6674', '#858e9c', '#a9b2be', '#ccd3dc'), skin='#ffffff', red=('#6a0c20', '#a8182c', '#e0344a', '#f4687a', '#ffb4bc'), white='#f2f0ea', gold=('#6a4614', '#a87424', '#e0ac3c', '#f4d070', '#fff0b4'), steel=('#4a5668', '#7c8ca2', '#b4c4d6', '#dce8f2', '#ffffff'), wood='#7a4a2a', wood2='#4a2c1a', glass=('#4a7a94', '#7ab0c8', '#b0dcec', '#d8f2fa', '#ffffff'), sand='#f0c050', leath=('#3c2014', '#643820', '#8f5430', '#b47444', '#d49c68'), sole='#2c1c14',
             blue=('#2a4a9a', '#4a7ed0', '#86b8f4', '#b4d8ff', '#e4f2ff'), green=('#14502a', '#228a40', '#3fcf62', '#80ec98', '#d0ffd8'), vine=('#1f3a16', '#3d6628', '#5f923c', '#86b85a', '#b4dc88'), cloud=('#7c86a4', '#a8b2cc', '#d8def0', '#f2f4fc', '#ffffff'), pad=('#5c3418', '#8f5a2c', '#c08448', '#dcaa70', '#f4d4a4'), fire=('#8a1a10', '#d03c16', '#ff7a1e', '#ffa63a', '#ffd070'), fire2='#ffd84a', ember='#4a1810', spike='#e8dcb8', smoke=('#14121f', '#2a2640', '#443e62', '#645c88', '#8a82b0'), void='#07060c', sand2=('#8a5a34', '#c08a56', '#e4b880', '#f6d8ac', '#fff0d8'), sand3='#fffbe0', ruby=RUBY, sea=('#12322e', '#1f5a50', '#348a78', '#58b49c', '#94dcc4'))
@@ -872,7 +872,9 @@ def ic92(k):      # v0.1.92: the third perk of every fighter
             for q in (-1, 1):
                 for j, (x, y, a) in enumerate(((13, 7, 32), (13, 1, 8), (11, -5, -14))): s.group(.6); s.ell(m('cloud'), V(q * x, y, 2 + j), (8.5 - j, 3.4, 2), rz(q * a))
             s.group(.8); s.cone(m('white'), V(0, 1, -2), V(0, -19, -2), 4.4, 9.4); s.group(); s.ell(m('sand2'), V(0, 7, -4), (5.4, 5.6, 5)); s.group(); s.ring(m('gold'), V(0, 17, -4), norm(V(0, 1, -.35)), 6.6, 1.5); s.group(); s.box(m('gold'), V(0, -8, -11), (1.2, 5, 1), rd=.4); s.box(m('gold'), V(0, -6, -11), (3.6, 1.2, 1), rd=.4)
-        elif k == 'starfan': star(s, m, V(-10, 10, 3), 11, .5); star(s, m, V(11, 11, 3), 11, .2); star(s, m, V(0, -6, -4), 16, .4)
+        elif k == 'bounceknife':      # a star that has struck the ground and flies on
+            s.group(.8); s.chain(m('gold'), [V(-21, 15, 4), V(-13, 1, 4), V(-5, -14, 4)], [.7, 1.7, 2.4]); s.chain(m('gold'), [V(-5, -14, 4), V(2, -5, 4), V(8, 4, 4)], [2.4, 2.2, 1.8]); star(s, m, V(9, 8, -4), 14.5, .4)
+            for q in (150, 115, 65, 30): u = V(math.cos(math.radians(q)), math.sin(math.radians(q)), 0); s.group(.5); s.chain(m('white'), [V(-5, -17, 0) + u * 6 - V(0, 2, 0), V(-5, -17, 0) + u * 11 - V(0, 2, 0)], [1.5, .6])
         elif k == 'moltencore':      # a pool of lava with bubbles
             s.group(1); s.ell(m('ember'), V(0, -10, 3), (21, 10.5, 4)); s.group(); s.ell(m('fire'), V(0, -9.4, -1), (17.5, 7.6, 3)); s.group(); s.ell(m('fire2'), V(-3, -9, -4), (9.5, 3.8, 1.6))
             for x, y, r_ in ((8, -4, 4.4), (-9, -3, 3.2)): s.group(); s.ell(m('fire'), V(x, y, -7), (r_, r_, r_))
@@ -891,7 +893,7 @@ def ic92(k):      # v0.1.92: the third perk of every fighter
         elif k == 'discharge':      # a ball of lightning letting go in all directions
             for q in range(6): a_ = q * TAU_ / 6 + .3; u = V(math.cos(a_), math.sin(a_), 0); w = V(-u[1], u[0], 0); s.group(.3); s.chain(m('gold' if q % 2 else 'blue'), [u * 7 + V(0, 0, 3), u * 12 + w * 3.4 + V(0, 0, 3), u * 14.5 - w * 2.4 + V(0, 0, 3), u * 21.5 + V(0, 0, 3)], [2.4, 2.1, 1.9, .5])
             s.group(); s.ell(m('blue'), V(0, 0, -3), (9, 9, 6)); s.group(); s.ell(m('white'), V(-2, 2, -9), (4, 4, 1.4))
-    im = solid((48, 48, 24, 24), ICOL, B, 0, 0); at = dict(riposte=(43, 4), battlemage=(39, 6), starfan=(24, 12), bloodpact=(12, 12), guardangel=None).get(k); return _star(im, *at, 3.8) if at else im
+    im = solid((48, 48, 24, 24), ICOL, B, 0, 0); at = dict(riposte=(43, 4), battlemage=(39, 6), bounceknife=(40, 41), bloodpact=(12, 12), guardangel=None).get(k); return _star(im, *at, 3.8) if at else im
 TAU_ = 2 * math.pi
 def _rescene(k, m):      # one wing, folded to fit the frame
     s = wing_scene(k, -1, .15, .54)[0]; return render(s, m.l, 48, 48, *((43, 31) if k != 'demon' else (41, 29)), 5)
@@ -1207,6 +1209,56 @@ def minidoll(w, h, ax, ay, k=.5, anim='stand', i=0, n=8, yaw=None):
 def littledoll(a, i, n):      # a small copy of the Possessed Doll. Its jaw drops when it copies a shot
     if a == 'float': return minidoll(84, 84, 42, 66, .44, 'stand', i, 8)
     return minidoll(84, 84, 42, 66, .44, 'gas', (3, 5, 6, 7, 9)[i], 10)
+# ------------------------------------------------------------------------------------------------ the third perks: Jragon's pool of lava, the rope (or chain) of Hogtie, Jupiter's field
+LAVA = [(58, 16, 14), (122, 26, 16), (206, 58, 20), (250, 122, 30), (255, 194, 66), (255, 244, 170)]
+@fx('lavapool', (228, 104, 114, 66), [('in', 5, 15, False), ('fx', 10, 10, True), ('out', 6, 11, False)])
+def lavapool(a, i, n):
+    """Molten Core: a pool of lava lying on the street. A dark crust round the edge, plates drifting on it, bubbles that swell and burst, drops thrown up"""
+    w, h, cx, cy = 228, 104, 114, 66; X, Y = grid(w, h); X, Y = np.floor(X / 2) * 2 + 1, np.floor(Y / 2) * 2 + 1; t = i / n if a == 'fx' else 0.; g = [.34, .62, .86, .97, 1.][i] if a == 'in' else 1 - .05 * i if a == 'out' else 1.; cool = i / (n - 1) if a == 'out' else 0.
+    x, y = (X - cx) / (104 * g), (Y - cy) / (31 * g); th = np.arctan2(y, x); edge = 1 + .06 * np.sin(th * 5 + 1) + .05 * np.sin(th * 3 - 2) + .03 * np.sin(th * 9); r = np.hypot(x, y) / edge; c, s_ = math.cos(t * TAU_), math.sin(t * TAU_)
+    f = fbm(X / 19 + .5 * c + 3, Y / 7.5 + .5 * s_, 5); v = np.clip(1.06 - r, 0, 1) ** .55 * .62 + .62 * (f - .32) - .75 * cool; k = np.digitize(v, (.10, .24, .40, .58, .74)); A = np.zeros((h, w, 4), np.uint8); on = r < 1; A[on] = (*LAVA[0], 255)
+    for q, col in enumerate(LAVA): A[on & (k == q)] = (*col, 255)
+    A[on & (r > .93)] = (*LAVA[0], 255); A[on & (r > .86) & (r <= .93) & (k > 1)] = (*LAVA[1], 255); up = on & (r > .90) & (y < -.25) & (np.sin(th * 13) > 0); A[up] = (96, 40, 30, 255)
+    im = Image.fromarray(A, 'RGBA'); d = ImageDraw.Draw(im); O = (24, 14, 18, 255)
+    if a != 'in' or i > 2:
+        for j, (bx, by, br, ph) in enumerate(((-52, 2, 8, .0), (6, -9, 7, .35), (40, 6, 10, .6), (-14, 12, 9, .8), (72, -4, 6, .15))):      # bubbles
+            u = (t + ph) % 1; R_ = br * min(1, u / .6) * (1 - .8 * cool); px, py = cx + bx, cy + by
+            if u < .7:
+                if R_ > 2: d.ellipse((px - R_ - 1, py - R_ * .95 - 1, px + R_ + 1, py + R_ * .5 + 1), fill=(*LAVA[1], 255)); d.ellipse((px - R_, py - R_ * .95, px + R_, py + R_ * .5), fill=(*LAVA[3 if cool < .4 else 2], 255)); d.ellipse((px - R_ * .7, py - R_ * .8, px + R_ * .3, py), fill=(*LAVA[4 if cool < .4 else 3], 255)); d.rectangle((px - R_ * .4, py - R_ * .6, px - R_ * .4 + 2, py - R_ * .6 + 1), fill=(*LAVA[5], 255))
+            elif cool < .5:
+                z = (u - .7) / .3; d.ellipse((px - br - 3 * z, py - br * .4 - z, px + br + 3 * z, py + br * .4 + z), outline=(*LAVA[4], 255), width=2)
+                for q in (-1, 0, 1): e = 4 - 2 * z; ex, ey = px + q * (4 + 11 * z), py - (20 + 8 * (q == 0)) * math.sin(z * math.pi) - 2; d.rectangle((ex - e / 2, ey - e / 2, ex + e / 2, ey + e / 2), fill=(*LAVA[4], 255))
+    A = np.array(im); e = A[..., 3] > 0; o = np.zeros_like(e); o[1:] |= e[:-1]; o[:-1] |= e[1:]; o[:, 1:] |= e[:, :-1]; o[:, :-1] |= e[:, 1:]; A[o & ~e] = O
+    if cool: A[..., 3] = (A[..., 3] * (1 - .8 * max(0, cool - .35) / .65)).astype(np.uint8)
+    return Image.fromarray(A, 'RGBA')
+ROPEC = dict(twist=('#2e1a0c', '#56341a', '#7e5228', '#9a6a38', '#b4824a'), rope=('#4a2e16', '#7e5228', '#b4824a', '#d8ae70', '#f2d8a4'), knot=('#5c3a1c', '#946434', '#c8965a', '#e6c088', '#fae8c0'), steel=('#23262f', '#444a58', '#747d90', '#a8b2c4', '#e6ecf6'))
+def _hogtie(chain):
+    def draw(a, i, n):      # three turns round the body, only the half in front of him, and a knot with two loose ends. When it goes on it whips round from one side
+        got = (i + 1) / n * 3.6 if a == 'tie' else 9; b = math.sin(i / n * TAU_) if a == 'bound' else 0.
+        def B(s, m):
+            for q in range(3):
+                u = min(1, max(0, got - q)); yy = (q - 1) * 7.4 + .5 * b * (q - 1); R_ = 17.4 - .5 * b - (q == 1) * .8
+                if u <= 0: continue
+                P_ = [V(math.cos(t) * R_, yy + math.sin(t) * 3.6 + (t - 4.71) * .7, math.sin(t) * 9) for t in np.linspace(math.pi, math.pi + math.pi * u, max(3, int(24 * u)))]
+                if chain:
+                    L_ = P_[::2]
+                    for j, (p, r) in enumerate(zip(L_, L_[1:])): s.group(.5); (s.ring(m('steel'), (p + r) / 2, V(0, 0, 1), 2.7, 1.05) if j % 2 == 0 else s.chain(m('steel'), [p, r], [1.5, 1.5]))
+                else: s.group(.8); s.chain(m('rope'), P_, [2.5] * len(P_)); g = s.g; s.tex.append(((g,), lambda P, N: np.where(np.mod(P[:, 0] + P[:, 1] * .9, 4.6) < 1.7, m('twist'), 0)))
+            if got > 3:
+                K = 'steel' if chain else 'knot'; s.group(.8); s.ell(m(K), V(0, -4, -13), (5.0, 4.6, 3)); s.group(.6); s.ell(m(K), V(0, -4, -15.5), (2.0, 4.8, 2))
+                for sd in (-1, 1): s.group(.6); s.chain(m(K if chain else 'rope'), [V(2 * sd, -7, -12), V(5 * sd + b, -12, -12), V((7 if sd > 0 else 6) * sd + 1.6 * b, -18 - sd, -12)], [1.9, 1.8, 2.2])
+        return solid((76, 64, 38, 30), ROPEC, B, 0, 0)
+    return draw
+for _s, _c in (('', False), ('_v', True)): fx('hogtie' + _s, (76, 64, 38, 30), [('tie', 5, 18, False), ('bound', 6, 7, True)])(_hogtie(_c))
+def _staticfield(a, i, n, pal, halo):      # Static Discharge: a ring of lightning runs out over the ground, and forks stand up out of it
+    import random
+    r = random.Random(40 + i // 2 * 7); w, h, cx, cy = 420, 230, 210, 158; u = [.30, .58, .80, .93, 1., 1.02, 1.03][i]; al = [1.6, 1.6, 1.4, 1.15, .85, .6, .35][i]; Rx, Ry = 194 * u, 58 * u; at = lambda t, k=1.: (cx + math.cos(t) * Rx * k, cy + math.sin(t) * Ry * k); N = 14; J = [r.uniform(.93, 1.06) for _ in range(N)]; main, tw = [], []
+    for k in range(N): main.append(L.fork(at(k * TAU_ / N, J[k]), at((k + 1) * TAU_ / N, J[(k + 1) % N]), r, .16, 4))
+    if i < 5:
+        for k in range(9): p = at(k * TAU_ / 9 + r.uniform(-.2, .2)); tw.append(L.fork(p, (p[0] + r.uniform(-16, 16), p[1] - r.uniform(24, 62) * (1 - i * .1)), r, .28, 4))
+        for k in range(6): t = k * TAU_ / 6 + r.uniform(-.3, .3); tw.append(L.fork(at(t, .2), at(t, .92), r, .22, 5))
+    im = L.volts(w, h, main, tw, al, pal, halo); return L.dots(im, [(at(q)[0], at(q)[1] - 6 - 10 * u, 2, L.R8[pal][3], 235) for q in np.linspace(.2, 6.2, 16)] if i < 6 else [])
+_jolt('staticfield', (420, 230, 210, 158), [('fx', 7, 17, False)], _staticfield)
 if __name__ == '__main__':
     from multiprocessing import Pool
     with Pool(2) as p: print(*p.imap(run, sys.argv[1:] or list(ALL))); print(*p.imap(run, [n + '_g' for n in GREEN if not sys.argv[1:] or n in sys.argv[1:]] + [n + q for q, L_ in (('_r', RED), ('_b', BLUE), ('_p', PURPLE)) for n in L_ if not sys.argv[1:] or n in sys.argv[1:]]))

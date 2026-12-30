@@ -64,7 +64,7 @@ def main():
     for g, members in groups:
         cuts = []
         for folder, n in members:
-            m, fr = sheets.load(folder, n); spr[n] = dict(a=g, w=m['w'], h=m['h'], ax=num(m['ax']), ay=num(m['ay']), res=m['res'], **{k: m[k] for k in ('sf', 'body', 'hit', 'hands', 'eyes', 'mouth') if m.get(k)}, anims={a: dict(frames=c, fps=fps, loop=bool(lp), f=[]) for a, c, fps, lp in m['rows']})
+            m, fr = sheets.load(folder, n); spr[n] = dict(a=g, w=m['w'], h=m['h'], ax=num(m['ax']), ay=num(m['ay']), res=m['res'], **{k: m[k] for k in ('sf', 'body', 'hit', 'hands', 'eyes', 'weapon', 'mouth') if m.get(k)}, anims={a: dict(frames=c, fps=fps, loop=bool(lp), f=[]) for a, c, fps, lp in m['rows']})
             cuts += [((n, a, i), im) for a, ims in fr.items() for i, im in enumerate(ims)]
         atlas[g], rect = pack(g, cuts)
         for (n, a, i), r in rect.items(): spr[n]['anims'][a]['f'] += r

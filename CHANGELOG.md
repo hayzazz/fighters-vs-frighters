@@ -1,5 +1,16 @@
 # Changelog
 
+- **0.1.94**
+  - Dragon Scales (Jragon): whoever lands a melee attack on him catches fire, no longer whoever he hits. A blocked blow, a shot or a hazard does not count.
+  - Molten Core (Jragon): the pool is a sprite now that wells up, boils and cools down. Hogtie (Jackson): the rope is a sprite that whips round and is pulled tight; a chain with his other look.
+  - Riposte (John): the blocks saved up are shown above his head. Battle Mage (Jones): his staff or spell sword glows while it lasts and flickers at the end.
+  - Lab Stocktake (Jasper): the extra things are only seen once they fly, and leave from where he is then.
+  - Vampire Thrall (Jracula): only his own kills raise thralls, not those of thralls or of other raised Frighters.
+  - Jackson on horseback: a bar above his head shows how long the horse stays, and the bar under his energy no longer disappears when his energy is full (the same for every Ultimate that lasts). The hoofs sound when they touch the ground.
+  - Harvest Rhythm (Jackson) has no limit any more.
+  - Shadow Dance (Juno): a bar shows how long she is unseen, and another jump in that time does not start it anew.
+  - Bouncing Knives (Juno) takes the place of Fan of Stars: kunai, shuriken and dart bounce on to 1 more Frighter for full damage, and the dart poisons that one too.
+  - Static Discharge (Jupiter): every 5 seconds a field breaks out of him, 10 damage and 1 second of stun for minions close by. Every further copy makes it a second faster (down to 1), nothing else.
 - **0.1.93**
   - The sprites are packed anew. Two lines of work (longer necks, new perk icons) had been merged with the sprite map of only one of them, so pictures were cut out of the sheets in the wrong places.
 - **0.1.92**

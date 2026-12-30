@@ -134,6 +134,14 @@ def hands(name, rows, o=0):
         for i in range(dense(name, a, n, fps, lp) if o else n): i = i + o; st = style_for(name, a, i); b = cast.humanoid(st, moves.get(st, a, i, n)); L += [round(float(v)) for h in (b.cf, b.cn) for v in b.s.pt(h)[:2]]
         out[a] = L
     return out
+def weapon(name, rows):
+    """both ends of Jones' staff (or spell sword) in every frame, like hands(): the glow of Battle Mage runs along it"""
+    out = {}
+    for a, n, fps, lp in rows:
+        L = []
+        for i in range(n): st = style_for(name, a, i); b = cast.humanoid(st, moves.get(st, a, i, n)); w = getattr(b, 'wline', None) or getattr(b, 'seg', None); L += [round(float(v)) for h in w for v in b.s.pt(h)[:2]] if w else []
+        if len(L) == 4 * n: out[a] = L
+    return out
 def eyes(name, rows):
     """where his eyes are in every frame, like hands(): anim -> [near x, near y, far x, far y, ...]; 999 = turned away from us. Two perks light them up"""
     out = {}
@@ -314,7 +322,7 @@ def sheet(name, rows, pool):
             for i in range(n): S.paste(ims[k].crop((x0, y0, x1, y1)), (i * w, r * h)); k += 1
         sheets.save(folder, name + tag, S, dict(w=w, h=h, ax=ax - x0, ay=ay - y0, res={'dragon_boss': 2}.get(name, 1.5), rows=[list(r) for r in R], **more))      # res = sheet pixels per game unit; the game draws the dragon larger, so one sprite pixel stays one screen pixel
     R2 = [(a, dense(name, a, n, fps, lp), fps, lp) for a, n, fps, lp in rows if dense(name, a, n, fps, lp)]
-    put(ims[:len(full)], rows, '', sf=T[BASE(T, name)]['sf'], **boxes(name, rows), **(dict(hands=hands(name, rows), eyes=eyes(name, rows)) if hero else {}), **(dict(mouth=mouth(name, rows)) if name == 'dragon_boss' else {}))
+    put(ims[:len(full)], rows, '', sf=T[BASE(T, name)]['sf'], **boxes(name, rows), **(dict(hands=hands(name, rows), eyes=eyes(name, rows)) if hero else {}), **(dict(weapon=weapon(name, rows)) if name in ('jones', 'jones_v') else {}), **(dict(mouth=mouth(name, rows)) if name == 'dragon_boss' else {}))
     if HALVES: put(ims[len(full):], R2, '_half', **(dict(hands=hands(name, rows, .5)) if hero else {}), **(dict(mouth=mouth(name, rows, .5)) if name == 'dragon_boss' else {})); return w, h
 if __name__ == '__main__':
     import time; T = table(); names = sys.argv[1:] or list(T)

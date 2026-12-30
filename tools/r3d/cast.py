@@ -102,7 +102,7 @@ class Body:
         elif wt == 'xbow':
             u = side if side[1] > 0 else -side; c = c + v * p.get('g2', -17) + u * 3.6; wx = np.cross(v, u); u = norm(u * .62 - wx * .78); b.crossbow(c, v, u, 1 if p.get('loaded', 1) else 0, 1); b.seg = None
         elif wt == 'wizstaff':
-            a, e = c - v * 34, c + v * 36; pts = [a, c - v * 14 + side * .8, c + v * 8 - side * .8, c + v * 24 + side * .8, e]; s.group(.6); s.chain(m('wood'), pts, [1.9, 2.1, 2.2, 2.3, 2.8])
+            a, e = c - v * 34, c + v * 36; pts = [a, c - v * 14 + side * .8, c + v * 8 - side * .8, c + v * 24 + side * .8, e]; s.group(.6); s.chain(m('wood'), pts, [1.9, 2.1, 2.2, 2.3, 2.8]); b.wline = (a, e + v * 7)
             s.group()
             for q in (-9, 9, 20): s.cone(m('trimm'), c + v * q, c + v * (q + 1.6), 3.0)
             o = e + v * 7
