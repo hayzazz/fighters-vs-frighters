@@ -443,8 +443,8 @@ def stage11():
     for i in range(13): x = i * 74 + rnd.randint(-19, 19); one(fin(*grass(i, 12, rnd.randint(12, 20), ('#3c5a48', '#28402f', '#5a7a58')), 60, 50, 30, 38), x, 301, M, tint=tn)
     for x, sd in ((412, 4), (905, 9)): one(pebble(sd, 11, '#5a6070'), x, 300, M, tint=tn)
     one(log(3, 74, 8), 236, 300, M, tint=tn); M.fog('#3d5474', 262, 300, .34); S.img['bg_mid_11'] = M.im
-    S.add('lamp', many(lambda p: roadlamp(p), 8, 80, 160, 30, 146, ('#141d2c', .06)), 'mid', [(160, 302, 0), (480, 302, .35), (800, 302, .7)], fps=6)
-    S.add('lampglow', ([Image.new('RGBA', (2, 2), (255, 208, 112, 1))], 1, 1), 'mid', [(183, 200, 0), (503, 200, .35), (823, 200, .7)], fps=0, glow=['#ffbe5a', 62, .20])
+    S.add('lamp', many(lambda p: roadlamp(p), 8, 80, 160, 30, 146, ('#141d2c', .06)), 'mid', [(160, 297, 0), (480, 297, .35), (800, 297, .7)], fps=6)
+    S.add('lampglow', ([Image.new('RGBA', (2, 2), (255, 208, 112, 1))], 1, 1), 'mid', [(183, 195, 0), (503, 195, .35), (823, 195, .7)], fps=0, glow=['#ffbe5a', 62, .20])
     S.add('mist', ([mist(1, col='#5f7aa0'), mist(4, col='#5f7aa0'), mist(7, col='#5f7aa0')], 0, 0), 'midfront', [(40, 266, 0), (420, 272, .4), (760, 262, .7)], fps=0, vx=9); S.add('mistg', ([mist(2, 300, 30, '#5f7aa0', a=(14, 10)), mist(6, 300, 30, '#5f7aa0', a=(14, 10))], 0, 0), 'ground', [(80, 306, 0), (600, 326, .6)], fps=0, vx=14)
     S.add('bat', bat_frames('#141b2e'), 'sky', [(0, 70, 0), (0, 120, .5)], fps=14, fly=62)
     X, Y = floor_xy(); q = fbm(X, Y * 3.2, 240, 5, 4); n = fbm(X, Y, 28, 11, 3); yy = Y / Y.max(); ed = np.minimum(yy, 1 - yy) + .10 * (q - .5) + .05 * (n - .5); grassy = ed < .105; w1, w2 = (np.abs(yy + .05 * (q - .5) - c) < .035 + .02 * (n - .5) for c in (.36, .66)); m = Mats(dirt='#6a503c', pale='#7e6248', rut='#4c382c', grass='#36503c', tuft='#48664a'); Mx = np.where(n > .60, m('pale'), m('dirt')); Mx = np.where(w1 | w2, m('rut'), Mx); Mx = np.where(grassy, np.where(n > .55, m('tuft'), m('grass')), Mx)
@@ -736,7 +736,7 @@ def stage15():
     for x, sd, sq in ((300, 1, False), (338, 4, True), (556, 7, False)): r = hay(sd, 14, sq); one(r if isinstance(r[0], Image.Image) else fin(*r, 80, 70, 40, 56), x, 301, M, tint=tn)
     for i in range(13): x = i * 74 + rnd.randint(-19, 19); one(fin(*grass(i, 12, rnd.randint(12, 20), ('#5fa84c', '#458a3c', '#8ccc64')), 60, 50, 30, 38), x, 301, M, tint=tn)
     S.img['bg_mid_15'] = M.im
-    S.add('lamp', ([roadlamp_day()[0]], 30, 146), 'mid', [(160, 302, 0), (480, 302, 0), (800, 302, 0)], fps=0)
+    S.add('lamp', many(lambda p: roadlamp(p, False), 1, 80, 160, 30, 146), 'mid', [(160, 297, 0), (480, 297, 0), (800, 297, 0)], fps=0)
     X, Y = floor_xy(); q = fbm(X, Y * 3.2, 240, 5, 4); n = fbm(X, Y, 28, 11, 3); yy = Y / Y.max(); ed = np.minimum(yy, 1 - yy) + .10 * (q - .5) + .05 * (n - .5); grassy = ed < .115; w1, w2 = (np.abs(yy + .05 * (q - .5) - c) < .035 + .02 * (n - .5) for c in (.36, .66)); m = Mats(dirt='#c09a68', pale='#d0ac78', rut='#a8845a', grass='#5c9c48', tuft='#74b456'); Mx = np.where(n > .60, m('pale'), m('dirt')); Mx = np.where(w1 | w2, m('rut'), Mx); Mx = np.where(grassy, np.where(n > .55, m('tuft'), m('grass')), Mx)
     H = 14 * q + 8 * n + 2 * fbm(X, Y, 12, 3, 1) - 4.5 * (w1 | w2) + 3 * grassy; g = relief(H, Mx, m, 1.0, .64, .62); lip(g, '#3c6a34')
     for i, (x, y) in enumerate(spots(rnd, 70, 10, 236, 30)):
@@ -745,7 +745,6 @@ def stage15():
             if i % 2: d = ImageDraw.Draw(g.im); c = ('#f4d24a', '#f6f2ea', '#e0708c', '#8a7ae0')[i // 2 % 4]; X0, Y0 = int(x) % 950 + 2, int(y) - 7; [d.rectangle((X0 + a, Y0 + e, X0 + a + 1, Y0 + e + 1), fill=c) for a, e in ((-2, 0), (2, 0), (0, -2), (0, 2))]; d.rectangle((X0, Y0, X0 + 1, Y0 + 1), fill='#8a5a1c' if c != '#f4d24a' else '#c07820')      # flowers
         else: r = pebble(i, rnd.uniform(2.6, 5), '#b0a698'); drop(g, r[0], x, y, r[1], r[2], sh=7)
     S.img['bg_ground_15'] = g.im; return S
-def roadlamp_day(): f, a, b = many(lambda p: roadlamp(p, False), 1, 80, 160, 30, 146); return f
 ALL = (stage1, stage2, stage3, stage4, stage5, stage6, stage7, stage8, stage9, stage10, stage11, stage12, stage13, stage14, stage15)
 if __name__ == '__main__':
     os.makedirs(OUTD, exist_ok=True)

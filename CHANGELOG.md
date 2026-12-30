@@ -1,5 +1,7 @@
 # Changelog
 
+- **0.1.99**
+  - The lamp posts on The Road stand on the ground. By day they floated a little above it, by night their foot was cut off.
 - **0.1.98**
   - A tutorial for the Campaign mode. Whoever has never played a campaign is asked after picking a Fighter whether he wants it, and can say no. It can be skipped at any time in the pause menu, and it ends on the campaign map.
   - It takes place on The Road on a sunny day, with music of its own. An old, bald, scarred swordsman with a claymore on his back, in a worn and faded coat like John's, explains one thing after the other: walking, jumping, dashing, a combo of 3 hits, blows from the air and out of a dash, the ranged attack, grabbing and throwing, blocking, getting up fighting, hearts and ammo, both Special attacks and the Ultimate.
