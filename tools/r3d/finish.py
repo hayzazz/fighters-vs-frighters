@@ -107,7 +107,7 @@ def rotten(b):
         b.s.tex.append(((b.leg_g[sd],), leg))
         a, el, h, u_, d, A2, B2 = D.armframe(b, sd); L2 = np.linalg.norm(h - el); ar = b.st.get('ar', 4.7)
         def arm(P, N, B2=B2, L2=L2, ar=ar, sd=sd, el=el, d=d):
-            u, y = B2(P); on = (P - el) @ d > 0; r = np.hypot((u - L2 * .42) / 3.0, (y + (.15 if sd < 0 else -.3) * ar) / 1.5) + .14 * np.sin(u * 2.6 + sd * 2); return np.where(on & (r < .80), raw, np.where(on & (r < 1.18), -1, 0))
+            u, y = B2(P); on = (P - el) @ d > 0; r = np.hypot((u - L2 * .42) / 3.0, (y + (.15 if sd < 0 else -.3) * ar) / 1.5) + .14 * np.sin(u * 2.6 + sd * 2); return np.where(on & (r < 1.15), raw, 0) * (sd < 0) if __import__('hd').CLEAN else np.where(on & (r < .80), raw, np.where(on & (r < 1.18), -1, 0))
         b.s.tex.append(((b.arm_g[sd],), arm))
 def body(b):
     """called for every human shape once it stands (cast.humanoid)"""

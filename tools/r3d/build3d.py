@@ -96,7 +96,7 @@ def one(a):
     if name == 'jragon' and anim == 'dashatk' and 1 <= i <= 4: k = seq((0, .75, 1.1, 1, .5), i); g = lambda v: (lambda q: (ax + q[0], ay - q[1]))(b.s.pt(v)); P_ = [g(b.hc + V_(0, 8, 0)), g(b.arm[-1][0]), g(b.arm[-1][1]), g(b.cn), g((b.hc + b.pel) / 2), g(b.pel), g(b.ank[-1])]; b.s.under.append(chargefire(P_, i, k, 1)); b.s.over.append(chargefire(P_[:4], i, k * .62, 0))
     if st.get('redeyes') and b.face_groups: b.s.over.append(redeyes(b, ax, ay))
     if st.get('hue'): skins.dress(b.s, st['hue'])
-    finish.surfaces(b.s, b.m.l, a[0] if not (name == 'jaggy' and st.get('head') != Y.JAGGY.get('head')) else 'jaggy_ww', max(1., (b.k / 1.1) ** .6)); im = hd.pixels(b.s, b.m.l, W, H, ax, ay)
+    finish.surfaces(b.s, b.m.l, a[0] if not (name == 'jaggy' and st.get('head') != Y.JAGGY.get('head')) else 'jaggy_ww', max(1., (b.k / 1.1) ** .6)); b.s.softface = name == 'baron'; b.s.faces = set(b.face_groups) | {getattr(b, 'nose_g', -9)}; b.s.far = set(range(b.arm_g[1], b.arm_g[-1])) | set(b.hand_g.get(1, ())) | {b.leg_g[1], b.leg_g[1] + 1}; b.s.far = b.s.far if name != 'baron' else set(); im = hd.pixels(b.s, b.m.l, W, H, ax, ay)
     if p.get('hit'):      # lying on the ground: slid up or down until he really touches it (2 = in the middle of a small bounce)
         k = b.k * (st.get('bulk', 1) ** .5); T_ = round(ay + 5.5 * k - (7 * k if p['hit'] == 2 else 0)); dy = T_ - im.getchannel('A').point(lambda v: 255 if v > 200 else 0).getbbox()[3]
         if dy: from PIL import Image; q = Image.new('RGBA', im.size, (0, 0, 0, 0)); q.paste(im, (0, dy)); im = q

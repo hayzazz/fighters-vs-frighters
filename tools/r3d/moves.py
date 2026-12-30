@@ -359,6 +359,13 @@ def get(st, anim, i, n):
     elif nearly(q, get1(st, anim, c, n)): return between(A, get1(st, anim, c, n), i - a)
     return q
 def get1(st, anim, i, n):
+    """a pose, with the near hand kept off the face where a move would carry it across"""
+    p = get2(st, anim, i, n); b_ = anim.replace('_ww', ''); h = p.get('hn') if isinstance(p, dict) else None
+    if h is None: return p
+    if st['id'].startswith('jaggy') and b_ in ('range', 'special') and h[0] > 8 and h[1] > 54: p['hn'] = (h[0], 50, h[2])
+    if st['id'] == 'jackson' and b_ == 'smelee' and h[0] > 0 and h[1] > 70: p['hn'] = (-9, 84, -28)
+    return p
+def get2(st, anim, i, n):
     q = pose_for(st, anim, i, n)
     if st['id'] == 'vampire_boss' and (anim == 'jump' and i < 1.5 or anim == 'summon' and i < .5): x, y, z = q['hn'][:3]; q['hn'] = (x + 3, y - 15, z)      # (his hand stays below his face)
     if st.get('ride') and not q.get('_ride'): import newcast2; q = newcast2.astride(dict(q), anim, i, n)
@@ -494,7 +501,7 @@ def get_(st, anim, i, n):
     old = dict(id='jaggy' if st['id'] == 'jaggy_ww' else st['id'], stance=st.get('stance') or ('hero' if st['id'] in ('john', 'jane', 'jones', 'jaggy', 'jaggy_ww', 'jragon', 'jerome', 'juno', 'jracula', 'jacques', 'jupiter', 'jasper', 'jackson') else 'norm'), weapon=st.get('weapon'), ww=st.get('ww', False))
     if st['id'] == 'mummy_grabber': old['strand'] = 1
     if base == 'combo' and st['id'] == 'john':      # whirlwind: the whole body spins, blade held out flat
-        a = 360.0 * i / (n - 1); c = math.cos(math.radians(a * 2)); return dict(trail=1, weapon='sword', spin=-a, fn=(-9, 1 + c, -8, -8), ff=(9, 1 - c, 8), hf=(31, 50 - 4 * c, 4), hn=(24, 48, -4), two=1, sd=(1, .06, .1), lean=9, twist=14, py=-5, lag=9, lift=9, sway=5, mouth=.6, angry=1, ph=i)
+        a = 360.0 * i / (n - 1); c = math.cos(math.radians(a * 2)); return dict(trail=1, noclear=1, weapon='sword', spin=-a, fn=(-9, 1 + c, -8, -8), ff=(9, 1 - c, 8), hf=(31, 50 - 4 * c, 4), hn=(24, 48, -4), two=1, sd=(1, .06, .1), lean=9, twist=14, py=-5, lag=9, lift=9, sway=5, mouth=.6, angry=1, ph=i)
     o = poses.pose(old, base, i, n)
     if base == 'jrange':      # jump shots fly flat, so aim level
         o['wa'] = 90

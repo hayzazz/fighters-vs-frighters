@@ -17,12 +17,13 @@ def eyes(b, z):
         if kind == 'oval':
             w, h = (8.2 if near else 6.3) * K, e.get('ah', 5.2) * K * (1.0 if not e.get('soft') else 1.08); sl = s * (1.5 if mad > 0 else -.55) * K; U, L = almond(x, y, w, h, sl); P = np.concatenate([U, L[::-1]]); calm = e.get('soft') and st['id'] != 'jane'
             if calm: U, L = almond(x, y, w, h, sl, up=.70, lo=.86); P = np.concatenate([U, L[::-1]])      # a grown man's eyes: the lids sit lower
-            z.poly(P + (0, .2 * K), sk[0], fg, .45, soft=.9 * K)
+            __import__('hd').CLEAN or z.poly(P + (0, .2 * K), sk[0], fg, .45, soft=.9 * K)
             if e.get('soft'):      # living eyes: white, a large iris, pupil, a catch of light
                 z.poly(P, (240, 236, 232), fg); z.poly(np.concatenate([U, (U + (0, .30 * h))[::-1]]), (150, 140, 160), fg, .55)
                 ir = h * .50; ix = x + (.35 if near else .45) * K; iy = y + .05 * K + sl * (ix - x) / w; clip = lambda q: _clip(q, U, L); dk = tuple(v * .42 for v in col)
                 circ = lambda r, dx=0, dy=0: clip([(ix + dx + math.cos(a) * r * .94, iy + dy + math.sin(a) * r) for a in np.linspace(0, 2 * math.pi, 28, endpoint=False)])
                 z.poly(circ(ir), dk, fg); z.poly(circ(ir * .80), col, fg); z.poly(circ(ir * .62, 0, ir * .22), mixc(col, (255, 255, 235), .38), fg, .8); z.poly(circ(ir * .40), (20, 14, 20), fg); z.oval(ix - ir * .36, iy - ir * .42, .62 * K, .72 * K, (255, 255, 255), fg); z.oval(ix + ir * .42, iy + ir * .42, .30 * K, .32 * K, (255, 255, 255), fg, .8)
+            elif __import__('hd').CLEAN: z.poly(P, col, fg); z.oval(x, y + .1 * K, w * .20, h * .26, mixc(col, (255, 255, 240), .75), fg)      # one glow colour, one bright core
             else:      # monsters: the whole eye glows
                 dc = e.get('dotc', (255, 255, 255)); z.poly(P, mixc(col, (0, 0, 0), .32), fg); m = .74; U2, L2 = almond(x, y + .1 * K, w * .84, h * .72, sl * .84); z.poly(np.concatenate([U2, L2[::-1]]), col, fg); z.oval(x, y + .25 * K, w * .22, h * .24, mixc(col, (255, 255, 220), .55), fg, .85, soft=.4 * K); z.oval(x + .1 * K, y - .35 * K, .62 * K, .80 * K, dc, fg)
             t = np.linspace(-1, 1, len(U)); z.stroke(U, (.55 + .65 * (1 - np.abs(t + .15 * s) ** 2)) * K * 1.05, D, fg); z.stroke(L, .42 * K, mixc(sk[0], D, .5), fg, .75)

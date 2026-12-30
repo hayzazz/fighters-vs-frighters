@@ -274,7 +274,7 @@ class Body:
                 c = F['carve']
                 for z in (-1, 1): d_ = F.get('dip', 1); (step([(8.0, -6.9, z * 12.0), (12.9, -7.2, z * 8.4), (10.2, -7.6 - 3.0 * d_, z * 8.6)], -1) if d_ else None); step([(10.4, -2.7, z * 10.4), (13.4, -3.3, z * 7.6), (12.8, -5.0, z * 7.4), (9.8, -4.9, z * 10.4)], 1)
                 step([(9.0, -15.4, -5.0), (12.6, -14.2, -2.2), (12.6, -14.2, 2.2), (9.0, -15.4, 5.0), (9.0, -17.0, 0)], -1); return
-            g = F['gaunt']; ck = F.get('hollow', 1)
+            g = F['gaunt']; ck = F.get('hollow', 1) if not st['id'].startswith(('jracula', 'vampire')) else 0      # (on white skin the hollow of a cheek is a hard-edged patch)
             for z in (-1, 1):
                 if F.get('hl', 1) == 0: continue
                 step([(9, -7.0, z * 11.6), (13.2, -8.4, z * 5.6), (11.6, -12.0 - g, z * 5.2), (6, -10.5 - g, z * 10)] if ck == 1 else [(7, -7.6, z * 12.4), (12.0, -8.6, z * 7), (9.6, -11.2, z * 7.6), (5, -10.4, z * 10.8)], -1) if ck else None
@@ -349,6 +349,21 @@ def layer(b, W=360, H=300, ax=170, ay=230):
 
 NECK = dict(baron=7, clown=0, jester=0, doll2=0)      # how much longer the neck is than the head's own size asks for, so that a chin does not sit on the chest (everybody else: 4). The Baron's long jaw needs more; doll2's head floats
 def neckup(st): return st.get('hup', 0) + NECK.get(st['id'], 4)
+def leg_(hip, an, F, H, l, pole, p):
+    """a leg within what a hip, a knee and an ankle allow: the thigh does not go back past the hip's reach, the heel comes up before the ankle gives"""
+    r = np.linalg.norm(an - hip); an = hip + (an - hip) * (.50 * l / r) if r < .50 * l else an      # (a heel never goes through the thigh)
+    for _ in range(24):
+        kn, e = ik(hip, an, l, l, pole); d = H.T @ norm(e - hip); n = np.array([-d[1], d[0]]); q = H.T @ (kn - (hip + e) / 2)
+        if q[:2] @ n < -.05 * np.linalg.norm(q): kn, e = ik(hip, an, l, l, H @ V(n[0], n[1], pole[2]))      # the knee always folds forwards, also with the leg up high
+        t = H.T @ norm(kn - hip)
+        if not (t[0] < 0 and math.degrees(math.atan2(-t[0], -t[1])) > 60): break
+        an = an + V(.10 * (hip[0] - an[0]) + .3, 0, 0)
+    for _ in range(4):
+        s = norm(kn - e); al = math.degrees(math.acos(max(-1, min(1, float(F[:, 0] @ s))))); u = 46 - al if al < 46 else 158 - al if al > 158 else 0
+        if abs(u) < 1: break
+        F = F @ rz(-u)
+        if u > 0 and an[1] < 12: an = an + V(0, 8 * math.sin(math.radians(u)), 0); kn, e = ik(hip, an, l, l, pole)      # (he stands on the ball of that foot)
+    return kn, e, F
 def humanoid(st, p):
     import heads, outfits
     b = Body(st, p); s, m, g = b.s, b.m, b.g; lg_ = st.get('leg', 1.0); up_ = 37 * (lg_ - 1) if 'rot' not in p else 0; pel = b.pel = V(g('px'), 37 + up_ + g('py'), 0); T = b.T = ry(g('twist')) @ rz(-g('lean')); H_ = b.H = ry(g('hip')); tl = b.tl = lambda *a: pel + T @ V(*a)
@@ -357,7 +372,7 @@ def humanoid(st, p):
     b.knees = []; b.ank = []
     b.leg_g = {}; b.leg = {}
     for side, ft in ((-1, p['fn']), (1, p['ff'])):
-        b.leg_g[side] = s.g + 1; hip = pel + H_ @ V(0, -1, side * 5.2 * bk); an = V(*ft[:3]) + V(0, 6, side * (bk - 1) * 6); F = ry(-side * 12) @ rz(ft[3] if len(ft) > 3 else 0); knee, an = ik(hip, an, 16 * lg_, 16 * lg_, V(1, .1, side * .22)); b.knees.append(knee); b.ank.append(an); b.leg[side] = (hip, knee, an, F)
+        b.leg_g[side] = s.g + 1; hip = pel + H_ @ V(0, -1, side * 5.2 * bk); an = V(*ft[:3]) + V(0, 6, side * (bk - 1) * 6); F = ry(-side * 12) @ rz(ft[3] if len(ft) > 3 else 0); knee, an, F = leg_(hip, an, F, H_, 16 * lg_, V(1, .1, side * .22), p); b.knees.append(knee); b.ank.append(an); b.leg[side] = (hip, knee, an, F)
         if bones:
             s.group(.8); s.cone(m('skin'), hip, knee, 2.4, 2.0); s.ell(m('skin'), knee, (3.6, 3.4, 3.6)); s.cone(m('skin'), knee, an, 2.1, 1.9); s.ell(m('skin'), an, (2.8, 2.8, 2.8)); s.group(.8); s.ell(m('skin'), an + F @ V(4.5, -3.6, 0), (7, 2.4, 3.6), F); continue
         if st.get('apart'): outfits.gaplegs(b, side, hip, knee, an, F, norm(knee - an), lr); continue
@@ -405,14 +420,40 @@ def humanoid(st, p):
     def elbow_dir(sd, a, h):
         """an elbow points straight back when the arm hangs, down when it reaches forward, up when it swings behind and forward when it is raised; always a little outwards"""
         d = T.T @ (h - a); d = d / (np.linalg.norm(d) + 1e-6); return T @ V(d[1] - .10, -d[0] - .18, sd * (.30 + .55 * max(0, d[1])))
-    def bend(sd, h): a = sh(sd); return ik(a, h, U * STR, L_ * STR, elbow_dir(sd, a, h))
+    def bend(sd, h):
+        """the elbow turns round the line from shoulder to hand if that spares the shoulder"""
+        a = sh(sd); r_ = np.linalg.norm(h - a); m_ = .29 * (U + L_); h = a + (norm(h - a) if r_ > 1 else T @ V(1, 0, 0)) * m_ if r_ < m_ else h; q = elbow_dir(sd, a, h); e, h_ = ik(a, h, U * STR, L_ * STR, q); s0 = strain(sd, a, e)[0]
+        if s0 < .03 or p.get('anyarm'): return e, h_
+        x = norm(h_ - a); best = (s0, e, h_)
+        for g_ in (12, 24, 36, 50, 65, 80):
+            for sg in (1, -1): c_, s_ = math.cos(math.radians(g_)), math.sin(math.radians(g_) * sg); q2 = q * c_ + np.cross(x, q) * s_ + x * (x @ q) * (1 - c_); e2, h2 = ik(a, h, U * STR, L_ * STR, q2); k = strain(sd, a, e2)[0] + g_ * .0012; best = (k, e2, h2) if k < best[0] - 1e-6 else best
+        return best[1], best[2]
     def reach(sd, T_):
         """hand target -> (elbow, hand). A raised hand goes to the nearest reachable place beside the head instead of through it"""
         t_, mv = clear(T_, sd, 4); a = sh(sd); R_ = REACH - .3
         if np.linalg.norm(t_ - a) > R_ or mv:
             n = np.arange(700) + .5; ph = np.arccos(1 - 2 * n / 700); th = math.pi * (1 + 5 ** .5) * n; D = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1); C = np.concatenate([a + D * R_, a + D * R_ * .86, a + D * R_ * .7]); W_ = C @ Mv.T; dy = W_[:, 1] - cH[1]; far_ = np.hypot(W_[:, 0] - cH[0], dy); hide = np.where(dy > -13 * hs0, np.maximum(0, RH + (3 if sd > 0 else 1) - far_), 0) if not (p.get('noclear') or p.get('rot')) else 0
             cost = np.linalg.norm(C - t_, axis=1) + 1.6 * hide + .25 * np.maximum(0, -sd * ((C - a) @ (T @ LF)) - 8); t_ = C[np.argmin(cost)]
-        return bend(sd, t_)
+        return joint(sd, *bend(sd, t_))
+    def strain(sd, a, el):
+        """how far an upper arm is beyond what a shoulder allows: lifted behind the back, or pushed in through the ribs"""
+        u = (np.atleast_2d(el) - a) @ T; u = u / (np.linalg.norm(u, axis=1, keepdims=True) + 1e-6); x, y, z = u[:, 0], u[:, 1], u[:, 2] * sd
+        lim = -.42 - .30 * np.clip(z - .45, 0, .5) / .5; return np.maximum(0, lim - x) * np.clip((y + .66) / .14, 0, 1) + np.maximum(0, -.24 - z) * np.clip((.42 - x) / .2, 0, 1)
+    def joint(sd, el, h):
+        """an arm no shoulder could hold like that goes to the nearest place where one could"""
+        if p.get('anyarm'): return el, h
+        a = sh(sd); s0 = strain(sd, a, el)[0]
+        if s0 < .03: return el, h
+        best = None; n = np.arange(420) + .5; ph = np.arccos(1 - 2 * n / 420); th = math.pi * (1 + 5 ** .5) * n; D = np.stack([np.cos(th) * np.sin(ph), np.sin(th) * np.sin(ph), np.cos(ph)], 1); r0 = min(np.linalg.norm(h - a), REACH - .5); c = h
+        for step in (14., 5., 1.8, .6):      # coarse to fine, so that the arm does not jump from picture to picture
+            for q in np.concatenate([[c], c + D[::6] * step, c + D[3::6] * step * .5]) if step < 14 else np.concatenate([a + D * r0, a + D[::2] * r0 * .8]):
+                L = np.linalg.norm(q - a)
+                if L > REACH - .3 or L < 2: continue
+                e_, h_ = bend(sd, q); w = Mv @ h_; hid = max(0, RH + 2 - math.hypot(w[0] - cH[0], w[1] - cH[1])) if w[1] - cH[1] > -13 * hs0 and not p.get('rot') else 0; k = np.linalg.norm(h_ - h) + 160 * strain(sd, a, e_)[0] + 1.6 * hid
+                if best is None or k < best[0]: best = (k, e_, h_)
+            if best is None: return el, h
+            c = best[2]
+        return best[1], best[2]
     if two and wt:
         gun = wt in ('rifle', 'xbow') and not p.get('club'); g2 = -7 if p.get('club') else p.get('g2', st.get('g2', -8)); sd_ = np.cross(v, LF); under = -(sd_ if sd_[1] > 0 else -sd_) * 1.6 if gun else V(0, 0, 0)      # on a gun the trigger hand wraps the grip from below
         if not (p.get('noclear') or p.get('rot')): hfT = clear(hfT, 1, 4)[0]

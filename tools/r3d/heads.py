@@ -211,7 +211,7 @@ def demonman(b):
 def wolf(b):
     s, m, hl, HR = b.s, b.m, b.hl, b.HR; mo = b.g('mouth') if b.g('mouth') > 0 else .12; r = b.HRAD; lag = b.g('lag'); s.group(2.6); s.ell(m('fur'), b.hc, (14.6, 15.0, 14.4), HR); s.cone(m('fur'), hl(8, -4.5, 0), hl(15, -5.4, 0), 9.4, 7.6)
     for z in (-1, 1): s.cone(m('fur'), hl(1, -5, z * 11), hl(-6 - lag * .3, -14, z * 17.5), 5.4, .8); s.cone(m('fur'), hl(-1, -1, z * 12), hl(-9 - lag * .3, -5, z * 19.5), 4.6, .8)
-    b.face_groups.append(s.g); s.group(1.6); s.cone(m('muzzle'), hl(14, -5.0, 0), hl(25.5, -6.8, 0), 6.4, 4.2); mg = s.g; s.group(); s.ell(m('dark'), hl(28.8, -4.6, 0), (2.4, 2.3, 3.0), HR)
+    b.face_groups.append(s.g); s.group(1.6); s.cone(m('muzzle'), hl(14, -5.0, 0), hl(25.5, -6.8, 0), 6.4, 4.2); mg = s.g; import hd; hd.CLEAN and s.tex.append(((mg,), lambda P, N: (lambda q: np.full(len(q), m('fur')))((P - hl(0, 0, 0)) @ HR))); s.group(); s.ell(m('dark'), hl(28.8, -4.6, 0), (2.4, 2.3, 3.0), HR)
     J = rz(-8 - 30 * mo); j = lambda x, y, z: hl(*(V(9, -10, 0) + J @ V(x, y, z))); s.group(1); s.cone(m('gum'), j(3, .8, 0), j(13.5, 1.2, 0), 3.6, 2.2); s.group(1.2); s.cone(m('muzzle'), j(0, -1.6, 0), j(14.5, -.8, 0), 4.4, 2.5)
     s.group()
     for z in (-1, 1):

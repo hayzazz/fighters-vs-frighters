@@ -89,14 +89,14 @@ SLAM2 = both(SLAM, [K(hf=(12, 40, -11), sd=(-.55, .62, -.55), twist=24), K(hf=(7
     K(hf=(36, 37, 0), sd=(.98, -.16, 0), twist=-2, hip=2), K(hf=(32, 31, 3), sd=(.84, -.54, 0), twist=-8, hip=0), K(hf=(30, 31, 3), sd=(.84, -.54, 0), twist=-8, hip=0), K(hf=(19, 38, 1), sd=(.84, .52, 0), twist=0)])
 AIR2 = both(AIR, [K(hf=(8, 57, -12), sd=(-.50, .74, -.45), twist=20), K(hf=(4, 60, -15), sd=(-.80, .48, -.36), twist=38), K(hf=(4, 60, -15), sd=(-.66, .70, -.28), twist=42), K(hf=(33, 53, 1), sd=(.99, .12, 0), twist=-4), K(hf=(27, 35, 4), sd=(.55, -.83, 0), twist=-16), K(hf=(22, 36, 4), sd=(.5, -.86, 0), twist=-10)])
 # ------------------------------------------------------------------------------------------------ claws, fists and arms
-RAKE = (3, [
-    K(fn=(-8, 0, -10), ff=(7, 0, 10), px=-3, py=-7, lean=8, twist=-20, hn=(18, 42, -18), hf=(-4, 62, 24), lag=0, angry=1, mouth=.2),
-    K(fn=(-10, 0, -10), ff=(6, 0, 10), px=-6, py=-7, lean=-3, twist=-40, hip=-14, hn=(24, 44, -14), hf=(-13, 76, 25), lag=-4, angry=1, mouth=.3, hyy=-1),
-    K(fn=(-11, 0, -10), ff=(10, 7, 10, 14), px=-6, py=-7, lean=-6, twist=-46, hip=-16, hn=(26, 46, -12), hf=(-15, 80, 25), lag=-5, angry=1, mouth=.6, hyy=-1),
-    K(fn=(-17, 0, -10, -24), ff=(25, 0, 10), px=14, py=-13, lean=29, twist=40, hip=18, hn=(-15, 50, -23), hf=(36, 46, 5), lag=13, sway=-4, angry=1, mouth=1, hx=3),
-    K(fn=(-17, 0, -10, -28), ff=(27, 0, 10), px=16, py=-14, lean=33, twist=50, hip=22, hn=(-18, 54, -23), hf=(27, 23, -4), lag=12, sway=-4, angry=1, mouth=.8, hx=3),
-    K(fn=(-14, 0, -10, -20), ff=(24, 0, 10), px=13, py=-13, lean=28, twist=38, hip=16, hn=(-12, 46, -22), hf=(22, 24, 2), lag=6, angry=1, mouth=.4, hx=2),
-    K(fn=(-7, 0, -9), ff=(10, 0, 9), px=4, py=-5, lean=13, twist=10, hn=(6, 38, -20), hf=(18, 40, 16), lag=2, angry=1)])
+RAKE = (3, [      # one claw drawn back beside the head with a bent elbow, then down across the front; the other arm stays bent at the ribs
+    K(fn=(-8, 0, -10), ff=(7, 0, 10), px=-2, py=-6, lean=8, twist=-14, hn=(18, 42, -18), hf=(8, 58, 25), lag=0, angry=1, mouth=.2),
+    K(fn=(-10, 0, -10), ff=(6, 0, 10), px=-4, py=-6, lean=2, twist=-28, hip=-12, hn=(21, 43, -17), hf=(1, 72, 27), lag=-3, angry=1, mouth=.3, hyy=-1),
+    K(fn=(-11, 0, -10), ff=(10, 5, 10, 12), px=-4, py=-6, lean=1, twist=-32, hip=-14, hn=(22, 44, -16), hf=(0, 75, 27), lag=-4, angry=1, mouth=.6, hyy=-1),
+    K(fn=(-14, 0, -10, -22), ff=(21, 0, 10), px=11, py=-9, lean=21, twist=30, hip=16, hn=(3, 36, -24), hf=(36, 48, 7), lag=11, sway=-4, angry=1, mouth=1, hx=2),
+    K(fn=(-14, 0, -10, -26), ff=(22, 0, 10), px=12, py=-10, lean=24, twist=36, hip=20, hn=(1, 36, -25), hf=(29, 28, 0), lag=10, sway=-4, angry=1, mouth=.8, hx=2),
+    K(fn=(-12, 0, -10, -18), ff=(20, 0, 10), px=10, py=-9, lean=20, twist=28, hip=14, hn=(3, 36, -23), hf=(24, 27, 4), lag=6, angry=1, mouth=.4, hx=2),
+    K(fn=(-7, 0, -9), ff=(10, 0, 9), px=4, py=-5, lean=13, twist=10, hn=(8, 38, -20), hf=(18, 40, 16), lag=2, angry=1)])
 UPPER = (3, [
     K(fn=(-8, 0, -10), ff=(8, 0, 10), py=-10, lean=20, twist=24, hip=10, hf=(24, 44, 12), hn=(-6, 34, -24), lag=1, angry=1, mouth=.2),
     K(fn=(-8, 0, -10), ff=(9, 0, 10), px=-3, py=-14, lean=25, twist=42, hip=16, hf=(27, 46, 8), hn=(-16, 28, -25), lag=-2, angry=1, mouth=.4, hyy=1),

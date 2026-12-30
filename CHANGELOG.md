@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.95**
+  - All Fighters and Frighters are redrawn cleaner, in the same style and size: crisp eyes, no patches of only a few pixels, softer lines inside the body, lighter shades and a thin light edge on very dark figures, the far arm and leg a little darker. The snout of the Werewolf has no boxy patch any more.
+  - No impossible poses: shoulders, elbows, hips, knees and ankles of every human figure keep within what a body can do, in every picture of every move. The claw attack of the Werewolves and Vampires is keyed anew. Hands of Jaggy and Jackson no longer pass in front of their faces.
 - **0.1.94**
   - Dragon Scales (Jragon): whoever lands a melee attack on him catches fire, no longer whoever he hits. A blocked blow, a shot or a hazard does not count.
   - Molten Core (Jragon): the pool is a sprite now that wells up, boils and cools down. Hogtie (Jackson): the rope is a sprite that whips round and is pulled tight; a chain with his other look.
