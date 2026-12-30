@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.92**
+  - Every Fighter has a third perk of his own, with its icon: Riposte (John), Demolition Expert (Jane), Battle Mage (Jones), Lone Wolf (Jaggy), Guardian Angel (Jerome), Fan of Stars (Juno), Molten Core (Jragon), Blood Pact (Jracula), Dead Weight (Jacques), Chain Reaction (Jasper), Hogtie (Jackson), Static Discharge (Jupiter). After a boss all three are offered.
+  - Lone Wolf takes Wolf Pack out of the choice for the rest of the campaign. The extra wolves he had turn into damage and health; the card and the tooltip say how much.
 - **0.1.91**
   - After a boss everybody chooses twice: first one of three perks (two neutral ones and the boss's own), then one of the two that belong to his Fighter.
   - Every Fighter has a second perk of his own, with its icon: Crossbow Mastery (John), Point Blank (Jane), Weaver of Elements (Jones), Full Moon (Jaggy), Mark of Judgement (Jerome), Shadow Dance (Juno), Dragon Scales (Jragon), Vampire Thrall (Jracula), Duellist (Jacques), Lab Stocktake (Jasper), Born to Ride (Jackson), Chain Lightning (Jupiter). They stack like the first ones.

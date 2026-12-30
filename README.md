@@ -44,7 +44,7 @@ Two players on one computer (hidden on phones). Choose keyboard + controller, tw
 | **Player 2** | Arrows | K or Num 1 | L or Num 2 | J or Num 0 | ; or Num 3 | U or Num . |
 
 - Player 1 picks a fighter, then player 2 picks a different one. Perks go in the same order; each player gets his own random perks, and both may have the same one.
-- When one falls, the other fights on. After the wave he may revive him at half health **instead of** taking a perk. Beating the boss brings everybody back: both choose their two perks and start the next stage at full health. When both are down the run is over.
+- When one falls, the other fights on. After the wave he may revive him at half health **instead of** taking a perk. Beating the boss brings everybody back: both choose twice and start the next stage at full health. When both are down the run is over.
 - Players cannot hurt each other. Whoever touches a pickup gets it. An enemy goes for the nearer player and a crowd shares itself out; a blow or a hazard hits everybody it reaches.
 - Balance: `global.coop` in `js/balance.js`. Enemies have 1.5x health and normal damage, waves are 1.5x as big and arrive faster, bosses have 2.2x health. `node tools/balance_bot.js john+jane` plays a whole run with two.
 - In the code (`js/game.js`): `P` is the fighter being worked on. Everything that belongs to one fighter is swapped in and out with him by `as(q, fn)`; `each(fn)` runs something for both, `seek` picks whom an enemy goes for, `strike` lets a blow hit both.
@@ -209,7 +209,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | Lasting Power (John, Jane, Jaggy, Juno, Jacques, Jackson) | Ultimate ability 2 s longer, energy comes in 10% faster |
 | Energy Boost (Jones, Jerome, Jragon, Jracula, Jasper, Jupiter) | Room for 10 more energy, and it comes in 15% faster |
 
-**Perks** (`perks.major`) come from bosses, and everybody chooses twice (`openReward`, `G.turns`). First one of three: two random neutral ones and the one that only this boss gives (`boss` in `perks.major`; whoever has it already gets a third neutral one). Then one of the two that belong to his fighter (`perks.unique`, `perks.unique2`; `P.uniq` and `P.uniq2` = how many of each). Those two are always offered and stack: two copies do twice as much, limits included. What one boss has offered no later boss offers again (`P.seen`). The three pairs of wings are neutral perks (`wing`): they are meant to be far stronger than everything else, for whoever is lucky enough to meet the dying angel. Nobody can have two pairs. The first of the fighters' own:
+**Perks** (`perks.major`) come from bosses, and everybody chooses twice (`openReward`, `G.turns`). First one of three: two random neutral ones and the one that only this boss gives (`boss` in `perks.major`; whoever has it already gets a third neutral one). Then one of the three that belong to his fighter (`perks.unique`, `unique2`, `unique3`; `P.uniq`, `P.uniq2`, `P.uniq3` = how many of each). Those are always offered and stack (only Lone Wolf takes Wolf Pack out of the choice): two copies do twice as much, limits included. What one boss has offered no later boss offers again (`P.seen`). The three pairs of wings are neutral perks (`wing`): they are meant to be far stronger than everything else, for whoever is lucky enough to meet the dying angel. Nobody can have two pairs. The first of the fighters' own:
 
 | | |
 |---|---|
@@ -243,7 +243,24 @@ The second ones (`ownK`, `ownHit`, `slain` in `js/game.js`; tested by `tests/own
 | Jackson: Born to Ride | The horse stays 3 s longer and tramples whoever is in its way for 200% of his melee damage (`trample`) |
 | Jupiter: Chain Lightning | His bolt jumps on to 1 more enemy for 75% of the damage and paralyses him too (`chainBolt`) |
 
-**How the own perks were balanced (0.1.91):** `tools/balance_bot.js` with `PERK=uniq` and `PERK=uniq2` (named twice = two copies) against campaigns without any. It hardly shoots and does not play up to a perk, so the crossbow, the holy bolts, the kunai, the lightning and the thrown things were measured by damage a second against dummies, and set by hand. The levels of stages 2 to 5 (`campaign.levels`) were raised until a whole campaign cost the bot as much health as in 0.1.90, stage by stage.
+The third ones (`own3K`, `own3Hit`, same test):
+
+| | |
+|---|---|
+| John: Riposte | Every blocked attack makes his next sword blow 50% stronger, up to three saved up (`P.rip`) |
+| Jane: Demolition Expert | Every 12th bullet that hits explodes for 45 damage (`demolish`); grenade blasts 20% bigger |
+| Jones: Battle Mage | For 8 s after a spell the staff hits 30% harder and every blow that hits gives 1 more energy (`P.mageT`) |
+| Jaggy: Lone Wolf | The wolves leave for good (`fixDogs`), Wolf Pack is no longer offered. 20% more damage, 10% more health, and 10% of both for every extra wolf he had (`loneK`). Command is a light Ravage of his own every 2 s (`ownLeap`). A dog from the road stays |
+| Jerome: Guardian Angel | One more angel with his Ultimate, and all of them hit 10% harder |
+| Juno: Fan of Stars | Two more shuriken to the sides with every throw, for 80% of the damage, no ammo |
+| Jragon: Molten Core | A fireball leaves a burning pool for 3 s: 18 damage a second and fire (`P.pools`, `updPools`, `moltenDraw`) |
+| Jracula: Blood Pact | A minion drained to death: 50% more damage for 10 s (`P.pactT`) |
+| Jacques: Dead Weight | The anchor slows whoever it hits by 75% for 1 s, bosses by 40% |
+| Jasper: Chain Reaction | Flasks do 40% more damage to whoever is burning, poisoned, frozen or paralysed |
+| Jackson: Hogtie | 10% chance with every lasso hit that a minion is tied up for good (`bind`): it stands there and has to be finished off |
+| Jupiter: Static Discharge | A minion that stops being paralysed stuns the others close to it for 0.5 s (`discharge`). A stun, no paralysis, so it never sets off another one |
+
+**How the own perks were balanced (0.1.91, 0.1.92):** `tools/balance_bot.js` with `PERK=uniq`, `uniq2` and `uniq3` (named twice = two copies) against campaigns without any. It hardly shoots and does not play up to a perk, so the crossbow, the holy bolts, the kunai, the lightning and the thrown things were measured by damage a second against dummies, and set by hand. The levels of stages 2 to 5 (`campaign.levels`) were raised until a whole campaign cost the bot as much health as in 0.1.90, stage by stage.
 
 **The other perks** (numbers: `perkNums`):
 

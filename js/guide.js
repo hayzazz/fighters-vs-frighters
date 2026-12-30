@@ -3,7 +3,7 @@
    What everybody can do in the same way (block, recovery attack) stands once in `all` and is shown under every list.
    Numbers come from js/balance.js, so they stay right when that changes. Keep the texts short: two lines each, or the list no longer fits next to the fighters. */
 (function () {
-  const P = window.BALANCE.players, U = window.BALANCE.perks, own = id => [U.unique[id], U.unique2[id]].map(r => ['', 'Own perk: ' + r.name, r.desc]), pc = v => Math.round(v * 100) + '%', F = window.BALANCE.fire, s = v => v + ' s', G = window.BALANCE.global, en = (id, k) => ` ${P[id][k].energy} energy.`;
+  const P = window.BALANCE.players, U = window.BALANCE.perks, own = id => [U.unique[id], U.unique2[id], U.unique3[id]].map(r => ['', 'Own perk: ' + r.name, r.desc]), pc = v => Math.round(v * 100) + '%', F = window.BALANCE.fire, s = v => v + ' s', G = window.BALANCE.global, en = (id, k) => ` ${P[id][k].energy} energy.`;
   window.GUIDE_ALL = [
     ['block', 'Block', `Takes ${pc(G.block.reduce)} less from the front.`],
     ['dashbtn', 'Dash', 'In any direction. Nothing can hit you meanwhile.'],

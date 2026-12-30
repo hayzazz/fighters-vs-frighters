@@ -254,11 +254,11 @@ window.BALANCE = {
 
   /* ---------------- PERKS ----------------
      After every wave you pick a perk. Each of the three waves of a stage: one of 3 STAT UPGRADES (`minor`) (picking the same one again stacks it. Damage reductions multiply: two of 5% let 90.25% through). hp = more max health, regen = health per second, dmg = bonus on ALL damage, reduce = less damage taken, specDur = seconds, charge = energy comes in this much faster, energy = room for more energy, only = the fighters who are offered it (the third one depends on who you play).
-     The boss: first a choice of three PERKS (`major`): two random neutral ones and the one that only this boss gives (`boss` = whose it is; whoever has it already gets a third neutral one). Then a choice between the two perks of his own fighter (`unique`, `unique2`). After the last boss there is nothing left to choose.
+     The boss: first a choice of three PERKS (`major`): two random neutral ones and the one that only this boss gives (`boss` = whose it is; whoever has it already gets a third neutral one). Then a choice between the three perks of his own fighter (`unique`, `unique2`, `unique3`). After the last boss there is nothing left to choose.
      A perk you already own is never offered again this run. The three `wing` perks are neutral like the others, but nobody can wear two pairs.
      Developer mode offers every perk that has not been picked yet so any of them can be tested.
      All damage shares one bonus (`dmg`): melee, ranged, Ultimate, Special attacks, dogs, and the damaging perks below (Flamewalker, Demon's Fury, Baby Drake, Thunder Dashers, Necronomicon, Holy Ankh).
-     `unique` and `unique2` are always offered and stack. Jaggy's is one more wolf; the Alpha Wolf's Animal Companion is a real dog for him too.
+     `unique`, `unique2` and `unique3` are always offered and stack (Lone Wolf puts an end to Wolf Pack). Jaggy's is one more wolf; the Alpha Wolf's Animal Companion is a real dog for him too.
      Fighter-specific wording: a perk with `jaggy: { name, desc }` shows that text for Jaggy. */
   perks: {
     minor: [
@@ -341,6 +341,22 @@ window.BALANCE = {
       jasper:  { id: 'stocktake',   name: 'Lab Stocktake',      desc: 'Every time you throw lab equipment or a flask, another random one flies after it for 40% of the damage.', dmg: 0.4 },
       jackson: { id: 'borntoride',  name: 'Born to Ride',       desc: 'Your horse stays 3 seconds longer and tramples whoever it runs into, for 200% of your melee damage.', time: 3, dmg: 2, reach: 44, depth: 24, again: 0.7 },      // again = seconds until it can trample the same one once more
       jupiter: { id: 'chainbolt',   name: 'Chain Lightning',    desc: 'Your lightning bolt jumps on to 1 more Frighter for 75% of its damage.', jumps: 1, dmg: 0.75, range: 260, depth: 100 }
+    },
+    // the third perk of every fighter, offered next to the other two. It stacks in the same way
+    unique3: {
+      john:    { id: 'riposte',    name: 'Riposte',            desc: 'Every attack you block makes your next sword blow 50% stronger, up to three blocks saved up.', dmg: 0.5, max: 3 },
+      jane:    { id: 'demolition', name: 'Demolition Expert',  desc: 'Every 12th bullet that hits explodes: 45 damage to everyone close by (scales with your damage). Your grenade blasts are 20% bigger.', every: 12, damage: 45, radius: 85, wide: 0.2 },
+      jones:   { id: 'battlemage', name: 'Battle Mage',        desc: 'For 8 seconds after every spell your staff hits 30% harder, and every blow that hits gives 1 more energy.', time: 8, dmg: 0.3, energy: 1 },
+      jaggy:   { id: 'lonewolf',   name: 'Lone Wolf',          desc: 'Your wolves leave for good, and Wolf Pack is no longer offered. 20% more damage and 10% more health, and Command is your own leap. Every extra wolf you give up adds another 10% of both.',
+                 more: '20% more damage and 10% more health.', dmg: 0.2, hp: 0.1, wolf: 0.1, leap: 0.5, wait: 2 },      // wolf = for every copy of Wolf Pack he had. more = the text once he has it. leap = damage of the leap, x Ravage. wait = seconds until the next
+      jerome:  { id: 'guardangel', name: 'Guardian Angel',     desc: 'One more angel comes with your Ultimate, and all of them hit 10% harder.', angels: 1, dmg: 0.1 },
+      juno:    { id: 'starfan',    name: 'Fan of Stars',       desc: 'With every shuriken two more fly out to the sides, for 80% of the damage. They cost no ammo.', dmg: 0.8, angle: 0.1 },      // angle = between two of them, in radians
+      jragon:  { id: 'moltencore', name: 'Molten Core',        desc: 'Your fireballs leave a burning pool on the ground for 3 seconds: 18 damage a second to whoever stands in it (scales with your damage), and it sets them on fire.', life: 3, dps: 18, radius: 70, depth: 26 },
+      jracula: { id: 'bloodpact',  name: 'Blood Pact',         desc: 'Draining a Frighter to death gives you 50% more damage for 10 seconds.', dmg: 0.5, time: 10 },
+      jacques: { id: 'deadweight', name: 'Dead Weight',        desc: 'Your anchor slows whoever it hits by 75% for 1 second, bosses by 40%.', slow: 0.75, boss: 0.4, time: 1 },
+      jasper:  { id: 'chainreact', name: 'Chain Reaction',     desc: 'Your flasks do 40% more damage to Frighters that are already burning, poisoned, frozen or paralysed.', dmg: 0.4 },
+      jackson: { id: 'hogtie',     name: 'Hogtie',             desc: 'Every time your lasso hits a Frighter minion there is a 10% chance that it is tied up for good and can do nothing any more.', chance: 0.1 },
+      jupiter: { id: 'discharge',  name: 'Static Discharge',   desc: 'When a Frighter minion stops being paralysed, it stuns all minions close to it for 0.5 seconds.', stun: 0.5, radius: 120, depth: 60 }
     }
   },
   perkNums: {
