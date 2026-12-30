@@ -1,13 +1,18 @@
 # Changelog
 
+- **0.1.93**
+  - The sprites are packed anew. Two lines of work (longer necks, new perk icons) had been merged with the sprite map of only one of them, so pictures were cut out of the sheets in the wrong places.
 - **0.1.92**
   - Every Fighter has a third perk of his own, with its icon: Riposte (John), Demolition Expert (Jane), Battle Mage (Jones), Lone Wolf (Jaggy), Guardian Angel (Jerome), Fan of Stars (Juno), Molten Core (Jragon), Blood Pact (Jracula), Dead Weight (Jacques), Chain Reaction (Jasper), Hogtie (Jackson), Static Discharge (Jupiter). After a boss all three are offered.
   - Lone Wolf takes Wolf Pack out of the choice for the rest of the campaign. The extra wolves he had turn into damage and health; the card and the tooltip say how much.
+  - The masked murderer no longer holds the axe in front of his face while he talks; he shakes it before his belly.
+  - The Steam pictures (`promo/` and the copies in `marketing/`) and the loading picture are drawn anew, with the longer necks. In the header capsule Jane, the zombie and the archer stand a little lower, so no head is cut off.
 - **0.1.91**
   - After a boss everybody chooses twice: first one of three perks (two neutral ones and the boss's own), then one of the two that belong to his Fighter.
   - Every Fighter has a second perk of his own, with its icon: Crossbow Mastery (John), Point Blank (Jane), Weaver of Elements (Jones), Full Moon (Jaggy), Mark of Judgement (Jerome), Shadow Dance (Juno), Dragon Scales (Jragon), Vampire Thrall (Jracula), Duellist (Jacques), Lab Stocktake (Jasper), Born to Ride (Jackson), Chain Lightning (Jupiter). They stack like the first ones.
   - The first ones were balanced against them: Art of the Blade 15% instead of 20%, Restorative Mastery 50% instead of 60%, Hellfire 3 more damage a second instead of 2, Another Anchor 40% instead of 45%, Harvest Rhythm 4% a hit up to 40% instead of 5% up to 50%.
   - Stages 2 to 5 are harder, a little more with each stage, because there are twice as many perks by then.
+  - Longer necks: the heads of all Fighters, both looks, and of the Frighters built like people sit a little higher, so that a chin no longer lies on the chest. The Betrayed Baron's by almost twice as much. The Clown, the Jester and Jack keep theirs. Portraits, the campfire on the title screen and the travellers on the road match. Nobody is easier to hit for it. (`NECK` in `tools/r3d/cast.py`)
 - **0.1.90**
   - Every Frighter minion has pictures of being hurt: thrown back by a hit, then doubled over. As long as one is stunned it stays bent and sways, instead of standing there as if nothing had happened.
   - Versus mode opens the choice of Fighters at once. Difficulty and rounds are at the top of that page, the arena is chosen when both Fighters are. Until then each of them can be changed; the Back button says whom it takes back. Two players on one computer see the page with the controls first only the first time (or if a controller is missing).
