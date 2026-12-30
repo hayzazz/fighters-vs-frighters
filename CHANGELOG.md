@@ -1,5 +1,13 @@
 # Changelog
 
+- **0.1.103**
+  - Versus mode, longer combos: the last blow of a combo lifts the other Fighter off his feet, and until he lands he can be hit again, up to 3 times (the third one, or a heavy hit, sends him off). Before, nobody could be touched any more after the last blow.
+  - To go after him: a jump cuts the rest of the last swing short, and a dash ends just in front of him instead of behind him. Special attacks reach him too.
+  - Versus mode, struck in the air: every blow throws him up and away, and he falls on his back. Before, he hardly moved and landed on his feet. Whoever is knocked down flies further too and slides to a stop; the last blow of a round sends him flying.
+  - John's cut from above no longer slams somebody who stands on the ground or blocks.
+  - The computer goes after a Fighter in the air, on Easy less often than on Hard.
+  - The strength of every Fighter in Versus mode is set anew for this.
+
 - **0.1.102**
   - The perk a Fighter has from the start stands on the left of the three (also in Practice mode).
   - The victory screen shows a new perk with its icon and what it does.

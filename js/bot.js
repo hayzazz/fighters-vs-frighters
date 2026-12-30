@@ -37,7 +37,7 @@ function think(b, v, dt) {
   if (me.stunT > 0 || me.held) { b.plan = null; b.seq = null; b.guard = 0; return out; }
   // where it believes he is
   let fx = s.x + vx * L.react * .6, fz = clamp(s.z + vz * L.react * .6, v.zmin, v.zmax); if (s.hidden) { if (!b.lost || b.lost.t < b.t) b.lost = { t: b.t + rnd(.5, 1.1), x: clamp(s.x + rnd(-170, 170) * (1.3 - L.aim), v.x0 + 40, v.x1 - 40), z: clamp(s.z + rnd(-50, 50), v.zmin, v.zmax) }; fx = b.lost.x; fz = b.lost.z; } else b.lost = null;
-  const dx = fx - me.x, dir = sgn(dx), d = Math.abs(dx), dzs = fz - me.z, dz = Math.abs(dzs), act = me.act, free = !act, ground = me.y === 0, foeDown = s.state === 'down', reach = S.near, ready = me.power >= v.ult - .001, buffed = me.buff > 0, room = q => q > 0 ? me.x < v.x1 - 90 : me.x > v.x0 + 90;
+  const dx = fx - me.x, dir = sgn(dx), d = Math.abs(dx), dzs = fz - me.z, dz = Math.abs(dzs), act = me.act, free = !act, ground = me.y === 0, up = foe.jug && foe.state === 'down' && foe.y > 4, foeDown = s.state === 'down' && !up, reach = S.near, ready = me.power >= v.ult - .001, buffed = me.buff > 0, room = q => q > 0 ? me.x < v.x1 - 90 : me.x > v.x0 + 90;
   const lane = q => q > 0 ? me.z < v.zmax - 24 : me.z > v.zmin + 24, away = z0 => { const q = sgn(me.z - z0) || b.side; return lane(q) ? q : -q; };
   // ---- Jones is casting: hold the button, then press a direction
   if (b.seq) {
@@ -78,6 +78,16 @@ function think(b, v, dt) {
   if (dodge) {
     if (dodge.startsWith('dash')) { if (me.dashCd <= 0 && ground && (!act || act.fired && (act.type === 'melee' || act.type === 'range'))) { out.dash = dodge[4]; b.plan = 'after'; b.planT = .22; return out; } dodge = 'z'; if (b.dz == null) b.dz = away(fz); }
     if (dodge === 'jump') { if (ground && free) { out.jump = true; out.ax = chance(.5) ? dir : -dir; b.plan = 'air'; b.planT = .6; return out; } } else if (free) { if (dodge === 'back') out.ax = -dir; else out.az = b.dz; return out; }
+  }
+  // ---- he has been lifted off his feet: after him, before he lands. Whether it manages to is decided once for every time he goes up
+  if (!up) b.jug = null; else if (!L.only && !me.kn) {
+    if (b.jug == null) b.jug = chance(L.combo * .8) ? Math.random() : -1; const fd = Math.abs(foe.x - me.x), fdz = Math.abs(foe.z - me.z), q = sgn(foe.x - me.x), done = act && act.fired && !act.air && act.type === 'melee';
+    if (b.jug >= 0 && fdz < 34) {
+      if (!ground) { out.ax = fd > 26 ? q : 0; if (!act && q === me.face && fd < reach + 20 && Math.abs(me.y - foe.y) < 56) out.melee = true; return out; }
+      if ((free || done) && b.jug < .4 && fd < reach + 45 && foe.vy > 60) { out.jump = true; out.ax = q; b.plan = 'air'; b.planT = .6; return out; }
+      if ((free || done) && fd > 60 && fd < 260 && me.dashCd <= 0 && me.face === q) { out.dash = q > 0 ? 'r' : 'l'; b.plan = 'rush'; b.planT = .5; return out; }
+      if (free) { if (me.face !== q) { out.ax = q * .4; return out; } if (fd < reach + 8 && foe.y < 80) out.melee = true; else if (fd > reach && fdz < 14 && foe.y < 60 && b.jug > .6 && me.id !== 'jacques' && !(me.c.range.energy > me.power) && !(me.c.ammo > 0 && me.ammo < 1)) out.range = true; else out.ax = q; if (fdz > 8) out.az = sgn(foe.z - me.z); return out; }
+    }
   }
   // ---- in the middle of something
   const hitting = v.time - (me.landed || -9) < .45 && (foe.stunT > 0 || foe.cN > 0);

@@ -69,7 +69,8 @@ One fighter against another, against the computer (Singleplayer), against a seco
 
 - Player 1 picks a fighter, then the opponent is picked, then the arena. Easy / Normal / Hard (against the computer) and one to three rounds to win are set at the top of the page with the fighters (`#vsBox`). Back takes the last choice back, and on the page with the arenas each of the two can be changed while the other one stays (`vsChange`). The same fighter may be taken twice: the second one wears the other look, or a blue tint while that is still locked.
 - A round lasts 90 seconds. When time runs out, whoever has the larger share of his health left wins it.
-- The controls are the campaign's. A blow of the combo holds the other one just long enough for the next. Whoever is held like that sways in a stagger of his own (`hurt` in the sheets). A blow that meets a guard does a fifth of its damage, stuns nobody and pushes the other one back a little; Jracula's grip goes through it. The last blow and every heavy hit knock him down; a dash attack, or a hit while he is in the air, only pushes and staggers him. Nothing can hit him until he is up again and for a moment after that, but this protection ends as soon as he attacks (`vsStep`). Every further hit in a row does less damage. Every ordinary blow stops the action for an instant (`pause`).
+- The controls are the campaign's. A blow of the combo holds the other one just long enough for the next. Whoever is held like that sways in a stagger of his own (`hurt` in the sheets). A blow that meets a guard does a fifth of its damage, stuns nobody and pushes the other one back a little; Jracula's grip goes through it. Every heavy hit knocks him down; a dash attack only pushes and staggers him. Nothing can hit him until he is up again and for a moment after that, but this protection ends as soon as he attacks (`vsStep`). Every further hit in a row does less damage. Every ordinary blow stops the action for an instant (`pause`).
+- **In the air** (`juggle` in `js/versus.js`; `vsJuggle`, `vsFly`, `vsAfter`, `vsReach` in `js/game.js`): the last blow of the combo lifts the other one off his feet, and until he lands he can be hit again. So can whoever is struck out of a jump. Every hit throws him up again, a little less each time, and away; the third one or a heavy hit sends him off, and then nothing can touch him until he is up. A jump cuts the last swing short to go after him, and a dash towards him ends just in front of him.
 - A button pressed shortly before a fighter is free again (after a swing, a stagger or a fall) still counts (`buffer`). A blow of the combo moves him a few steps up or down the street by himself, to be level with the other one (`align`, `vsLine`).
 - Dash attacks are weaker and slower than in the campaign and can be hit back. Bolts, bullets and shuriken come back by themselves. The energy bar fills by itself (2 a second), by hitting and by being hit, and carries over to the next round. Jones' earthquake and Jragon's lava wave can be jumped.
 - **Grabs** go through a guard: Melee + Ranged together, right in front of the other one. The hold lasts 1 second at most; a knee hurts and shortens it, a direction throws him. Whoever is grabbed cannot get loose by himself: he is thrown, or the hold runs out. Both at once cancel each other out. Numbers: `grab` in `js/versus.js`.
@@ -77,13 +78,13 @@ One fighter against another, against the computer (Singleplayer), against a seco
 
 The winner of a round has a pose of his own (row `win` in the sheets; `WINS`, `vsPose`, `winPic` in `js/game.js`, poses in `tools/r3d/guard.py`).
 
-**The balance is separate.** Versus has its own numbers in `js/versus.js`; the campaign never reads that file. They were set by letting the computer play against itself, last for version 0.1.89 (`power` of every fighter). In the last test every pair met 300 times (19,800 rounds in all, spread over the three difficulties):
+**The balance is separate.** Versus has its own numbers in `js/versus.js`; the campaign never reads that file. They were set by letting the computer play against itself, last for version 0.1.103 (`power` of every fighter). In the last test every pair met 120 times (7,920 rounds in all, spread over the three difficulties):
 
 | | John | Jane | Jones | Jaggy | Jerome | Juno | Jragon | Jracula | Jacques | Jasper | Jackson | Jupiter |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Rounds won | 49% | 49% | 50% | 51% | 49% | 50% | 52% | 51% | 50% | 48% | 50% | 51% |
+| Rounds won | 47% | 48% | 50% | 49% | 49% | 52% | 51% | 53% | 51% | 51% | 49% | 49% |
 
-A round takes about 32 seconds. Some fighters are easier to play than others: on Easy and on Hard the numbers are further apart than here.
+A round takes about 34 seconds. Some fighters are easier to play than others: on Easy and on Hard the numbers are further apart than here.
 
 ## Fighters
 

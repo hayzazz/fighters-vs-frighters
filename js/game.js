@@ -290,7 +290,7 @@ function updPlayer(dt, canAct) {
   const rdy = G.dev || P.power >= costOf(ULT) - 0.001; if (rdy && !P.ready && P.id !== 'jones') AU.sfx('ready'); P.ready = rdy; if (P.id === 'jones') { const n = spellsLeft(); if (n > P.spells) AU.sfx('ready', n > 1 ? 1.12 : 1); P.spells = n; }
   if (P.y > 0 || P.vy !== 0) { P.vy -= G0.gravity * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.vy = 0; } }
   if (P.state === 'down') {
-    P.t += dt; if (Math.abs(P.kx) > 200) { P.x = clamp(P.x + P.kx * dt, cam.x + 26, cam.x + W - 26); P.kx *= Math.pow(.0008, dt); }      // (blown off his feet: he slides on)
+    P.t += dt; if (P.fly) vsFly(dt); else if (Math.abs(P.kx) > 200) { P.x = clamp(P.x + P.kx * dt, cam.x + 26, cam.x + W - 26); P.kx *= Math.pow(.0008, dt); }      // (blown off his feet: he slides on)
     if (G.state === 'dying' || G.vs && P.hp <= 0) { P.t = Math.min(P.t, 0.5); return; }
     if (P.riseT > 0) { stoneRise(dt); return; } if (riseUp(dt, canAct)) return;
     if (P.t >= (G.vs ? VB.down.time : G0.knockdownTime)) { P.state = 'idle'; P.t = 0; P.inv = G.vs ? VB.down.wake : 0.3; if (G.vs) P.wakeT = P.inv; } return;
@@ -322,7 +322,7 @@ function updPlayer(dt, canAct) {
   if (guard && P.act && P.act.type === 'block' && !(P.act.lock > 0)) blockGrab(I);
   const doJump = () => { P.vy = c.jumpVelocity * (isWW() ? c.special.jumpMult : 1); AU.sfx('jump', 1, .6); };
   if (jumpQ) {
-    jumpQ = false;
+    if (G.vs && canAct) vsAfter(); jumpQ = false;
     if (canAct && !P.act) {
       if (P.y === 0) doJump();
       else if ((P.jumps || 0) < (hasPerk('boots') || wingOf() ? 1 : 0) + (P.c.doubleJump ? 1 : 0)) airJump();
@@ -435,7 +435,7 @@ function wantGrab() {      // the first of the two buttons has already begun a b
   P.gBuf = .25; P.mBuf = 0; P.rBuf = 0;
 }
 function startGrab() { P.gBuf = 0; P.mBuf = 0; P.rBuf = 0; P.nextHit = 0; P.chainT = 0; P.kx = 0; P.act = { type: 'grab', ph: 'reach', t: 0, pt: 0, dur: 1e9, at: 2, fired: true, n: 0, prey: null, age: 0 }; AU.sfx('grabReach'); }
-const inGrab = (e, C) => { const dx = (e.x - P.x) * P.face; return !e.dead && !(e.spawnT > 0) && !e.air && !e.cut && !e.held && e.y < 14 && dx > -8 && dx < C.reach + e.w / 2 && Math.abs(e.z - P.z) < C.depth; };
+const inGrab = (e, C) => { const dx = (e.x - P.x) * P.face; return !e.dead && !(e.rival && e.q.state === 'down') && !(e.spawnT > 0) && !e.air && !e.cut && !e.held && e.y < 14 && dx > -8 && dx < C.reach + e.w / 2 && Math.abs(e.z - P.z) < C.depth; };
 const grabOk = e => e.rival || !e.boss && !e.limb && !e.flyer && !e.isBat && !e.d.loose && !e.d.noGrab && !e.lau && !(e.fell > 0) && !/leap|latch|slam/.test(e.state) && !!SP[e.d.sprite].anims.drained;
 function grabTarget(C) { let b = null, bd = 1e9; for (const e of enemies) { if (!grabOk(e) || !inGrab(e, C)) continue; const d = Math.abs(e.x - P.x) + Math.abs(e.z - P.z) * 1.5; if (d < bd) { bd = d; b = e; } } return b; }
 function catchIt(a, e, I, C) {
@@ -473,7 +473,7 @@ function updGrab(a, I, dt, tap, minX, maxX) {
 function startThrow(a, dir, az) { P.face = dir; a.ph = 'throw'; a.pt = 0; a.az = az; AU.sfx('grabHold', .8, .6); }
 function hurl(a, e, C) {
   const f = P.face; a.prey = null; e.held = false; e.hooked = false; e.lift = false; if (e.rival) e.q.lift = false; AU.sfx('throwBody'); cam.shake = Math.max(cam.shake, 4); addFx('puff', P.x - f * 14, P.z + 1, 0, { dur: .35 });
-  if (e.rival) { hurtRival(e, P.c.melee.damage * C.hurl * might(), { kb: 520, mel: true, charge: true, srcX: P.x - f * 30, snd: 'thump' }); if (e.q.state === 'down') { e.q.kx = f * C.speed; e.q.vy = Math.max(e.q.vy, C.up); } return; }
+  if (e.rival) { hurtRival(e, P.c.melee.damage * C.hurl * might(), { kb: 520, mel: true, charge: true, srcX: P.x - f * 30, snd: 'thump' }); if (e.q.state === 'down') { e.q.fly = e.q.jug = false; e.q.kx = f * C.speed; e.q.vy = C.up; } return; }
   Object.assign(e, { lau: true, thr: { by: me, dir: f, hit: new Set([e]), dmg: P.c.melee.damage * C.hurl * might(), crash: P.c.melee.damage * C.crash * might() }, kx: f * C.speed, vz: (a.az || 0) * C.side, vy: C.up, y: Math.max(e.y, 26), state: 'recover', rt: .3, cur: null, stun: 0, fell: 0, moving: false, face: -f });
 }
 function thrownAt(e, dt) {      // somebody is flying through the air: whoever stands in the way goes down with him
@@ -607,7 +607,7 @@ function spill(x, z, y, n) { for (let k = 0; k < n; k++) addFx('gore', x + rnd(-
 // his coat flies open and a bat shoots out of it
 function sendBat(y, v, dmg) { bleed(P.c.range.hp); shots.push({ x: P.x + P.face * 26, z: P.z, y, vx: P.face * v, vy: 0, g: 0, dmg, type: 'vbat', life: 3, t: 0 }); AU.sfx('cloak'); AU.sfx('squeak'); }
 // BLOOD DRAIN. ph 'reach': his hand is out, looking for somebody. 'pull': he has them, they come. 'drain': he drinks. It lasts for as long as the ranged button is down
-const preyOk = e => !e.dead && !e.boss && !(e.spawnT > 0) && !e.air && !e.cut && e.state !== 'latch' && (e.rival ? e.y < 40 : SP[e.d.sprite].anims.drained);
+const preyOk = e => !e.dead && !e.boss && !(e.spawnT > 0) && !e.air && !e.cut && e.state !== 'latch' && (e.rival ? e.y < 40 && e.q.state !== 'down' : SP[e.d.sprite].anims.drained);
 function findPrey() {
   const c = P.c.srange; let b = null, bd = 1e9; for (const e of enemies) { const dx = (e.x - P.x) * P.face, dz = Math.abs(e.z - P.z); if (!preyOk(e) || dx < -6 || dx > c.range || dz > c.depth || e.x < cam.x - 10 || e.x > cam.x + W + 10) continue; const d = dx + dz * 1.3; if (d < bd) { bd = d; b = e; } } return b;
 }
@@ -1371,12 +1371,12 @@ function joltBeamDraw(a) {
 }
 // ---- thrown into the air by John's rising slash (minions only): up, down, flat on his back for a moment
 function launch(e, v) {
-  if (e.rival) { const q = e.q; if (q.hp > 0 && !(q.act && q.act.type === 'block')) { vsDown(q, sgn(q.x - P.x) || P.face, 90); q.vy = VB.juggle.launch; q.kx = P.face * 40; q.jug = true; } return; }
+  if (e.rival) { const q = e.q; if (q.hp > 0 && !(q.act && q.act.type === 'block') && (q.state !== 'down' || q.jug)) vsDown(q, P.face, 90, { vy: VB.juggle.launch, kx: 40, jug: true }); return; }
   if (e.dead) { e.vy = Math.max(e.vy || 0, 330); return; } if (e.boss || e.isBat || e.flyer) return; if (e.state === 'latch') for (const q of players) if (q.latch === e) as(q, () => detach(e)); if (e.state === 'slam' || e.held) return;
   e.lau = true; e.vy = v; e.y = Math.max(e.y, 2); e.kx = P.face * 26; e.state = 'recover'; e.rt = .3; e.cur = null; e.ds = null; e.aim = null; e.stun = 0; e.fell = 0; e.moving = false; for (let k = 0; k < 6; k++) addFx('glint', e.x, e.z + 2, e.y + 20, { dur: rnd(.2, .4), vx: rnd(-90, 90), vy: rnd(80, 260) });
 }
 function spike(e) {      // hit from above while he is up there
-  const J = G.vs ? VB.juggle : G0.juggle; if (e.rival) { const q = e.q; q.jug = false; q.vy = -J.spike; q.slam = true; } else if (e.lau || e.dead && e.y > 6) { e.vy = -J.spike; e.kx = P.face * 60; e.slam = true; } else return; hitStop('finisher'); AU.sfx('slashBig', 1.2, .7);
+  const J = G.vs ? VB.juggle : G0.juggle; if (e.rival) { const q = e.q; if (q.state !== 'down' || q.y <= 0) return; q.jug = false; q.vy = -J.spike; q.slam = true; } else if (e.lau || e.dead && e.y > 6) { e.vy = -J.spike; e.kx = P.face * 60; e.slam = true; } else return; hitStop('finisher'); AU.sfx('slashBig', 1.2, .7);
 }
 function landed(e) { addFx('dust', e.x, e.z + 2, 0, { dur: .45, scale: e.slam ? .8 : .5, face: e.face }); AU.sfx('fall', e.slam ? .9 : 1.15, e.slam ? 1 : .6); if (e.slam) { cam.shake = Math.max(cam.shake, 6); addFx('ring', e.x, e.z, 2, { dur: .34, col: '214,200,170', r: 80 }); for (let k = 0; k < 5; k++) fx.push({ kind: 'debris', x: e.x + rnd(-18, 18), z: e.z + rnd(-6, 6), y: 0, vy: rnd(130, 270), t: 0, delay: 0, dur: .5, rot: rnd(0, 6), sc: rnd(.5, 1) }); } e.slam = false; }
 function updLaunched(e, dt) {      // true = he can do nothing else
@@ -2797,8 +2797,8 @@ function dashTap(ax, az, dt, canAct, guard, minX, maxX) {      // The button als
   if (P.dashQ > 0 && canAct && (!guard || P.dashB) && P.y === 0 && P.state !== 'down' && !P.latch && !P.pull && (G.dev || P.dashCd <= 0) && (!P.act || P.act.fired && !P.act.anchor && (P.act.type === 'melee' || P.act.type === 'range') || P.dashB && P.act.type === 'block' && !(P.act.lock > 0))) (P.dashV ? startDodge : startDash)(P.dashDir, minX, maxX);
 }
 function startDash(dir, minX, maxX) {
-  const D = G0.dash, N = PN().thunder, th = hasPerk('thunder'), dur = th ? N.time : D.time, x1 = clamp(P.x + dir * D.dist * (th ? N.distMult : 1), minX, maxX);
-  P.dashQ = 0; P.face = dir; P.kx = 0; P.mBuf = 0; if (!G.dev) P.dashCd = P.c.dashCd || D.cooldown;
+  const D = G0.dash, N = PN().thunder, th = hasPerk('thunder'), dur = th ? N.time : D.time; let x1 = clamp(P.x + dir * D.dist * (th ? N.distMult : 1), minX, maxX);
+  if (G.vs) x1 = vsReach(dir, x1, dur); P.dashQ = 0; P.face = dir; P.kx = 0; P.mBuf = 0; if (!G.dev) P.dashCd = P.c.dashCd || D.cooldown;
   P.act = { type: 'dash', t: 0, dur, fired: true, x0: P.x, x1, th, hit: new Set() }; P.inv = Math.max(P.inv, dur + .05); addFx('puff', P.x - dir * 8, P.z + 1, 2, { dur: .4 }); addFx('puff', P.x - dir * 22, P.z - 1, 6, { dur: .45, scale: .8 });
   if (th) { addFx('zapline', P.x, P.z, 40, { x1, dur: .4 }); AU.sfx('electricDash'); cam.shake = Math.max(cam.shake, 3); } else AU.sfx(P.c.dash ? 'volt' : 'leap');
 }
@@ -2995,14 +2995,27 @@ function vsBreak() {      // whatever P was doing is over
   const a = P.act; P.act = null; if (a && a.prey) { if (a.type === 'grab') { a.prey.held = false; a.prey.hooked = false; if (a.prey.rival) a.prey.q.lift = false; } else letGo(a.prey); } if (a && a.preys) a.preys.forEach(letGo); P.mBuf = 0; P.rBuf = 0; P.chainT = 0; P.nextHit = 0; P.sBuf = 0; P.gBuf = 0; P.jBuf = 0; P.uBuf = 0; P.dashQ = 0; P.dashT = 0; P.pull = null; zones = zones.filter(z => !z.air);
 }
 function vsStun(q, v) { if (!(v > 0)) { q.stunT = 0; return; } if (q.state === 'down' || q.hp <= 0 || gripping(q)) return; as(q, vsBreak); q.stunT = Math.max(q.stunT, v); q.freeT = 0; q.hurtT = 0; }
-function vsDown(q, dir, kb) {
-  if (gripping(q)) return;
-  as(q, () => { if (P.held) P.held = false; vsBreak(); Object.assign(P, { state: 'down', t: 0, upB: 0, jug: false, slam: false, dazeT: 0, stunT: 0, vy: Math.max(P.vy, VB.down.pop), kx: dir * clamp(kb * .85, 230, 420) * VB.push * (P.c.knockbackMult || 1), freeT: 0 }); }); AU.sfx('fall'); cam.shake = Math.max(cam.shake, 6);
+function vsDown(q, dir, kb, o) {      // o: vy, kx = how he flies, jug = he can be hit again before he lands
+  if (gripping(q)) return; o = o || {};
+  as(q, () => { if (P.held) P.held = false; vsBreak(); Object.assign(P, { state: 'down', t: 0, upB: 0, jug: !!o.jug, fly: true, slam: false, dazeT: 0, stunT: 0, vy: o.vy || Math.max(P.vy, VB.down.pop), kx: dir * (o.kx || clamp(kb * .85, 230, 420)) * VB.push * (P.c.knockbackMult || 1), freeT: 0 }); }); AU.sfx('fall'); cam.shake = Math.max(cam.shake, o.jug ? 3 : 6);
+}
+function vsFly(dt) {      // struck off his feet: through the air at full speed, then he slides to a stop. The time on the ground only begins when he is down there
+  if (P.y > 0) P.t = Math.min(P.t, .2); P.x = clamp(P.x + P.kx * dt, cam.x + 26, cam.x + W - 26); if (P.y > 0) return; P.kx *= Math.pow(VB.down.slide, dt); if (Math.abs(P.kx) < 30) { P.kx = 0; P.fly = false; }
+}
+function vsAfter() {      // the last blow has lifted him: a jump cuts the rest of the swing short and goes after him
+  const a = P.act; if (!a || !a.fired || a.air || !(a.type === 'melee' || a.type === 'range' && P.c.range.hits) || P.y > 0 || P.state === 'down' || !vsLift(mateOf(P))) return; P.act = null; P.chainT = 0; P.nextHit = 0; P.mBuf = 0; P.jBuf = 0; jumpQ = true;
+}
+const vsLift = q => q.jug && q.state === 'down' && (q.y > 4 || q.vy > 0), vsUp = q => vsLift(q) && q.y > 4;      // in the air and open for another blow
+function vsReach(dir, x1, dur) {      // a dash after somebody in the air ends just in front of him, not behind him
+  const q = mateOf(P); if (!q || !vsLift(q) || (q.x - P.x) * dir < 0 || Math.abs(q.z - P.z) > 40) return x1; const x = q.x + q.kx * dur - dir * VB.juggle.near; return (x1 - x) * dir > 0 ? (x - P.x) * dir > 0 ? x : P.x : x1;
+}
+function vsJuggle(q, dir, kb, o) {      // struck in the air: up again and away. Every blow lifts him less, a heavy one or the last one sends him off for good
+  const J = VB.juggle, n = q.jn = (q.jn || 0) + 1, end = n >= J.max || q.cN >= VB.combo.max || q.hp <= 0 || !o.push && kb >= VB.down.kb; vsDown(q, dir, kb, { vy: end ? J.off[1] : J.pop[n - 1], kx: end ? J.off[0] : o.push ? J.dash : J.push, jug: !end });
 }
 // how long a blow of the combo has to hold him so that the next one still finds him there
 function chainStun(a) { if (a.type === 'range') return Math.max(0, a.dur - a.t) + P.c.range.duration * P.c.range.fireAt * 1.3 + VB.stun.chain; const h = chainOf().hits, n = h[(a.hit + 1) % h.length], d = a.dur / h[a.hit].dur * n.dur; return Math.max(0, a.dur - a.t) + d * (n.hitAt || P.c.melee.hitAt) + VB.stun.chain; }
 function hurtRival(e, dmg, o) {
-  const q = e.q, V = G.vs, me_ = P, dot = !!(o.quiet && o.noKb), soft = dot || o.pet; if (V.ph !== 'fight' || q.hp <= 0 || q.stoneT > 0 || !dot && (q.state === 'down' ? !(q.jug && o.spike) : q.inv > 0)) return false; if (q.leafT > 0) dmg *= 1 - Math.min(.8, q.c.spells.nature.reduce * q.leafK);
+  const q = e.q, V = G.vs, me_ = P, dot = !!(o.quiet && o.noKb), soft = dot || o.pet; if (V.ph !== 'fight' || q.hp <= 0 || q.stoneT > 0 || !dot && (q.state === 'down' ? !vsUp(q) : q.inv > 0)) return false; if (q.leafT > 0) dmg *= 1 - Math.min(.8, q.c.spells.nature.reduce * q.leafK);
   if (G.meet) dmg *= dealtK(); if (unseen()) dmg *= P.c.special.damageMult; if (!dot) dmg *= venom(e); const from = o.srcX == null ? P.x : o.srcX;
   if (!dot && as(q, () => guarding(from))) {      // it hits his guard: a fifth of the damage, no stun, nobody falls. He is pushed back a little and has to keep his guard up for a moment
     dmg *= (1 - VB.block.reduce) * VB.damage * (P.c.power || 1); const was = q.hp; q.hp = Math.max(0, q.hp - dmg); if (q.hp < .05) q.hp = 0; if (V.log) V.log(me_, q, was - q.hp, Object.assign({ kept: true }, o)); if (!soft) me_.kept = G.clock; q.freeT = 0;
@@ -3016,11 +3029,14 @@ function hurtRival(e, dmg, o) {
   if (o.charge && (P.buff <= 0 || P.id === 'jerome')) gain(P.c.powerPerHit || VB.energy.hit); if (q.buff <= 0) as(q, () => gain((was - q.hp) / q.maxHp * 100 * VB.energy.hurt));
   if (soft) { if (o.pet) q.kx += sgn(q.x - (o.srcX == null ? P.x : o.srcX)) * 40; return true; }
   const dir = sgn(q.x - (o.srcX == null ? P.x : o.srcX)), kb = o.kb || 150, chain = o.mel && P.act && (P.act.type === 'melee' || P.act.type === 'range' && P.c.range.hits) && !P.act.air && !o.push;
-  if (q.hp <= 0 || !q.held && (!o.push && kb >= VB.down.kb && !o.soft || q.cN >= VB.combo.max || chain && lastBlow(P.act))) { vsDown(q, dir, kb); return true; }
+  if (!q.held && (q.state === 'down' || q.y > 0 && !o.soft)) { if (o.mel) hitStop('', VB.pause); vsJuggle(q, dir, kb, o); return true; }
+  if (q.hp > 0 && !q.held && chain && lastBlow(P.act) && q.cN < VB.combo.max) { vsDown(q, dir, kb, { vy: VB.juggle.up, kx: VB.juggle.drift, jug: true }); return true; }      // the last blow of the combo lifts him off his feet: go after him
+  if (q.hp <= 0 || !q.held && (!o.push && kb >= VB.down.kb && !o.soft || q.cN >= VB.combo.max)) { vsDown(q, dir, kb, q.hp <= 0 ? { vy: VB.juggle.off[1], kx: VB.juggle.off[0] } : null); return true; }
   if (o.mel) hitStop('', VB.pause); if (q.held) return true; vsStun(q, chain ? chainStun(P.act) : o.mel ? VB.stun.air : o.direct && !o.mel ? VB.stun.shot : VB.stun.hit); q.kx = dir * Math.min(kb, o.push ? VB.dashAttack.push : 240) * VB.push * (q.c.knockbackMult || 1); if (q.y > 0) q.vy = Math.min(q.vy, VB.stun.lift); return true;
 }
 // One step of a fighter in Versus. Jump and the Ultimate wait for a moment if he is still busy (`buffer`; the other buttons have a memory of their own). Whoever has just got up cannot be hit, but only until he attacks: then all that protects him is what the attack itself brings along
 function vsStep(d, go) {
+  if (go && (jumpQ || P.jBuf > 0)) vsAfter();
   const a = P.act, busy = P.state === 'down' || P.stunT > 0 || P.held || !!a && a.type !== 'block', hop = !busy && (P.y === 0 || (P.jumps || 0) < (hasPerk('boots') || wingOf() ? 1 : 0) + (P.c.doubleJump ? 1 : 0));
   if (P.jBuf > 0) P.jBuf -= d; if (P.uBuf > 0) P.uBuf -= d;
   if (go && jumpQ && !hop) { P.jBuf = VB.buffer; jumpQ = false; } else if (go && P.jBuf > 0 && hop) { jumpQ = true; P.jBuf = 0; P.mBuf = 0; P.rBuf = 0; }
@@ -3057,7 +3073,7 @@ function startVersus(o) {      // o: picks [{ id, skin }, { id, skin }], mode 'b
 }
 function vsRound() {
   const v = G.vs, gap = VB.start.gap; v.round++; v.ph = 'ready'; v.t = 0; v.left = VB.time; v.said = 0; v.win = null; eshots = []; fx = []; drops = []; hazards = []; cam.x = 0; cam.shake = 0; G.fadeA = 1; G.banner = null;
-  each(() => { const e = Math.min(P.powerMax, P.power * (v.round > 1 ? VB.energy.carry : 1)); resetFighter(); const right = v.meet ? P.ctl && P.ctl.dev === 'bot' && P === players[players.length - 1] : !!P.i; Object.assign(P, { x: W / 2 + (right ? gap : -gap) / 2 - (v.meet && P.i === 1 && !right ? 40 : 0), z: v.meet && !right ? laneOf(P) : 430, face: right ? -1 : 1, power: e, stunT: 0, held: false, sip: 0, cN: 0, cD: 0, freeT: 9, showT: 0, koT: 0, reT: 0, inv: 0, ghost: P.maxHp, dashCd: 0, mBuf: 0, chainT: 0, kx: 0, t: 0, brain: null, jug: false, slam: false, dazeT: 0, shockT: 0, sBuf: 0, gBuf: 0, jBuf: 0, uBuf: 0, wakeT: 0, upB: 0 }); P.stand.fires = null; P.stand.pois = null; P.stand.frzT = 0; dogs = []; syncDogs(); dogs.forEach(d => { d.x = clamp(P.x - P.face * 60, 30, W - 30); d.face = P.face; }); });
+  each(() => { const e = Math.min(P.powerMax, P.power * (v.round > 1 ? VB.energy.carry : 1)); resetFighter(); const right = v.meet ? P.ctl && P.ctl.dev === 'bot' && P === players[players.length - 1] : !!P.i; Object.assign(P, { x: W / 2 + (right ? gap : -gap) / 2 - (v.meet && P.i === 1 && !right ? 40 : 0), z: v.meet && !right ? laneOf(P) : 430, face: right ? -1 : 1, power: e, stunT: 0, held: false, sip: 0, cN: 0, cD: 0, freeT: 9, showT: 0, koT: 0, reT: 0, inv: 0, ghost: P.maxHp, dashCd: 0, mBuf: 0, chainT: 0, kx: 0, t: 0, brain: null, jug: false, jn: 0, fly: false, slam: false, dazeT: 0, shockT: 0, sBuf: 0, gBuf: 0, jBuf: 0, uBuf: 0, wakeT: 0, upB: 0 }); P.stand.fires = null; P.stand.pois = null; P.stand.frzT = 0; dogs = []; syncDogs(); dogs.forEach(d => { d.x = clamp(P.x - P.face * 60, 30, W - 30); d.face = P.face; }); });
 }
 function updVersus(dt) {
   const v = G.vs, o = v.t; v.t += dt; const at = q => o < q && v.t >= q, [a, b] = players, slow = v.ph === 'ko' && v.t < 1.1 ? .32 : 1, d = dt * slow; vsDt = d;
@@ -3070,7 +3086,7 @@ function updVersus(dt) {
   for (const q of players) { if (q.stand.fires) as(q, () => spawnHue(firePal(q.stand.fireBy), () => updFire(q.stand, d))); if (q.stand.pois) updPoison(q.stand, d); if (q.stand.frzT > 0) q.stand.frzT -= d; if (q.jug && (q.y <= 0 && q.vy === 0 || q.state !== 'down')) q.jug = false; if (q.slam && q.y <= 0) { landed(q); q.slam = false; } } all(() => updShots(d)); updFx(d);
   for (const q of players) as(q, () => {
     q.ghost = q.hp > q.ghost ? q.hp : q.hp > 0 && (q.stunT > 0 || q.held || q.state === 'down') ? q.ghost : Math.max(q.hp, q.ghost - q.maxHp * .55 * d); q.showT -= d; if (q.hp <= 0) q.koT += d;
-    if (q.stunT > 0 || q.held || q.state === 'down') q.freeT = 0; else if ((q.freeT += d) > VB.combo.reset) { q.cN = 0; q.cD = 0; } if (q.state === 'down' && q.y === 0) { q.cN = 0; q.cD = 0; }
+    if (q.stunT > 0 || q.held || q.state === 'down') q.freeT = 0; else if ((q.freeT += d) > VB.combo.reset) { q.cN = 0; q.cD = 0; } if (q.state === 'down' && q.y === 0 && !(q.vy > 0)) { q.cN = 0; q.cD = 0; } if (!(q.cN > 0)) q.jn = 0;
     if (go && q.c.reload && q.ammo < q.ammoMax && !(q.id === 'jane' && q.buff > 0)) { q.reT += d; if (q.reT >= q.c.reload) { q.reT = 0; q.ammo++; } }
   });
   if (go && v.meet) { duelTick(); return; }
@@ -5102,7 +5118,7 @@ function drawBoxes() {   // developer mode, H: what can hit and be hit
 const PCOL = ['#ffd24a', '#5ad1ff', '#ff6a5a'], PRGB = ['255,210,74', '90,209,255', '255,106,90'];
 function padRing(q) { if (G.vs && q.hidden) return; if (!q.out && !(q.hidden && Math.floor(G.clock * 6) % 2)) pxRing(q.x - cam.x, q.z, 27, 8, 2, PRGB[q.i], .6); }
 function nameTag(q) {
-  if (q.out || G.vs && (q.hidden || G.vs.meet && q.ctl && q.ctl.dev === 'bot') || G.vs && G.vs.meet && players.length < 3) return; const who = q.ctl && q.ctl.dev === 'bot' ? 'CPU' : q.ctl && q.ctl.me ? 'YOU' : 'P' + (q.i + 1); const x = Math.round(q.x - cam.x), y = Math.round(q.z - q.y - (q.state === 'down' ? 46 : q.h + (q.perks.has('flameA') ? 34 : 18))); ctx.save(); words(who, x, y, fnt(13), PCOL[q.i], 4, 'rgba(8,5,10,.9)', 'center'); ctx.fillStyle = PCOL[q.i];
+  if (q.out || G.vs && (q.hidden || G.vs.meet && q.ctl && q.ctl.dev === 'bot') || G.vs && G.vs.meet && players.length < 3) return; const who = q.ctl && q.ctl.dev === 'bot' ? 'CPU' : q.ctl && q.ctl.me ? 'YOU' : 'P' + (q.i + 1); const x = Math.round(q.x - cam.x), y = Math.round(q.z - q.y - (q.state === 'down' ? 46 + Math.min(q.h - 28, q.y) : q.h + (q.perks.has('flameA') ? 34 : 18))); ctx.save(); words(who, x, y, fnt(13), PCOL[q.i], 4, 'rgba(8,5,10,.9)', 'center'); ctx.fillStyle = PCOL[q.i];
   for (const [g, c] of [[2, 'rgba(8,5,10,.9)'], [0, PCOL[q.i]]]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(x - 5 - g, y + 4 - g / 2); ctx.lineTo(x + 5 + g, y + 4 - g / 2); ctx.lineTo(x, y + 10 + g); ctx.fill(); } ctx.restore();
 }
 const buffName = () => ({ john: 'Sword flurry', jaggy: 'Werewolf', jerome: 'Holy army', juno: 'Vanished', jacques: 'Cursed Anchor', jackson: P.skin ? 'Demon horse' : 'On horseback' }[P.id] || 'Golden Gun');
@@ -5450,7 +5466,7 @@ function init() {
   fitCanvas(); addEventListener('resize', fitCanvas); if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
   requestAnimationFrame(loop);
 }
-window.GAME_VERSION = '0.1.102';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
+window.GAME_VERSION = '0.1.103';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
 window.NB = { setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { if (OWNS.includes(id)) as(players[i], () => { fixDogs(); recalc(); syncDogs(); }); else givePerk(players[i], id); }, toMenu, PV, trySpecial, poison, shock, flaskBurst, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, startLesson, endLesson, LMARKS, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
 // ---- THE START: a picture and a bar while the pictures and letters are on their way. A browser lets nothing be heard before a key is pressed or the screen is touched, so there it waits for that; the desktop version goes on by itself
 const DESK = window.FOF_DESKTOP, FIRSTL = ['camp', 'effects', 'map', ...HEROES], REST = () => ['road', ...LOOKS.slice(1), ...HEROES.filter(wears).flatMap(id => artOf(id, 1)), ...new Set(B.stages.flatMap((s, i) => stageArt(i)))];      // (the other looks are fetched when somebody asks for them)
