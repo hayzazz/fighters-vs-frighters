@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.101**
+  - The perks of a Fighter's own now have to be unlocked. Each Fighter starts with one. Winning the campaign with them on Normal or Hard unlocks one of the other two: one for Fallen Heaven as the last stage, one for Demon's Inferno (which is which: `unlocks.perks` in `js/balance.js`).
+  - A locked perk is a black box with question marks, after a boss and in Practice mode; choosing it says how to unlock it. The screen after a won campaign names a new perk.
+  - Everybody starts from the starting perks, earlier wins do not count. The cheat code ALL opens them too.
+
 - **0.1.100**
   - Jerome: his holy bolts mark Frighters. A marked Frighter that he kills with the book heals him by 4% of his health. Mark of Judgement adds the holy explosion to that.
   - Jerome's Special ranged attack is the Holy Beam (50 energy) and no longer the Holy Spirit: little damage, but it stuns and marks everybody in its line.

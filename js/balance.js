@@ -83,8 +83,12 @@ window.BALANCE = {
 
   /* ---------------- UNLOCKING (js/save.js) ----------------
      start = who is there from the beginning. Everybody else joins once he has been beaten as the Mysterious Challenger, on any difficulty; he is always somebody who has not joined yet. `last` is never met there: he comes when all the others have won the campaign, on one of `lastOn`.
-     skinOn = win the campaign with a fighter on this difficulty, and his Variant look is his. devRuns = do runs in Developer mode (cheat code DEV) count? */
-  unlocks: { on: true, start: ['john', 'jane'], last: 'jupiter', lastOn: ['normal', 'hard'], skinOn: 'hard', devRuns: false },
+     skinOn = win the campaign with a fighter on this difficulty, and his Variant look is his.
+     perks = the perks of his own (1 = perks.unique, 2 = unique2, 3 = unique3): winning on one of perkOn with him, the fifth stage being Fallen Heaven or Demon's Inferno, unlocks the one named there. The one that is not named is his from the start. devRuns = do runs in Developer mode (cheat code DEV) count? */
+  unlocks: { on: true, start: ['john', 'jane'], last: 'jupiter', lastOn: ['normal', 'hard'], skinOn: 'hard', devRuns: false, perkOn: ['normal', 'hard'], perks: {
+    john:    { heaven: 2, hell: 1 }, jane:    { heaven: 3, hell: 1 }, jones:   { heaven: 2, hell: 3 }, jaggy:   { heaven: 2, hell: 3 },
+    jerome:  { heaven: 3, hell: 2 }, juno:    { heaven: 2, hell: 3 }, jragon:  { heaven: 1, hell: 3 }, jracula: { heaven: 1, hell: 2 },
+    jacques: { heaven: 1, hell: 2 }, jasper:  { heaven: 2, hell: 3 }, jackson: { heaven: 2, hell: 1 }, jupiter: { heaven: 3, hell: 2 } } },
 
   /* ---------------- DIFFICULTY (chosen on the fighter screen) ----------------
      multipliers on top of every stage: enemyDmg, enemyHp, bossHp, spawnInterval (lower = faster), windup (warning time before an attack; lower = less time to react), hearts (chance of a heart drop) */

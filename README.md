@@ -211,7 +211,7 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | Lasting Power (John, Jane, Jaggy, Juno, Jacques, Jackson) | Ultimate ability 2 s longer, energy comes in 10% faster |
 | Energy Boost (Jones, Jerome, Jragon, Jracula, Jasper, Jupiter) | Room for 10 more energy, and it comes in 15% faster |
 
-**Perks** (`perks.major`) come from bosses, and everybody chooses twice (`openReward`, `G.turns`). First one of three: two random neutral ones and the one that only this boss gives (`boss` in `perks.major`; whoever has it already gets a third neutral one). Then one of the three that belong to his fighter (`perks.unique`, `unique2`, `unique3`; `P.uniq`, `P.uniq2`, `P.uniq3` = how many of each). Those are always offered and stack (only Lone Wolf takes Wolf Pack out of the choice): two copies do twice as much, limits included. What one boss has offered no later boss offers again (`P.seen`). The three pairs of wings are neutral perks (`wing`): they are meant to be far stronger than everything else, for whoever is lucky enough to meet the dying angel. Nobody can have two pairs. The first of the fighters' own:
+**Perks** (`perks.major`) come from bosses, and everybody chooses twice (`openReward`, `G.turns`). First one of three: two random neutral ones and the one that only this boss gives (`boss` in `perks.major`; whoever has it already gets a third neutral one). Then one of the three that belong to his fighter (`perks.unique`, `unique2`, `unique3`; `P.uniq`, `P.uniq2`, `P.uniq3` = how many of each). Those are always shown (locked ones as black boxes, see Unlocks) and stack (only Lone Wolf takes Wolf Pack out of the choice): two copies do twice as much, limits included. What one boss has offered no later boss offers again (`P.seen`). The three pairs of wings are neutral perks (`wing`): they are meant to be far stronger than everything else, for whoever is lucky enough to meet the dying angel. Nobody can have two pairs. The first of the fighters' own:
 
 | | |
 |---|---|
@@ -316,7 +316,7 @@ The third ones (`own3K`, `own3Hit`, same test):
 
 | | |
 |---|---|
-| `ALL` | Unlocks all fighters and all Variant looks. This is saved |
+| `ALL` | Unlocks all fighters, all Variant looks and all their own perks. This is saved |
 | `DEV` | Developer mode: no damage taken (he still flinches, is knocked down, grabbed and slowed like anybody else), endless energy, no waiting times. In a run P skips the wave and B brings in the boss at half health (both are also in the pause menu), U switches one-hit kills, H shows the hit boxes. Works in the campaign and in practice, never in Versus or online. It stays on until the code is entered again or the game is closed, and runs played with it unlock nothing (`devRuns` in `js/balance.js`) |
 
 ## Files
@@ -363,7 +363,9 @@ Everybody starts with John and Jane in their normal look. The rules are in `js/b
 
 `startDuel` picks the challenger, `showUnlocks` plays the scene (the fighter turns a somersault into the dark, then the words), `finish(true)` counts a won campaign.
 
-`js/save.js` keeps one small text with a checksum: settings, who has `joined`, who has `won` on which difficulty, and what has been `shown`. Everything else is worked out from that, so two saves can be merged without losing anything. Progress from before v73 followed other rules and is not taken over; settings and the logbook are.
+`js/save.js` keeps one small text with a checksum: settings, who has `joined`, who has `won` on which difficulty, which `perks` have been earned, and what has been `shown`. Everything else is worked out from that, so two saves can be merged without losing anything. Progress from before v73 followed other rules and is not taken over; settings and the logbook are.
+
+- **A Fighter's own perks**: one is there from the start, the other two are earned by winning the campaign with that Fighter on Normal or Hard, one with Fallen Heaven as the last stage and one with Demon's Inferno (`unlocks.perks`). A win of two players counts for both Fighters, on both devices. Wins from before 0.1.101 do not count.
 
 Runs played in Developer mode unlock nothing. While it is on, Options has two more buttons: play the next unlock scene, delete the progress. ("Delete all save data", which everybody has there, also deletes the settings and the backup: `wipe` in `js/save.js`.) If nobody should be able to use the cheat codes in the finished game, delete them from `CODES` in `js/game.js`.
 

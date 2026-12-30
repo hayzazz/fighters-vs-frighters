@@ -63,6 +63,7 @@
   #olWait { display:flex; flex-direction:column; align-items:center; gap:calc(1.6*var(--uh)); } #olShow { font-size:calc(6.667*var(--u)); font-family:var(--f64); line-height:1; letter-spacing:.16em; margin-right:-.16em; color:var(--amber); text-shadow:0 calc(.4*var(--u)) 0 #000; user-select:text; -webkit-user-select:text; } #olMsg { min-height:calc(2.4*var(--u)); margin:calc(2.4*var(--uh)) calc(4*var(--u)); font-size:calc(1.771*var(--u)); font-family:var(--f17); line-height:1.4; color:#d4c9ae; max-width:calc(62*var(--u)); } #olMsg.bad { color:#ff8a7a; }
   body.net:not(.pt) #topbtns { top:auto; bottom:1.4cqh; right:auto; left:50%; transform:translateX(-50%); } body.net:not(.pt) #topbtns button { width:3.4cqw; height:3.4cqw; min-width:26px; min-height:26px; font-size:1.6cqw; }
   #reward.wait #rwCards { pointer-events:none; opacity:.55; }
+  #rwCards .rw.lock { background:#000; border-color:#3a3440; } #rwCards .rw.lock .ic, #rwCards .rw.lock .nm { color:#8c7f66; } #rwCards .rw.lock.told .ds { color:var(--amber); } #tmenu .lockp { display:flex; justify-content:space-between; align-items:center; background:#000; border-color:#3a3440; color:#8c7f66; } #tmLock { grid-column:1 / -1; margin:0; text-align:center; color:var(--amber); } #tmLock:empty { display:none; } #fnPerk { color:var(--amber); }
   body.pt .pickbox { flex-direction:column; align-items:center; gap:3vw; width:100%; } body.pt .cards.big { --su:1.4vw; } body.pt .cards, body.pt .cards.big { grid-template-columns:repeat(4, 21.8vw); gap:1.4vw; } body.pt .cards .card, body.pt .cards.big .card { min-height:41vw; padding:1vw 1vw 1.4vw; } body.pt .cards .nm { font-size:3.7vw; } body.pt .cards .sk { flex-direction:column; gap:1.4vw; } body.pt .cards .sk button { font-size:3vw; padding:1vw 0; } body.pt .cards .sk button::after { inset:-.6vw 0; } body.pt .cards .how { bottom:16vw; font-size:2.6vw; }
   body.pt .moves, body.pt #mvList { width:92vw; padding:3vw; } body.pt .moves h3 { font-size:6vw; } body.pt .moves h3 small { display:block; margin:0; font-size:3.6vw; } body.pt .moves ul { grid-template-columns:1fr; gap:2.2vw; margin-top:2.4vw; } body.pt .moves li b, body.pt #mvList.moves li b { font-size:4vw; } body.pt .moves kbd { font-size:2.9vw; padding:.3vw 1.4vw; } body.pt .moves li span, body.pt #mvList.moves li span { font-size:3.4vw; } body.pt .moves ul.all { padding-top:2.4vw; grid-template-columns:1fr; }
   body.pt #selBot { position:sticky; bottom:-3vh; width:100vw; justify-content:center; padding:3vw 0 4vw; margin-top:3vw; background:linear-gradient(rgba(8,4,12,0), #08040c 30%); z-index:2; }
@@ -437,6 +438,7 @@
       <span>Stages beaten</span><b id="fnStages"></b>
       <span>Time</span><b id="fnTime"></b>
     </div>
+    <p id="fnPerk" class="hidden"></p>
     <button class="btn" id="btnAgain">Fight again</button>
   </div>
 
