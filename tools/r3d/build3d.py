@@ -47,7 +47,13 @@ def one(a):
         hit = {'frank': 7}.get(name, 6)
         if (anim in ('swing', 'swing2', 'swing3', 'dive', 'slap', 'swoop') or anim == 'swing_h' or name == 'shinigami' and anim == 'flurry' or name == 'baron' and anim in ('swing_n', 'gold', 'gold_n')) and (i if n < 10 else hit <= i <= hit + 1):      # (rows of eleven and twelve: only the blow itself leaves a trail, not the drawing back)
             po = ribbon(lambda u: (lambda q: (q, q.segs))(creatures.ALL[name](anim, u, n)[0]), i, size[2], size[3], 50 if n < 10 else 34, 1.15 if n < 10 else 1.5)
-            if po: sc.under.append(lambda z, fr, q=1: draw_trail(z, po, dict(id='jragon' if name == 'dragon_boss' else 'john_gold_' if anim[:4] == 'gold' else name), q))
+            if name == 'murderer' and anim in ('swing', 'swing3') and 5.4 < i < 6.8:      # his axe comes down on our side of his head: over the head and round the mask, never behind it
+                A = [(-80, 150), (-10, 200), (172, 212), (93, 44)]; bz = lambda t: sum(np.array(q, float) * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = np.array((14, 74.)); g_ = lambda q: (size[2] + q[0], size[3] - q[1]); po = [[(tuple(g_(C + (bz(t) - C) * .78)), tuple(g_(bz(t)))) for t in np.linspace(0, 1, 24)]]; front = sc.over
+            else: front = sc.under
+            if name == 'shinigami' and anim == 'flurry' and po and i >= 2.5 and not 0 < i % 4 < 2.5:      # the near blade: no light while it is drawn back past his head, and when it comes down the arc runs over the head, in front of him
+                po = [g for g in po if max(size[3] - e[1][1] for e in g) < 90]
+                if i % 4 == 0: A = [(-56, 124), (-8, 152), (108, 168), (91, 48)]; bz = lambda t: sum(np.array(q, float) * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = np.array((22, 72.)); g_ = lambda q: (size[2] + q[0], size[3] - q[1]); arc = [[(tuple(g_(C + (bz(t) - C) * .78)), tuple(g_(bz(t)))) for t in np.linspace(0, 1, 24)]]; sc.over.append(lambda z, fr, q=1: draw_trail(z, arc, dict(id=name), q))
+            if po: front.append(lambda z, fr, q=1: draw_trail(z, po, dict(id='jragon' if name == 'dragon_boss' else 'john_gold_' if anim[:4] == 'gold' else name), q))
         finish.surfaces(sc, mats, name, max(1., (sc.S / 1.1) ** .6)); return hd.pixels(sc, mats, *size)
     st = style_for(name, anim, i); name = (name[:-2] if name.endswith('_v') else name).replace('_gold', '').replace('_free', ''); new = anim.startswith(('getup', 'smelee', 'srange', 'gale', 'win'))      # (the other look moves, and leaves trails, exactly like the normal one)
     if name == 'god':      # the veins beat: bright and dark once per loop
@@ -83,6 +89,10 @@ def one(a):
         A = [(-70, 292), (120, 330), (214, 190), (112, 14)]; bz = lambda t: sum(np.array(q, float) * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = np.array((34, 150.)); poly = [[(tuple((lambda q: (ax + q[0], ay - q[1]))(C + (bz(t) - C) * .62)), tuple((lambda q: (ax + q[0], ay - q[1]))(bz(t)))) for t in np.linspace(.08, 1, 13)]]
     if name == 'jerome' and anim == 'melee2' and i == 5:      # the backhand starts at his near hip: drawn as one low sweep under and round him, so it never crosses his face
         A = [(-42, 46), (-22, -14), (62, -10), (66, 74)]; bz = lambda t: sum(np.array(q, float) * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = np.array((14, 58.)); g_ = lambda q: (ax + q[0], ay - q[1]); poly = [[(tuple(g_(C + (bz(t) - C) * .66)), tuple(g_(bz(t)))) for t in np.linspace(.04, 1, 14)]]
+    if name == 'baron' and anim in ('swing', 'swing_n', 'gold', 'gold_n'):      # his sword passes on our side of his head: the arc is drawn by hand, in front of him, over his head and round his face
+        poly = None
+        if 5.4 < i < 7.6:
+            A = [[(-98, 146), (-34, 202), (142, 210), (92, 20)], [(121, 112), (132, 84), (122, 44), (98, 16)]][int(i >= 6.8)]; bz = lambda t: sum(np.array(q, float) * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = np.array((14, 74.)); g_ = lambda q: (ax + q[0], ay - q[1]); poly = [[(tuple(g_(C + (bz(t) - C) * .74)), tuple(g_(bz(t)))) for t in np.linspace(0, 1, 24)]]
     if name == 'jaggy' and anim.replace('_ww', '') in ('melee', 'melee2', 'melee3'):      # his claws: light only follows the blow itself. The flat hook is drawn by hand, as one low sweep round in front of him
         b_ = anim.replace('_ww', ''); h_ = 4 if b_ == 'melee3' else 3
         if not h_ <= i <= h_ + 1: poly = None
@@ -91,7 +101,7 @@ def one(a):
     if anim in ('slam', 'special') and i >= n - 1 or name == 'zombie_boss' and anim == 'swing' and i > 3: poly = None      # (he only takes the weapon back up)
     ax_ = name == 'jragon' and anim in ('melee', 'melee2')      # only his last blow burns: the first two leave a trail of plain steel
     if poly and p.get('bits') and i > 0 and not ax_: b.s.under.append(lambda size, fr, q=1: bits(size, poly, name, i, q))
-    if poly: (b.s.over if p.get('wtrail') and i <= 4 or name == 'jaggy' and anim in ('melee', 'melee_ww') and i == 3 else b.s.under).append(lambda size, fr, q=1: draw_trail(size, poly, dict(st, trailc=((116, 128, 148), (186, 198, 214), (246, 250, 255))) if ax_ else st, q))
+    if poly: (b.s.over if name == 'baron' or p.get('wtrail') and i <= 4 or name == 'jaggy' and anim in ('melee', 'melee_ww') and i == 3 else b.s.under).append(lambda size, fr, q=1: draw_trail(size, poly, dict(st, trailc=((116, 128, 148), (186, 198, 214), (246, 250, 255))) if ax_ else st, q))
     if name == 'jragon' and anim == 'melee3' and 1 <= i <= n - 2 and b.segs: b.s.over.append(axefire([(ax + q[0], ay - q[1]) for q in (b.s.pt(v) for v in b.segs[0])], i, seq((0, .45, .75, .95, 1, 1, 1.15, 1, .9, .7, .45, .2), min(11, i))))
     if name == 'jragon' and anim == 'dashatk' and 1 <= i <= 4: k = seq((0, .75, 1.1, 1, .5), i); g = lambda v: (lambda q: (ax + q[0], ay - q[1]))(b.s.pt(v)); P_ = [g(b.hc + V_(0, 8, 0)), g(b.arm[-1][0]), g(b.arm[-1][1]), g(b.cn), g((b.hc + b.pel) / 2), g(b.pel), g(b.ank[-1])]; b.s.under.append(chargefire(P_, i, k, 1)); b.s.over.append(chargefire(P_[:4], i, k * .62, 0))
     if st.get('redeyes') and b.face_groups: b.s.over.append(redeyes(b, ax, ay))

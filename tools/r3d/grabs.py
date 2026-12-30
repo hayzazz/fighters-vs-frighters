@@ -25,6 +25,7 @@ def get(st, anim, i, n, rest):
     k = int(max(0, min(len(T) - 1, i))); q = dict(attacks.mix(T[k], T[min(len(T) - 1, k + 1)], max(0, i - k))); p = dict(rest); [p.pop(x, None) for x in ('two', 'near', 'club', 'hyy')]
     p.update(angry=1, noclear=1, nochest=1, two=False, near='', nk=0, ph=i * .8); p.update(BACK); p.update(q); two = who.startswith(FREE_)
     if two:
+        if b == 'throw' and 1 <= i < 2.8: u = 1 - abs(i - 2) if i < 2 else 1; p['hn'] = q['hn'] = tuple(a + (b_ - a) * u for a, b_ in zip(q['hn'], (-16, 81, -29)))      # up beside the head (whoever is thrown is above it), not across the face
         x, y, z = q['hn'][:3]; p.pop('sd', None); p['hf'] = (x + (2 if x > 10 else 5), y + 3, max(5, -z * .7)) if b != 'ghit' else (x + 3, y + 6, 6); p['gf'] = q.get('gn', 1); p['twist'] = q['twist'] * .5
     if who == 'jane': p.update(weapon=None, backrifle=1); p['hf'] = (-3, 41, 21); p.pop('sd', None)
     if who == 'juno': p['sd'] = (-.80, .40, .30)

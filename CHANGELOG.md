@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.96**
+  - The blur of the Baron's sword goes over his head and round his face, in front of him, and no longer behind his head. The same for the Murderer's axe.
+  - Nothing covers a face any more in Jupiter's overhead blow, the throws of Jupiter, Jaggy and Jracula, the Murderer's axe swings, the flurry of the Shinigami, the swoop and the rock of the Gargoyle and the bottle of the Witch.
+  - The burning eyes of all Frighters are crisp: one glowing colour with a bright core, no soft halo.
 - **0.1.95**
   - All Fighters and Frighters are redrawn cleaner, in the same style and size: crisp eyes, no patches of only a few pixels, softer lines inside the body, lighter shades and a thin light edge on very dark figures, the far arm and leg a little darker. The snout of the Werewolf has no boxy patch any more.
   - No impossible poses: shoulders, elbows, hips, knees and ankles of every human figure keep within what a body can do, in every picture of every move. The claw attack of the Werewolves and Vampires is keyed anew. Hands of Jaggy and Jackson no longer pass in front of their faces.
