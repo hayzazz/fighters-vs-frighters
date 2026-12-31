@@ -644,12 +644,57 @@ def holyburst(a, i, n):      # holy light breaking out of a body: a white heart,
 NEW71 = ('berserk', 'gravebell', 'evade', 'mecheye', 'poison', 'monhand', 'hex', 'ventdoll')
 NEW91 = ('mastery', 'pointblank', 'weaver', 'fullmoon', 'judgement', 'shadowdance', 'scales', 'vthrall', 'duellist', 'stocktake', 'borntoride', 'chainbolt')      # the second perk of every fighter
 NEW92 = ('riposte', 'demolition', 'battlemage', 'lonewolf', 'guardangel', 'bounceknife', 'moltencore', 'bloodpact', 'deadweight', 'chainreact', 'hogtie', 'discharge')      # and the third
-ICONS3 = ['hp', 'dmg', 'dr', 'dur', 'boots', 'flame', 'thunder', 'heal', 'flameA', 'guard', 'thorns', 'dog', 'demon', 'angel', 'celestial', 'necro', 'ankh', 'spirit', 'energy', 'vamp', 'icy', 'drake', 'blade', 'ricochet', 'clear', 'wolf', 'restore', 'crit', 'hellfire', 'taste', 'shroud', 'agility', 'effic', 'hammer', 'stone', 'dream', 'anchor2', 'shock', 'lasting', 'chain', 'kraken', 'helper', 'stoneform', 'deathtouch', 'frenzy', 'lurkfeet', 'berserk', 'gravebell', 'evade', 'mecheye', 'poison', 'monhand', 'hex', 'ventdoll', *NEW91, *NEW92]
+ICONS3 = ['hp', 'dmg', 'dr', 'dur', 'boots', 'flame', 'thunder', 'heal', 'flameA', 'guard', 'thorns', 'dog', 'demon', 'angel', 'celestial', 'necro', 'ankh', 'spirit', 'energy', 'vamp', 'icy', 'drake', 'blade', 'ricochet', 'clear', 'wolf', 'restore', 'crit', 'hellfire', 'taste', 'shroud', 'agility', 'effic', 'hammer', 'stone', 'dream', 'anchor2', 'shock', 'lasting', 'chain', 'kraken', 'helper', 'stoneform', 'deathtouch', 'frenzy', 'lurkfeet', 'berserk', 'gravebell', 'evade', 'mecheye', 'poison', 'monhand', 'hex', 'ventdoll', 'blessing', 'mirror', 'magicskin', 'decoy', 'emp', *NEW91, *NEW92]
 ICOL = dict(reap=('#6a240a', '#a8400e', '#e8701c', '#ff9c3c', '#ffd49a'), fur_=('#33241a', '#553d2c', '#7d6350', '#9c8069', '#c2a78d'), pale_=('#6e5842', '#9a8166', '#c4ac90', '#dcc8b0', '#f2e6d6'), grey=('#3c424e', '#5e6674', '#858e9c', '#a9b2be', '#ccd3dc'), skin='#ffffff', red=('#6a0c20', '#a8182c', '#e0344a', '#f4687a', '#ffb4bc'), white='#f2f0ea', gold=('#6a4614', '#a87424', '#e0ac3c', '#f4d070', '#fff0b4'), steel=('#4a5668', '#7c8ca2', '#b4c4d6', '#dce8f2', '#ffffff'), wood='#7a4a2a', wood2='#4a2c1a', glass=('#4a7a94', '#7ab0c8', '#b0dcec', '#d8f2fa', '#ffffff'), sand='#f0c050', leath=('#3c2014', '#643820', '#8f5430', '#b47444', '#d49c68'), sole='#2c1c14',
             blue=('#2a4a9a', '#4a7ed0', '#86b8f4', '#b4d8ff', '#e4f2ff'), green=('#14502a', '#228a40', '#3fcf62', '#80ec98', '#d0ffd8'), vine=('#1f3a16', '#3d6628', '#5f923c', '#86b85a', '#b4dc88'), cloud=('#7c86a4', '#a8b2cc', '#d8def0', '#f2f4fc', '#ffffff'), pad=('#5c3418', '#8f5a2c', '#c08448', '#dcaa70', '#f4d4a4'), fire=('#8a1a10', '#d03c16', '#ff7a1e', '#ffa63a', '#ffd070'), fire2='#ffd84a', ember='#4a1810', spike='#e8dcb8', smoke=('#14121f', '#2a2640', '#443e62', '#645c88', '#8a82b0'), void='#07060c', sand2=('#8a5a34', '#c08a56', '#e4b880', '#f6d8ac', '#fff0d8'), sand3='#fffbe0', ruby=RUBY, sea=('#12322e', '#1f5a50', '#348a78', '#58b49c', '#94dcc4'))
 def _star(im, x, y, r, c=(255, 255, 255)):      # a four-point twinkle with the usual dark edge
     X, Y = grid(*im.size); F = np.abs(X - x - .5) ** .62 + np.abs(Y - y - .5) ** .62 < r ** .62; A = np.array(im); e = np.zeros_like(F); e[1:] |= F[:-1]; e[:-1] |= F[1:]; e[:, 1:] |= F[:, :-1]; e[:, :-1] |= F[:, 1:]; A[e & ~F & (A[..., 3] == 0)] = (24, 18, 32, 255); A[F] = (*c, 255); return Image.fromarray(A, 'RGBA')
+def _mirror(s, m, c, k, turn):      # Mirror Charm: a silver hand mirror; turn = how far it is turned from us
+    R_ = ry(turn); a = lambda x, y, z=0: V(*c) + R_ @ V(x * k, y * k, z * k)
+    s.group(.4); s.ell(m('silver'), a(0, 4), (10.4 * k, 12.4 * k, 2.6 * k), R_); s.group(); s.ell(m('glass'), a(0, 4, -2.6), (7.6 * k, 9.6 * k, 1.4 * k), R_)
+    s.group(.6); s.cone(m('silver'), a(0, -8), a(0, -19), 2.6 * k, 2.0 * k); s.ell(m('silver'), a(0, -20), (3.4 * k, 2.6 * k, 2.4 * k), R_); s.ell(m('silver'), a(0, 17.4), (3.0 * k, 2.2 * k, 1.8 * k), R_)
+    s.group(); s.chain(m('white'), [a(-4.6, 6, -4.4), a(-1, 11, -4.4)], [1.1 * k, 1.1 * k])
+MIRCOL = dict(skin='#ffffff', silver=('#4a5668', '#7c8ca2', '#b4c4d6', '#dce8f2', '#ffffff'), glass=('#4a7a94', '#7ab0c8', '#b0dcec', '#d8f2fa', '#ffffff'), white='#ffffff')
+def _cube(s, m, c, k, spin):      # EMP Apparatus: a black cube, tipped towards us, with raised purple corners
+    R_ = rz(8) @ rx(24) @ ry(spin); h = 9.0 * k; s.group(.3); s.box(m('black'), V(*c), (h, h, h), R_, rd=1.2 * k)
+    for x in (-1, 1):
+        for y in (-1, 1):
+            for z in (-1, 1): s.group(); s.box(m('purple'), V(*c) + R_ @ V(x * h, y * h, z * h), (2.7 * k, 2.7 * k, 2.7 * k), R_, rd=.7 * k)
+CUBECOL = dict(skin='#ffffff', black=('#07060c', '#14121f', '#221f34', '#34304c', '#4c4668'), purple=('#3a1466', '#6420a8', '#9a3ce0', '#c478ff', '#ecc8ff'))
+@fx('mirror', (44, 56, 22, 28), [('fx', 6, 8, True)])
+def mirror(a, i, n):      # pictures 0 to 3: it turns a little to and fro; 4 and 5: it flashes
+    im = solid((44, 56, 22, 28), MIRCOL, lambda s, m: _mirror(s, m, (0, 0, 0), 1.0, [18, 28, 38, 28, 8, 0][i]), 0, 6)
+    return _star(_star(im, 26, 18, 7.0 if i == 4 else 4.6), 16, 30, 3.0) if i >= 4 else im
+@fx('empcube', (48, 48, 24, 24), [('fx', 8, 10, True)])
+def empcube(a, i, n): return solid((48, 48, 24, 24), CUBECOL, lambda s, m: _cube(s, m, (0, 0, 0), 1.0, 90 * i / n + 12), 0, 6)
+def ic89(k):
+    if k == 'mirror': return _star(solid((48, 48, 24, 24), MIRCOL, lambda s, m: _mirror(s, m, (1, 0, 0), 1.0, 24), 0, 6), 40, 9, 4.0)
+    if k == 'emp': return _star(_star(solid((48, 48, 24, 24), CUBECOL, lambda s, m: _cube(s, m, (0, 0, 0), 1.22, 34), 0, 6), 42, 8, 4.0, (255, 150, 230)), 6, 40, 3.2, (214, 130, 255))
+    from PIL import ImageDraw
+    big = Image.new('RGBA', (48, 48), (0, 0, 0, 0)); d = ImageDraw.Draw(big); edge = (24, 18, 32, 255)
+    def poly(pts, col): d.polygon(pts, fill=col, outline=edge)
+    if k == 'blessing':      # a fist, and lightning round it
+        d.rounded_rectangle([13, 17, 33, 34], 5, fill=(232, 178, 132, 255), outline=edge); d.rectangle([17, 34, 29, 42], fill=(70, 96, 170, 255), outline=edge)
+        for x in (18, 23, 28): d.line([x, 18, x, 25], fill=(150, 98, 72, 255))
+        d.line([14, 26, 26, 27], fill=(150, 98, 72, 255))
+        for pts in ([(4, 30), (12, 21), (8, 18), (17, 7), (15, 14), (24, 10)], [(44, 12), (35, 17), (41, 24), (34, 30), (43, 36), (36, 44)]):
+            d.line(pts, fill=edge, width=5); d.line(pts, fill=(90, 160, 255, 255), width=3); d.line(pts, fill=(235, 248, 255, 255), width=1)
+        return _star(big, 36, 6, 4.0)
+    if k == 'magicskin':      # a shape of a man in a ghostly blue rim
+        for grow, col in ((7, (80, 150, 255, 110)), (4, (130, 200, 255, 220)), (1, edge)):
+            d.ellipse([18 - grow, 7 - grow, 30 + grow, 19 + grow], fill=col); d.rounded_rectangle([14 - grow, 19 - grow, 34 + grow, 40 + grow], 6, fill=col)
+        d.ellipse([18, 7, 30, 19], fill=(46, 66, 120, 255)); d.rounded_rectangle([14, 19, 34, 40], 6, fill=(46, 66, 120, 255)); d.line([19, 23, 19, 34], fill=(120, 170, 240, 255), width=2)
+        return _star(big, 40, 9, 3.6)
+    if k == 'decoy':      # the little straw man
+        d.rectangle([22, 36, 26, 45], fill=(122, 74, 42, 255), outline=edge)
+        poly([(6, 22), (20, 20), (20, 25), (7, 28)], (224, 176, 72, 255)); poly([(42, 22), (28, 20), (28, 25), (41, 28)], (224, 176, 72, 255))
+        poly([(18, 19), (30, 19), (34, 38), (29, 35), (24, 39), (19, 35), (14, 38)], (240, 192, 80, 255))
+        d.ellipse([16, 5, 32, 20], fill=(240, 206, 120, 255), outline=edge); d.rectangle([18, 19, 30, 22], fill=(150, 40, 40, 255), outline=edge)
+        for x in (21, 27): d.line([x - 1, 11, x + 1, 13], fill=edge); d.line([x + 1, 11, x - 1, 13], fill=edge)
+        d.line([21, 16, 27, 16], fill=edge)
+        return _star(big, 40, 9, 3.6, (255, 240, 180))
 def _icon(k):
+    if k in ('blessing', 'mirror', 'magicskin', 'decoy', 'emp'): return ic89(k)
     if k in NEW71: return ic71(k)
     if k in NEW91: return ic91(k)
     if k in NEW92: return ic92(k)

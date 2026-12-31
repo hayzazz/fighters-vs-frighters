@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.104**
+  - Five new Neutral perks: Jupiter's Blessing, Mirror Charm, Magic Skin, Substitution Decoy and EMP Apparatus.
+  - Neutral perks made stronger: Coat of Cure, Demon's Fury, Thorns Aura, Grave Bell, Star of Evasion, Mechanical Eye, Baby Drake, Energy Efficiency, Kraken's Tentacles, Berserker's Blindness.
+  - Boss perks made weaker: Spirit Guard, Necronomicon, Holy Ankh, The Count's Presence, Shinigami's Shroud, Hands of the Wolf, The Monster's Hand, Witch's Hex, Ventriloquist's Doll, Eyes of the Dreamer, Jack's Little Helper.
+
 - **0.1.103**
   - Versus mode, longer combos: the last blow of a combo lifts the other Fighter off his feet, and until he lands he can be hit again, up to 3 times (the third one, or a heavy hit, sends him off). Before, nobody could be touched any more after the last blow.
   - To go after him: a jump cuts the rest of the last swing short, and a dash ends just in front of him instead of behind him. Special attacks reach him too.

@@ -279,35 +279,40 @@ window.BALANCE = {
                         juno: { desc: 'Move 100% faster and jump three times; the second jump blows away whoever is below you.' } },
       { id: 'flame',   name: 'Flamewalker',      desc: 'Embers follow your feet for 5 seconds and set Frighters on fire.' },
       { id: 'thunder',       name: 'Thunder Dashers',  desc: 'Your dash goes 3x as far and turns into a bolt of lightning: it paralyses Frighters for 0.5s and deals 40 damage (scales with your damage).' },
-      { id: 'heal',    name: 'Coat of Cure',     desc: 'Heal 0.5% of your max health every second, and twice as much once nobody has hit you for 5 seconds.' },
-      { id: 'flameA',  name: "Demon's Fury", desc: 'You burn with an aura of flame that does 3 damage per second to nearby Frighters (scales with your damage) and sets them on fire.' },
-      { id: 'guard',   name: 'Spirit Guard', boss: 'baron', desc: 'Every 5th Frighter attack is blocked by a shield: 80% less damage, and it cannot knock you down.' },
+      { id: 'heal',    name: 'Coat of Cure',     desc: 'Heal 0.6% of your max health every second, and twice as much once nobody has hit you for 5 seconds.' },
+      { id: 'flameA',  name: "Demon's Fury", desc: 'You burn with an aura of flame that does 5 damage per second to nearby Frighters (scales with your damage) and sets them on fire.' },
+      { id: 'guard',   name: 'Spirit Guard', boss: 'baron', desc: 'Every 6th Frighter attack is blocked by a shield: 80% less damage, and it cannot knock you down.' },
       { id: 'dog',      name: 'Animal Companion', desc: 'A loyal dog follows you and bites Frighters for you (its damage grows with yours).' },
-      { id: 'drake',   name: 'Baby Drake',       desc: 'A tiny red dragon flies behind your head. With every ranged attack you make it spits a small fireball: 20 damage (scales with your damage), and it sets the Frighter on fire.',
-                        jaggy: { desc: 'A tiny red dragon flies behind your head. With every Command you give it spits a small fireball: 20 damage (scales with your damage), and it sets the Frighter on fire.' },
-                        jackson: { desc: 'A tiny red dragon flies behind your head. With every third lash of your lasso in a row it spits a small fireball: 20 damage (scales with your damage), and it sets the Frighter on fire.' } },
-      { id: 'thorns',  name: 'Thorns Aura',      desc: 'Frighters that hurt you take double that damage back.' },
-      { id: 'necro',   name: 'Necronomicon', boss: 'zombieBoss',     desc: 'Every 7th Frighter you kill rises again and fights for you for 8s, the way it fought when it was alive (its damage scales with your damage).' },
-      { id: 'ankh',    name: 'Holy Ankh', boss: 'pharaohBoss',        desc: 'Every 4th Frighter you hit directly bursts with holy light: 25 damage to it and everyone close by (scales with your damage).' },
+      { id: 'drake',   name: 'Baby Drake',       desc: 'A tiny red dragon flies behind your head. With every ranged attack you make it spits a small fireball: 26 damage (scales with your damage), and it sets the Frighter on fire.',
+                        jaggy: { desc: 'A tiny red dragon flies behind your head. With every Command you give it spits a small fireball: 26 damage (scales with your damage), and it sets the Frighter on fire.' },
+                        jackson: { desc: 'A tiny red dragon flies behind your head. With every third lash of your lasso in a row it spits a small fireball: 26 damage (scales with your damage), and it sets the Frighter on fire.' } },
+      { id: 'thorns',  name: 'Thorns Aura',      desc: 'Frighters that hurt you take triple that damage back.' },
+      { id: 'necro',   name: 'Necronomicon', boss: 'zombieBoss',     desc: 'Every 8th Frighter you kill rises again and fights for you for 8s, the way it fought when it was alive (its damage scales with your damage).' },
+      { id: 'ankh',    name: 'Holy Ankh', boss: 'pharaohBoss',        desc: 'Every 4th Frighter you hit directly bursts with holy light: 20 damage to it and everyone close by (scales with your damage).' },
       { id: 'spirit',  name: 'Spirit Guardian',  desc: 'A ghost appears just ahead of you and repeats the last hit of your melee combo for 225% damage, stunning whoever it strikes for 1.5 seconds.' },
-      { id: 'vamp',    name: 'The Count\u2019s Presence', boss: 'vampireBoss', desc: 'Your melee attacks heal you for 5% of the damage they do.' },
+      { id: 'vamp',    name: 'The Count\u2019s Presence', boss: 'vampireBoss', desc: 'Your melee attacks heal you for 4% of the damage they do.' },
       { id: 'icy',     name: 'Icy Touch',        desc: 'Your melee attacks slow whoever they hit by 50% for 4 seconds and do 5 damage a second to them meanwhile (scales with your damage).' },
-      { id: 'shroud',  name: 'Shinigami\u2019s Shroud', boss: 'shinigami',  desc: 'Nobody can stand in your way. Every Frighter you walk through takes 35 damage (scales with your damage) and is slowed by 50% for 3 seconds.' },
-      { id: 'agility', name: 'Hands of the Wolf', boss: 'werewolfBoss', desc: 'Your melee attacks are 40% faster.' },
-      { id: 'effic',   name: 'Energy Efficiency', desc: 'Everything that costs energy costs 25% less, your Ultimate too.' },
+      { id: 'shroud',  name: 'Shinigami\u2019s Shroud', boss: 'shinigami',  desc: 'Nobody can stand in your way. Every Frighter you walk through takes 28 damage (scales with your damage) and is slowed by 50% for 3 seconds.' },
+      { id: 'agility', name: 'Hands of the Wolf', boss: 'werewolfBoss', desc: 'Your melee attacks are 30% faster.' },
+      { id: 'effic',   name: 'Energy Efficiency', desc: 'Everything that costs energy costs 30% less, your Ultimate too.' },
       { id: 'hammer',  name: 'Enchanted Hammer', desc: 'A holy hammer circles you. Every Frighter minion it hits takes 26 damage (scales with your damage) and is stunned for 0.75 seconds.' },
-      { id: 'berserk', name: 'Berserker\u2019s Blindness', desc: 'The lower your health, the more damage you do: up to 50% more just before you die.' },
-      { id: 'gravebell', name: 'Grave Bell', desc: 'Every 10 seconds a bell tolls and stuns all Frighter minions for 1 second.' },
-      { id: 'evade',   name: 'Star of Evasion', desc: '20% chance that a Frighter attack misses you completely.' },
-      { id: 'mecheye', name: 'Mechanical Eye', not: ['jaggy', 'jackson'], desc: 'Your projectiles do up to 75% more damage the further away the target is.' },
+      { id: 'berserk', name: 'Berserker\u2019s Blindness', desc: 'The lower your health, the more damage you do: up to 60% more just before you die.' },
+      { id: 'gravebell', name: 'Grave Bell', desc: 'Every 8 seconds a bell tolls and stuns all Frighter minions for 1 second.' },
+      { id: 'evade',   name: 'Star of Evasion', desc: '22% chance that a Frighter attack misses you completely.' },
+      { id: 'mecheye', name: 'Mechanical Eye', not: ['jaggy', 'jackson'], desc: 'Your projectiles do up to 90% more damage the further away the target is.' },
       { id: 'poison',  name: 'Poison Touch', desc: 'Every hit poisons: 2 damage per second (scales with your damage) and 10% slower, up to 10 times over. At 10 a Frighter minion cannot move at all.' },
-      { id: 'monhand', name: 'The Monster\u2019s Hand', boss: 'frankBoss', desc: 'The hand crawls after you. It runs at the first Frighter minion it finds, grabs it, drags it back to you and holds it still, squeezing it for 20 damage per second (scales with your damage).' },
-      { id: 'hex',     name: 'Witch\u2019s Hex', boss: 'witch', desc: 'Every 5 seconds a random Frighter minion turns into a harmless frog for 5 seconds.' },
-      { id: 'ventdoll', name: 'Ventriloquist\u2019s Doll', boss: 'doll', desc: 'A small doll sits behind your shoulder and copies you: every projectile you shoot or throw is followed by a second one that does 40% of its damage.' },
+      { id: 'monhand', name: 'The Monster\u2019s Hand', boss: 'frankBoss', desc: 'The hand crawls after you. It runs at the first Frighter minion it finds, grabs it, drags it back to you and holds it still, squeezing it for 15 damage per second (scales with your damage).' },
+      { id: 'hex',     name: 'Witch\u2019s Hex', boss: 'witch', desc: 'Every 6 seconds a random Frighter minion turns into a harmless frog for 5 seconds.' },
+      { id: 'ventdoll', name: 'Ventriloquist\u2019s Doll', boss: 'doll', desc: 'A small doll sits behind your shoulder and copies you: every projectile you shoot or throw is followed by a second one that does 30% of its damage.' },
       { id: 'stone',   name: 'Philosopher\u2019s Stone', road: true, desc: 'The next time you would die, you come back to life with half your health. Once. Carrying it costs you 25% of your maximum health.' },
-      { id: 'dream',   name: 'Eyes of the Dreamer', boss: 'abyssBoss', desc: 'When you block an attack, all Frighter minions close in front of you are stunned for 1.5 seconds.' },
-      { id: 'kraken',  name: 'Kraken\u2019s Tentacles', desc: 'Six tentacles grow out of your back. Now and then they strike whoever comes near you: 10 damage (scales with your damage), and they throw him back.' },
-      { id: 'helper',  name: 'Jack\u2019s Little Helper', boss: 'jackBoss', desc: 'A tiny Jack walks behind you. For every 5 seconds that your energy is full he throws a pumpkin bomb at a random Frighter: 40 damage to everyone close by (scales with your damage).' },
+      { id: 'dream',   name: 'Eyes of the Dreamer', boss: 'abyssBoss', desc: 'When you block an attack, all Frighter minions close in front of you are stunned for 1.25 seconds.' },
+      { id: 'kraken',  name: 'Kraken\u2019s Tentacles', desc: 'Six tentacles grow out of your back. Now and then they strike whoever comes near you: 14 damage (scales with your damage), and they throw him back.' },
+      { id: 'helper',  name: 'Jack\u2019s Little Helper', boss: 'jackBoss', desc: 'A tiny Jack walks behind you. For every 6 seconds that your energy is full he throws a pumpkin bomb at a random Frighter: 36 damage to everyone close by (scales with your damage).' },
+      { id: 'blessing',  name: 'Jupiter\u2019s Blessing', desc: 'Lightning crackles round your hands. The last hit of your melee combo does 40% more damage and paralyses for 0.5 seconds, bosses too.' },
+      { id: 'mirror',    name: 'Mirror Charm', desc: 'A silver mirror floats before your face: half of all projectiles that hit you from the front fly back instead, at triple damage.' },
+      { id: 'magicskin', name: 'Magic Skin', desc: 'A ghostly shield soaks up 25 damage. It grows back after 8 seconds without being hit.' },
+      { id: 'decoy',     name: 'Substitution Decoy', desc: 'When you dash, your little straw man grows and takes your place: Frighters go for it for 2 seconds. Ready again 6 seconds later.' },
+      { id: 'emp',       name: 'EMP Apparatus', desc: 'A black cube hovers over your head. Every Special attack and Ultimate sends out a wave that stuns all Frighters: 1 second for every 100 energy spent.' },
       // the monsters on the road give these
       { id: 'stoneform',  name: 'Stone Form', road: true, desc: 'Tap Block twice: you turn to stone for 2 seconds. Nothing can hurt you, and you get 10% of your health back. Ready again after 15 seconds.' },
       { id: 'deathtouch', name: 'Death\u2019s Touch', road: true, desc: 'Every 5th hit you land on a Frighter minion kills it at once.' },
@@ -369,38 +374,43 @@ window.BALANCE = {
     boots:   { speedBonus: 1, jumpMult: 0.95, pushRadius: 84, pushDepth: 44, push: 330, stun: 0.45 },       // jumpMult = power of the second jump as a fraction of the first; its puff of air shoves grounded minions within pushRadius away and does no damage
     flame:   { life: 5, dropEvery: 26, radius: 24, depth: 17, maxEmbers: 60, tick: 0.25 },          // an ember every dropEvery px walked; whoever touches one is set on fire (see `fire`). Flamewalker and Demon's Fury share ONE stack of fire: touching them again only starts its clock anew
     thunder: { distMult: 3, time: 0.2, damage: 40, stun: 0.5, width: 36 },          // the dash (global.dash) goes distMult times as far, in `time` seconds
-    heal:    { pct: 0.005, calm: 5, mult: 2 },      // after `calm` s without being hit (a blow on his guard does not count) it heals `mult` times as much
-    flameA:  { dps: 3, radius: 78, depth: 44, tick: 0.25 },
-    guard:   { every: 5 },               // every `every`-th blow that would have reached him is caught by a shield, as if he had blocked it (global.block.reduce)
-    thorns:  { reflect: 2 },
-    necro:   { every: 7, life: 8, damage: 30, max: 3, speedMult: 1.7, minSpeed: 110, windupMult: 0.6, cooldownMult: 0.3, shotCooldownMult: 0.12 },  // every `every`-th enemy killed (never a boss) gets up again and fights for `life` s with its own moves (archers shoot, throwers throw, wolves pounce, bats dive); at most `max` at once. damage = of each blow or shot. The other numbers hurry it up a little, or a slow zombie would hardly reach anyone in 8 s
-    ankh:    { every: 4, damage: 25, radius: 90, depth: 46, knockback: 150 },                                // counts enemies hit by the fighter's own blows and shots, not by fire, dogs, ghosts or the bursts themselves, so bursts never set each other off
+    heal:    { pct: 0.006, calm: 5, mult: 2 },      // after `calm` s without being hit (a blow on his guard does not count) it heals `mult` times as much
+    flameA:  { dps: 5, radius: 78, depth: 44, tick: 0.25 },
+    guard:   { every: 6 },               // every `every`-th blow that would have reached him is caught by a shield, as if he had blocked it (global.block.reduce)
+    thorns:  { reflect: 3 },
+    necro:   { every: 8, life: 8, damage: 30, max: 3, speedMult: 1.7, minSpeed: 110, windupMult: 0.6, cooldownMult: 0.3, shotCooldownMult: 0.12 },  // every `every`-th enemy killed (never a boss) gets up again and fights for `life` s with its own moves (archers shoot, throwers throw, wolves pounce, bats dive); at most `max` at once. damage = of each blow or shot. The other numbers hurry it up a little, or a slow zombie would hardly reach anyone in 8 s
+    ankh:    { every: 4, damage: 20, radius: 90, depth: 46, knockback: 150 },                                // counts enemies hit by the fighter's own blows and shots, not by fire, dogs, ghosts or the bursts themselves, so bursts never set each other off
     spirit:  { damageMult: 2.25, stun: 1.5, ahead: 74 },                                                            // the ghost's blow as a fraction of the real third hit; stun = seconds; ahead = how far in front it stands
     wings:   { jumpMult: 0.95, flap: 0.5 },      // the second jump, with one great beat of the wings: power as a fraction of the first, and how long the beat takes. Together with Feather Boots it is still one extra jump
     demon:   { dmg: 0.5 }, angel: { reduce: 0.75 }, celestial: { regen: 5 },
-    berserk: { dmg: 0.5 },      // the most it adds, at 1% health; nothing at full health, and evenly in between
-    gravebell: { every: 10, stun: 1 },      // only counts down to 0 and then waits until somebody is there to hear it
-    evade:   { chance: 0.2 },
-    mecheye: { max: 0.75, at: 380 },      // the full bonus from `at` px of flight on
+    berserk: { dmg: 0.6 },      // the most it adds, at 1% health; nothing at full health, and evenly in between
+    gravebell: { every: 8, stun: 1 },      // only counts down to 0 and then waits until somebody is there to hear it
+    evade:   { chance: 0.22 },
+    mecheye: { max: 0.9, at: 380 },      // the full bonus from `at` px of flight on
     poison:  { dps: 2, slow: 0.1, max: 10, time: 5, boss: 0.5 },      // every hit is one more dose, and all of them last `time` s from the last hit on. Ten doses stop a minion altogether; a boss never loses more than `boss` of his speed
-    monhand: { speed: 460, pull: 400, gap: 58, hold: 6, rest: 0.9, squeeze: 20 },      // gap = how far from the fighter it holds somebody still, for `hold` s at most. squeeze = damage a second meanwhile
-    hex:     { every: 5, time: 5 },
-    ventdoll: { dmg: 0.4 },      // the doll copies ordinary shots and Special ranged attacks that throw or shoot something. Not Ultimates, not pets
-    vamp:    { steal: 0.05 },            // share of the damage of every melee attack (combo, in the air, dash attack) that comes back as health
-    drake:   { damage: 20, speed: 430, gap: 0.3 },      // the Baby Drake's fireball: damage of the hit itself, px per second, and the least time between two (Jane's machine gun fires faster than a small dragon can breathe). It has a stack of fire of its own, which it can only renew
+    monhand: { speed: 460, pull: 400, gap: 58, hold: 6, rest: 0.9, squeeze: 15 },      // gap = how far from the fighter it holds somebody still, for `hold` s at most. squeeze = damage a second meanwhile
+    hex:     { every: 6, time: 5 },
+    ventdoll: { dmg: 0.3 },      // the doll copies ordinary shots and Special ranged attacks that throw or shoot something. Not Ultimates, not pets
+    vamp:    { steal: 0.04 },            // share of the damage of every melee attack (combo, in the air, dash attack) that comes back as health
+    drake:   { damage: 26, speed: 430, gap: 0.3 },      // the Baby Drake's fireball: damage of the hit itself, px per second, and the least time between two (Jane's machine gun fires faster than a small dragon can breathe). It has a stack of fire of its own, which it can only renew
     icy:     { slow: 0.5, time: 4, dps: 5 },       // whoever a melee attack hits moves at `slow` x his speed for `time` s and takes `dps` damage a second, bosses too
-    shroud:  { damage: 35, slow: 0.5, time: 3, again: 1.2 },      // the damage of walking through somebody, then slow x his speed for `time` s. again = seconds until the same enemy can be hurt like that once more
-    agility: { speed: 0.4 },
-    effic:   { reduce: 0.25 },
+    shroud:  { damage: 28, slow: 0.5, time: 3, again: 1.2 },      // the damage of walking through somebody, then slow x his speed for `time` s. again = seconds until the same enemy can be hurt like that once more
+    agility: { speed: 0.3 },
+    effic:   { reduce: 0.3 },
     hammer:  { damage: 26, stun: 0.75, radius: 78, depth: 20, speed: 3.1, again: 0.9 },      // radius = of its circle (px), speed = radians per second, again = seconds until it can hit the same enemy once more. Not bosses
     stone:   { hp: 0.5, time: 1.5, burst: 0.62, guard: 1.6 },      // comes back with hp x his health. time = seconds on the ground, burst = how long before the end the stone breaks, guard = seconds after that in which nothing can hurt him
     stoneform:  { time: 2, heal: 0.10, cooldown: 15 },
     deathtouch: { every: 5 },
     lurkfeet:   { cooldown: 5, far: 0.5 },      // far = at least this share of the field away
     frenzy:     { each: 0.03 },
-    kraken:  { arms: 6, damage: 10, range: 140, depth: 52, every: [6.4, 9.0], knockback: 260, stun: 0.25 },      // every arm strikes the nearest enemy within `range` px once every `every` s (at random between the two)
-    helper:  { every: 5, damage: 40, radius: 84, depth: 38, knockback: 240 },      // Jack's Little Helper: a bomb for every `every` seconds of full energy
-    dream:   { stun: 1.5, range: 240, depth: 80 }      // range = how far in front of him (a quarter of the screen)
+    kraken:  { arms: 6, damage: 14, range: 140, depth: 52, every: [6.4, 9.0], knockback: 260, stun: 0.25 },      // every arm strikes the nearest enemy within `range` px once every `every` s (at random between the two)
+    helper:  { every: 6, damage: 36, radius: 84, depth: 38, knockback: 240 },      // Jack's Little Helper: a bomb for every `every` seconds of full energy
+    dream:   { stun: 1.25, range: 240, depth: 80 },     // range = how far in front of him (a quarter of the screen)
+    blessing:  { dmg: 0.4, stun: 0.5 },          // the last hit of the melee combo on the ground
+    mirror:    { chance: 0.5, mult: 3 },         // mult = the reflected shot does this many times its own damage
+    magicskin: { shield: 25, wait: 8 },
+    decoy:     { time: 2, wait: 6 },             // wait = seconds after the straw man is gone until the next one
+    emp:       { per: 100 }                      // seconds of stun = energy spent / per
   },
   dogs: { damageFactor: 0.42, guard: 250, leash: 370, run: 330, stroll: 90, biteEvery: 0.7, cmdCooldownFloor: 0.2, biteHeight: 46 },   // a bite does damageFactor x the player's melee damage (with upgrades), one every biteEvery s. An enemy within `guard` px of the player is attacked until it is dead; a dog more than `leash` px from the player lets go and runs after him
 

@@ -272,38 +272,45 @@ The third ones (`own3K`, `own3Hit`, same test):
 | Feather Boots | 100% faster, a second jump whose puff of air shoves minions away |
 | Flamewalker | Embers follow his feet for 5 s |
 | Thunder Dashers | The dash goes 3x as far, 40 damage, paralyses for 0.5 s |
-| Coat of Cure | 0.5% of his health back every second, twice as much once nobody has hit him for 5 s (a blow on his guard does not count) |
+| Coat of Cure | 0.6% of his health back every second, twice as much once nobody has hit him for 5 s (a blow on his guard does not count) |
 | Demon's Fury | A burning ring round him |
-| Spirit Guard (from the Betrayed Baron) | Every 5th blow meets a shield: 80% less damage, no knockdown (`spiritBlock`) |
+| Spirit Guard (from the Betrayed Baron) | Every 6th blow meets a shield: 80% less damage, no knockdown (`spiritBlock`) |
 | Animal Companion (not for Jaggy) | A dog |
-| Berserker's Blindness | The lower his health, the more damage he does: nothing at full health, +50% at 1% (`rageK`); his eyes glow red (`perkEyes`) |
-| Grave Bell | Tolls every 10 s: all minions are stunned for 1 s (`updBell`) |
-| Star of Evasion | 20% chance that an attack misses him (`evades`) |
-| Mechanical Eye (not for Jaggy and Jackson) | Projectiles do up to 75% more damage the further they have flown (`farK`) |
+| Berserker's Blindness | The lower his health, the more damage he does: nothing at full health, +60% at 1% (`rageK`); his eyes glow red (`perkEyes`) |
+| Grave Bell | Tolls every 8 s: all minions are stunned for 1 s (`updBell`) |
+| Star of Evasion | 22% chance that an attack misses him (`evades`) |
+| Mechanical Eye (not for Jaggy and Jackson) | Projectiles do up to 90% more damage the further they have flown (`farK`) |
 | Poison Touch | Every hit is a dose of poison: 2 damage a second and 10% slower, up to ten doses. Ten stop a minion altogether; a boss never gets slower than half speed (`touch`, `updTox`) |
-| The Monster's Hand (from the Professor's Monster) | The hand fetches minions one by one and holds them in front of him, 20 damage a second meanwhile (`updFriendHand`) |
-| Witch's Hex (from the Swamp Witch) | Every 5 s a minion on the screen is a harmless frog for 5 s (`updHex`) |
+| The Monster's Hand (from the Professor's Monster) | The hand fetches minions one by one and holds them in front of him, 15 damage a second meanwhile (`updFriendHand`) |
+| Witch's Hex (from the Swamp Witch) | Every 6 s a minion on the screen is a harmless frog for 5 s (`updHex`) |
 | Demon, Angel, Celestial Wings (from the dying angel on the road, one pair only) | 50% more damage; 75% less damage taken; 5 energy a second. Every pair gives a second jump (`wingOf`, `airJump`) |
-| Ventriloquist's Doll (from the Possessed Doll) | Copies every ordinary shot and every Special ranged attack that throws or shoots something, for 40% of the damage (`dollCopies`) |
-| Baby Drake | Spits a fireball with every ranged attack, 20 damage and fire |
-| Thorns Aura | Double the damage back |
-| Necronomicon (from the Grave Giant) | Every 7th enemy killed fights for him |
-| Holy Ankh (from the Cursed Pharaoh) | Every 4th enemy hit bursts, 25 damage |
+| Ventriloquist's Doll (from the Possessed Doll) | Copies every ordinary shot and every Special ranged attack that throws or shoots something, for 30% of the damage (`dollCopies`) |
+| Baby Drake | Spits a fireball with every ranged attack, 26 damage and fire |
+| Thorns Aura | Three times the damage back |
+| Necronomicon (from the Grave Giant) | Every 8th enemy killed fights for him |
+| Holy Ankh (from the Cursed Pharaoh) | Every 4th enemy hit bursts, 20 damage |
 | Spirit Guardian | A ghost repeats the last blow of the combo at 225%, stuns for 1.5 s |
-| The Count's Presence (from the Count) | 5% of melee damage back as health |
+| The Count's Presence (from the Count) | 4% of melee damage back as health |
 | Icy Touch | Melee slows by 50% for 4 s and does 5 damage a second meanwhile, bosses too (`updIce`) |
-| Shinigami's Shroud (from the Shinigami) | Walks through everybody: 35 damage, 50% slower for 3 s, no stun |
-| Jack's Little Helper (from Jack the Reaper) | A tiny Jack throws a pumpkin bomb for every 5 seconds of full energy, 40 damage (`updHelper`) |
+| Shinigami's Shroud (from the Shinigami) | Walks through everybody: 28 damage, 50% slower for 3 s, no stun |
+| Jack's Little Helper (from Jack the Reaper) | A tiny Jack throws a pumpkin bomb for every 6 seconds of full energy, 36 damage (`updHelper`) |
 | Lurker's Feet (from the Swamp Lurker) | Jump while Block is held: down into a puddle, up out of another at least half the field away, every 5 s (`lurkDive`) |
 | Stone Form (from the Gargoyle) | Tap Block twice: 2 s of stone, 10% health, ready again after 15 s (`stoneForm`) |
 | Death's Touch (from Death) | Every 5th hit on a minion kills it (`deathTouch`) |
 | Blood Frenzy (from the Masked Murderer) | 3% faster for every minion on the map (`frenzyK`) |
-| Hands of the Wolf (from the Alpha Wolf) | Melee 40% faster |
-| Energy Efficiency | Everything costs 25% less energy: Ultimates from 75, Jones' spells 37.5 (`costOf`) |
+| Hands of the Wolf (from the Alpha Wolf) | Melee 30% faster |
+| Energy Efficiency | Everything costs 30% less energy: Ultimates from 70, Jones' spells 35 (`costOf`) |
 | Enchanted Hammer | Circles him: 26 damage, stuns minions for 0.75 s (`updHammer`) |
 | Philosopher's Stone (only on the road; costs a quarter of his maximum health for the rest of the campaign) | Once, he gets up again at half health instead of dying (`stoneSave`, `stoneRise`) |
-| Kraken's Tentacles | Six arms out of his back; now and then each of them strikes somebody close by: 10 damage, knocked back (`updKraken`, `krakenItems`) |
-| Eyes of the Dreamer (from the Drowned Dreamer) | A blocked blow stuns the minions a quarter of the screen in front of him for 1.5 s (`dreamStare`, `dreamHead`): his head appears round the two eyes that hang over the fighter; Spirit Guard's shields count too |
+| Kraken's Tentacles | Six arms out of his back; now and then each of them strikes somebody close by: 14 damage, knocked back (`updKraken`, `krakenItems`) |
+| Eyes of the Dreamer (from the Drowned Dreamer) | A blocked blow stuns the minions a quarter of the screen in front of him for 1.25 s (`dreamStare`, `dreamHead`): his head appears round the two eyes that hang over the fighter; Spirit Guard's shields count too |
+| Jupiter's Blessing | Electricity on both hands (`voltHand`). The last blow of the combo does 40% more and paralyses for 0.5 s, bosses too (`blessHit`) |
+| Mirror Charm | Half of the projectiles that hit him from the front fly back at three times their damage (`reflect`, sprite `mirror`) |
+| Magic Skin | A blue rim that soaks up 25 damage, back after 8 s without being hit (`skinAura`) |
+| Substitution Decoy | A little straw man follows him; a dash makes it grow and Frighters go for it for 2 s, again 6 s later (`dropDecoy`, `lured`, `strawPet`) |
+| EMP Apparatus | A cube over his head; every Special attack and Ultimate stuns all Frighters, 1 s per 100 energy spent (`empWave`, sprite `empcube`) |
+
+Since 0.1.104 the Neutral perks are meant to be a bit stronger than the boss perks, which a Fighter is sure to be offered.
 
 **How they were balanced (v73):** `tools/balance_bot.js` played some 5000 campaigns with one single perk each (`PERK=poison LONE=1`), and the health lost was compared with campaigns without any. They used to lie between nothing and 57% less, now most of them take off 10 to 28%. What the bot cannot judge (it dodges badly, shoots little and never walks through anybody on purpose) was set by hand.
 
