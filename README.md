@@ -337,6 +337,7 @@ Since 0.1.104 the Neutral perks are meant to be a bit stronger than the boss per
 | `js/game.js` | The game itself |
 | `js/art.js` | Loads the sprite files a stage needs, lets go of the others, draws single frames |
 | `js/bgfx.js` | Living backgrounds and weather. A stage with `indoor: true` in `js/balance.js` (the laboratory) stands still: nothing slides behind anything else |
+| `js/pixel.js` | Makes every line, circle and glow that the game draws itself come out in square pixels (`NBPixel`) |
 | `js/audio.js` | All sound effects and music, generated while you play (no sound files) |
 | `js/guide.js` | The list of every fighter's moves, and the texts of the tutorial |
 | `js/net.js` | Online play: codes, connection, sending |

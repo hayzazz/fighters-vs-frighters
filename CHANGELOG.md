@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.105**
+  - All effects the game draws itself (ropes, chains, lightning, beams, floor warnings, pools, smoke, shadows and glows) are now made of square pixels, like the sprites. Glows fade in flat steps instead of smoothly (`js/pixel.js`).
+
 - **0.1.104**
   - Five new Neutral perks: Jupiter's Blessing, Mirror Charm, Magic Skin, Substitution Decoy and EMP Apparatus.
   - Neutral perks made stronger: Coat of Cure, Demon's Fury, Thorns Aura, Grave Bell, Star of Evasion, Mechanical Eye, Baby Drake, Energy Efficiency, Kraken's Tentacles, Berserker's Blindness.
