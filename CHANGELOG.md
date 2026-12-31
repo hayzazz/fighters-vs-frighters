@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.110**
+  - Campaign mode: all Frighter minions and bosses have 10% less health, alone and with two players, on every difficulty (`campaign.hp` 1.5 -> 1.35).
+
 - **0.1.109**
   - A fourth Frighter minion in every stage, each with something none of the others there can do: Bloated Corpse (Gloomy Grave), Scarab Swarm (Dread Desert), Living Stump (Fright Forest), Blood Priestess (Creepy Cavern), Tesla Zombie (Lurking Laboratory), Sewn Beast (Harrowing Harvest), Lantern Ghost (Vile Village), Barnacle Brute (Haunted Harbour), Magma Crawler (Demon's Inferno), Fallen Choirboy (Fallen Heaven), Bog Leech (Spooky Swamp), Hunchbacked Butler (Cursed Castle), Pickpocket Monkey (Creepy Carnival).
   - The three waves of every stage have a mix of their own (`waves` in `js/balance.js`): wave 1 is mostly the simplest Frighter, a third kind joins in wave 2, all four come in wave 3. Wave 1 is easier than before, wave 2 about the same, wave 3 harder. Sizes of the waves (`crowd`) go up from the first to the third.

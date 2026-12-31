@@ -64,7 +64,7 @@ window.BALANCE = {
      hp = x the health of every Frighter and boss in the campaign, on every difficulty (not in Practice mode and Versus mode).
      How hard a stage is depends on WHEN it is played: `levels` has one entry for each of the five. minionHp / bossHp = health, dmgMult = damage, crowd = enemies in each of the three waves.
      `tune` in a stage evens the places out: its enemies hit harder or softer by nature, and at the same level every stage should be equally hard */
-  campaign: { hp: 1.5, first: ['grave', 'forest'], last: ['heaven', 'hell'], choices: 2, levels: [
+  campaign: { hp: 1.35, first: ['grave', 'forest'], last: ['heaven', 'hell'], choices: 2, levels: [
     { minionHp: 35, bossHp: 1313, dmgMult: 1, crowd: [36, 40, 42] },
     { minionHp: 52, bossHp: 2000, dmgMult: 0.95, crowd: [32, 36, 38] },
     { minionHp: 74, bossHp: 2850, dmgMult: 1.13, crowd: [30, 34, 36] },
