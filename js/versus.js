@@ -26,6 +26,9 @@ B.versus = {
   push: 1,                   // how far blows push, x the campaign's push
   /* DASH ATTACKS. Against one careful fighter a dash attack would be the answer to everything, so here it is a risk: power = x the campaign's damage, recover = x the time it takes, guard = the share of the lunge in which nothing can hit him, wait = extra seconds until he can dash again, push = how hard it shoves. It holds the other one for stun.air, a little less than its own recovery */
   dashAttack: { power: 0.6, recover: 1.45, guard: 0, wait: 0.8, push: 420 },
+  /* DASH JUMP: like global.dashJump in balance.js, a little shorter. DASH JUMP ATTACK: power and recover as for the dash attacks. It lifts the other one off his feet (up, drift), so a combo can start with it or go on with it in the air (see `juggle`), and a hit is over as soon as he lands. The risk: a guard stops it, land = seconds he stands there after a miss, wait = extra seconds until he can dash again */
+  dashJump: { speed: 430, from: 200, run: 1.2, drag: 260, brake: 3, slow: 170, up: 0.68, drift: 100, guard: 0.04, thrust: 470, hitSlow: 0.4 },
+  leapAttack: { power: 0.5, recover: 1.1, land: 0.26, wait: 0.7, up: 430, drift: 150 },
   /* BLOCK and RECOVERY ATTACK: what differs from global.block and global.recover in balance.js. hold = how long a blocked hit keeps him behind his guard, even if he lets go of the button. Jracula's grip goes through a guard */
   block: { hold: 0.16, push: 0.7 },
   recover: { damageMult: 0.7, knockback: 230, guard: 0.72 },
@@ -41,39 +44,39 @@ B.versus = {
      power = one dial for everything he does to the other one (1.1 = 10% more). reload = seconds for one bolt, bullet or shuriken to come back by itself (nobody drops ammo here). startPower = energy at the start of the first round */
   fighters: {
     john: {
-      power: 0.8, maxHp: 168, ammo: 5, reload: 3,
+      power: 0.791, maxHp: 168, ammo: 5, reload: 3,
       melee: { damage: 11 }, range: { damage: 9 },
       smelee: { damageMult: 0.9 }, srange: { damageMult: 1.3, energy: 30 }, special: { duration: 6, flurryCount: 3, bladeDmg: 0.45 }
     },
     jane: {
-      power: 1.235, maxHp: 132, ammo: 12, reload: 1.3,
+      power: 1.256, maxHp: 132, ammo: 12, reload: 1.3,
       melee: { damage: 11.5 }, range: { damage: 6, duration: 0.4, projectileSpeed: 1150 },
       smelee: { damageMult: 0.85, radius: 76, depth: 40 }, srange: { damage: 22, radius: 90 }, special: { duration: 5, damageBonus: 0, attackSpeedBonus: 1.6 }
     },
     jones: {
-      power: 1.055, maxHp: 162, startPower: 50,
+      power: 1.061, maxHp: 162, startPower: 50,
       melee: { damage: 10 }, range: { damage: 6 },
       smelee: { damage: 5, radius: 130, depth: 50 }, srange: { near: { damage: 20, knockback: 620 }, far: { damage: 8, knockback: 200 } },
       spells: { fireball: { damage: 24, hitDepth: 26 }, spellSword: { duration: 6, reachMult: 1.5, attackSpeedMult: 1.4, areaMult: 1.3 }, earthquake: { damagePct: 0.15 }, blizzard: { duration: 5, speedFactor: 0.6, tickPct: 0.012 }, beam: { damage: 24, depth: 16 }, nature: { duration: 8 } }
     },
     jaggy: {
-      power: 0.774, maxHp: 116,
+      power: 0.773, maxHp: 116,
       melee: { damage: 8.5 }, command: { damageMult: 1 },
       wolf: { damageFactor: 0.22, biteEvery: 1.1 },
       smelee: { near: { damage: 18, knockback: 700, stun: 0.5 } }, srange: { damageMult: 1.7, range: 380, radius: 54, depth: 28 }, special: { duration: 6, moveMult: 1.4, attackSpeedMult: 1.2, damageMult: 1.4, regenPct: 0.004 }
     },
     jerome: {
-      power: 1.47, maxHp: 135, startPower: 50,
+      power: 1.452, maxHp: 135, startPower: 50,
       melee: { damage: 9 }, range: { damage: 5 }, dashAttack: { damageMult: 1.05, knockback: 300 },
       smelee: { damage: 8, heal: 0.06, radius: 130 }, srange: { damage: 7, stun: 1.1, depth: 16 }, special: { duration: 8, angels: 3, damage: 3.8 }
     },
     juno: {
-      power: 0.85, maxHp: 122, ammo: 4, reload: 3, powerPerHit: 3,
+      power: 0.83, maxHp: 122, ammo: 4, reload: 3, powerPerHit: 3,
       melee: { damage: 7.4 }, range: { damage: 8 }, dashAttack: { damageMult: 1.9 }, jumpMelee: { damageMult: 1.6 },
       smelee: { damage: 6 }, srange: { damage: 4, poison: { dps: 1.5 } }, blink: { damageMult: 1.5 }, special: { duration: 6, damageMult: 1.4, moveMult: 1.3 }
     },
     jragon: {
-      power: 0.922, startPower: 40,
+      power: 0.89, startPower: 40,
       maxHp: 156, moveSpeed: 150, knockbackMult: 0.9,
       melee: { damage: 11, duration: 0.45, hitAt: 0.42 }, range: { damage: 9, projectileSpeed: 420 }, jumpRange: { damage: 9 },
       smelee: { damageMult: 1.3, radius: 96, depth: 44 }, srange: { dps: 13, length: 230, duration: 1.8, energy: 35 }, special: { damage: 48, height: 62, band: 110 }
@@ -85,24 +88,24 @@ B.versus = {
       smelee: { damage: 9, radius: 96, depth: 44 }, srange: { reachAfter: 0.36, range: 230, depth: 34, dps: 18, heal: 0.5, hold: 1.1, hpCost: 0 }, special: { duration: 6, dps: 7, heal: 0.4 }
     },
     jacques: {
-      power: 1.172, maxHp: 130, startPower: 25,
+      power: 1.224, maxHp: 130, startPower: 25,
       melee: { damage: 9.5 }, range: { damage: 7.5, back: 760 }, dashAttack: { damageMult: 1.5 },
       smelee: { damage: 17, radius: 126, depth: 46 }, srange: { damage: 5, distance: 560, stab: { damage: 17 } }, special: { duration: 6, damage: 8, range: 200, depth: 46, every: 0.8, radius: 34, hitDepth: 22, knockback: 200 }      // (the anchor drags the other one in here as well, but the stab is a much lighter one; a guard stops the hook)
     },
     jasper: {
-      power: 1.022, maxHp: 138, startPower: 25,
+      power: 1.018, maxHp: 138, startPower: 25,
       melee: { damage: 9.5 },
       range: { items: { tube: { damage: 6 }, round: { damage: 9 }, scope: { damage: 13 }, beaker: { damage: 9 }, magnet: { damage: 13 }, lens: { damage: 6 } } },
       flasks: { boom: { damage: 17, radius: 76, depth: 40, knockback: 330 }, flame: { damage: 10, radius: 66, depth: 36 }, poison: { damage: 5, radius: 66, depth: 36, poison: { time: 5, dps: 1.5 } }, freeze: { damage: 5, radius: 66, depth: 36, time: 4 }, shock: { damage: 10, radius: 66, depth: 36, time: 0.6 } },
       smelee: { damage: 20, radius: 112, depth: 46 }, special: { power: 0.6, spread: 46 }
     },
     jackson: {
-      power: 0.868, maxHp: 138, startPower: 25,
+      power: 0.876, maxHp: 138, startPower: 25,
       melee: { damage: 10.2, duration: 0.38 }, range: { damage: 6, reach: 140 }, dashAttack: { damageMult: 1.5 },
       smelee: { damage: 4, radius: 130, depth: 48 }, srange: { damage: 4, stun: 0.5 }, special: { duration: 6, moveMult: 1.6, reach: 1.6 }
     },
     jupiter: {
-      power: 1.093, maxHp: 134, startPower: 30, dash: { damage: 3, stun: 0.25 },
+      power: 1.106, maxHp: 134, startPower: 30, dash: { damage: 3, stun: 0.25 },
       melee: { damage: 11 }, range: { damage: 15, stun: 0.35 }, dashAttack: { damageMult: 1.2 },
       smelee: { damage: 30, radius: 108, depth: 42 }, srange: { damage: 20, stun: 0.9, depth: 16 }, special: { damage: 17, time: 4, gap: 0.2, warn: 0.42, radius: 54, depth: 24, knockback: 300 }
     }
@@ -120,5 +123,5 @@ for (const k of ['block', 'recover', 'grab']) B.versus[k] = Object.assign({}, B.
 // the finished numbers of a fighter: the campaign's, with the ones above laid over them
 const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v), copy = v => isObj(v) ? Object.fromEntries(Object.entries(v).map(([k, q]) => [k, copy(q)])) : Array.isArray(v) ? v.map(copy) : v;
 const lay = (a, b) => { for (const k in b) a[k] = isObj(b[k]) && isObj(a[k]) ? lay(a[k], b[k]) : copy(b[k]); return a; };
-B.versus.of = id => { const c = lay(copy(B.players[id]), B.versus.fighters[id] || {}); c.wolf = Object.assign({}, B.dogs, c.wolf); const d = c.dashAttack, r = B.versus.dashAttack; d.damageMult *= r.power; d.duration *= r.recover; d.guard = r.guard; delete d.stun; return c; };
+B.versus.of = id => { const c = lay(copy(B.players[id]), B.versus.fighters[id] || {}); c.wolf = Object.assign({}, B.dogs, c.wolf); const d = c.dashAttack, r = B.versus.dashAttack; d.damageMult *= r.power; d.duration *= r.recover; d.guard = r.guard; delete d.stun; const l = c.leapAttack, q = B.versus.leapAttack; l.damageMult *= q.power; l.duration *= q.recover; if (l.stun) l.stun = 0; return c; };
 })();

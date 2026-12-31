@@ -65,7 +65,7 @@ def one(a):
             if T_: L_.append(lambda size, fr, q=1, T_=T_: draw_trail(size, T_, st, q))
     elif name.startswith('jracula') and not new:
         import jracula; at_ = lambda u: cast.humanoid(st, moves.get(st, anim, u, n)); T_, k_ = jracula.rakes(at_, anim, i, st) or (None, 1)
-        if not T_ and name == 'jracula' and anim == 'dashatk': T_ = jracula.streaks(at_, anim, i)
+        if not T_ and name == 'jracula' and anim in ('dashatk', 'djatk'): T_ = jracula.streaks(at_, anim, i)
         if T_: b.s.under.append(lambda size, fr, q=1: draw_trail(size, [[tuple((ax + v[0], ay - v[1]) for v in e) for e in t] for t in T_], dict(st, thin=1, traila=tuple(int(v * (.35 + .65 * k_)) for v in (105, 190, 245))), q))
         if st.get('mood') == 2: b.s.over.append(jracula.glare(b, ax, ay))
     elif p.get('trail') and not (p.get('spin') and st.get('weapon') == 'mysticsword'): poly = trail(st, anim, i, n, ax, ay)
@@ -103,6 +103,7 @@ def one(a):
     if poly and p.get('bits') and i > 0 and not ax_: b.s.under.append(lambda size, fr, q=1: bits(size, poly, name, i, q))
     if poly: (b.s.over if name == 'baron' or p.get('wtrail') and i <= 4 or name == 'jaggy' and anim in ('melee', 'melee_ww') and i == 3 else b.s.under).append(lambda size, fr, q=1: draw_trail(size, poly, dict(st, trailc=((116, 128, 148), (186, 198, 214), (246, 250, 255))) if ax_ else st, q))
     if name == 'jragon' and anim == 'melee3' and 1 <= i <= n - 2 and b.segs: b.s.over.append(axefire([(ax + q[0], ay - q[1]) for q in (b.s.pt(v) for v in b.segs[0])], i, seq((0, .45, .75, .95, 1, 1, 1.15, 1, .9, .7, .45, .2), min(11, i))))
+    if name == 'jragon' and anim == 'djatk' and b.segs: b.s.over.append(axefire([(ax + q[0], ay - q[1]) for q in (b.s.pt(v) for v in b.segs[0])], i, (.3, .55, 1.1, 1.1, .8, .4)[int(min(5, i))]))
     if name == 'jragon' and anim == 'dashatk' and 1 <= i <= 4: k = seq((0, .75, 1.1, 1, .5), i); g = lambda v: (lambda q: (ax + q[0], ay - q[1]))(b.s.pt(v)); P_ = [g(b.hc + V_(0, 8, 0)), g(b.arm[-1][0]), g(b.arm[-1][1]), g(b.cn), g((b.hc + b.pel) / 2), g(b.pel), g(b.ank[-1])]; b.s.under.append(chargefire(P_, i, k, 1)); b.s.over.append(chargefire(P_[:4], i, k * .62, 0))
     if st.get('redeyes') and b.face_groups: b.s.over.append(redeyes(b, ax, ay))
     if st.get('hue'): skins.dress(b.s, st['hue'])
@@ -215,7 +216,7 @@ def boxes(name, rows):
             at = lambda u: (lambda q: (q, q.segs))(creatures.ALL[name](a, u, n)[0]); h = {'dragon_boss': 5, 'frank': 7}.get(name, 6 if n > 9 else 3)
         else:
             st = style_for(name, a, 3); T = attacks.table(st) if name != 'god' else dict(swing=(0, 3), swing2=(0, 3)); key = a.replace('_ww', ''); key = key if key in T else key.replace('_sw', '')
-            if key.startswith('dashatk'):      # a dash attack hits with everything in front of him: blade, fist, boot or horns
+            if key.startswith(('dashatk', 'djatk')):      # a dash attack hits with everything in front of him: blade, fist, boot or horns
                 P = []
                 for u in (1.6, 2, 2.5): b = cast.humanoid(st, moves.get(st, a, u, n)); P += [b.s.pt(q) for s_ in (b.segs if st['id'] != 'jane' else ()) for q in s_] + [b.s.pt(b.arm[1][2]), b.s.pt(b.arm[-1][2]), b.s.pt(b.ank[1] + V_(8, 0, 0)), b.s.pt(b.hc + V_(b.HRAD[0], 0, 0))]
                 hit[a] = [-14, round(max(q[0] for q in P)) + 6, 0, round(max(88, max(q[1] for q in P)))]; continue

@@ -145,14 +145,14 @@ def moody(p, anim, i, n, m):
         ft = lambda u, z: (lambda q: (24 - 84 * q, 0, z, -42 * max(0, (q - .28) / .22)) if q < .5 else (-18 + 84 * (q - .5), 4 + 17 * math.sin(math.pi * (q - .5) * 2), z, -58 * (1 - (q - .5) * 2)))(u % 1)
         p.update(fn=ft(i / n, -8), ff=ft(i / n + .5, 8), gy=3.5 * abs(s), px=5, py=-13 - 2 * math.cos(2 * a), lean=50 + 1.5 * math.sin(2 * a), nod=-31 - 1.5 * math.sin(2 * a), hx=5, hyy=-1, twist=5 * c, hip=-9 * c, hf=(-21 + 3 * c, 41 + 2.5 * s, 25), hn=(-26 - 3 * c, 38 - 2.5 * s, -29), lag=27 + 3 * math.sin(2 * a), lift=24 + 3 * s, sway=2.6 * s, mouth=.55, angry=1, nochest=1, noclear=1)
     elif anim == 'jump': rile(p, m); p.update(hf=(24, 66, 26), hn=(6, 62, -32), lift=p['lift'] + 6)
-RAKES = dict(melee=(5, (1,)), melee2=(5, (-1,)), melee3=(7, (1,)), jmelee=(4, (1,)), dashatk=(2, (1, -1)))      # the frame of the blow, and which hand strikes
+RAKES = dict(melee=(5, (1,)), melee2=(5, (-1,)), melee3=(7, (1,)), jmelee=(4, (1,)), dashatk=(2, (1, -1)), djatk=(2, (1, -1)))      # the frame of the blow, and which hand strikes
 def rakes(at, anim, i, st):
     """his claws leave smooth thin lines in the air along the way the hand has just gone. They grow with the blow, then run out behind it and fade: (polygons, how solid they still are). The path is one clean curve through the sampled positions of the hand"""
     m = st.get('mood', 0); H = RAKES.get(anim)
-    if anim == 'dashatk' and not m or not H: return None
-    h, sides = H; last = h + (2 if anim == 'dashatk' else 3)
-    if not h - 1 < i <= last or anim == 'dashatk' and i < h: return None
-    u1 = min(i, h + .9); u0 = max(h - (.85 if anim == 'dashatk' else 1.9), i - 2.3); out = []; S = np.linspace(u0, u1, 11); B = [at(u) for u in S]; f = lambda b, q: np.array(b.s.pt(q)[:2], float); n_ = 3 if not m else 4; fade = 1 - max(0, i - h) / (last - h + 1)
+    if anim in ('dashatk', 'djatk') and not m or not H: return None
+    h, sides = H; last = h + (2 if anim in ('dashatk', 'djatk') else 3)
+    if not h - 1 < i <= last or anim in ('dashatk', 'djatk') and i < h: return None
+    u1 = min(i, h + .9); u0 = max(h - (.85 if anim in ('dashatk', 'djatk') else 1.9), i - 2.3); out = []; S = np.linspace(u0, u1, 11); B = [at(u) for u in S]; f = lambda b, q: np.array(b.s.pt(q)[:2], float); n_ = 3 if not m else 4; fade = 1 - max(0, i - h) / (last - h + 1)
     for sd in sides:
         P = np.array([f(b, getattr(b, 'cf' if sd > 0 else 'cn')) for b in B]); C = np.array([f(b, b.arm[sd][0]) for b in B])
         D = np.hypot(*np.diff(P, axis=0).T); far = np.r_[np.cumsum(D[::-1])[::-1], 0]
@@ -178,8 +178,8 @@ def glare(b, ax, ay):
     return f
 def streaks(at, anim, i):
     """four claws leave four thin red lines hanging in the air behind a straight thrust"""
-    if not (anim == 'dashatk' and i in (2, 3)): return None
-    b = at(i); f = lambda q: np.array(b.s.pt(q)[:2], float); h = f(b.cf); s_ = f(b.arm[1][0]); a = math.atan2(*(h - s_)[::-1]) if i == 3 and anim == 'melee' or i == 2 and anim == 'dashatk' else -.95; d = np.array((math.cos(a), math.sin(a))); n = np.array((-d[1], d[0])); L = 62 if anim == 'melee' else 84; out = []
+    if not (anim in ('dashatk', 'djatk') and i in (2, 3)): return None
+    b = at(i); f = lambda q: np.array(b.s.pt(q)[:2], float); h = f(b.cf); s_ = f(b.arm[1][0]); a = math.atan2(*(h - s_)[::-1]) if i == 3 and anim == 'melee' or i == 2 and anim in ('dashatk', 'djatk') else -.95; d = np.array((math.cos(a), math.sin(a))); n = np.array((-d[1], d[0])); L = 62 if anim == 'melee' else 84; out = []
     for k in range(4):
         e = h + d * (15 - abs(k - 1.5) * 2) + n * (k - 1.5) * 6.4; w = lambda q: 2.4 * math.sin(math.pi * q ** 1.7) + .2; out.append([(tuple(e - d * L * (1 - q) * (1 - .12 * k) - n * w(q)), tuple(e - d * L * (1 - q) * (1 - .12 * k) + n * w(q))) for q in np.linspace(0, 1, 11)])
     return out

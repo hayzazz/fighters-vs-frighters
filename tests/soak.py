@@ -4,7 +4,7 @@ from common import *
 S0 = sys.argv[1:] or ['grave']
 with P() as p:
     b,g,er=page(p); E=g.evaluate
-    E("()=>{window.ST=id=>BALANCE.stages.findIndex(s=>s.id===id);window.ks=['KeyJ','KeyJ','KeyK','KeyL','KeyI','Space','KeyA','KeyD','KeyW','KeyS'];window.H=['john','jane','jones','jaggy','jracula','jasper','jackson','juno','jacques','jragon','jerome','jupiter'];window.MJ=BALANCE.perks.major.map(q=>q.id);NBSave.openAll()}")
+    E("()=>{window.ST=id=>BALANCE.stages.findIndex(s=>s.id===id);window.ks=['KeyJ','KeyJ','KeyK','KeyL','KeyI','KeyO','Space','Space','KeyA','KeyD','KeyW','KeyS'];window.H=['john','jane','jones','jaggy','jracula','jasper','jackson','juno','jacques','jragon','jerome','jupiter'];window.MJ=BALANCE.perks.major.map(q=>q.id);NBSave.openAll()}")
     bad=0; n=0
     for i,s in enumerate(S0):
         for hi in range(12):

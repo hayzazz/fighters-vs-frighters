@@ -346,12 +346,13 @@ def astride(p, anim, i, n):
     """the same blows from the saddle: his legs hold on to the horse, everything above the belt does the work"""
     run = anim == 'walk'; u = (i / n) % 1 if anim in ('stand', 'walk') else i / max(1, n); a = T_ * u; bob = 3.0 * math.sin(a - .9) if run else .6 * math.sin(a) if anim == 'stand' else 0.; mode = 'run' if run else 'stand'
     if anim in ('jump',): mode, u, bob = 'jump', min(2, i), 3.
-    if anim in ('jmelee', 'jrange'): mode, u, bob = 'jump', 1, 3.
+    if anim in ('jmelee', 'jrange', 'djatk'): mode, u, bob = 'jump', 1, 3.
+    if anim == 'djump': mode, u, bob = 'jump', (0, 1, 1, 2)[int(min(3, i))], 3.
     if anim == 'dashatk': mode, bob = 'run', 1.5 * math.sin(a * 2); u = (u * 2) % 1
     if anim in ('melee4', 'range3') : k = max(0, 1 - abs(i - 2.6) / 2.4); mode, u, bob = ('rear', k, 6 * k) if k > 0 else ('stand', 0, 0)
     ly = p.get('lean', 0); [p.pop(q, None) for q in ('px', 'hip', 'rot', 'gx', 'flip')]; p.update(fn=(5, 2, -15.5, 8), ff=(6, 2, 15.5, 8), py=0, gy=12.5 + bob, lean=max(-14, min(24, ly * .62)) + (6 if run else 0), noclear=1, nochest=1, horse=(u, mode), floor=0, nocoil=0)
     if run: p['hf'] = (15, 44, 19); p['hn'] = (18, 38 + 1.4 * math.sin(a), -13); p['sd'] = (-.62, .78, .14); p['twist'] = 3 * math.sin(a)
-    if anim in ('stand', 'jump', 'hurt'): p['hn'] = (18, 38, -13)
+    if anim in ('stand', 'jump', 'hurt', 'djump'): p['hn'] = (18, 38, -13)
     p['_ride'] = 1; return p
 def after(b):
     """what belongs to the picture besides the body: the box on the floor, the horse"""

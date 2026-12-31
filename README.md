@@ -30,6 +30,7 @@ Everything can be changed under **Options > Controls** (also in the pause menu).
 | Recovery attack | Melee while lying on the ground | same | same |
 | Grab, right in front of him; then Melee = knee, a direction = throw | Block + Left or Right, or Melee + Ranged together | same | same, or the gap between the two buttons |
 | Dash attack | Dash, then J | Dash, then A / Cross | Flick twice, then MELEE |
+| Dash jump, a long and low leap; Melee on the way = dash jump attack | Dash, then Space (then J) | Dash, then Y / Triangle (then A / Cross) | Flick twice, then JUMP (then MELEE) |
 | Ultimate ability (Jones: hold, then a direction, melee, ranged or block) | L (or C) | LB / L1 | ULTIMATE |
 | Pause | Esc or P | Menu / Options | Button at the top |
 | Mute | M | View / Share | Button at the top |
@@ -78,11 +79,11 @@ One fighter against another, against the computer (Singleplayer), against a seco
 
 The winner of a round has a pose of his own (row `win` in the sheets; `WINS`, `vsPose`, `winPic` in `js/game.js`, poses in `tools/r3d/guard.py`).
 
-**The balance is separate.** Versus has its own numbers in `js/versus.js`; the campaign never reads that file. They were set by letting the computer play against itself, last for version 0.1.103 (`power` of every fighter). In the last test every pair met 120 times (7,920 rounds in all, spread over the three difficulties):
+**The balance is separate.** Versus has its own numbers in `js/versus.js`; the campaign never reads that file. They were set by letting the computer play against itself, last for version 0.1.106 (`power` of every fighter). In the last test every pair met 120 times (7,920 rounds in all, spread over the three difficulties):
 
 | | John | Jane | Jones | Jaggy | Jerome | Juno | Jragon | Jracula | Jacques | Jasper | Jackson | Jupiter |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Rounds won | 47% | 48% | 50% | 49% | 49% | 52% | 51% | 53% | 51% | 51% | 49% | 49% |
+| Rounds won | 49% | 51% | 51% | 50% | 52% | 48% | 47% | 50% | 49% | 48% | 50% | 54% |
 
 A round takes about 34 seconds. Some fighters are easier to play than others: on Easy and on Hard the numbers are further apart than here.
 
@@ -124,6 +125,8 @@ A round takes about 34 seconds. Some fighters are easier to play than others: on
 **Recovery attack** (`global.recover`; `riseUp`, `updGetup`): 0.3 s after he has fallen, melee gets him up into a crouch with one blow to the front and one behind him. Nothing can hit him for most of it.
 
 **John's juggle** (`jumpMelee.rise.launch`, `global.juggle`; `launch`, `spike`): the rising slash throws ordinary enemies into the air, the falling one strikes them down again. Not bosses and nothing that flies.
+
+**Dash jump** (`global.dashJump`, `leapAttack` of each Fighter; `startLeap`, `leapStep`, `startLeapAttack`, `leapMelee`, `leapLand` in `js/game.js`): a jump during a dash, or just after it, is a long, low leap. `P.leap` is there for as long as he flies; the stick only slows him. Melee on the way is the dash jump attack: one blow straight ahead that lifts whoever it hits (minions like John's rising slash, not bosses and nothing that flies), and a blow that landed is over as soon as he touches the ground, so that the next one can follow. In Versus (`dashJump`, `leapAttack` in `js/versus.js`) it opens a combo or goes on with one in the air; a guard stops it, and a miss leaves him standing there. Rows `djump` and `djatk` in the sheets, poses in `tools/r3d/leaps.py`, test: `tests/dashjump.py`.
 
 **Poison** (`srange.poison` of Juno; `poison`, `updPoison`): 5 damage a second for 10 s, 25% slower, and 25% more damage from everything Juno does herself. A second needle starts the time anew.
 

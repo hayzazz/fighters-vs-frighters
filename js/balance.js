@@ -20,6 +20,9 @@ window.BALANCE = {
     knockdownWindow: 1.0,      // ... within this many seconds knocks the player down
     knockdownTime: 1.0,        // seconds on the ground (invulnerable) before getting back up
     dash: { dist: 120, up: 78, time: 0.15, cooldown: 1, doubleTap: 0.28, grace: 0.16 },   // DASH: the dash button, or tap left or right twice (or up / down: `up` = how far across the street, which is 156 deep) within `doubleTap` s, ready again after `cooldown` s. dist = about 3 character widths. Nothing can hit the fighter while he is dashing. Melee during the dash, or within `grace` s after it = DASH ATTACK (dashAttack of each fighter, below)
+    /* DASH JUMP: jump during a dash (or within dash.grace s after it) = a long, low leap. speed = how fast he takes off (px/s), and un more for every px/s he runs faster than rom (the horse, the werewolf, boots), drag = how much of that he loses per second (x brake if the stick is held against it), never below slow. up = strength of the jump, x jumpVelocity (0.7 = half as high). drift = how fast he goes on up or down the street after a dash that way. guard = the most that is left of the dash's protection.
+       Melee in the air after that = DASH JUMP ATTACK (leapAttack of each fighter, below): thrust = how fast he is at least from then on, hitSlow = share of his speed once it has hit somebody */
+    dashJump: { speed: 470, from: 200, run: 1.9, drag: 240, brake: 3, slow: 200, up: 0.7, drift: 110, guard: 0.12, thrust: 520, hitSlow: 0.45 },
     bossSupplies: { every: 16, heart: 0.3 },      // every stage but the last: during a boss fight there are no other enemies to drop anything, so every `every` seconds an ammo drop (or, with this chance, a heart) appears
     airAttackMove: 0.4,        // movement speed multiplier during a JUMP attack. Attacks on the ground root the fighter to the spot (Jane's machine gun is the one exception: special.moveFactor)
     showDamageNumbers: true,
@@ -675,6 +678,7 @@ window.BALANCE = {
    JUMP ATTACKS, SPECIAL ATTACKS and DASH ATTACKS
    jumpMelee / jumpRange: used when melee / ranged is pressed while in the air.
    smelee / srange: the SPECIAL MELEE and SPECIAL RANGED ATTACK (block + melee, block + ranged), on the ground. move = which one it is (game.js: MOVES), energy = what it costs. There is no waiting time.
+   leapAttack: melee during a dash jump (global.dashJump). One blow straight ahead for damageMult x melee damage. launch = how hard it throws minions into the air (not bosses, nothing that flies), where they can be hit again; x1 = how far it reaches at least.
    dashAttack: melee pressed during a dash. damageMult x melee damage to everything in front of the fighter while he lunges `dist` px in `time` s; duration = the whole move; stun in seconds (not for bosses).
    damageMult is applied on top of the character's normal melee damage; ranged jump attacks use the normal ranged damage per projectile unless a `damage` is given here.
    All of them still scale with the melee / ranged reward upgrades. Angles are measured from straight down (0 = down, 90 = flat forward).
@@ -682,6 +686,7 @@ window.BALANCE = {
 const _P = window.BALANCE.players;
 Object.assign(_P.john, {
   dashAttack: { damageMult: 1.75, dist: 96, time: 0.2, duration: 0.42, depth: 26, knockback: 300 },              // a fencer's lunge, blade first
+  leapAttack: { damageMult: 2.1, duration: 0.4, hitAt: 0.34, depth: 30, knockback: 300, launch: 330 },              // a wide cut with the whole flight behind it
   jumpMelee: { rise: { duration: 0.34, hitAt: 0.4, damageMult: 1.5, depth: 32, launch: 500, below: 84 }, damageMult: 2, duration: 0.38, hitAt: 0.44, depth: 34 },     // pressed on the way UP = `rise`, a rising slash that throws whoever it hits into the air (launch = how hard; not bosses; below = how far under his feet the sweep begins, so that it still catches somebody standing on the ground); on the way DOWN = one long cut from over his head to below his feet, in front of him, while he keeps flying the way he was going (airMove: he is not slowed by attacks in the air). damageMult x his melee damage
   jumpRange: { duration: 0.5, fireAt: 0.45, speed: 620 },                                                      // ONE bolt flying flat, costs 1 ammo
   smelee:  { move: 'whirl', energy: 20, duration: 0.66, spins: 3, damageMult: 1.5, radius: 101, depth: 60, knockback: 280, blades: { directions: 6, count: 3 } },     // whirlwind: `spins` fast full turns on the spot, the sword turned to gold, each hitting everything around him once for damageMult x his melee damage; only the last turn throws enemies back. During the sword flurry every turn also throws rows of `count` blades in `directions` directions, following the sword; an enemy takes at most one blade per turn
@@ -689,6 +694,7 @@ Object.assign(_P.john, {
 });
 Object.assign(_P.jane, {
   dashAttack: { damageMult: 1.5, dist: 118, time: 0.24, duration: 0.46, depth: 28, knockback: 230, stun: 0.7 },  // slides in under them, boot first: trips whoever it hits
+  leapAttack: { damageMult: 1.9, duration: 0.42, hitAt: 0.34, depth: 30, knockback: 280, x1: 62, launch: 330 },              // a flying kick
   jumpMelee: { damageMult: 1.5, duration: 0.4, hitAt: 0.55, reach: 66, depth: 32 },                            // rifle swung down in an arc below her
   jumpRange: { duration: 0.34, fireAt: 0.36, speed: 900 },                                                     // ONE bullet fired flat from the hip of the jump: normal ranged damage, costs 1 ammo
   smelee:  { move: 'polekick', energy: 20, duration: 0.86, plant: 0.16, turns: 2, damageMult: 1.25, radius: 88, depth: 52, knockback: 280, stun: 0.3 },           // the rifle goes into the ground and she swings round it, boots first: `turns` times, each hitting everybody around her once
@@ -696,6 +702,7 @@ Object.assign(_P.jane, {
 });
 Object.assign(_P.jones, {
   dashAttack: { damageMult: 1.75, dist: 90, time: 0.2, duration: 0.42, depth: 30, knockback: 380 },              // a straight punch with the rune gauntlet
+  leapAttack: { damageMult: 2.1, duration: 0.42, hitAt: 0.34, depth: 30, knockback: 340, launch: 330 },              // the staff straight ahead, crystal first
   jumpMelee: { damageMult: 1.5, duration: 0.4, hitAt: 0.55, reach: 66, depth: 32 },                            // staff swung down in an arc below him
   jumpRange: { duration: 0.5, fireAt: 0.45, speed: 560, spread: [-22, 0, 22], maxDistance: 420, energy: 5 },              // three energy bolts side by side, flying flat (spread = height offsets)
   smelee:  { move: 'zap', energy: 25, duration: 0.7, hitAt: 0.55, zapTime: 0.5, ticks: 5, damage: 12, radius: 180, depth: 80 },        // staff slam, then blue lightning for zapTime seconds: `ticks` hits of `damage` to everything within the radius
@@ -703,6 +710,7 @@ Object.assign(_P.jones, {
 });
 Object.assign(_P.jaggy, {
   dashAttack: { damageMult: 2, dist: 120, time: 0.22, duration: 0.4, depth: 30, knockback: 200 },                // a flying pounce, both claws at once. Werewolf: the same, x his claw bonus
+  leapAttack: { damageMult: 2.4, duration: 0.34, hitAt: 0.34, depth: 32, knockback: 230, x1: 62, launch: 330 },              // one claw all the way through. Werewolf: the same, x his claw bonus
   jumpMelee: { damageMult: 1.5, duration: 0.3, hitAt: 0.5, reach: 62, depth: 32 },                             // claws raked down in an arc below him (his Command in the air is the normal Command)
   smelee:  { move: 'howl', energy: 25, duration: 0.8, windup: 0.5, radius: 230, range: 480, curve: 1.3, bossKnockbackFactor: 0.4,      // HOWL: for `windup` s he is down on all fours with his throat to the sky, then it reaches every enemy on the map, but what it does falls from `near` (right beside him) to `far` (`range` px away, half the screen, and beyond). curve > 1 = it falls off faster at first. radius only sizes the rings
              near: { damage: 34, knockback: 900, stun: 0.8 }, far: { damage: 1, knockback: 40, stun: 0 } },
@@ -710,6 +718,7 @@ Object.assign(_P.jaggy, {
 });
 Object.assign(_P.jerome, {
   dashAttack: { damageMult: 1.6, dist: 104, time: 0.22, duration: 0.46, depth: 30, knockback: 420, stun: 0.4 },    // runs them down behind the raised book
+  leapAttack: { damageMult: 2.0, duration: 0.42, hitAt: 0.34, depth: 32, knockback: 340, launch: 330 },              // the book from over his head
   jumpMelee: { damageMult: 1.5, duration: 0.4, hitAt: 0.55, reach: 66, depth: 32 },                              // book swung down in an arc below him
   jumpRange: { duration: 0.46, fireAt: 0.45, speed: 540, energy: 5 },                                            // the same holy bolt, level with the nearest flyer
   smelee:  { move: 'chant', energy: 30, duration: 1.2, startAt: 0.2, pulses: 4, damage: 8, heal: 0.06, radius: 150, depth: 56 },   // CHANT: `pulses` waves of holy light (damage x his damage bonus each) to everything around him, healing him for `heal` of his max health in all. Being knocked down ends it
@@ -717,6 +726,7 @@ Object.assign(_P.jerome, {
 });
 Object.assign(_P.juno, {
   dashAttack: { damageMult: 2.9, dist: 128, time: 0.2, duration: 0.38, depth: 30, knockback: 220 },              // one long cut as she runs past them (x her small melee damage)
+  leapAttack: { damageMult: 3.3, duration: 0.32, hitAt: 0.34, depth: 32, knockback: 240, launch: 330 },              // head first past them with one long cut (x her small melee damage)
   jumpMelee: { damageMult: 2.4, duration: 0.26, hitAt: 0.5, reach: 62, depth: 32 },                            // a quick cut down in front of her
   jumpRange: { duration: 0.32, fireAt: 0.35, speed: 760 },                                                     // one shuriken, level with the nearest flyer, costs 1
   smelee:  { move: 'kunai', energy: 10, duration: 0.42, fireAt: 0.5, speed: 820, distance: 434, damage: 26, depth: 18 },   // THROWS THE KUNAI: falls in an arc and lands after `distance` (half the screen), cutting everyone it passes once
@@ -725,6 +735,7 @@ Object.assign(_P.juno, {
 });
 Object.assign(_P.jragon, {
   dashAttack: { damageMult: 1.4, dist: 130, time: 0.26, duration: 0.56, depth: 38, knockback: 520, stun: 0.4 },  // shoulder charge, burning from horns to boots: ploughs through a crowd and sets it on fire
+  leapAttack: { damageMult: 1.8, duration: 0.48, hitAt: 0.34, depth: 38, knockback: 420, launch: 330 },              // the burning axe in both hands, sets them on fire
   jumpMelee: { damageMult: 1.5, duration: 0.45, hitAt: 0.55, reach: 84, depth: 38 },                           // axe swung down in a big arc below him
   jumpRange: { duration: 0.55, fireAt: 0.45, damage: 24, speed: 380, splash: 46, energy: 10 },                             // a fireball thrown flat; explodes on contact
   smelee:  { move: 'firespin', energy: 20, duration: 0.64, hitAt: 0.42, damageMult: 1.7, radius: 112, depth: 60, knockback: 460, stun: 0.3, burn: 1 },   // the axe catches fire and goes once round: damage, a hard push and `burn` stacks of fire for everybody around him
@@ -732,6 +743,7 @@ Object.assign(_P.jragon, {
 });
 Object.assign(_P.jracula, {
   dashAttack: { damageMult: 1.75, dist: 122, time: 0.2, duration: 0.42, depth: 30, knockback: 240 },             // swoops in low with both claws. Costs and scales like his other claw attacks
+  leapAttack: { damageMult: 2.0, duration: 0.38, hitAt: 0.34, depth: 32, knockback: 260, launch: 330 },              // both claws out of the open coat. Costs and scales like his other claw attacks
   jumpMelee: { damageMult: 1.5, duration: 0.36, hitAt: 0.5, x1: 64, depth: 32 },                               // claws raked down in front of him
   jumpRange: { duration: 0.42, fireAt: 0.45, speed: 520 },                                                     // the same bat, level with the nearest flyer, for the same price
   smelee:  { move: 'burst', energy: 25, duration: 0.86, out: [0.16, 0.58], hits: [0.26, 0.50], damage: 18, radius: 116, depth: 56, knockback: 250, bats: 14 },   // he bursts into bats that tear through everybody close by, once on the way out and once on the way back, and is himself again where he stood. While he is bats nothing can hit him. Always the same damage, whatever his thirst
@@ -739,6 +751,7 @@ Object.assign(_P.jracula, {
 });
 Object.assign(_P.jacques, {
   dashAttack: { damageMult: 2.1, dist: 118, time: 0.2, duration: 0.42, depth: 26, knockback: 280 },              // a long lunge, point first
+  leapAttack: { damageMult: 2.4, duration: 0.38, hitAt: 0.34, depth: 26, knockback: 280, launch: 330 },              // a fleche: nothing but the point
   jumpMelee: { damageMult: 1.7, duration: 0.32, hitAt: 0.45, reach: 78, depth: 28 },                           // a thrust down in front of him
   jumpRange: { fireAt: 0.3 },                                                                                  // the same anchor, thrown from the air
   smelee:  { move: 'anchorswing', energy: 15, duration: 0.82, from: 0.24, to: 0.72, damage: 34, radius: 146, depth: 60, knockback: 420 },      // the anchor goes round in front of him on its rope, from one side to the other (from / to = when, as a share of duration)
@@ -746,6 +759,7 @@ Object.assign(_P.jacques, {
 });
 Object.assign(_P.jasper, {
   dashAttack: { damageMult: 2, dist: 104, time: 0.21, duration: 0.44, depth: 28, knockback: 280 },               // the clipboard held out in front of him with both hands
+  leapAttack: { damageMult: 2.3, duration: 0.4, hitAt: 0.34, depth: 30, knockback: 300, launch: 330 },              // the clipboard, with a run-up
   jumpMelee: { damageMult: 1.6, duration: 0.38, hitAt: 0.48, reach: 66, depth: 32 },
   jumpRange: { duration: 0.42, fireAt: 0.44, energy: 5 },                                                        // the same, level with the nearest flyer
   smelee:  { move: 'bang', energy: 20, duration: 1.2, hitAt: 0.27, safe: 0.8, free: 1, damage: 62, radius: 138, depth: 62, knockback: 440, stun: 0.4 },      // his beaker blows up in his face, and in everybody else's. safe = how long nothing can hurt him, free = when he can move again (all in seconds from the start)
@@ -753,6 +767,7 @@ Object.assign(_P.jasper, {
 });
 Object.assign(_P.jackson, {
   dashAttack: { damageMult: 1.9, dist: 112, time: 0.21, duration: 0.43, depth: 28, knockback: 260 },             // the hoe, straight ahead
+  leapAttack: { damageMult: 2.2, duration: 0.42, hitAt: 0.34, depth: 32, knockback: 300, launch: 330 },              // the hoe in one great arc
   jumpMelee: { damageMult: 1.6, duration: 0.36, hitAt: 0.48, reach: 84, depth: 32 },
   jumpRange: { duration: 0.38, fireAt: 0.46, damageMult: 1.4 },                                                  // one lash, level with the nearest flyer
   smelee:  { move: 'lashes', energy: 20, duration: 0.95, from: 0.1, to: 0.9, hits: 5, damage: 16, radius: 158, depth: 62, knockback: 300 },      // the lasso goes round him twice: `hits` lashes to everybody within reach, the last one throws them back
@@ -760,6 +775,7 @@ Object.assign(_P.jackson, {
 });
 Object.assign(_P.jupiter, {
   dashAttack: { damageMult: 1.7, dist: 112, time: 0.22, duration: 0.46, depth: 30, knockback: 360, stun: 0.5 },   // both fists first
+  leapAttack: { damageMult: 2.0, duration: 0.42, hitAt: 0.34, depth: 32, knockback: 360, x1: 68, launch: 330, stun: 0.5 },              // one fist and the storm behind it; stun = he paralyses
   jumpMelee: { damageMult: 1.6, duration: 0.38, hitAt: 0.5, reach: 70, depth: 32 },                             // a fist straight down
   jumpRange: { duration: 0.5, fireAt: 0.5, speed: 780, energy: 10 },                                            // the same bolt, level with the nearest flyer
   smelee:  { move: 'strike', energy: 50, duration: 0.78, hitAt: 0.5, damage: 110, radius: 132, depth: 58, knockback: 560, stun: 0.5 },      // lightning comes down on himself

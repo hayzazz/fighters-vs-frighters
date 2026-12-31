@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.106**
+  - Dash jump: jump during a dash (or just after it) for a long, low leap, about half as high as a normal jump and much further. Every Fighter has pictures of his own for it, the werewolf, the spell sword and Jackson on his horse too.
+  - Dash jump attack: melee during a dash jump. A flying attack straight ahead, another one for every Fighter. It lifts ordinary Frighters off their feet, so that the next blows can follow.
+  - Versus mode: the dash jump attack lifts the other Fighter and can begin a combo, or go on with one in the air. Blocking stops it, and whoever misses is open for a moment. The computer uses it and defends itself against it. The strength of the Fighters is adjusted to it.
+
 - **0.1.105**
   - All effects the game draws itself (ropes, chains, lightning, beams, floor warnings, pools, smoke, shadows and glows) are now made of square pixels, like the sprites. Glows fade in flat steps instead of smoothly (`js/pixel.js`).
 

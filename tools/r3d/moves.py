@@ -379,6 +379,7 @@ def talking(st, i, n):
     if hf: T['hf'] = (hf[0] + 1.6 * k, hf[1] + 2.0 * w, hf[2])
     T['nod'] = T.get('nod', 0) + 3 * k; q.update(T); q.update(mouth=op * k, angry=1, nochest=1, noclear=1); return q
 def pose_for(st, anim, i, n):
+    if anim.startswith(('djump', 'djatk')): import leaps; return leaps.get(st, anim, i, n)
     if st.get('own'):      # (v72: figures that bring poses of their own)
         import importlib; q_ = importlib.import_module(st['own']).pose(st, anim, i, n)
         if q_: return q_

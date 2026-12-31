@@ -7,6 +7,7 @@
   window.GUIDE_ALL = [
     ['block', 'Block', `Takes ${pc(G.block.reduce)} less from the front.`],
     ['dashbtn', 'Dash', 'In any direction. Nothing can hit you meanwhile.'],
+    ['leap', 'Dash jump', 'A long, low leap. Melee on the way: a flying attack that lifts them off their feet.'],
     ['grab', 'Grab', 'Up close, then melee for a knee or a direction to throw.'],
     ['getup', 'Recovery attack', 'On the ground: up with two blows.']
   ];

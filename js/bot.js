@@ -25,7 +25,7 @@ const FAR = { whirl: [112, 62], goldcut: [330, 30], tornado: [330, 52], polekick
 const y0 = s => s.y < 6;
 const make = L => ({ L, t: 0, mem: [], plan: null, planT: 0, seen: new WeakMap(), roll: 0, wait: 0, seq: null, side: chance(.5) ? 1 : -1, sway: 0, swayT: 0, tap: 0, lost: null, guard: 0, fall: null, over: 0 });
 function see(b, v) {      // remembers what the other one did and looks at what he did `react` seconds ago
-  const f = v.foe, a = f.act, w = b.t - b.L.react; b.mem.push({ t: b.t, x: f.x, z: f.z, y: f.y, vy: f.vy, face: f.face, act: a && a.type, mv: a && (a.mv || a.spell === 'beam' && 'beam'), pois: !!(f.stand && f.stand.pois), ref: a, at: a ? a.t : 0, dur: a ? a.dur : 0, hit: a && a.fired, state: f.state, stun: f.stunT > 0 || f.held, inv: f.inv > 0, hidden: f.hidden, buff: f.buff, id: f.id, hp: f.hp });
+  const f = v.foe, a = f.act, w = b.t - b.L.react; b.mem.push({ t: b.t, x: f.x, z: f.z, y: f.y, vy: f.vy, face: f.face, act: a && a.type, lp: !!f.leap, mv: a && (a.mv || a.spell === 'beam' && 'beam'), pois: !!(f.stand && f.stand.pois), ref: a, at: a ? a.t : 0, dur: a ? a.dur : 0, hit: a && a.fired, state: f.state, stun: f.stunT > 0 || f.held, inv: f.inv > 0, hidden: f.hidden, buff: f.buff, id: f.id, hp: f.hp });
   while (b.mem.length > 1 && b.mem[1].t <= w) b.mem.shift(); const s = b.mem[0], p = b.mem[Math.min(b.mem.length - 1, 6)], dt = Math.max(.001, p.t - s.t); return { s, vx: clamp((p.x - s.x) / dt, -260, 260), vz: clamp((p.z - s.z) / dt, -200, 200) };
 }
 const once = (b, o, p) => { let r = b.seen.get(o); if (!r) { r = { t: b.t, ok: chance(p), way: Math.random() }; b.seen.set(o, r); } return r; };      // every threat is judged once
@@ -63,7 +63,7 @@ function think(b, v, dt) {
     else if (a.kind === 'chant' && a.t > L.react && d < a.r + 20 && d > reach && once(b, a, L.dodge).ok) dodge = 'back';
   }
   if (!dodge && s.ref && !s.stun && !foeDown && b.t - s.t < L.react + .1) {      // his blows. A combo that has begun is judged anew with every blow
-    const facing = (me.x - s.x) * s.face > -24, F = s.act === 'combo' || s.mv === 'beam' ? FAR[s.mv] || [0, 0] : [s.act === 'melee' ? 125 : s.act === 'getup' ? 100 : s.act === 'dash' ? 210 : s.act === 'dashatk' ? 190 : s.act === 'range' && STYLE[s.id].whip ? STYLE[s.id].whip * (s.buff > 0 ? 1.6 : 1) + 30 : s.act === 'grab' ? 84 : 0, s.act === 'grab' ? 26 : 44];
+    const facing = (me.x - s.x) * s.face > -24, F = s.lp ? [s.act === 'melee' ? 170 : 0, 44] : s.act === 'combo' || s.mv === 'beam' ? FAR[s.mv] || [0, 0] : [s.act === 'melee' ? 125 : s.act === 'getup' ? 100 : s.act === 'dash' ? 210 : s.act === 'dashatk' ? 190 : s.act === 'range' && STYLE[s.id].whip ? STYLE[s.id].whip * (s.buff > 0 ? 1.6 : 1) + 30 : s.act === 'grab' ? 84 : 0, s.act === 'grab' ? 26 : 44];
     if (F[0] && d < F[0] && dz < F[1] && (facing || s.act === 'getup' || s.act === 'combo' && !LINE[s.mv]) && !((s.act === 'melee' || s.act === 'range') && s.hit)) {
       const r = once(b, s.ref, Math.min(1, L.dodge * (free || act.type === 'block' ? 1 : .35) + (act && act.type === 'block' ? .3 : 0)));
       if (r.ok) { if (r.gd == null) r.gd = s.mv !== 'drain' && s.act !== 'grab' && chance(L.block); if (r.gd && ground && (free || act.type === 'block')) dodge = keep(s.act === 'combo' ? .3 : .2, dir); else dodge = r.way < .45 ? 'dash' + (away(s.z) > 0 ? 'd' : 'u') : r.way < .75 ? 'dash' + (dir > 0 ? (room(-1) ? 'l' : 'r') : room(1) ? 'r' : 'l') : r.way < .87 && ground ? 'jump' : 'z'; b.dz = away(s.z); }
@@ -92,12 +92,15 @@ function think(b, v, dt) {
   // ---- in the middle of something
   const hitting = v.time - (me.landed || -9) < .45 && (foe.stunT > 0 || foe.cN > 0);
   if (act) {
-    if (act.type === 'dash') { if (b.plan === 'rush') out.melee = b.tap <= 0; if (b.plan === 'rush' && b.tap <= 0) b.tap = .05; return out; }
+    if (act.type === 'dash') { if (b.plan === 'rush' && b.hopped !== act) { b.hopped = act; b.hop = !act.v && (L.only ? L.only === 'dashleap' : chance(d > 120 ? .6 : up ? .5 : .25)); } if (b.plan === 'rush' && b.hop) { out.jump = act.t > act.dur * .5; return out; } if (b.plan === 'rush') out.melee = b.tap <= 0; if (b.plan === 'rush' && b.tap <= 0) b.tap = .05; return out; }
     if (act.type === 'melee' && !act.air) { if (hitting) { if (b.rolled !== act) { b.rolled = act; b.go = chance(L.combo); } if (b.go) { out.melee = true; if (Math.sign(foe.x - me.x) !== me.face) out.ax = Math.sign(foe.x - me.x); } } else if (d < reach + 10 && dz < 22 && !act.fired) out.melee = chance(.4); }
     if (act.type === 'range' && !act.air && c0.range.hits && hitting) { if (b.rolled !== act) { b.rolled = act; b.go = chance(L.combo); } if (b.go) { if (d < reach) out.melee = true; else out.range = true; if (Math.sign(foe.x - me.x) !== me.face) out.ax = Math.sign(foe.x - me.x); } }      // the lasso is a combo as well
     if (act.type === 'range' && me.id === 'jane' && buffed) { out.range = true; out.az = dz > 6 ? sgn(dzs) : 0; } if (me.y > 0) out.ax = dir * (d > 30 ? 1 : 0); return out;
   }
   if (me.chainT > 0 && hitting && chance(L.combo)) { if (S.whip && d > reach + 6) out.range = true; else out.melee = true; return out; }
+  if (me.leap && !ground) {      // a dash jump: strikes as soon as he is in reach
+    out.ax = me.leap.dir * .5; if (dz > 8) out.az = sgn(dzs); if (dir === me.leap.dir && (!foeDown || up) && dz < 32 && Math.abs(foe.x - me.x) < reach + 75) out.melee = b.tap <= 0; if (out.melee) b.tap = .05; b.plan = 'after'; b.planT = .3; return out;
+  }
   if (!ground && b.over) { if ((me.x - fx) * b.over < 38) out.ax = b.over; else { out.ax = -b.over * .4; if (me.face === -b.over && dz < 30 && me.y < 90) { out.melee = true; b.over = 0; } } return out; }      // over a man behind his guard, to strike him from behind
   b.over = ground ? 0 : b.over; if (!ground) {      // in the air: comes down on him, or fires a shot level with his head
     out.ax = d > 34 ? dir : 0; if (dz > 8) out.az = sgn(dzs); if (me.y < 82 && me.vy < 0 && d < reach + 26 && dz < 30 && !foeDown && dir === me.face) out.melee = true; else if (me.id === 'juno' && me.jumps < 1 && me.vy < 60 && chance(.02)) out.jump = true; return out;
@@ -123,7 +126,7 @@ function think(b, v, dt) {
   // ---- otherwise: a plan, for a moment
   const canShoot = me.id === 'jaggy' ? !(me.cmdCd > 0) : c.range.energy ? me.power >= c.range.energy && !saving : c.ammo > 0 ? me.ammo >= 1 || me.id === 'jane' && buffed : c.range.hp ? me.hp > 12 : me.id !== 'jacques' || !v.mine.length && !me.anc, gun = me.id === 'jane' && buffed;
   if (L.only) {      // (only for tools/versus_sim.js: does it pay to do nothing but this?)
-    const o = L.only; b.planT = 1; if (b.plan !== 'air' && b.plan !== 'after') b.plan = o === 'rush' ? me.dashCd <= 0 ? d > 110 && d < 300 ? 'rush' : d <= 110 ? 'keep' : 'close' : 'keep' : o === 'shoot' ? canShoot && d > 90 ? 'shoot' : 'keep' : o === 'leap' ? 'leap' : o === 'smelee' ? d < 110 ? 'keep' : 'close' : o === 'srange' ? 'keep' : 'close'; if (b.plan === 'keep' && o !== 'shoot') { out.ax = d < 150 ? room(-dir) ? -dir : 0 : d > 260 ? dir : 0; return out; }
+    const o = L.only; b.planT = 1; if (b.plan !== 'air' && b.plan !== 'after') b.plan = o === 'rush' || o === 'dashleap' ? me.dashCd <= 0 ? d > 110 && d < 300 ? 'rush' : d <= 110 ? 'keep' : 'close' : 'keep' : o === 'shoot' ? canShoot && d > 90 ? 'shoot' : 'keep' : o === 'leap' ? 'leap' : o === 'smelee' ? d < 110 ? 'keep' : 'close' : o === 'srange' ? 'keep' : 'close'; if (b.plan === 'keep' && o !== 'shoot') { out.ax = d < 150 ? room(-dir) ? -dir : 0 : d > 260 ? dir : 0; return out; }
   }
   if (b.planT <= 0 || !b.plan) {
     b.planT = L.think * rnd(.7, 1.5); if (chance(L.slip * .5)) { b.wait = rnd(.15, .5); b.plan = null; return out; } const far = d > reach + 45, x = Math.random(), low = me.hp / me.maxHp < foe.hp / foe.maxHp - .2 ? .1 : 0;
