@@ -368,12 +368,7 @@ def leg_(hip, an, F, H, l, pole, p):
         F = F @ rz(-u)
         if u > 0 and an[1] < 12: an = an + V(0, 8 * math.sin(math.radians(u)), 0); kn, e = ik(hip, an, l, l, pole)      # (he stands on the ball of that foot)
     return kn, e, F
-def measure(st, p):
-    """Pose for hit boxes, trails and attachment points. Depth sorting only moves
-    rendered surfaces, so measuring joints never needs its depth buffers."""
-    return humanoid(st, p, sort_layers=False)
-
-def humanoid(st, p, sort_layers=True):
+def humanoid(st, p):
     import heads, outfits
     b = Body(st, p); s, m, g = b.s, b.m, b.g; lg_ = st.get('leg', 1.0); up_ = 37 * (lg_ - 1) if 'rot' not in p else 0; pel = b.pel = V(g('px'), 37 + up_ + g('py'), 0); T = b.T = ry(g('twist')) @ rz(-g('lean')); H_ = b.H = ry(g('hip')); tl = b.tl = lambda *a: pel + T @ V(*a)
     sw = st.get('sw', 10.6); bk = st.get('bulk', 1.0); lr = st.get('lr', 6.0); ar = st.get('ar', 4.7); bones = st.get('bones'); neck = tl(1, 23, 0)
@@ -540,18 +535,11 @@ def humanoid(st, p, sort_layers=True):
     if p.get('dropped'): d_ = p['drop']; b.p = dict(p, club=1, two=False); b.weapon(p['dropped'], V(*d_[:3]), norm(V(*d_[3:]))); b.p = p; b.seg = None; b.segs = []      # it has slipped out of his hand and lies on the ground in front of him
     b.head_from = s.g + 1
     # ---- head
-    import faces
-    factor, turn = faces.fit(st)[:2]
-    HR = b.HR = ry(g('hy', st.get('hyaw', 29)) - turn) @ rz(-g('nod')); hs = st.get('hs', 1.0); b.HRAD = tuple(q * hs for q in st.get('hrad', (15, 16.8, 14.4))); hc = b.hc = neck + V(1.2 + st.get('hfwd', 0), (14.5 - (1-factor)*8) * hs + neckup(st), 0) + V(g('hx'), g('hyy'), 0); hl = b.hl = lambda *a: hc + HR @ V(*a)
-    if st['id']=='jragon':
-        b.st = dict(st,eyes=dict(st['eyes'],pit=-2,c='#ffda29',s=.84,ah=5.6,mad=.8))
-    draw = getattr(heads, st['head'])
-    if factor == 1: draw(b)
-    else: faces.fitted_head(b, draw, factor)
-    b.head_to = s.g
+    HR = b.HR = ry(g('hy', st.get('hyaw', 29))) @ rz(-g('nod')); hs = st.get('hs', 1.0); b.HRAD = tuple(q * hs for q in st.get('hrad', (15, 16.8, 14.4))); hc = b.hc = neck + V(1.2 + st.get('hfwd', 0), 14.5 * hs + neckup(st), 0) + V(g('hx'), g('hyy'), 0); hl = b.hl = lambda *a: hc + HR @ V(*a)
+    getattr(heads, st['head'])(b); b.head_to = s.g
     if getattr(b, 'after_head', None): b.after_head()
     b.paint_face()
-    b.cross = cross; import finish; st.get('nohand') or (finish.body(b), sort_layers and layer(b))
+    b.cross = cross; import finish; st.get('nohand') or (finish.body(b), layer(b))
     if p.get('box') or p.get('horse'): import newcast2; newcast2.after(b)
     # ---- effects
     if p.get('zf') or p.get('zn'): import newcast; newcast.sparks_on(b, int(p.get('ph', 0) * 1.25 + .5))
