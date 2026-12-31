@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.107**
+  - The pointed slash that lay over every dash attack and dash jump attack is gone. The blur of a blow is now part of the picture of the Fighter, as with all other attacks: new for John, Jane, Jasper, Jackson and Jones with the spell sword, the others already had their own.
+
 - **0.1.106**
   - Dash jump: jump during a dash (or just after it) for a long, low leap, about half as high as a normal jump and much further. Every Fighter has pictures of his own for it, the werewolf, the spell sword and Jackson on his horse too.
   - Dash jump attack: melee during a dash jump. A flying attack straight ahead, another one for every Fighter. It lifts ordinary Frighters off their feet, so that the next blows can follow.

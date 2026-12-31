@@ -102,6 +102,8 @@ def one(a):
     ax_ = name == 'jragon' and anim in ('melee', 'melee2')      # only his last blow burns: the first two leave a trail of plain steel
     if poly and p.get('bits') and i > 0 and not ax_: b.s.under.append(lambda size, fr, q=1: bits(size, poly, name, i, q))
     if poly: (b.s.over if name == 'baron' or p.get('wtrail') and i <= 4 or name == 'jaggy' and anim in ('melee', 'melee_ww') and i == 3 else b.s.under).append(lambda size, fr, q=1: draw_trail(size, poly, dict(st, trailc=((116, 128, 148), (186, 198, 214), (246, 250, 255))) if ax_ else st, q))
+    f_ = rush(name, anim, i, b, ax, ay, st)
+    if f_: b.s.under.append(f_)
     if name == 'jragon' and anim == 'melee3' and 1 <= i <= n - 2 and b.segs: b.s.over.append(axefire([(ax + q[0], ay - q[1]) for q in (b.s.pt(v) for v in b.segs[0])], i, seq((0, .45, .75, .95, 1, 1, 1.15, 1, .9, .7, .45, .2), min(11, i))))
     if name == 'jragon' and anim == 'djatk' and b.segs: b.s.over.append(axefire([(ax + q[0], ay - q[1]) for q in (b.s.pt(v) for v in b.segs[0])], i, (.3, .55, 1.1, 1.1, .8, .4)[int(min(5, i))]))
     if name == 'jragon' and anim == 'dashatk' and 1 <= i <= 4: k = seq((0, .75, 1.1, 1, .5), i); g = lambda v: (lambda q: (ax + q[0], ay - q[1]))(b.s.pt(v)); P_ = [g(b.hc + V_(0, 8, 0)), g(b.arm[-1][0]), g(b.arm[-1][1]), g(b.cn), g((b.hc + b.pel) / 2), g(b.pel), g(b.ank[-1])]; b.s.under.append(chargefire(P_, i, k, 1)); b.s.over.append(chargefire(P_[:4], i, k * .62, 0))
@@ -286,6 +288,26 @@ def draw_trail(size, polys, st, scale=1):
             B = np.array(L); k = B[..., 3] > 0; A[k] = B[k]
     from scipy.ndimage import binary_opening, label
     on = binary_opening(A[..., 3] > 0, np.ones((2 * scale + 1, 2 * scale + 1)) if not st.get('thin') else np.ones((2, 2))); lab, k = label(on); n = np.bincount(lab.ravel(), minlength=k + 1); n[0] = 0; A[n[lab] < (30 if st.get('fine') else 70) * scale * scale] = 0; return Image.fromarray(A, 'RGBA')      # nothing thinner than three pixels and no loose crumbs: a sliver of light looks like a stray line
+def rush(name, anim, i, b, ax, ay, st):
+    """the light behind a blow that goes straight ahead, in the pictures of the blow itself (2 and 3): a streak along the weapon for a thrust, a sweep under Jane's boot. Always behind the body. -> a function for s.under, or None"""
+    a = anim.replace('_sw', ''); k = {2: 1., 3: .72}.get(i); sw = name == 'john' or anim == 'dashatk_sw'
+    if not k or not (a == 'dashatk' and (sw or name in ('jane', 'jasper') or name.startswith('jackson')) or a == 'djatk' and name == 'jane'): return None
+    P = lambda v: (lambda q: np.array((ax + q[0], ay - q[1]), float))(b.s.pt(v)); z = b.k
+    if name == 'jasper' or a == 'djatk':      # the clipboard and the flying boot come up from below: one sweep that ends at them
+        h, o = (P(b.arm[1][2]), P(b.arm[1][0])) if name == 'jasper' else (P(b.ank[1] + V_(6, 2, 0)), P(b.pel)); y = .66 if name == 'jasper' else 1; A = [o + V_(-16 * z, 44 * z * y), o + V_(26 * z, 60 * z * y), h + V_(30 * z, 44 * z * y), h + (V_(20 * z, -8 * z) if name == 'jasper' else V_(11 * z, -5 * z))]
+        bz = lambda t: sum(q * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = o + V_(10 * z, 4 * z); poly = [(tuple(C + (bz(t) - C) * .62), tuple(bz(t))) for t in np.linspace(1.03 - k, 1, 14)]
+        return lambda size, fr, q=1: draw_trail(size, [poly], st, q)
+    if name == 'jane': s0, s1, back, on, w = P(b.pel), P(b.ank[1] + V_(9, 1, 0)), 8, 9, 15
+    elif name.startswith('jackson'): s0, s1, back, on, w = P(b.arm[1][2]) if P(b.arm[1][2])[0] > P(b.arm[-1][2])[0] else P(b.arm[-1][2]), sum(P(v) for v in b.segs[0]) / 2, 30, 12, 13
+    else: (s0, s1), back, on, w = sorted((P(v) for v in b.segs[0]), key=lambda q: q[0]), 30, 7, 10
+    d = (s1 - s0) / np.hypot(*(s1 - s0)); T, H, w = s0 - d * back * z, s1 + d * on * z, w * z
+    n = V_(-d[1], d[0]); L = H - T
+    def f_(size, fr, q=1):
+        from PIL import ImageDraw
+        c = st.get('trailc') or TRAIL.get(st['id'], ((150, 190, 225), (214, 232, 246), (255, 255, 255))); im = Image.new('RGBA', size, (0, 0, 0, 0)); e = ImageDraw.Draw(im)
+        for col, al, r, t0 in zip(c, (105, 190, 245), (1, .66, .34), (0, .22, .42)): e.polygon([tuple((T + L * u + n * w * k * r * m) * q) for u, m in ((1 - k + t0 * k, 0), (.66, .78), (.86, 1), (1 - .02 / r, 0), (.86, -1), (.66, -.78))], fill=(*col, al))
+        return im
+    return f_
 def bits(size, polys, name, i, scale=1):
     """what flies off the big swings: Jragon's axe burns, Jones' staff sheds runes, Jerome's book little crosses of light, Jane's rifle strikes sparks"""
     from PIL import ImageDraw

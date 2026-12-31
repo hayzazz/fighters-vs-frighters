@@ -7,7 +7,7 @@
    What the messages mean is the game's business (js/game.js, ONLINE). For Steam, write another file with the same few functions around Steam's lobbies and leave the rest alone. */
 (function () {
 'use strict';
-const VERSION = 'fof-79', LIB = 'js/vendor/peerjs.min.js', PREFIX = 'fightorfright-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ', LEN = 6, QUIET = 12000;      // VERSION: both players need the same game. Raise it whenever anything changes that a match depends on. ABC: no I, L, O. QUIET = ms without a sign of life before the other one counts as gone
+const VERSION = 'fof-80', LIB = 'js/vendor/peerjs.min.js', PREFIX = 'fightorfright-', ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ', LEN = 6, QUIET = 12000;      // VERSION: both players need the same game. Raise it whenever anything changes that a match depends on. ABC: no I, L, O. QUIET = ms without a sign of life before the other one counts as gone
 const T = { lib: 'The online part of the game could not be loaded. Check your internet connection and try again.', service: 'The service that connects players cannot be reached. Check your internet connection and try again in a moment.', none: 'There is no game with this code. Ask for the code again: it only works while the host is waiting.', old: 'This browser cannot play online.', wall: 'The two computers cannot reach each other. One of the two networks may be blocking it.', left: 'The other player has left.', lost: 'The connection to the other player is gone.' };
 let peer = null, conn = null, quick = null, ev = null, beat = 0, wait = 0, seen = 0, rtt = 0, up = false, turn = 0;
 const newCode = () => { const r = new Uint32Array(LEN); crypto.getRandomValues(r); return [...r].map(v => ABC[v % ABC.length]).join(''); };

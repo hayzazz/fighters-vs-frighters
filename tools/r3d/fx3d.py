@@ -523,13 +523,6 @@ def sanctum(a, i, n):      # Jerome's chant: a ring of gold script turning slowl
     k = lambda s_: _hs(row, s_) > .5
     L_ = (np.abs(u - .3) < .08) | (np.abs(v - .16) < .13) & (u > .25) & (u < .8) & k(1) | (np.abs(v - .84) < .13) & (u > .25) & (u < .8) & k(2) | (np.abs(u - .72) < .08) & (v > np.where(k(3), .0, .5)) | (np.abs(v - .5) < .12) & (u > .25) & (u < .72) & ~k(1)
     im[L_ & (v > .06) & (v < .94)] = (255, 244, 190, 255); im[(np.hypot(x, y) > 1.02)] = 0; return Image.fromarray(im, 'RGBA')
-@fx('lunge', (170, 76, 128, 38), [('fx', 6, 22, False)])
-def lunge(a, i, n):      # the air split open in front of a dash attack: a flat wedge of light whose shoulders run out to points (the game tints it per fighter)
-    X, Y = grid(170, 76); im = np.zeros((76, 170, 4), np.uint8); u = i / (n - 1); tip = [132, 150, 160, 164, 166, 167][i]; ln = [40, 78, 106, 104, 78, 46][i]; hw = [15, 24, 29, 32, 30, 24][i]; T = [13, 17, 18, 16, 13, 10][i]; x = np.clip((tip - X) / ln, 0, 2); y = np.abs(Y - 38); arc = hw * x ** .62; d = arc + 1.2 - y
-    for c, k in (((150, 190, 225), 1), ((214, 232, 246), .64), ((255, 255, 255), .30)): im[(X < tip) & (x < 1) & (d > 0) & (d < T * k * np.clip(1 - x, 0, 1) ** .7)] = (*c, 255 if k < 1 else 170)
-    from scipy.ndimage import binary_opening
-    im[~binary_opening(im[..., 3] > 0, np.ones((3, 3)))] = 0
-    return Image.fromarray(im, 'RGBA')
 PORTRAITS = (('JOHN', 1.30, 0, 0), ('JANE', 1.22, 1, 3), ('JONES', 1.30, 1, 1), ('JAGGY', 1.22, 1, 2), ('JAGGY_WW', 1.16, 5, 4), ('JRAGON', 1.16, 0, 6), ('JEROME', 1.22, -3, 4), ('JUNO', 1.24, -1, 4), ('JRACULA', 1.22, -1, 5), ('JRACULA_MAD', 1.22, -1, 4), ('JRACULA_WILD', 1.18, -1, 4))
 PORTRAITS += tuple((k + '_V', *q) for k, *q in PORTRAITS) + (('JACQUES', 1.26, 1, 3), ('JUPITER', 1.20, 0, 3), ('JACQUES_V', 1.18, 1, 6), ('JUPITER_V', 1.20, 0, 3), ('JASPER', 1.20, 1, 3), ('JACKSON', 1.14, 1, 5), ('JASPER_V', 1.20, 1, 3), ('JACKSON_V', 1.16, 0, 6))      # and the same eleven in their other look
 @fx('portraits', (56, 56, 28, 28), [('face', len(PORTRAITS), 1, False)])
