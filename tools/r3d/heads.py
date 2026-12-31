@@ -6,6 +6,8 @@ from core import *
 def base(b, mat='skin', nose=True, ears=False, k=1.0):
     """a sculpted face: cranium, cheekbones, brow ridge, tapered jaw, chin and nose. style['face'] tunes it per character:
     jw jaw width, jl jaw length, ch cheekbones, br brow ridge, ns nose size, gaunt = hollow cheeks"""
+    import faces
+    if faces.of(b): return faces.head(b, mat, ears)
     s, m, hl, HR = b.s, b.m, b.hl, b.HR; h = b.st.get('hs', 1.0); F = dict(jw=1.0, jl=1.0, ch=1.0, br=1.0, ns=1.0, gaunt=0, chin=1.0); F.update(b.st.get('face', {})); b.F = F; M = m(mat); q = lambda x, y, z: hl(x * h, y * h, z * h); r = lambda *a: tuple(v * h for v in a)
     jw, jl, ch, br, ns = F['jw'], F['jl'], F['ch'], F['br'], F['ns']; g = F['gaunt']
     if F.get('round'):      # a soft, rounded face: full cheeks running into a small chin, no ridges, button nose

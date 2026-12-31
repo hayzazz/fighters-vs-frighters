@@ -282,12 +282,15 @@ class Body:
             if F.get('lip', 1): step([(13.6, -12.8, -2.6), (13.6, -12.8, 2.6), (12.8, -14.0, 2.0), (12.8, -14.0, -2.0)], -1)
         b.s.decals.append(f); b.s.px.append(f)
     def paint_face(b):
+        import faces
         if 'face_planes' not in b.st: b.planes()
         st, g = b.st, b.g; fg = b.face_groups; mo = max(g('mouth'), st.get('mouth0', 0))
         def face(img, mat, grp, dep, fr, ink, eyes=True):
             def put(x, y, c):
                 if 0 <= y < img.shape[0] and 0 <= x < img.shape[1] and grp[y, x] in fg: img[y, x, :3] = c
-            if st.get('eyes') is not None and eyes: b.eyes(img, grp, fr, put)
+            if faces.of(b): faces.nose(b, fr, put)
+            if eyes and faces.tall(b): faces.eyes(b, fr, put)
+            elif st.get('eyes') is not None and eyes: b.eyes(img, grp, fr, put)
             mk = st.get('mouthk', 'human')
             if mk is None: return
             K = b.k * st.get('hs', 1.0); X, Y, _ = fr(b.surf(st.get('myaw', 1), st.get('mpit', -37))) if 'mouthat' not in st else fr(b.hl(*st['mouthat'])); X, Y = int(round(X)), int(round(Y)); hw = int(round(st.get('mw', 2) * K)); D = (58, 20, 26)
@@ -301,7 +304,8 @@ class Body:
                     for i, L_ in ((-w + 1, 2), (0, 3), (w - 2, 1)):
                         for j in range(int(round(L_ * K))): put(X + i, Y + h + j, (196, 18, 34))
                 return
-            if g('smug'):      # one corner of the mouth goes up
+            if faces.mouth(b, fr, put, mo): pass
+            elif g('smug'):      # one corner of the mouth goes up
                 for i in range(-hw, hw + 3): put(X + i, Y + 1 - (2 if i >= hw + 2 else 1 if i >= hw or i == -hw else 0), st.get('lip', (150, 66, 58)))
             elif mo < .15:
                 for i in range(-hw, hw + 1): put(X + i, Y + (0 if abs(i) >= hw - .5 else 1), st.get('lip', (150, 66, 58)))
@@ -314,13 +318,13 @@ class Body:
                 for i in range(-hw + 1, hw):
                     if st.get('teeth') and i % 2 == 0: put(X + i, Y - 1 + (0 if abs(i) > 0 else 1), (250, 246, 228))
                     elif not st.get('teeth') and h > 4: put(X + i, Y - 1 + (0 if abs(i) < hw - .5 else 1), (252, 248, 240))
-            if st.get('fangs'):
+            if st.get('fangs') and not faces.of(b):
                 for i in (-hw, hw):
                     for q in range(max(2, int(round(2 * K)))): put(X + i, Y + 1 + q, (255, 252, 240))
             for (yaw, pit, pts, c) in st.get('marks', []):
                 x, y, _ = fr(b.surf(yaw, pit)); 
                 for i, j in pts: put(int(round(x + i * K)), int(round(y + j * K)), c)
-        import hdface; soft = (st.get('eyes') or {}).get('soft'); b.s.decals.append(face)
+        import hdface; soft = (st.get('eyes') or {}).get('soft') or faces.tall(b); b.s.decals.append(face)
         if not soft and st.get('eyes') is not None: b.s.hd.append(lambda z: hdface.eyes(b, z))
         b.s.px.append(lambda *a: face(*a, eyes=bool(soft)))
 

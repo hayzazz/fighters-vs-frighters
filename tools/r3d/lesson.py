@@ -34,7 +34,7 @@ def claymore(b, c, v, edge, *_, **k):      # the Highlanders' two-handed sword: 
     return tip
 outfits.oldcoat = oldcoat; heads.mentorhead = mentorhead
 DULL = ('#1c211c', '#2c342c', '#414a3e', '#585f50', '#747a68')
-TEACHER = dict(Y.JOHN, head='mentorhead', outfit=['oldcoat'], weapon=None, bulk=1.06, face=dict(carve=1, jw=1.08, hl=0, hollow=.4, lip=0, br=1.1), eyes=dict(soft=1, c='#6a7a72', brow='#77716a'),
+TEACHER = dict(Y.JOHN, newface=dict(lift=17, mouth=3, brow=2), head='mentorhead', outfit=['oldcoat'], weapon=None, bulk=1.06, face=dict(carve=1, jw=1.08, hl=0, hollow=.4, lip=0, br=1.1), eyes=dict(soft=1, c='#6a7a72', brow='#77716a'),
     c=dict(Y.JOHN['c'], hair=('#3a3a3e', '#56565a', '#78787a', '#9a9a9a', '#bcbcba'), hair2=('#2e2e33', '#48484d', '#68686b', '#88888a', '#a8a8a8'), stub=('#4a4a4c', '#67676a', '#87878a', '#a5a5a5', '#c2c2c0'), coat=DULL, top=DULL, vest='#5e3a3a', shirt='#b8b0a0', edge=('#3a3226', '#554a38', '#73664e', '#8c7e64', '#a6987c'), pants='#3c3a3c', boot='#443830', glove='#4e3e32', cuff='#5c4a3a', silver='#6a5038', iron='#6e747c', steel=('#4c545e', '#78828c', '#a2acb4', '#c4ccd0', '#e6eaea'), groove='#76808a', earin='#c07a5c', scar='#b4483c', patch_='#6a5a40'))
 W, H, AX, AY = 230, 220, 110, 190
 def teacher(anim, i, n):

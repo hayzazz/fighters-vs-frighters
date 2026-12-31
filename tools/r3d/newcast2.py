@@ -188,13 +188,13 @@ def madprof(b):
         a, f = math.radians(th), math.radians(ph); e = V(math.cos(a), math.sin(a) * math.cos(f), math.sin(a) * math.sin(f)); o = V(-2.2, 2.6, 0) + e * V(12.4, 13.0, 13.4); j = math.sin(k * 5.7); v = e + V(-.10, .20 * j, .22 * math.cos(k * 3.1)) + V(-1.5, .35, 0) * bl; g = V(-.12 - lag * .035, -.10 if not bl else .06, sw * .05); P = hl(*o); strand(s, m('hair'), P, HR @ norm(v), L * (1 + .22 * j) * (1 + .35 * bl), HR @ g + V(0, .02 * b.g('lift'), 0), 3.5, 3, tip=.3)
     s.tex.append(((s.g,), lambda P, N: (lambda q: np.where(np.mod(np.arctan2(q[:, 2], q[:, 1] + 1) * 7 + q[:, 0] * .28 + .6 * np.sin(q[:, 0] * .5), 2.5) < .6, -1, 0))((P - b.hc) @ HR)))
     s.group(1.0)      # the moustache
-    for z in (-1, 1): s.chain(m('tache'), [hl(16.6, -7.8, z * .8), hl(16.2, -9.0, z * 3.6), hl(13.8, -10.8 - .6 * bl, z * 7.4), hl(11.4, -10.6 + 2.2 * bl, z * 10.0)], [2.2, 2.7, 2.0, .5])
+    for z in (-1, 1): s.chain(m('tache'), [hl(16.6, -6.2, z * .8), hl(16.2, -7.4, z * 3.6), hl(13.8, -9.2 - .6 * bl, z * 7.4), hl(11.4, -9.0 + 2.2 * bl, z * 10.0)], [2.2, 2.7, 2.0, .5])
     tg = s.g; s.tex.append(((tg,), lambda P, N: (lambda q: np.where(np.mod(q[:, 2] * 1.0 + q[:, 1] * .25 + 40, 1.9) < .55, -1, 0))((P - b.hc) @ HR)))
-    G = []; tilt = b.p.get('askew', 0); GR_ = HR @ rx(tilt); gd = b.p.get('gdrop', 0)      # gdrop = how far they have slid down his nose
+    G = []; tilt = b.p.get('askew', 0); GR_ = HR @ rx(tilt); gd = b.p.get('gdrop', 0); up = 3      # gdrop = how far they have slid down his nose, up = how high they sit (v111)
     for z in (-1, 1):      # bushy brows, lenses, wire
-        c = hl(14.0 + .3 * gd, -.6 - gd + tilt * .05 * z, z * 6.0); n = norm(HR @ V(1, .04, z * .30)); F = frame_from(n, UP); s.group(); s.ring(m('rim'), c, n, 5.7, 1.0); s.group(); s.ell(m('lens'), c + n * .9, (1.1, 4.7, 4.7), F); G.append((s.g, c + n * .9, F)); s.group(); s.cone(m('rim'), c + HR @ V(-1.0, .8, z * 4.6), hl(1.0, .4, z * 14.0), .7); s.group(.8); s.chain(m('tache'), [hl(14.6, 5.2 + b.p.get('brow', 0), z * 2.2), hl(14.4, 6.8 + 1.4 * b.p.get('brow', 0), z * 6.0), hl(11.6, 6.2 + b.p.get('brow', 0), z * 9.8)], [1.0, 1.7, .6])
-    s.group(); s.cone(m('rim'), hl(15.4 + .3 * gd, .2 - gd, -1.4), hl(15.4 + .3 * gd, .2 - gd, 1.4), .75)
-    if b.p.get('push'): h_ = b.arm[-1][2]; t_ = hl(17.6 + .3 * gd, -.4 - gd, 0); s.group(.4); s.cone(m('glove'), h_, h_ + (t_ - h_) * .55 + V(1.2, 0, 0), 2.1, 1.8); s.cone(m('glove'), h_ + (t_ - h_) * .55 + V(1.2, 0, 0), t_, 1.8, 1.3)      # (the finger that pushes them up)
+        c = hl(14.0 + .3 * gd, up - .6 - gd + tilt * .05 * z, z * 6.0); n = norm(HR @ V(1, .04, z * .30)); F = frame_from(n, UP); s.group(); s.ring(m('rim'), c, n, 5.7, 1.0); s.group(); s.ell(m('lens'), c + n * .9, (1.1, 4.7, 4.7), F); G.append((s.g, c + n * .9, F)); s.group(); s.cone(m('rim'), c + HR @ V(-1.0, .8, z * 4.6), hl(1.0, .4 + up * .5, z * 14.0), .7); s.group(.8); s.chain(m('tache'), [hl(14.6, up + 5.2 + b.p.get('brow', 0), z * 2.2), hl(14.4, up + 6.8 + 1.4 * b.p.get('brow', 0), z * 6.0), hl(11.6, up + 6.2 + b.p.get('brow', 0), z * 9.8)], [1.0, 1.7, .6])
+    s.group(); s.cone(m('rim'), hl(15.4 + .3 * gd, up + .2 - gd, -1.4), hl(15.4 + .3 * gd, up + .2 - gd, 1.4), .75)
+    if b.p.get('push'): h_ = b.arm[-1][2]; t_ = hl(17.6 + .3 * gd, up - .4 - gd, 0); s.group(.4); s.cone(m('glove'), h_, h_ + (t_ - h_) * .55 + V(1.2, 0, 0), 2.1, 1.8); s.cone(m('glove'), h_ + (t_ - h_) * .55 + V(1.2, 0, 0), t_, 1.8, 1.3)      # (the finger that pushes them up)
     if vis:
         def shine(z_):
             U = z_.R * b.k
