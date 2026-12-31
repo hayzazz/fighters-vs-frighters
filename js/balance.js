@@ -61,9 +61,10 @@ window.BALANCE = {
 
   /* ---------------- THE CAMPAIGN (v67) ----------------
      Five stages. The first is always `first`; after it the map offers `choices` of the middle stages (everything that is neither `first` nor in `last`), never one that has been offered before; the fifth is one of `last` (the upper road, the lower road).
+     hp = x the health of every Frighter and boss in the campaign, on every difficulty (not in Practice mode and Versus mode).
      How hard a stage is depends on WHEN it is played: `levels` has one entry for each of the five. minionHp / bossHp = health, dmgMult = damage, crowd = enemies in each of the three waves.
      `tune` in a stage evens the places out: its enemies hit harder or softer by nature, and at the same level every stage should be equally hard */
-  campaign: { first: ['grave', 'forest'], last: ['heaven', 'hell'], choices: 2, levels: [
+  campaign: { hp: 1.5, first: ['grave', 'forest'], last: ['heaven', 'hell'], choices: 2, levels: [
     { minionHp: 35, bossHp: 1313, dmgMult: 1, crowd: [40, 40, 38] },
     { minionHp: 52, bossHp: 2000, dmgMult: 0.95, crowd: [36, 36, 34] },
     { minionHp: 74, bossHp: 2850, dmgMult: 1.13, crowd: [34, 34, 32] },
@@ -138,7 +139,7 @@ window.BALANCE = {
         earthquake: { damagePct: 0.375, bossDamagePct: 0.10, knockback: 520, bossKnockbackFactor: 0.5 },   // % of each enemy's MAX health; every enemy on screen is knocked back
         blizzard:   { duration: 8, speedFactor: 0.5, tickPct: 0.025, bossTickPct: 0.01 },   // all enemy movement speed x0.5 for the duration, and every second each enemy loses tickPct of its MAX health (bosses bossTickPct)
         beam:       { damage: 75, knockback: 160, duration: 0.8, hitAt: 0.32, time: 0.42, depth: 20, height: 44 },      // the ARCANE LASER: hits everybody in its line at once, right to the edge of the screen. Nothing but damage
-        nature:     { duration: 10, reduce: 0.25 }                                      // NATURE SHIELD: `reduce` less damage from everything for `duration` s
+        nature:     { duration: 10, reduce: 0.25, damage: 8, tick: 0.5, radius: 66, depth: 26 }      // NATURE SHIELD: `reduce` less damage from everything for `duration` s, and the leaves do `damage` every `tick` s to whoever is within radius / depth
       }
     },
     /* JAGGY: melee-only, fastest runner, starts with a wolf. Ranged button = COMMAND (no ammo). His second drop is another heart. */
@@ -301,7 +302,7 @@ window.BALANCE = {
       { id: 'hammer',  name: 'Enchanted Hammer', desc: 'A holy hammer circles you. Every Frighter minion it hits takes 26 damage (scales with your damage) and is stunned for 0.75 seconds.' },
       { id: 'berserk', name: 'Berserker\u2019s Blindness', desc: 'The lower your health, the more damage you do: up to 60% more just before you die.' },
       { id: 'gravebell', name: 'Grave Bell', desc: 'Every 8 seconds a bell tolls and stuns all Frighter minions for 1 second.' },
-      { id: 'evade',   name: 'Star of Evasion', desc: '22% chance that a Frighter attack misses you completely.' },
+      { id: 'evade',   name: 'Ninja Tactics', desc: '22% chance that a Frighter attack misses you completely.' },
       { id: 'mecheye', name: 'Mechanical Eye', not: ['jaggy', 'jackson'], desc: 'Your projectiles do up to 90% more damage the further away the target is.' },
       { id: 'poison',  name: 'Poison Touch', desc: 'Every hit poisons: 2 damage per second (scales with your damage) and 10% slower, up to 10 times over. At 10 a Frighter minion cannot move at all.' },
       { id: 'monhand', name: 'The Monster\u2019s Hand', boss: 'frankBoss', desc: 'The hand crawls after you. It runs at the first Frighter minion it finds, grabs it, drags it back to you and holds it still, squeezing it for 15 damage per second (scales with your damage).' },
@@ -345,7 +346,7 @@ window.BALANCE = {
     unique2: {
       john:    { id: 'mastery',     name: 'Crossbow Mastery',   desc: 'Crossbow bolts do 150% more damage and pierce through 1 more Frighter. Every melee kill gives 2 bolts back.', dmg: 1.5, pierce: 1, back: 2 },
       jane:    { id: 'pointblank',  name: 'Point Blank',        desc: 'Bullets do up to 50% more damage the closer the target is. Every melee attack that hits gives 1 bullet back.', max: 0.5, near: 90, far: 420, back: 1 },      // near = the full bonus up to this distance (px), none from `far` on
-      jones:   { id: 'weaver',      name: 'Weaver of Elements', desc: 'A spell is 40% stronger if it is not the same as the one before.', more: 0.4 },      // fireball, earthquake, spell sword, laser: damage. Blizzard: lasts longer. Nature shield: protects better
+      jones:   { id: 'weaver',      name: 'Weaver of Elements', desc: 'A spell is 40% stronger if it is not the same as the one before.', more: 0.4 },      // fireball, earthquake, spell sword, laser: damage. Blizzard: lasts longer. Nature shield: protects better, more damage
       jaggy:   { id: 'fullmoon',    name: 'Full Moon',          desc: 'Every kill in Werewolf form makes the transformation last 1 second longer, up to 12 seconds in all.', time: 1, max: 12 },
       jerome:  { id: 'judgement',   name: 'Mark of Judgement',  desc: 'Your first melee hit on a marked Frighter also causes a holy explosion: 40 damage to it and everyone close by (scales with your damage).', damage: 40, radius: 95, depth: 48, knockback: 170 },
       juno:    { id: 'shadowdance', name: 'Shadow Dance',       desc: 'Jumping to your kunai makes you unseen for 1.5 seconds, and your next attack does 150% more damage.', time: 1.5, dmg: 1.5 },

@@ -132,7 +132,7 @@ A round takes about 34 seconds. Some fighters are easier to play than others: on
 
 **Jerome's mark** (`mark` of `players.jerome`; `anoint`, `bookHit` in `js/game.js`): holy bolts and the Holy Beam mark Frighters for 8 s, a golden cross over the head. A marked one that he kills with the book heals him by 4% of his health. With Mark of Judgement the first blow with the book also sets off an explosion, and whoever that kills heals him too if he was marked. In Versus there is no mark without the perk.
 
-**Jones' spells:** hold the Ultimate button and his staff glows; the next press casts, letting go does nothing. Left or right: Fireball that way (50, sets on fire). Melee: Spell sword (10 s, 2x reach and speed). Up: Blizzard (8 s, half speed, 2.5% a second). Down: Earthquake (37.5%, bosses 10%). Ranged: Arcane laser (75 damage at once to everybody in its line, no stun). Block: Nature shield (10 s, 25% less damage). Each costs 50 energy (`spells.cost`); his bar has a marker at every 50. A direction he is already walking in does not count until it is pressed again. Code: `aimSpell`, `castSpell`, `aimGuide`.
+**Jones' spells:** hold the Ultimate button and his staff glows; the next press casts, letting go does nothing. Left or right: Fireball that way (50, sets on fire). Melee: Spell sword (10 s, 2x reach and speed). Up: Blizzard (8 s, half speed, 2.5% a second). Down: Earthquake (37.5%, bosses 10%). Ranged: Arcane laser (75 damage at once to everybody in its line, no stun). Block: Nature shield (10 s, 25% less damage, and the leaves do 8 damage every half second to whoever is close, `leafCut`). Each costs 50 energy (`spells.cost`); his bar has a marker at every 50. A direction he is already walking in does not count until it is pressed again. Code: `aimSpell`, `castSpell`, `aimGuide`.
 
 **Fire** (`fire` in `js/balance.js`; `ignite`, `updFire`, `burnDraw` in `js/game.js`, sprite `burning`): Jragon's third axe blow, his shoulder charge, his fireballs, flamethrower and lava wave, and Jones' fireball, set enemies alight. Every hit is a stack of 5 damage a second that burns for its own 3 seconds, and 1 second longer for every stack that is already alight (3, 4, 5 ... seconds); stacks add up and never stun. Flamewalker and Demon's Fury set enemies alight too, but the two share one stack: touching them again only starts its 3 seconds anew. The Baby Drake has one stack of its own in the same way. Both add to every other fire (`src` in `ignite`).
 
@@ -281,7 +281,7 @@ The third ones (`own3K`, `own3Hit`, same test):
 | Animal Companion (not for Jaggy) | A dog |
 | Berserker's Blindness | The lower his health, the more damage he does: nothing at full health, +60% at 1% (`rageK`); his eyes glow red (`perkEyes`) |
 | Grave Bell | Tolls every 8 s: all minions are stunned for 1 s (`updBell`) |
-| Star of Evasion | 22% chance that an attack misses him (`evades`) |
+| Ninja Tactics | 22% chance that an attack misses him (`evades`). Dark grey shadows trail behind everything he does (`shades`) |
 | Mechanical Eye (not for Jaggy and Jackson) | Projectiles do up to 90% more damage the further they have flown (`farK`) |
 | Poison Touch | Every hit is a dose of poison: 2 damage a second and 10% slower, up to ten doses. Ten stop a minion altogether; a boss never gets slower than half speed (`touch`, `updTox`) |
 | The Monster's Hand (from the Professor's Monster) | The hand fetches minions one by one and holds them in front of him, 15 damage a second meanwhile (`updFriendHand`) |

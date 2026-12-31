@@ -1,5 +1,11 @@
 # Changelog
 
+- **0.1.108**
+  - Campaign mode: all Frighters and bosses have 50% more health, on every difficulty (`campaign.hp`).
+  - The Neutral perk Star of Evasion is now Ninja Tactics: the same effect, but instead of the star, dark grey shadows of the Fighter trail behind all his movements and attacks. New icon.
+  - Jones, Nature shield: the leaves damage everybody close to him (8 every half second, 1.5 in Versus mode before the usual adjustments) and circle much faster.
+  - Practice mode: up and down move between the two rows of Fighters again, with keys and controller.
+
 - **0.1.107**
   - The pointed slash that lay over every dash attack and dash jump attack is gone. The blur of a blow is now part of the picture of the Fighter, as with all other attacks: new for John, Jane, Jasper, Jackson and Jones with the spell sword, the others already had their own.
 

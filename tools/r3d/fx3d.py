@@ -1154,21 +1154,15 @@ def bell_build(sw, k=1.0):      # sw = how far it has swung, in degrees. It hang
 BELLC = dict(bell=BRONZE, band_=('#0f0d08', '#231d13', '#3f3520', '#62552f', '#9a8a54'), iron_=('#16161c', '#2a2a34', '#42424e', '#62626e', '#92929c'), wood_=DWOOD, hollow='#100c0a')
 @fx('gravebell', (68, 60, 34, 12), [('idle', 1, 1, False), ('ring', 10, 11, False)])
 def gravebell(a, i, n): return solid((68, 60, 34, 12), BELLC, bell_build(0 if a == 'idle' else 34 * math.sin(i / 10 * TAU_ * 1.5 + .5) * (1 - i / 11), 1.0), 24, 4)
-def star4(size, R_, i, n, turn=0.0, burst=0.0):
-    """a four-pointed star made of nothing but golden energy: a white heart, long thin points that breathe, a loose skin of light licking off them and sparks that wander outwards"""
-    X, Y = grid(size, size); c = size / 2; u = i / n; x, y = X - c, Y - c; x, y = x * math.cos(turn) + y * math.sin(turn), y * math.cos(turn) - x * math.sin(turn); ax, ay = np.abs(x) + .001, np.abs(y) + .001; b = 1 + .06 * math.sin(TAU_ * u); Rv, Rh = R_ * b, R_ * .74 * (2 - b)
-    d = (ax / Rh) ** .56 + (ay / Rv) ** .56; th = np.arctan2(y, x); w = fbm(X / (R_ * .22) + 40, (Y + size * .5 * u) / (R_ * .26), 3) * (1 - u) + fbm(X / (R_ * .22) + 40, (Y + size * .5 * (u - 1)) / (R_ * .26), 3) * u; core_ = np.clip(1.34 - d, 0, 1.2); lick = np.clip(1.62 - d - .75 * w, 0, 1)
-    A = np.zeros((size, size, 4), np.uint8); fade = 1 - burst; put = lambda m, col, al: A.__setitem__(m, (*col, int(al * fade)))
-    r_ = np.hypot(x, y); put(r_ < R_ * .62, (255, 190, 60), 34); put(r_ < R_ * .40, (255, 206, 84), 60); put(lick > .06, (226, 134, 24), 130); put(lick > .22, (255, 176, 44), 176); put(core_ > .32, (255, 198, 60), 236); put(core_ > .52, (255, 226, 116), 255); put(core_ > .74, (255, 248, 208), 255); put(core_ > .94, (255, 255, 255), 255); im = Image.fromarray(A, 'RGBA'); D = []
-    for k in range(9): v = (k * .381 + u) % 1; t = k * 2.4 + .6 * v; q = R_ * (.34 + .72 * v); D.append((c + math.cos(t) * q * .8, c + math.sin(t) * q, 3 if v < .4 else 2 if v < .8 else 1, (255, 246, 190) if k % 2 else (255, 206, 84), int(235 * (1 - v * v) * fade)))
-    return L.dots(im, D)
-@fx('evadestar', (64, 64, 32, 32), [('fx', 10, 11, True)])
-def evadestar(a, i, n): return star4(64, 25, i, n)
-@fx('evadeflash', (176, 176, 88, 88), [('fx', 8, 15, False)])
-def evadeflash(a, i, n):      # the moment it saves him: the star leaps out to three times its size and goes up in gold
-    R_ = (34, 62, 80, 84, 82, 78, 74, 70)[i]; b = (0, 0, 0, .06, .22, .42, .64, .84)[i]; im = star4(176, R_, i, 8, 0, b); X, Y = grid(176, 176); th = np.arctan2(Y - 88, X - 88); q = np.hypot(X - 88, Y - 88); ring = 16 + 68 * (1 - (1 - i / 7) ** 2); A = np.zeros((176, 176, 4), np.uint8); on = np.abs(q - ring) < 3.4 * (1 - i / 8) + .5; on &= noise(th * 3 + 9, q * 0 + i * .6, 5) > .16 + .08 * i; A[on] = (255, 226, 120, int(230 * (1 - b)))
-    if 0 < i < 4: ray = np.abs(np.cos(2 * (th - math.pi / 4))) ** 60; e = (q < R_ * .72 * ray) & (q > 6); A[e] = (255, 240, 170, 220)
-    return L.stack(Image.fromarray(A, 'RGBA'), im)
+def ninja_icon():      # Ninja Tactics: a masked head, and two shadows of it trailing behind
+    C = dict(cloth=('#14141c', '#23232e', '#363644', '#4e4e60', '#747488'), skin=('#7a4a30', '#a86c48', '#d49a6c', '#ecbc90', '#fbdcb8'), band=('#5a0c18', '#8c1626', '#c42a38', '#e4545c', '#f89a98'), white='#ffffff', eye='#14101c')
+    def B(s, m):
+        s.group(1.2); s.ell(m('cloth'), V(0, 0, 0), (12.6, 14.6, 12)); s.ell(m('cloth'), V(1, -7, -2), (10.6, 8, 10.4)); s.group(.5); s.ell(m('skin'), V(1.6, 1.0, -8.6), (10.2, 4.2, 5.2)); s.group(.5); s.ell(m('band'), V(0, 7, 0), (13.1, 2.8, 12.6))
+        s.group(.4); s.chain(m('band'), [V(-11, 7, 0), V(-16, 9.5, 0), V(-20, 7, 0)], [1.9, 1.8, .9]); s.chain(m('band'), [V(-11, 6, 0), V(-15, 4, 0), V(-18, -.5, 0)], [1.9, 1.7, .8])
+        for x in (-2.4, 6): s.group(); s.ell(m('white'), V(x, .8, -13.8), (2.6, 1.9, 1)); s.group(); s.ell(m('eye'), V(x + .9, .8, -15), (1.2, 1.7, .8))
+    im = np.array(solid((48, 48, 31, 24), C, B, 0, 0)); on = im[..., 3] > 0; O = np.zeros_like(im)
+    for d, c in ((14, (52, 52, 62, 150)), (7, (74, 74, 88, 205))): M = np.zeros_like(on); M[:, :-d] = on[:, d:]; O[M] = c
+    O[on] = im[on]; return Image.fromarray(O, 'RGBA')
 def penta(size, R_, turn, w=1, cols=((22, 6, 40, 200), (142, 60, 226, 255), (224, 176, 255, 255))):
     """a circle with a five-pointed star in it and five small signs round the edge, all light"""
     im = Image.new('RGBA', (size, size), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = size / 2 - .5; q = lambda t, r: (c + math.sin(t) * r, c - math.cos(t) * r)
@@ -1189,7 +1183,7 @@ def _castle(): import castle; return castle
 def shieldfly(a, i, n): s, ml, z, _ = _castle().shieldfly(a, i, n); return render(s, ml, *z)
 def ic71(k):
     if k == 'gravebell': return solid((48, 48, 24, 8), BELLC, bell_build(-14, 1.22), 24, 4)
-    if k == 'evade': return star4(48, 23, 2, 10)
+    if k == 'evade': return ninja_icon()
     if k == 'hex': return penta(48, 21, .0)
     if k == 'ventdoll': A = np.array(minidoll(48, 48, 23, 103, .96)); A[:4] = 0; return Image.fromarray(A, 'RGBA')
     if k == 'berserk':      # a face in the dark, and what looks out of it

@@ -57,7 +57,7 @@ B.versus = {
       power: 1.061, maxHp: 162, startPower: 50,
       melee: { damage: 10 }, range: { damage: 6 },
       smelee: { damage: 5, radius: 130, depth: 50 }, srange: { near: { damage: 20, knockback: 620 }, far: { damage: 8, knockback: 200 } },
-      spells: { fireball: { damage: 24, hitDepth: 26 }, spellSword: { duration: 6, reachMult: 1.5, attackSpeedMult: 1.4, areaMult: 1.3 }, earthquake: { damagePct: 0.15 }, blizzard: { duration: 5, speedFactor: 0.6, tickPct: 0.012 }, beam: { damage: 24, depth: 16 }, nature: { duration: 8 } }
+      spells: { fireball: { damage: 24, hitDepth: 26 }, spellSword: { duration: 6, reachMult: 1.5, attackSpeedMult: 1.4, areaMult: 1.3 }, earthquake: { damagePct: 0.15 }, blizzard: { duration: 5, speedFactor: 0.6, tickPct: 0.012 }, beam: { damage: 24, depth: 16 }, nature: { duration: 8, damage: 1.5 } }
     },
     jaggy: {
       power: 0.773, maxHp: 116,

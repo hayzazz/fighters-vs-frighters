@@ -49,7 +49,7 @@
         ['', 'Up: Blizzard', `Slows and freezes every Frighter for ${s(P.jones.spells.blizzard.duration)}.`],
         ['', 'Down: Earthquake', 'Shakes and damages everybody on the screen.'],
         ['', 'Ranged: Arcane laser', 'Cuts through everybody in its line at once.'],
-        ['', 'Block: Nature shield', `${pc(P.jones.spells.nature.reduce)} less incoming damage for ${s(P.jones.spells.nature.duration)}.`],
+        ['', 'Block: Nature shield', `${pc(P.jones.spells.nature.reduce)} less incoming damage for ${s(P.jones.spells.nature.duration)}. The leaves cut everybody close to him.`],
         ...own('jones')
       ] },
     jaggy: {
