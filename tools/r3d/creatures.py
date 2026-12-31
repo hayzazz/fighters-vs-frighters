@@ -419,3 +419,4 @@ BODY = dict(lurker=[78, 124], lurkling=[42, 76], gargoyle=[70, 104], murderer=[6
 ANCHOR = dict(lurker=(310, 340), lurkling=(200, 230), gargoyle=(260, 330), murderer=(300, 350), frank=(300, 340), frankhand=(140, 160), slime_l=(120, 160), slime_m=(120, 160), slime_s=(120, 160), crawler=(116, 150), onryo=(175, 220), spider=(215, 205), shinigami=(280, 350), jack=(310, 320), crow=(150, 156), horror=(120, 96), reaper=(280, 330), ghost=(140, 136), hellhound=(104, 126), dog=(70, 86), wolf=(92, 104), wolf_v=(111, 126), bat=(85, 70), bat_boss=(150, 112), mutant=(146, 144), dragon_boss=(430, 370))
 BODY.update(swamp.BODY); BODY.update(castle.BODY); ANCHOR.update(swamp.ANCHOR); ANCHOR.update(castle.ANCHOR)
 import carnival; ALL.update(carnival.NEW); BODY.update(carnival.BODY); ANCHOR.update(carnival.ANCHOR)      # v72
+import fourth; ALL.update(fourth.NEW); BODY.update(fourth.BODY); ANCHOR.update(fourth.ANCHOR)      # v109: the fourth Frighter minion of every stage

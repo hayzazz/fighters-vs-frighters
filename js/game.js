@@ -16,7 +16,7 @@ function stageArt(i) {      // every sprite file stage i can need: its scenery a
   [...st.minions, ...st.uncommon, ...st.rares, st.boss].forEach(add); return [...out].filter(k => k[0] !== '+');
 }
 const artOf = (id, skin) => { const L = id === 'jracula' ? LOOKS : id === 'john' || id === 'jane' ? [id, id + '_gold'] : [id]; return skin ? L.concat(L.map(n => n + '_v'), id === 'jerome' ? 'angel_bow_v' : []) : L; };      // Jracula has three sets of pictures, John and Jane a second one with sword or rifle turned to gold, and everybody has a second look (the first one still holds what both throw)
-const useArt = () => ART.use(stageArt(stageIdx).concat(players.some(q => q.perks && q.perks.has('decoy')) ? ['road'] : [], ...players.map(q => artOf(q.id, q.skin))));
+const useArt = () => ART.use(stageArt(stageIdx).concat(players.some(q => q.perks && q.perks.has('decoy')) ? ['road'] : [], G.test && !G.test.les ? foeArt(TM.foe) : [], ...players.map(q => artOf(q.id, q.skin))));
 // ---- SKINS: a second look for every fighter. Only the picture changes: sizes, reach and numbers are the normal ones. Some of them also change the colour of their effects: green fire for Jragon, red instead of gold for Jerome, purple instead of red for Juno, and John's Ultimate is magic blue instead of gold
 const palOf = q => q && q.skin ? q.id === 'john' ? q.buff > 0 ? 'b' : null : { jragon: 'g', jerome: 'r', juno: 'p' }[q.id] || null : null, firePal = q => { const p = palOf(q); return p === 'g' || p === 'r' ? p : null; };      // firePal: for what his perks and his fire look like
 const ultPal = q => palOf(q) || (q && q.skin && q.id === 'jane' && q.buff > 0 ? 'b' : null);      // the light of an Ultimate: Jane's other look has a blue rifle
@@ -1619,7 +1619,7 @@ function canUse(e, a) {
 const hitsPlayer = (x0, x1, y0, y1, z, dz) => P.state !== 'down' && P.inv <= 0 && x1 > P.x - P.w * .4 && x0 < P.x + P.w * .4 && Math.abs(P.z - z) < dz && P.y < y1 && P.y + P.h > y0;   // does this box (screen px, y = height above the floor) touch the player's body?
 function detach(e) { if (P.latch === e) P.latch = null; if (e.state === 'latch') { e.state = 'recover'; e.rt = .8; e.y = 0; e.x = P.x + P.face * 46; } }
 // the sound of each enemy's own blow: [sound, pitch, volume]
-const BLOWS = { zombie: ['fist'], zombieRunner: ['fist', 1.25], zombieBoss: ['giant', 1.25], mummy: ['wrap'], mummyGrabber: ['wrap', .9], skeleton: ['rusty'], werewolf: ['clawBig', 1.1], werewolfBoss: ['clawBig', .78], thrall: ['fist', .85], vampire: ['claw', 1.05], vampireBoss: ['claw', .8],
+const BLOWS = { bloat: ['fist', .7], stump: ['wrap', .7], lantern: ['coldClaw', .95], brute: ['giant', 1.2], magma: ['bite', .7], monkey: ['claw', 1.4], zombie: ['fist'], zombieRunner: ['fist', 1.25], zombieBoss: ['giant', 1.25], mummy: ['wrap'], mummyGrabber: ['wrap', .9], skeleton: ['rusty'], werewolf: ['clawBig', 1.1], werewolfBoss: ['clawBig', .78], thrall: ['fist', .85], vampire: ['claw', 1.05], vampireBoss: ['claw', .8],
   mutant: ['tentacle', 1.1], stalker: ['slash', .85], abyssBoss: ['tentacle', .65], dragonBoss: ['clawBig', .68], corruptedGod: ['giant'], reaperBoss: ['scythe', .9], pirate: ['rusty', .85], farmer: ['wrap', .8], jackBoss: ['slashBig', .84], fallenAngel: ['slash', 1.1], fallenAngelSpear: ['thrust', 1.05], frankBoss: ['giant', 1.05], yureiChild: ['coldClaw', 1.2], onryo: ['coldClaw', .8], jorogumo: ['thrust', .8], shinigami: ['katana', .9], lurker: ['wetClaw', .7], lurkling: ['wetClaw', 1.25], toad: ['bite', .8], spectre: ['ghostBlade'], armour: ['axeBig', .8], baron: ['slashBig', .9], clown: ['clawBig', 1.2], doll: ['woodSwing', .75] };
 const blow = e => AU.sfx(...(BLOWS[e.type] || ['fist']));
 function fireAbility(e) {
@@ -1941,7 +1941,7 @@ const swarmLeft = e => e.vb ? e.vb.left + enemies.filter(m => m.swarm && !m.dead
 const been = h => h.hits && h.hits.has(P), mark = h => (h.hits || (h.hits = new Set())).add(P);      // every hazard hurts each player at most once
 function updHazards(dt) {
   for (const h of hazards) {
-    h.t += dt; if (h.kind === 'acid') { updAcid(h, dt); continue; } if (h.follow && h.t < h.follow) { const q = h.tg && !h.tg.out ? h.tg : P; h.x = clamp(q.x, cam.x + 20, cam.x + W - 20); h.z = q.z; } if (h.kind === 'wave' && h.t < h.warn) cam.shake = Math.max(cam.shake, 2.5); if (h.kind === 'ray' && h.e && h.e.dead) h.t = h.dur; if (h.t < h.warn) continue; const e = h.e && !h.e.dead ? h.e : null;
+    h.t += dt; if (h.kind === 'acid') { updAcid(h, dt); continue; } if (h.kind === 'wine' || h.kind === 'embers') { updPatch(h, dt); continue; } if (h.follow && h.t < h.follow) { const q = h.tg && !h.tg.out ? h.tg : P; h.x = clamp(q.x, cam.x + 20, cam.x + W - 20); h.z = q.z; } if (h.kind === 'wave' && h.t < h.warn) cam.shake = Math.max(cam.shake, 2.5); if (h.kind === 'ray' && h.e && h.e.dead) h.t = h.dur; if (h.t < h.warn) continue; const e = h.e && !h.e.dead ? h.e : null;
     if (h.kind === 'wave') {      // only the wall of water at the front hurts, once; anyone high enough passes over it
       const old = h.x; h.x += h.dir * h.sp * dt; cam.shake = Math.max(cam.shake, 2); if (!h.sfx) { h.sfx = true; AU.sfx('tide'); }
       const front = h.x + h.dir * 14; eachUp(() => { const lo = Math.min(old, front) - P.w * .3, hi = Math.max(old, front) + P.w * .3;
@@ -1967,7 +1967,7 @@ function warnRing(x, z, rx, ry, p, col) {   // the marker every phase 2 attack u
 }
 function drawHazardFloor() {
   for (const e of enemies) if (e.state === 'p2leap' && e.pl && !e.dead) { const q = e.d.phase2; warnRing(e.pl.tx - cam.x, e.pl.tz, q.radius, q.radius * .42, clamp(e.pl.t / (q.warn + q.flight), 0, 1), '255,50,40'); }
-  for (const e of enemies) if (e.lz && !e.dead) drawGazeSpot(e); for (const h of hazards) { if (h.kind === 'acid') { acidFloor(h); continue; } if (h.kind === 'gust') continue; if (h.kind === 'ray') { drawRayLane(h); continue; } if (h.kind === 'wave') { if (h.t < h.warn) drawWaveWarn(h); continue; } if (h.t >= h.warn + .1) continue; const p = clamp(h.t / h.warn, 0, 1); warnRing(h.x - cam.x, h.z, h.r, h.kind === 'fire' ? h.d : h.r * .42, p, h.kind === 'beam' ? '255,206,70' : h.kind === 'smite' ? '255,40,34' : '255,90,30'); }
+  for (const e of enemies) if (e.lz && !e.dead) drawGazeSpot(e); for (const h of hazards) { if (h.kind === 'acid') { acidFloor(h); continue; } if (h.kind === 'wine' || h.kind === 'embers') { patchDraw(h); continue; } if (h.kind === 'gust') continue; if (h.kind === 'ray') { drawRayLane(h); continue; } if (h.kind === 'wave') { if (h.t < h.warn) drawWaveWarn(h); continue; } if (h.t >= h.warn + .1) continue; const p = clamp(h.t / h.warn, 0, 1); warnRing(h.x - cam.x, h.z, h.r, h.kind === 'fire' ? h.d : h.r * .42, p, h.kind === 'beam' ? '255,206,70' : h.kind === 'smite' ? '255,40,34' : '255,90,30'); }
   drawReaperFloor(); drawJackFloor(); drawMonFloor(); drawSwampFloor(); each(() => { if (P.dv || P.wetT > 0) diveFloor(); }); for (const e of enemies) if (e.aim && !e.dead) drawLane(e);
 }
 // ---- the tidal wave and Jragon's lava wave: sprites (tools/r3d/waves.py), cut into bands across the street that are drawn between the fighters, so everybody stands in the water properly
@@ -2069,7 +2069,7 @@ function drawClimb(e) {   // a zombie pulling itself out of the soil: the sprite
   mound(0, 32 * m, '#1c130d'); ctx.save(); ctx.beginPath(); ctx.rect(x - 120, e.z - 260, 240, 262); ctx.clip(); drawSpr(e.d.sprite, 'climb', fi, x + wob, e.z + (1 - up) * e.h * 1.28, e.face < 0); ctx.restore();
   mound(6, 34 * m, '#2a1b11'); mound(5, 28 * m, '#4a3220'); ctx.fillStyle = '#6b4a2e'; for (let k = 0; k < 7; k++) ctx.fillRect(Math.round(x - 26 * m + k * 8 * m), Math.round(e.z + 2 + (k * 7) % 5), 5, 4);
 }
-const slowF = e => (P && !P.fake && players.some(q => q.chillT > 0) ? B.players.jones.spells.blizzard.speedFactor : 1) * (e && e.slowT > 0 ? PN().shroud.slow : 1) * (e && e.wgtT > 0 ? e.wgtK : 1) * (e ? Math.min(e.iceT > 0 ? PN().icy.slow : 1, e.frzT > 0 ? e.frzK : 1) : 1) * (e && e.pois ? 1 - e.pois.q.slow : 1) * toxK(e);   // Jones' Blizzard halves enemy movement
+const slowF = e => (P && !P.fake && players.some(q => q.chillT > 0) ? B.players.jones.spells.blizzard.speedFactor : 1) * (e && e.quick > G.clock ? B.enemies.lantern.light.speed : 1) * (e && e.slowT > 0 ? PN().shroud.slow : 1) * (e && e.wgtT > 0 ? e.wgtK : 1) * (e ? Math.min(e.iceT > 0 ? PN().icy.slow : 1, e.frzT > 0 ? e.frzK : 1) : 1) * (e && e.pois ? 1 - e.pois.q.slow : 1) * toxK(e);   // Jones' Blizzard halves enemy movement
 // Bats and imps: circle at their own height (out of reach from the ground), screech, swoop down through the player and climb away again
 function updFlyer(e, dt) {
   const d = e.d, F = G0.flyers, sp = d.speed * slowF(e); e.ft += dt; e.moving = true;
@@ -2123,6 +2123,7 @@ function updSlap(e, dt, sp) {
 }
 function updEnemy(e, dt) {
   e.at += dt; e.flash -= dt; e.contactCd -= dt; if (e.lit > 0) e.lit -= dt; if (e.inView && !e.booked) bookMet(e);
+  if (e.dead && e.bst) { e.deadT += dt; corpseBurst(e, dt); return; }
   if (e.dead) {      // knocked off its feet: slides backwards, lands on its back, bounces once and lies still (frames in enemyFrame)
     const q = e.type === 'dragonBoss' ? 2.8 : e.d.smash ? 1.9 : e.boss ? 1.5 : 1; e.deadT += dt; e.dc = (e.dc || 0) + dt / q; e.x += (e.kx || 0) * dt; if (e.boss && !e.limb) e.x = clamp(e.x, cam.x + 80, cam.x + W - 80); if (e.vy || e.y > 0) { e.vy = (e.vy || 0) - 900 * dt; e.y += e.vy * dt; if (e.y <= 0) { if (e.slam) landed(e); e.y = 0; e.vy = 0; } else e.dc = Math.min(e.dc, .27); }
     if (!e.down && e.dc >= .28 && e.y <= 0) { e.down = true; const s = e.sf || 1; const fw = e.type === 'dragonBoss' ? -1.6 : 1; for (let k = 0; k < (e.boss ? 5 : 1); k++) addFx('dust', e.x - e.face * 34 * s * fw + (e.boss ? rnd(-60, 60) : 0), e.z + 3, 0, { dur: .5, scale: (e.isBat ? .4 : .62) * s, face: k % 2 ? 1 : -1 }); if (e.boss) { cam.shake = Math.max(cam.shake, 14); AU.sfx('slam'); addFx('ring', e.x - e.face * 40 * fw, e.z, 2, { dur: .4, col: '200,180,150', r: 130 }); } }
@@ -2138,6 +2139,7 @@ function updEnemy(e, dt) {
   const d = e.d; if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.002, dt); if (Math.abs(e.kx) < 8) e.kx = 0; }
   for (const ab of e.ab) ab.cd -= dt; e.swCd -= dt;
   if (e.stun > 0) { e.stun -= dt; e.moving = false; return; }
+  if (d.mind && !e.risen && updMind(e, dt)) return;
   const dx = P.x - e.x;
   switch (e.state) {
     case 'p2cast': case 'p2leap': case 'p2bat': case 'p2laser': updP2State(e, dt); return;
@@ -2287,11 +2289,11 @@ function critFx(e) {      // Deadly Precision: everything red, bigger and louder
   for (let k = 0; k < 16; k++) addFx('gore', e.x + rnd(-6, 6), e.z + 2, y + rnd(-8, 8), { dur: rnd(.3, .6), vx: rnd(-230, 230), vy: rnd(-20, 260), s: rnd(0, 1) < .4 ? 4 : 3 });
 }
 // what the Frighters are made of, for the sound under every blow (on... in js/audio.js). Whoever is not here is flesh
-const MADE = {}; for (const [m, l] of Object.entries({ Bone: 'skeleton skeletonArcher reaperBoss', Metal: 'armour baron', Stone: 'gargoyle', Wood: 'doll jackbox', Slime: 'slimeL slimeM slimeS mutant horror octopus abyssBoss toad lurker lurkling', Cloth: 'mummy mummyGrabber pharaoh pharaohBoss stalker farmer jackBoss', Ghost: 'ghost spectre onryo yureiChild', Scale: 'dragonBoss gspider jorogumo' })) for (const k of l.split(' ')) MADE[k] = m;
+const MADE = {}; for (const [m, l] of Object.entries({ Bone: 'skeleton skeletonArcher reaperBoss', Metal: 'armour baron tesla', Stone: 'gargoyle magma brute', Wood: 'doll jackbox stump', Slime: 'slimeL slimeM slimeS mutant horror octopus abyssBoss toad lurker lurkling', Cloth: 'mummy mummyGrabber pharaoh pharaohBoss stalker farmer jackBoss', Ghost: 'lantern choir ghost spectre onryo yureiChild', Scale: 'dragonBoss gspider jorogumo' })) for (const k of l.split(' ')) MADE[k] = m;
 function landOn(m, o, big) { if (!(o.mel || o.charge || o.direct)) return; AU.sfx('on' + (m && m !== 'flesh' ? m : 'Flesh'), big ? .8 : 1, o.mel ? 1 : .7); if (o.mel && o.fin) AU.sfx('heavyHit', big ? .85 : 1, o.fin); }
 function hurtEnemy(e, dmg, o) {
   if (e.rival) { o = o || {}; const hit = hurtRival(e, dmg * (P.uniq2 ? ownK(e, o) : 1) * (P.uniq3 ? own3K(e, o) : 1), o); if (hit && P.uniq2) ownHit(e, o); if (hit && P.uniq3) own3Hit(e, o); if (hit && P.id === 'jerome') bookHit(e, o); return hit; } if (e.limb) return limbHit(e, dmg, o || {});
-  if (e.dead || e.spawnT > 0 || e.air || e.cut) return false; o = o || {}; if (e.hard) { if (!o.quiet && !((e.tink || 0) > G.clock)) { e.tink = G.clock + .12; AU.sfx('clink', .7); addFx('spark', e.x - sgn(e.x - P.x) * 20, e.z + 2, e.h * .5, { dur: .2 }); } return false; }
+  if (e.dead || e.spawnT > 0 || e.air || e.cut) return false; o = o || {}; if (e.hard) { if (!o.quiet && !((e.tink || 0) > G.clock)) { e.tink = G.clock + .12; AU.sfx('clink', .7); addFx('spark', e.x - sgn(e.x - P.x) * 20, e.z + 2, e.h * .5, { dur: .2 }); } return false; } if (e.d.mind && mindGuard(e, o)) return false; const firm = glowing(e) && o.mel && !o.pet; if (firm) o = Object.assign({}, o, { noKb: true });
   const low = e.big && lowHit(e, o), T = o.limb || e, ty = low ? 62 : T.y + T.h * .8, sy = low ? 46 : T.y + T.h * .55; if (e.big) { if (o.limb || low) { dmg *= e.big.limb; if (!o.col) o = Object.assign({}, o, { col: '#b9b4c4' }); } if (!o.limb && !o.quiet) e.bodyT = G.clock; }      // (an arm or a leg of the Doll counts for half)
   dmg *= dealtK() * farK(e);   // Demon Wings, Berserker's Blindness, the Mechanical Eye
   if (unseen()) dmg *= P.c.special.damageMult;   // Juno out of sight
@@ -2300,8 +2302,9 @@ function hurtEnemy(e, dmg, o) {
   const crit = P.uniq && uniq('juno') && (o.charge || o.direct || o.mel) && Math.random() < UQ('juno').chance * P.uniq; if (P.uniq2) dmg *= ownK(e, o); if (P.uniq3) dmg *= own3K(e, o); if (crit) { dmg *= UQ('juno').mult; critFx(e); }
   if (o.mel) meleePerks(e, Math.min(dmg, e.hp));
   if (hasPerk('deathtouch')) dmg = deathTouch(e, dmg, o);
+  if (e.ward || e.d.mind === 'scarabs') dmg = mindTakes(e, dmg, o);
   e.hp -= dmg; e.flash = .1; addText(T.x, T.z, ty + (crit ? 10 : 0), Math.round(dmg), crit ? '#ff3b30' : o.col || '#fff', crit ? 22 : 0); if (!o.quiet) { if (!o.noSpark && !crit) addFx('spark', T.x + T.face * 4, T.z, sy, { dur: .24 }); AU.sfx(o.snd || 'hit', e.boss ? .82 : 1); landOn(MADE[e.type], o, e.boss); }
-  if (e.state === 'latch') e.hitsL++; if (!o.quiet) { flinch(e); if (hasPerk('poison') && e.hp > 0) touch(e); }
+  if (e.state === 'latch') e.hitsL++; if (!o.quiet) { if (!(e.d.mind && mindBlow(e, o))) flinch(e); if (hasPerk('poison') && e.hp > 0) touch(e); }
   if (e.flyer && !o.noKb) { if (e.fs !== 'hover') { e.fs = 'hover'; e.ft = 0; e.nextDive = rr(G0.flyers.nextDive); } e.kx = (sgn(e.x - (o.srcX == null ? P.x : o.srcX)) || 1) * 190; }   // a hit knocks a flyer out of its dive
   if (!o.noKb && !e.boss && !e.isBat && !e.flyer && e.state !== 'latch' && e.state !== 'leap') { e.stun = Math.max(e.stun, .22); e.kx = sgn(e.x - (o.srcX == null ? P.x : o.srcX)) * (o.kb || 150); }
   if (o.charge && (P.buff <= 0 || P.id === 'jerome')) gain(P.c.powerPerHit || G0.powerPerHit);
@@ -2406,7 +2409,7 @@ function burnDraw(e, front) {      // see-through flames behind and in front of 
   drawSpr('burning', row, frameAt('burning', row, t), x, y, false, { scale: sc, alpha: (front ? .62 : .82) * out });
 }
 // the noises the monsters make: [sound, pitch]. Now and then when they attack (never two at once), and mostly when they fall
-const NOISE = { clown: ['clownlaugh', 1], jester: ['giggle', .9], jackbox: ['clownmad', 1.35], doll: ['dolllaugh', 1], zombie: ['groan', 1], zombieThrower: ['groan', 1.12], zombieRunner: ['groan', 1.3], zombieBoss: ['groan', .68], mummy: ['moan', 1], mummyGrabber: ['moan', .86], pharaoh: ['moan', 1.16], pharaohBoss: ['moan', .7], skeleton: ['rattle', 1], skeletonArcher: ['rattle', 1.15], werewolf: ['snarl', 1], werewolfBoss: ['snarl', .72], thrall: ['choke', 1], vampire: ['hiss', 1], vampireBoss: ['hiss', .8],
+const NOISE = { bloat: ['gurgle', .8], stump: ['creak', .8], priestess: ['wail', 1.3], tesla: ['groan', .85], beast: ['growl', 1.2], lantern: ['wail', 1.2], brute: ['gurgle', .65], magma: ['hiss', .6], choir: ['wail', 1.5], leech: ['gurgle', 1.4], butler: ['cackle', .75], monkey: ['giggle', 1.5], scarabs: ['skitter', 1.2], clown: ['clownlaugh', 1], jester: ['giggle', .9], jackbox: ['clownmad', 1.35], doll: ['dolllaugh', 1], zombie: ['groan', 1], zombieThrower: ['groan', 1.12], zombieRunner: ['groan', 1.3], zombieBoss: ['groan', .68], mummy: ['moan', 1], mummyGrabber: ['moan', .86], pharaoh: ['moan', 1.16], pharaohBoss: ['moan', .7], skeleton: ['rattle', 1], skeletonArcher: ['rattle', 1.15], werewolf: ['snarl', 1], werewolfBoss: ['snarl', .72], thrall: ['choke', 1], vampire: ['hiss', 1], vampireBoss: ['hiss', .8],
   mutant: ['gurgle', 1], ghost: ['wail', 1], stalker: ['choke', .8], abyssBoss: ['gurgle', .66], hellhound: ['snarl', 1.25], imp: ['cackle', 1.15], tridentDemon: ['cackle', .72], dragonBoss: ['drake', .9], corruptedGod: ['cryJragon', .8], fallenAngel: ['wail', .8], fallenAngelSpear: ['wail', .7], pirate: ['avast', 1], pirateGunner: ['avast', 1.14], horror: ['shriek', .9], reaperBoss: ['rasp', .85], gargoyle: ['roar', 1.3], lurker: ['growl', .6], lurkling: ['gurgle', 1.5], octopus: ['gurgle', 1.7], toad: ['ribbit', .7], gspider: ['hiss', 1.3], moth: ['shriek', 1.5], witch: ['witchlaugh', .9], spectre: ['wail', 1.1], armour: ['clank', .6], baron: ['groan', .8], murderer: ['groan', .6], jackBoss: ['rasp', 1.3], farmer: ['choke', .62], crow: ['caw', 1], fallenAngelArcher: ['wail', .9], frankBoss: ['groan', .6], slimeL: ['gurgle', 1.3], slimeM: ['gurgle', 1.6], slimeS: ['gurgle', 2], yureiChild: ['choke', 1.5], onryo: ['wail', .7], jorogumo: ['hiss', 1.15], shinigami: ['rasp', .85] };
 let noiseT = 0;
 function noiseOf(e, chance, v) { const q = NOISE[e.type]; if (!q || G.clock < noiseT && G.clock > noiseT - 5 || Math.random() > chance) return; noiseT = G.clock + 1.1; AU.sfx(q[0], q[1], v); }
@@ -2414,7 +2417,7 @@ function killEnemy(e) {
   bookKill(e);
   e.dead = true; e.deadT = 0; e.dc = 0; for (const q of players) if (q.latch === e) as(q, () => detach(e)); e.face = sgn(P.x - e.x) || -P.face; e.kx = -e.face * (e.d.smash || e.type === 'dragonBoss' ? 60 : e.type === 'jackBoss' || e.type === 'frankBoss' ? 46 : e.type === 'abyssBoss' ? 110 : e.boss ? 170 : e.isBat || e.flyer ? 210 : 260); e.vy = e.flyer || e.y > 2 ? 90 : 0; e.down = false;   // always face to face with the player, thrown away from him
   if (!e.isBat) { stats.kills++; if (me) me.kills++; if (!e.boss && P.uniq2) slain(e); if (!e.boss && hasPerk('necro') && ++P.necroN >= PN().necro.every) { P.necroN = 0; raiseGhost(e); } } if (!e.boss && !e.isBat && !e.summoned) rollDrops(e); if (e.boss) { AU.sfx('bossdie'); noiseT = 0; noiseOf(e, 1, 1.6); } else noiseOf(e, .55, .8); if (!e.boss) AU.sfx('die', clamp(74 / e.h, .7, 1.5), e.isBat ? .5 : 1);
-  if (e.got) { e.got.pull = null; e.got = null; } if (e.d.split) splitSlime(e); if (e.type === 'frankBoss') { e.cg = null; for (const m of enemies) if (m.d.loose && !m.dead) killEnemy(m); }
+  if ((e.d.mind || e.d.burst) && !e.risen) mindDead(e); if (e.got) { e.got.pull = null; e.got = null; } if (e.d.split) splitSlime(e); if (e.type === 'frankBoss') { e.cg = null; for (const m of enemies) if (m.d.loose && !m.dead) killEnemy(m); }
   if (e.arms) for (const m of e.arms) Object.assign(m, { dead: true, deadT: 0, dc: 0, down: false, vy: 120, kx: (m.k ? 1 : -1) * 90, fly: null }); if (e.type === 'jackBoss') { e.rc = null; e.air = false; e.x = clamp(e.x, cam.x + 90, cam.x + W - 90); }
   if (isReaper(e)) { e.aim = null; addFx('dropscythe', e.x - e.face * 10, e.z - 3, 0, { delay: .1, dur: 2.6, face: e.face, vx: e.face * 110 }); }
   if (e.type === 'zombieBoss' || e.type === 'pharaohBoss') addFx('dropped', e.x - e.face * 6, e.z - 3, 0, { dur: 2.6, spr: e.type === 'zombieBoss' ? 'oldcoffin' : 'ankhfall', face: e.face, vx: e.face * 90 });
@@ -2457,7 +2460,7 @@ function resetStage() {
 const laneOf = q => 430 + (duo() ? q.i ? 22 : -18 : 0);      // where each of the two stands when they line up
 function resetFighter() {
   shots = []; zones = []; aoes = []; embers = []; allies = []; angels = []; vbats = []; motes = []; phantoms = [];
-  Object.assign(P, { out: false, outT: 0, x: 140 - P.i * 44, z: laneOf(P), y: 0, vy: 0, hp: P.maxHp, power: 0, buff: 0, anc: null, act: null, state: 'idle', latch: null, log: [], inv: .6, ready: false, ammo: P.ammoMax, pull: null, emptyT: 0, spell: null, chillT: 0, webT: 0, numbT: 0, frogT: 0, slT: 0, dots: null, acT: 0, fh: null, bellT: null, hexT: null, leafT: 0, passT: 0, shove: 0, riseT: 0, sBuf: 0, upB: 0, rPrev: false, spells: 0, chillTicks: 0, chillAcc: 0, cmdCd: 0, hj: null, stoneT: 0, stoneCd: 0, dv: null, diveCd: 0, wetT: 0, blkT: -9, dtN: 0, kx: 0, kn: null, hidden: false, ripT: 0, spCd: 0, flNext: null, demN: 0, mageT: 0, magBy: null, pactT: 0, disT: 0, pools: [], lastSp: null, spK: 1, swK: 1, leafK: 1, moonX: 0, veilT: 0, dance: 0, danceAt: 0, danceBy: null, duel: null, gotBy: null, ghosts: [], shades: [], drink: 0, krk: null, rBuf: 0, rode: false, rowN: 0, rowT: -9 });
+  Object.assign(P, { out: false, outT: 0, x: 140 - P.i * 44, z: laneOf(P), y: 0, vy: 0, hp: P.maxHp, power: 0, buff: 0, anc: null, act: null, state: 'idle', latch: null, root: null, log: [], inv: .6, ready: false, ammo: P.ammoMax, pull: null, emptyT: 0, spell: null, chillT: 0, webT: 0, numbT: 0, frogT: 0, slT: 0, dots: null, acT: 0, fh: null, bellT: null, hexT: null, leafT: 0, passT: 0, shove: 0, riseT: 0, sBuf: 0, upB: 0, rPrev: false, spells: 0, chillTicks: 0, chillAcc: 0, cmdCd: 0, hj: null, stoneT: 0, stoneCd: 0, dv: null, diveCd: 0, wetT: 0, blkT: -9, dtN: 0, kx: 0, kn: null, hidden: false, ripT: 0, spCd: 0, flNext: null, demN: 0, mageT: 0, magBy: null, pactT: 0, disT: 0, pools: [], lastSp: null, spK: 1, swK: 1, leafK: 1, moonX: 0, veilT: 0, dance: 0, danceAt: 0, danceBy: null, duel: null, gotBy: null, ghosts: [], shades: [], drink: 0, krk: null, rBuf: 0, rode: false, rowN: 0, rowT: -9 });
   recalc(); P.hp = P.maxHp;   // (also drops the werewolf bonus HP if Jaggy was transformed)
   dogs = []; syncDogs();
 }
@@ -2700,8 +2703,16 @@ function updSupplies(dt) {      // nobody but the boss, so ammo and hearts fall 
   const s = S().supplies || G0.bossSupplies; if (!s || !R || R.clearT > 0) return; R.supT -= dt; if (R.supT > 0) return; R.supT = s.every * (duo() ? G0.coop.supplies : 1); const x = rnd(cam.x + 120, cam.x + W - 120), z = rnd(ZMIN + 10, ZMAX - 10); addFx('poof', x, z, 10, { dur: .4 }); drops.push({ kind: Math.random() < s.heart * DF().hearts ? 'heart' : someUp().c.ammoDrop || 'ammo', x, z, t: 0, life: G0.drops.lifetime });
 }
 function enterIntro() { G.state = 'intro'; G.t = 0; G.fadeA = 1; AU.music(stageIdx, false); AU.sfx('stage'); }
+// Who comes in this wave, and in which order. `waves` of the stage says how many of every hundred are of which kind: the numbers are always the same, only the order is drawn, and the first few are the simplest ones
+function dealWave(n) {
+  const w = (S().waves || [])[round]; if (!w) return null; const K = Object.keys(w), sum = K.reduce((a, k) => a + w[k], 0), L = [], easy = []; let left = n; for (const k of K.slice(1)) { const c = Math.min(left, Math.max(1, Math.round(n * w[k] / sum))); left -= c; for (let i = 0; i < c; i++) L.push(k); }
+  for (let i = 0; i < left; i++) (easy.length < 3 ? easy : L).push(K[0]); return easy.concat(shuffle(L));
+}
+function nextUp() {      // the next one out of the bag. Of those who help the others there is never more than one at a time: he waits until the last one is gone
+  const L = R.bag, busy = k => B.enemies[k].solo && enemies.some(e => e.type === k && !e.dead); let i = L.findIndex(k => !busy(k)); if (i < 0) return pick(S().minions); return L.splice(i, 1)[0];
+}
 function startRound() {
-  R = { quota: S().enemiesPerRound[round], spawned: 0, spawnT: .8, boss: false, bossSpawned: false, clearT: 0 };
+  R = { quota: S().enemiesPerRound[round], bag: dealWave(S().enemiesPerRound[round]), spawned: 0, spawnT: .8, boss: false, bossSpawned: false, clearT: 0 };
   G.state = 'fight'; G.t = 0; setBanner('Wave ' + (round + 1), '', 1.6); AU.sfx('wave');
 }
 function updSpawner(dt) {
@@ -2710,7 +2721,7 @@ function updSpawner(dt) {
   R.spawnT -= dt;
   if (R.spawnT <= 0 && R.spawned < R.quota) {
     const r = Math.random(), L = Math.random() < .5;
-    const type = r < st.rareChance ? pick(st.rares) : r < st.rareChance + st.uncommonChance ? pick(st.uncommon) : pick(st.minions);
+    const type = R.bag && R.bag.length ? nextUp() : r < st.rareChance ? pick(st.rares) : r < st.rareChance + st.uncommonChance ? pick(st.uncommon) : pick(st.minions);
     spawnEnemy(type, L ? cam.x - 50 : cam.x + W + 50, rnd(ZMIN, ZMAX), {}); R.spawned++; R.spawnT = st.spawnInterval * rnd(.85, 1.15);
   }
 }
@@ -2747,7 +2758,8 @@ const RELICS = [['necro', '176,84,255'], ['ankh', '255,214,84'], ['spirit', '96,
 function relicFlash(id) { P.relic[id] = G.clock; }
 // Necronomicon: the enemy itself gets up again, on your side this time, and does exactly what it did when it was alive: it runs the very same enemy code, with another enemy standing in as the player
 function raiseGhost(e, thr) {      // thr = Jracula's Vampire Thrall: red instead of purple, and counted by itself
-  const N = PN().necro, Q = thr ? UQ2('jracula') : N, d = e.d, a = spawnEnemy(e.type, e.x, e.z, {}), mine = allies.filter(q => q.thr === !!thr); enemies.pop(); if (mine.length >= Q.max) allies.splice(allies.indexOf(mine[0]), 1); if (!thr) relicFlash('necro'); else for (let k = 0; k < 12; k++) addFx('gore', e.x + rnd(-14, 14), e.z + 2, rnd(4, 60), { dur: rnd(.35, .7), vx: rnd(-60, 60), vy: rnd(40, 190), s: 3 }); AU.sfx('raise'); Object.assign(a, { thr: !!thr, life: Q.life, blow: Q.damage, rgb: thr ? '232,40,62' : '150,80,255', hurtCol: thr ? '#ff7a86' : '#c99bff' });
+  const as_ = e.d.risenAs || e.type, N = PN().necro, Q = thr ? UQ2('jracula') : N, d = B.enemies[as_],      // (somebody without a blow of his own comes back as one of his neighbours)
+    a = spawnEnemy(as_, e.x, e.z, {}), mine = allies.filter(q => q.thr === !!thr); enemies.pop(); if (mine.length >= Q.max) allies.splice(allies.indexOf(mine[0]), 1); if (!thr) relicFlash('necro'); else for (let k = 0; k < 12; k++) addFx('gore', e.x + rnd(-14, 14), e.z + 2, rnd(4, 60), { dur: rnd(.35, .7), vx: rnd(-60, 60), vy: rnd(40, 190), s: 3 }); AU.sfx('raise'); Object.assign(a, { thr: !!thr, life: Q.life, blow: Q.damage, rgb: thr ? '232,40,62' : '150,80,255', hurtCol: thr ? '#ff7a86' : '#c99bff' });
   a.d = Object.assign({}, d, { speed: Math.max(N.minSpeed, d.speed * N.speedMult) }); if (a.sw) a.sw = Object.assign({}, a.sw, { windup: a.sw.windup * N.windupMult, cooldown: a.sw.cooldown * N.cooldownMult }); if (a.sw) a.d.swing = a.sw;
   a.ab.forEach((q, i) => { q.a = Object.assign({}, q.a, { interval: [].concat(q.a.interval).map(v => v * (q.a.type === 'lob' || q.a.type === 'shoot' ? N.shotCooldownMult : N.cooldownMult)), windup: q.a.windup * N.windupMult }); if (q.a.type === 'dash') q.a.range = [120, q.a.range[1]]; q.cd = .1 + i * .3; });      // (a dash from arm's length would carry it straight past)
   Object.assign(a, { risen: true, age: -.45, zDelay: 0, zSpd: 1, offx: 0, inView: true, face: P.face, y: 0, foe: null, look: 0 }); if (a.flyer) { a.y = 40; a.nextDive = .3; a.orb = 90; }
@@ -2954,14 +2966,14 @@ function setTestFighter(id) {      // another fighter (or his other look) steps 
   enemies.forEach(e => { e.tgt = null; if (e.fireBy) e.fireBy = P; }); eshots.forEach(q => { q.tg = null; }); addFx('poof', P.x, P.z, 0, { dur: .5 }); store.set('practice', id); useArt(); rangeLabel(); buildTestMenu(); refreshTestMenu();
 }
 function spawnTestZombie() {
-  const t = G0.test, L = Math.random() < .5, e = spawnEnemy('zombie', L ? cam.x - 40 : cam.x + W + 40, rnd(ZMIN, ZMAX), {});
-  e.hp = e.maxHp = t.zombieHp; return e;
+  const t = G0.test, L = Math.random() < .5, e = spawnEnemy(TM.foe, L ? cam.x - 40 : cam.x + W + 40, rnd(ZMIN, ZMAX), {});
+  e.hp = e.maxHp = t.zombieHp * (e.d.hpMult || 1); return e;
 }
 function updTest(dt) {
   if (G.test.les) { updLesson(dt); return; }
   const T = G.test, t = G0.test;
   if (T.hp) P.hp = P.maxHp; if (T.power) P.power = P.powerMax; if (T.ammo) P.ammo = P.ammoMax;
-  if (T.zombies) { T.zt -= dt; if (T.zt <= 0 && enemies.filter(e => !e.dead).length < t.maxZombies) { spawnTestZombie(); T.zt = t.interval; } }
+  if (T.zombies) { T.zt -= dt; if (T.zt <= 0 && ART.ready(foeArt(TM.foe)) && enemies.filter(e => !e.dead).length < t.maxZombies) { spawnTestZombie(); T.zt = t.interval; } }
 }
 // ---- THE TUTORIAL: offered once, when somebody who has never played a campaign alone picks his first Fighter. An old swordsman, a straw dummy and The Road on a sunny day. It is a practice room (G.test) with a lesson in it (G.test.les), so nothing in it is saved or counted. The steps and all texts: LESSON in js/guide.js
 const LS = { id: 'john' }, LT = window.LESSON, LX = 580, LZ = 430, LMARKS = [[360, 500], [250, 350], [470, 400]], offering = () => !$('offer').classList.contains('hidden');
@@ -3038,7 +3050,9 @@ function setTestMenu(v) {
   if (v && (!G.test || G.test.les)) return; G.tmenu = !!v; if (v) G.banner = null; $('tmenu').classList.toggle('hidden', !v);
   if (v) { for (const k in keys) keys[k] = false; refreshTestMenu(); showLocks(); showMoves(P.id); testTab(TM.tab); $('tmenu').scrollTop = 0; if (device !== 'touch') setTimeout(() => (TM.tab ? $('tmT' + TM.tab) : document.querySelector('#tmCards .card[data-id="' + P.id + '"]') || $('tmClose')).focus(), 30); $('tmClose').textContent = device === 'key' ? 'Close (T)' : 'Close'; }
 }
-const TM = { tab: 0 };
+const TM = { tab: 0, foe: 'zombie' }, FOES = () => FOES.L || (FOES.L = B.stages.filter(s => !s.road).flatMap(s => [...s.minions, ...s.uncommon, ...s.rares]));      // foe = the Frighter that is summoned in Practice mode
+function pickFoe(d) { const L = FOES(), k = L[(L.indexOf(TM.foe) + d + L.length) % L.length]; TM.foe = k; const e = LORE.frighters[k]; $('tmFoe').textContent = e ? e.name : k; ART.get(foeArt(k)); }
+const foeArt = k => { const out = [], add = q => { const d = B.enemies[q], a = SP[d.sprite].a; if (!out.includes(a)) out.push(a); if (d.split) add(d.split); if (d.box) out.push(SP.jackbite.a); }; add(k); return out; };
 function testTab(n) { TM.tab = n; for (const i of [0, 1, 2]) { $('tmP' + i).classList.toggle('hidden', i !== n); $('tmT' + i).classList.toggle('on', i === n); $('tmT' + i).setAttribute('aria-pressed', i === n); } if (!n) fitMoves($('tmMoves')); }
 function refreshTestMenu() {
   if (!G.test) return; const T = G.test, set = (id, on) => { $(id).classList.toggle('on', on); $(id).querySelector('.st').textContent = on ? 'On' : 'Off'; };
@@ -3058,7 +3072,7 @@ function buildTestMenu() {
 }
 function bindTest() {
   [['tmHp', 'hp'], ['tmPower', 'power'], ['tmAmmo', 'ammo'], ['tmZomb', 'zombies']].forEach(([id, k]) => $(id).addEventListener('click', () => { G.test[k] = !G.test[k]; if (k === 'zombies') G.test.zt = 0; refreshTestMenu(); }));
-  $('tmSpawn').addEventListener('click', () => spawnTestZombie());
+  $('tmFoeL').addEventListener('click', () => pickFoe(-1)); $('tmFoeR').addEventListener('click', () => pickFoe(1)); $('tmSpawn').addEventListener('click', () => { if (ART.ready(foeArt(TM.foe))) spawnTestZombie(); });
   $('tmClear').addEventListener('click', () => { enemies.length = 0; eshots.length = 0; });
   [0, 1, 2].forEach(i => $('tmT' + i).addEventListener('click', () => testTab(i))); $('pmTest').addEventListener('click', () => { setPaused(false); setTestMenu(true); }); $('pmLesson').addEventListener('click', endLesson); $('ofYes').addEventListener('click', () => { $('offer').classList.add('hidden'); startLesson(LS.id); }); $('ofNo').addEventListener('click', () => { $('offer').classList.add('hidden'); taught(); startRun(LS.id); }); $('tmClose').addEventListener('click', () => setTestMenu(false)); $('tmExit').addEventListener('click', toMenu);
   $('btnTest').addEventListener('click', () => setTestMenu(!G.tmenu));
@@ -3749,6 +3763,7 @@ function updBoulder(s, dt) {
   eachUp(() => { if (P.inv <= 0 && P.y < 100 && inSpot(s.x, s.z, s.r, s.r * .42)) hurtPlayer(s.dmg, s.x, s.owner); });
 }
 function drawMonFloor() {      // where it is going to hurt
+  drawMindFloor();
   for (const e of enemies) {
     if (e.dead || e.state !== 'mon') continue; const m = e.mo, a = m.a, p = clamp(m.t / (m.w || 1), 0, 1), x = e.x - cam.x; if (m.k === 'whirl') warnRing(x, e.z, a.radius, a.depth, p, RED); if (m.k === 'flurry' && m.t < m.w && m.t > .35 * WF()) reapLane(x + e.face * 30, e.face > 0 ? W + 20 : -20, e.z, a.depth, clamp((m.t - .35) / (m.w - .35), 0, 1), e.face);
     if (m.k === 'lunge' && m.t < m.w) reapLane(x + e.face * 34, x + e.face * (a.reach + 96), e.z, a.depth, p, e.face);
@@ -3853,8 +3868,9 @@ function mossFeet(front) {      // torn pads of moss that hang in the air and dr
 // A double page is a "spread" (0 = contents, then the fighters, then the frighters), a page is spread x 2 + side. On an upright phone one page at a time is shown
 const LORE = window.LORE, LU = LORE.ui, BOOKN = Object.fromEntries(Object.entries(LORE.frighters).map(([k, q]) => [k, q.name]));
 const titleCase = t => t.toLowerCase().replace(/(^|[\s-])([a-z])/g, (m, a, b) => a + b.toUpperCase()).replace(/ (Of|The|And) /g, m => m.toLowerCase());
-const BOOKP = () => BOOK.list || (BOOK.list = [...FIRSTS, ...MIDDLE, ...LAST].map(i => B.stages[i]).map(s => ({ t: s.name, n: B.campaign.first.includes(s.id) ? LU.first : B.campaign.last.includes(s.id) ? LU.last : LU.middle, L: [...s.minions, ...s.uncommon, ...s.rares].slice(0, 3).concat(s.boss) })).concat({ t: LU.road, n: LU.roadSub, L: Object.keys(MONSTERS()) }));
-const BOOKALL = () => BOOK.all || (BOOK.all = new Set(BOOKP().flatMap(p => p.L))), BOOK = { p: 0, run: 0, busy: false, shut: true, leaves: [], fit: {} }, bookOk = () => !G.test && !G.vs && G.state !== 'title';
+const BOOKP = () => BOOK.list || (BOOK.list = [...FIRSTS, ...MIDDLE, ...LAST].map(i => B.stages[i]).map(s => ({ t: s.name, n: B.campaign.first.includes(s.id) ? LU.first : B.campaign.last.includes(s.id) ? LU.last : LU.middle, L: [...s.minions, ...s.uncommon, ...s.rares].slice(0, 4), boss: s.boss })).concat({ t: LU.road, n: LU.roadSub, L: Object.keys(MONSTERS()), road: true }));
+const pageAll = p => p.boss ? p.L.concat(p.boss) : p.L, onPage = (p, right) => p.road ? p.L.slice(right * 2, right * 2 + 2) : right ? [p.boss] : p.L;      // a stage: its four minions on the left, its boss on the right. The road: two and two
+const BOOKALL = () => BOOK.all || (BOOK.all = new Set(BOOKP().flatMap(pageAll))), BOOK = { p: 0, run: 0, busy: false, shut: true, leaves: [], fit: {} }, bookOk = () => !G.test && !G.vs && G.state !== 'title';
 function bookMet(e) { if (e.booked || !bookOk()) return; e.booked = true; if (BOOKALL().has(e.type)) SAVE.met(e.type); }
 function bookKill(e) { if (bookOk() && BOOKALL().has(e.type) && !e.booked2) { e.booked2 = true; SAVE.met(e.type); SAVE.kill(e.type); } }
 const SPREADS = () => 1 + HEROES.length + BOOKP().length, bookOne = () => PT, FROM = { fighters: 1, frighters: 1 + HEROES.length }, nice = n => (n || 0).toLocaleString('en'), pageAt = () => bookOne() ? BOOK.p : BOOK.p * 2;
@@ -3878,9 +3894,9 @@ function pageHtml(i) {
     const mv = ([a, n, t]) => `<li>${LU.kinds[a] ? `<em>${LU.kinds[a]}</em>` : ''}<b>${n}.</b> ${t}</li>`; return `<div class="in moves2"><h4>${LU.attacks}</h4><ul>${GUIDE[id].moves.filter(m => m[0] !== 'air' && m[0] !== 'dash').map(mv).join('')}</ul><h4>${LU.notes}</h4><ul class="nt">${L.notes.map(t => `<li>${t}</li>`).join('')}</ul>${no}</div>`;
   }
   const p = BOOKP()[sp - FROM.frighters]; if (!p) return '<div class="in"></div>';
-  return `<div class="in fr">${right ? '' : headL(p.n, p.t)}` + p.L.slice(right * 2, right * 2 + 2).map(k => { const on = !!bk.met[k], q = LORE.frighters[k] || { name: k, desc: '', attacks: [] }; return `<div class="en${on ? '' : ' dark'}${B.enemies[k].boss ? ' boss' : ''}">${pic(k, on)}<div class="tx"><b>${on ? q.name : LU.unknown}</b>${on ? `<p>${q.desc}</p><ul>${q.attacks.map(([n, t, rage], j) => `${rage && !(q.attacks[j - 1] || [])[2] ? `<li class="rg">${LU.rage}</li>` : ''}<li><b>${n}.</b> ${t}</li>`).join('')}</ul><span class="kl">${LU.killed}: ${nice(bk.kills[k])}</span>` : `<p>${LU.lockedFrighter}</p>`}</div></div>`; }).join('') + no + '</div>';
+  return `<div class="in fr${p.road ? '' : right ? ' one' : ' four'}">${right ? '' : headL(p.n, p.t)}` + onPage(p, right).map(k => { const on = !!bk.met[k], q = LORE.frighters[k] || { name: k, desc: '', attacks: [] }; return `<div class="en${on ? '' : ' dark'}${B.enemies[k].boss ? ' boss' : ''}">${pic(k, on, !p.road && right ? 'big' : '')}<div class="tx"><b>${on ? q.name : LU.unknown}</b>${on ? `<p>${q.desc}</p><ul>${q.attacks.map(([n, t, rage], j) => `${rage && !(q.attacks[j - 1] || [])[2] ? `<li class="rg">${LU.rage}</li>` : ''}<li><b>${n}.</b> ${t}</li>`).join('')}</ul><span class="kl">${LU.killed}: ${nice(bk.kills[k])}</span>` : `<p>${LU.lockedFrighter}</p>`}</div></div>`; }).join('') + no + '</div>';
 }
-const bookArts = i => { const sp = i >> 1, p = BOOKP()[sp - FROM.frighters]; return p ? [...new Set(p.L.map(k => SP[B.enemies[k].sprite].a))] : sp ? [SP[HEROES[sp - 1]].a] : ['john', SP.zombie.a]; };
+const bookArts = i => { const sp = i >> 1, p = BOOKP()[sp - FROM.frighters]; return p ? [...new Set(pageAll(p).map(k => SP[B.enemies[k].sprite].a))] : sp ? [SP[HEROES[sp - 1]].a] : ['john', SP.zombie.a]; };
 function setPage(el, i) {      // one page of paper; if there is too much on it, the letters get a little smaller
   el.dataset.i = i; if (i < 0 || i >= SPREADS() * 2) { el.innerHTML = ''; return; } ART.get(bookArts(i)); el.innerHTML = pageHtml(i); paintIcons(el); const q = el.firstElementChild, key = i + (bookOne() ? 'p' : 'w') + el.clientHeight; let k = BOOK.fit[key] || 1; const set = () => q.style.setProperty('--k', k.toFixed(2)); set(); while (el.clientHeight > 0 && q.scrollHeight > q.clientHeight + 1 && k > .62) { k -= .02; set(); } BOOK.fit[key] = k;
 }
@@ -3920,7 +3936,7 @@ function bookStep(dt) {
 }
 function bookPaint() {      // everybody at the size he has in the game, but never larger than his frame
   $('bkBody').querySelectorAll('canvas[data-k]').forEach(c => { const k = c.dataset.k, hero = k[0] === '@', s = hero ? SP[k.slice(1)] : SP[B.enemies[k].sprite], an = s.anims.stand ? 'stand' : 'fly', A = s.anims[an]; if (!ART.ready([s.a])) return; const on = !c.dataset.dark, f = on ? Math.floor(performance.now() / 1000 * A.fps) % A.frames : 0; if (c.dataset.f === String(f)) return; c.dataset.f = f;
-    let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; for (let i = 0; i < A.frames; i++) { const F = A.f, q = i * 6; x0 = Math.min(x0, F[q + 4]); y0 = Math.min(y0, F[q + 5]); x1 = Math.max(x1, F[q + 4] + F[q + 2]); y1 = Math.max(y1, F[q + 5] + F[q + 3]); } const w = x1 - x0, h = y1 - y0; if (c.width !== w || c.height !== h || !c.style.getPropertyValue('--w')) { c.width = w; c.height = h; const big = c.closest('.big'), toc = c.closest('.ch'), z = big ? Math.min(2, 300 / w, 196 / h) : toc ? Math.min(1, 120 / w, 100 / h) : Math.min(1, 150 / w, 178 / h); c.style.setProperty('--w', (w * z).toFixed(1)); c.style.setProperty('--h', (h * z).toFixed(1)); }
+    let x0 = 1e9, y0 = 1e9, x1 = 0, y1 = 0; for (let i = 0; i < A.frames; i++) { const F = A.f, q = i * 6; x0 = Math.min(x0, F[q + 4]); y0 = Math.min(y0, F[q + 5]); x1 = Math.max(x1, F[q + 4] + F[q + 2]); y1 = Math.max(y1, F[q + 5] + F[q + 3]); } const w = x1 - x0, h = y1 - y0; if (c.width !== w || c.height !== h || !c.style.getPropertyValue('--w')) { c.width = w; c.height = h; const big = c.closest('.big'), toc = c.closest('.ch'), z = c.closest('.four') ? Math.min(1, 108 / w, 78 / h) : c.closest('.one') ? Math.min(1.6, 300 / w, 190 / h) : big ? Math.min(2, 300 / w, 196 / h) : toc ? Math.min(1, 120 / w, 100 / h) : Math.min(1, 150 / w, 178 / h); c.style.setProperty('--w', (w * z).toFixed(1)); c.style.setProperty('--h', (h * z).toFixed(1)); }
     const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.clearRect(0, 0, w, h); ART.blit(x, s.a, A.f, f, -x0, -y0, 1, 1); if (!on) { x.globalCompositeOperation = 'source-in'; x.fillStyle = '#1a0f0c'; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'source-over'; } });
 }
 
@@ -4274,7 +4290,7 @@ function reflect(s) {      // Mirror Charm: it flies back the way it came, and n
 }
 function updEshots(dt) {
   for (const s of eshots) {
-    if (!s.risen && updSwampShot(s, dt)) continue; if (s.kind === 'cleaver') { updCleaver(s, dt); continue; } if (s.kind === 'boulder') { updBoulder(s, dt); continue; } if (s.kind === 'scythe') { updScythe(s, dt); continue; } if (s.kind === 'jackbomb') { updBomb(s, dt); continue; } if ((s.kind === 'angelarrow' || s.kind === 'ink') && s.y <= 1) { s.life = 0; addFx('spark', s.x, s.z, 2, { dur: .15, scale: .5 }); continue; }
+    if (!s.risen && updSwampShot(s, dt)) continue; if (s.kind === 'cleaver') { updCleaver(s, dt); continue; } if (s.kind === 'boulder') { updBoulder(s, dt); continue; } if (s.kind === 'crock') { updCrock(s, dt); continue; } if (s.kind === 'scythe') { updScythe(s, dt); continue; } if (s.kind === 'jackbomb') { updBomb(s, dt); continue; } if ((s.kind === 'angelarrow' || s.kind === 'ink') && s.y <= 1) { s.life = 0; addFx('spark', s.x, s.z, 2, { dur: .15, scale: .5 }); continue; }
     if (s.home) {      // homing energy ball: steers at the player's chest for `home` seconds, then drifts on and fades (harmless while fading)
       const q = !duo() ? P : s.tg && !s.tg.out ? s.tg : s.tg = someUp(); if (s.t < s.home) { const w = Math.atan2(q.z - s.z, q.x - s.x), c = Math.atan2(s.vz, s.vx), d = Math.atan2(Math.sin(w - c), Math.cos(w - c)), n = c + clamp(d, -s.turn * dt, s.turn * dt); s.vx = Math.cos(n) * s.sp; s.vz = Math.sin(n) * s.sp; s.y += (Math.max(30, q.y + 38) - s.y) * Math.min(1, 3 * dt); }
       if (Math.random() < 20 * dt) addFx('mote', s.x, s.z, s.y + rnd(-6, 6), { dur: .35 });
@@ -4359,7 +4375,7 @@ function grabDrops() {      // whoever gets there first has it
 function updFx(dt) {
   for (const f of fx) { if (f.delay > 0) { f.delay -= dt; continue; } f.t += dt; } fx = fx.filter(f => f.delay > 0 || f.t < f.dur);
 }
-const updPlayers = (dt, canAct) => each(() => tinted(() => updPlayer(dt, canAct)));
+const updPlayers = (dt, canAct) => each(() => tinted(() => { updPlayer(dt, canAct); if (P.root) updRoot(dt); }));
 function updWorld(dt) {
   if (P.hp > 0 && G.state !== 'dying' || duo()) for (const e of enemies) { if (e.slowT > 0) e.slowT -= dt; if (e.iceT > 0) e.iceT -= dt; if (e.frzT > 0) e.frzT -= dt; }
   for (const e of enemies) if (e.ouch >= 0) e.ouch += dt;      // (how long ago the last blow was, for his pictures)
@@ -4859,13 +4875,227 @@ function reelFrame(e) {
   return [row, u < .07 ? 0 : u < .15 ? 1 : left < .08 ? 3 : 2 + Math.floor(e.at * 3.5) % 2];
 }
 const lookE = e => e.big ? e.big.sprite : e.bx && e.bx.st === 'bite' && !e.dead && !reels(e) && !e.held && !e.lau && !(e.fell > 0) ? 'jackbite' : e.d.sprite;      // (some have more than one set of pictures)
+// ------------------------------------------------------------ THE FOURTH FRIGHTER MINION OF EVERY STAGE (v109)
+// Each of them has a head of its own (`mind` in js/balance.js). e.mn = what goes on in it: st = what he is doing, t = for how long, cd = until his next special move. MINDS[..] returns true if he has been dealt with, false = he walks and strikes like everybody else
+const mindTo = (e, st) => { const m = e.mn; m.st = st; m.t = 0; m.on = false; e.moving = false; return true; }, mindOf = e => e.mn || (e.mn = { st: '', t: 0, cd: rnd(.5, 1.8) }), upright = () => P.state !== 'down' && P.hp > 0 && G.state !== 'dying';
+const others = (e, r) => enemies.filter(o => o !== e && !o.dead && !o.boss && !(o.spawnT > 0) && !o.air && !o.held && o.inView && !o.d.solo && Math.abs(o.x - e.x) < r).sort((a, b) => Math.abs(a.x - e.x) - Math.abs(b.x - e.x));
+function mindWalk(e, tx, tz, v, dt) {
+  if (!e.inView) tx = clamp(e.x, cam.x + 70, cam.x + W - 70); const mx = tx - e.x, mz = tz - e.z; e.moving = false; if (Math.abs(mx) <= 5 && Math.abs(mz) <= 5) return;
+  v *= slowF(e); e.x += sgn(mx) * Math.min(1, Math.abs(mx) / 12) * v * dt; e.z = clamp(e.z + sgn(mz) * Math.min(1, Math.abs(mz) / 12) * v * .7 * dt, ZMIN, ZMAX); e.moving = true;
+}
+function turnSlowly(e, wait, dt) { const dx = P.x - e.x, s = dx > 0 ? 1 : -1; if (s === e.face || Math.abs(dx) <= 6) { e.mn.tw = 0; return; } if ((e.mn.tw = (e.mn.tw || 0) + dt) >= wait) { e.face = s; e.mn.tw = 0; } }
+const mindHits = (e, a, b, y1, dz, dmg) => strike(e, () => { if (!hitsPlayer(Math.min(a, b), Math.max(a, b), 0, y1, e.z, dz)) return false; hurtPlayer(dmg * S().dmgMult, e.x, e); return true; });
+const bits = (x, z, y, n, C, v) => { for (let k = 0; k < n; k++) addFx('rind', x + rnd(-14, 14), z + 2, y + rnd(-6, 10), { dur: rnd(.35, .8), vx: rnd(-v, v), vy: rnd(40, v * 1.4), s: rnd(2, 5), col: C[k % C.length] }); };
+const BARK = ['#584230', '#7c6048', '#36281c'], CHINA = ['#f4f1e2', '#dedac6', '#4e6cac'], GOOP = ['#a8c43c', '#7a2a4a', '#5c8a2a', '#c04a54'], SPARKY = '120,200,255';
+const MINDS = {
+  // Scarab Swarm: a carpet. It does not strike, it nibbles at whoever stands in it
+  scarabs(e, m, dt) {
+    const q = e.d.nibble; if (Math.abs(P.x - e.x) < q.r && Math.abs(P.z - e.z) < q.depth && (m.n = (m.n || 0) - dt) <= 0) { m.n = q.tick; if (strike(e, () => { if (P.state === 'down' || P.inv > 0 || P.y > 14 || Math.abs(P.x - e.x) > q.r || Math.abs(P.z - e.z) > q.depth) return false; if (P.fake) P.fake(q.dmg, e.x, e); else sap(q.dmg * S().dmgMult, '#ffb45a'); return true; })) AU.sfx('nip', rnd(1.1, 1.4), .5); } return false;
+  },
+  // Living Stump: takes up a place in the street, pulls in his arms and is a stump until somebody comes past
+  stump(e, m, dt) {
+    const q = e.d.grasp, dx = P.x - e.x, ad = Math.abs(dx);
+    if (!m.up) {
+      if (m.st === '') { m.post = clamp(e.x < cam.x + W / 2 ? cam.x + rnd(110, 380) : cam.x + W - rnd(110, 380), cam.x + 60, cam.x + W - 60); m.pz = clamp(e.z + rnd(-30, 30), ZMIN, ZMAX); return mindTo(e, 'come'); }
+      if (m.st === 'come') { e.face = m.post > e.x ? 1 : -1; mindWalk(e, m.post, m.pz, e.d.speed * 1.5, dt); if (e.inView && (Math.abs(m.post - e.x) < 7 || m.t > 12)) mindTo(e, 'sleep'); return true; }
+      if (m.st === 'sleep') { e.moving = false; if (upright() && ad < q.near && Math.abs(P.z - e.z) < 70 || m.t > q.nap) { e.face = dx > 0 ? 1 : -1; mindTo(e, 'wake'); AU.sfx('creak', .9); bits(e.x, e.z, 8, 8, BARK, 110); } return true; }
+      if (m.st === 'wake') { if (m.t > .5) { m.up = true; m.cd = rnd(.6, 1.6); mindTo(e, ''); } return true; }
+    }
+    if (m.st === 'grasp') {
+      if (m.t < m.w - .3) { m.tx = P.x; m.tz = P.z; if (ad > 6) e.face = dx > 0 ? 1 : -1; }
+      if (m.t >= m.w && !m.on) {
+        m.on = true; AU.sfx('creak', .7); AU.sfx('quake', 1.4, .6); cam.shake = Math.max(cam.shake, 4); bits(m.tx, m.tz, 4, 12, BARK, 150);
+        strike(e, () => { if (P.state === 'down' || P.inv > 0 || P.y > 16 || !inSpot(m.tx, m.tz, q.r, q.r * .42)) return false; const kept = guarding(e.x); hurtPlayer(q.dmg * S().dmgMult, e.x, e); if (!P.fake && !kept && P.hp > 0 && P.state !== 'down' && !P.root) { P.root = { x: P.x, z: P.z, t: 0, n: q.hits, hold: q.hold, by: e, last: P.act }; P.act = null; addText(P.x, P.z, 96, 'STUCK', '#c8a878', 14); } return true; });
+      }
+      if (m.t > m.w + .55) { m.cd = rr(q.every); mindTo(e, ''); } return true;
+    }
+    if (m.cd <= 0 && ad > 70 && ad < q.range && e.inView && upright() && !P.root) { m.w = q.windup * WF(); m.tx = P.x; m.tz = P.z; AU.sfx('creak', 1.1); return mindTo(e, 'grasp'); } return false;
+  },
+  // Blood Priestess: never strikes. Her blood runs over to one of the others and closes his wounds, until somebody hits her or comes too close
+  priestess(e, m, dt) {
+    const q = e.d.mend; if (m.st === 'mend') {
+      const o = m.to; if (!o || o.dead || o.held || o.air || Math.abs(o.x - e.x) > q.range * 1.3) { m.cd = .6; return mindTo(e, ''); } e.face = o.x > e.x ? 1 : -1; o.hp = Math.min(o.maxHp, o.hp + o.maxHp * q.heal * dt); if ((m.n = (m.n || 0) - dt) <= 0) { m.n = 1; if (o.hp < o.maxHp) { addText(o.x, o.z, o.y + o.h + 10, '+' + Math.round(o.maxHp * q.heal), '#ff6a7a'); AU.sfx('heal', .7, .35); } }
+      if (upright() && Math.abs(P.x - e.x) < 105 && m.t > 1.6) { m.cd = 1.8; mindTo(e, ''); } return true;
+    }
+    if (m.cd <= 0 && e.inView) { const L = others(e, q.range).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp); if (L.length) { m.to = L[0]; m.n = .4; AU.sfx('chant', 1.25, .45); return mindTo(e, 'mend'); } m.cd = .5; } return false;
+  },
+  // Tesla Zombie: fills himself up, then all of it goes into the floor. Whoever hits him while he glows gets it as well (see mindBlow)
+  tesla(e, m, dt) {
+    const q = e.d.zap; if (m.st === 'charge') {
+      if ((m.n -= dt) <= 0) { m.n = .22; AU.sfx('tick', 1.6, .5); addFx('voltbit', e.x + rnd(-20, 20), e.z + 2, rnd(20, 90), { dur: .3, vx: rnd(-80, 80), vy: rnd(-40, 120) }); }
+      if (m.t >= m.w) { mindTo(e, 'zap'); AU.sfx('zap', .8); AU.sfx('voltHit', .7); cam.shake = Math.max(cam.shake, 6); for (let k = 0; k < 2; k++) addFx('ring', e.x, e.z, 3, { dur: .3 + k * .12, col: SPARKY, r: q.radius * (1 + .3 * k) }); strike(e, () => { if (P.state === 'down' || P.inv > 0 || P.y > 18 || !inSpot(e.x, e.z, q.radius, q.depth)) return false; hurtPlayer(q.dmg * S().dmgMult, e.x, e); if (!P.fake && P.hp > 0) afflict({ numb: q.numb }); return true; }); } return true;
+    }
+    if (m.st === 'zap') { if (m.t > .55) { m.cd = rr(q.every); mindTo(e, ''); } return true; }
+    if (m.cd <= 0 && e.inView && upright() && Math.abs(P.x - e.x) < q.near && Math.abs(P.z - e.z) < 36) { m.w = q.windup * WF(); m.n = 0; AU.sfx('boltcharge', .8, .7); return mindTo(e, 'charge'); } return false;
+  },
+  // Sewn Beast: slow to turn round. In front of him are the tusks, behind him the hooves
+  beast(e, m, dt) {
+    const q = e.d.ram, k = e.d.kick, dx = P.x - e.x, ad = Math.abs(dx), dz = Math.abs(P.z - e.z); m.kc = (m.kc || 0) - dt;
+    if (m.st === 'low') { if (m.t < m.w - q.lock) e.z = clamp(e.z + clamp(P.z - e.z, -110 * dt, 110 * dt), ZMIN, ZMAX); if (m.t >= m.w) { mindTo(e, 'ram'); m.x0 = e.x; AU.sfx('hoof', .8); AU.sfx('growl', 1.3); } return true; }
+    if (m.st === 'ram') {
+      const x0 = e.x; e.x += e.face * q.speed * slowF(e) * dt; if ((m.n = (m.n || 0) - dt) <= 0) { m.n = .16; AU.sfx('hoof', rnd(.85, 1), .6); addFx('dust', e.x - e.face * 30, e.z + 2, 0, { dur: .4, scale: .5, face: -e.face }); }
+      if (!m.on && mindHits(e, x0, e.x + e.face * 46, 84, q.depth, q.dmg)) m.on = true; const wall = e.x < cam.x + 26 || e.x > cam.x + W - 26;
+      if (Math.abs(e.x - m.x0) > q.reach || wall || m.t > 2) { m.cd = rr(q.every); mindTo(e, ''); e.state = 'recover'; e.rt = wall ? 1.3 : .7; if (wall) { AU.sfx('thump', .8); cam.shake = Math.max(cam.shake, 4); } } return true;
+    }
+    if (m.st === 'kick') { if (m.t >= m.w && m.t < m.w + .14) { if (!m.sfx) { m.sfx = true; AU.sfx('hoof', .7); AU.sfx('heft', 1.1); } if (!m.on && mindHits(e, e.x, e.x - e.face * k.reach, 74, 24, k.dmg)) m.on = true; } if (m.t > m.w + .42) { m.kc = k.rest; m.sfx = false; mindTo(e, ''); } return true; }
+    const front = sgn(dx) === e.face; if (e.inView && upright()) {
+      if (!front && ad < k.reach + 12 && dz < 24 && m.kc <= 0) { m.w = k.windup * WF(); m.sfx = false; return mindTo(e, 'kick'); }
+      if (front && m.cd <= 0 && ad < q.range && dz < 80) { m.w = q.windup * WF(); AU.sfx('growl', 1.2, .8); return mindTo(e, 'low'); }
+    }
+    turnSlowly(e, q.turn, dt); if (front || !e.inView) mindWalk(e, ad > 84 ? P.x - sgn(dx) * 80 : e.x, P.z, e.d.speed, dt); else e.moving = false; if (!e.inView) e.face = e.x < cam.x + W / 2 ? 1 : -1; return true;
+  },
+  // Lantern Ghost: everybody in her light is faster. Without her lantern she comes herself
+  lantern(e, m, dt) {
+    if (e.bare) return false; const q = e.d.light; e.swCd = Math.max(e.swCd, .4); let n = 0; for (const o of enemies) if (o !== e && !o.dead && !o.boss) { n++; if (Math.abs(o.x - e.x) < q.radius && Math.abs(o.z - e.z) < 110) o.quick = G.clock + .2; }
+    m.lone = n || !e.inView ? 0 : (m.lone || 0) + dt; if (e.hp < e.maxHp * q.at || m.lone > 3.5) dropLantern(e); return false;
+  },
+  // Barnacle Brute: nothing gets past the claw (mindGuard). His back is open, and so is he after a blow
+  brute(e, m, dt) {
+    const q = e.d.claw, dx = P.x - e.x, ad = Math.abs(dx), front = sgn(dx) === e.face;
+    if (m.st === 'swing') {
+      if (m.t >= m.w && m.t < m.w + .13) { if (!m.sfx) { m.sfx = true; blow(e); AU.sfx('slam', 1.1, .7); cam.shake = Math.max(cam.shake, 7); addFx('ring', e.x + e.face * 56, e.z + 3, 2, { dur: .3, col: '214,210,196', r: 66 }); addFx('dust', e.x + e.face * 60, e.z + 3, 0, { dur: .5, scale: .8, face: e.face }); } if (!m.on && mindHits(e, e.x - e.face * 10, e.x + e.face * q.reach, 130, 26, q.dmg)) m.on = true; }
+      if (m.t > m.w + .3) mindTo(e, 'tired'); return true;
+    }
+    if (m.st === 'tired') { if (m.t > q.tired) { m.cd = .5; mindTo(e, ''); } return true; }
+    if (m.blk > 0) m.blk -= dt; if (e.inView && upright() && front && m.cd <= 0 && ad < q.reach + 4 && Math.abs(P.z - e.z) < 22) { m.w = q.windup * WF(); m.sfx = false; noiseOf(e, .6, .8); return mindTo(e, 'swing'); }
+    turnSlowly(e, q.turn, dt); if (!e.inView) e.face = e.x < cam.x + W / 2 ? 1 : -1; if ((front || !e.inView) && !(m.blk > 0)) mindWalk(e, ad > 68 ? P.x - sgn(dx) * 64 : e.x, P.z, e.d.speed, dt); else e.moving = false; return true;
+  },
+  // Magma Crawler: the ground burns where he has been
+  magma(e, m) {
+    const q = e.d.trail; if (e.inView && (m.x0 == null || Math.abs(e.x - m.x0) + Math.abs(e.z - m.z0) * 1.6 > q.step)) { m.x0 = e.x; m.z0 = e.z; if (hazards.filter(h => h.kind === 'embers').length < 40) hazards.push({ kind: 'embers', t: 0, x: e.x, z: clamp(e.z + 1, ZMIN, ZMAX), dur: q.time, r: q.r, dmg: q.dmg * S().dmgMult, flip: Math.random() < .5 }); } return false;
+  },
+  // Fallen Choirboy: when his song is over, those around him stand behind a shield
+  choir(e, m, dt) {
+    const q = e.d.song; if (m.st === 'sing') {
+      if ((m.n -= dt) <= 0) { m.n = .3; addFx('mote', e.x + e.face * 14 + rnd(-6, 6), e.z + 2, 78, { dur: .7, vx: e.face * 30, vy: 50 }); } if (m.t >= q.time) { m.cd = rr(q.every); AU.sfx('holy', .7, .6); for (const o of others(e, q.range).slice(0, q.count)) { o.ward = { hp: o.maxHp * q.ward, max: o.maxHp * q.ward, end: G.clock + q.last }; addFx('ring', o.x, o.z, o.y + o.h * .5, { dur: .4, col: '255,90,90', r: o.h * .7 }); } mindTo(e, ''); } return true;
+    }
+    if (m.cd <= 0 && e.inView) { if (others(e, q.range).some(o => !warded(o))) { m.n = 0; AU.sfx('chant', .8, .6); return mindTo(e, 'sing'); } m.cd = .6; } return false;
+  },
+  // Bog Leech: a wake in the mud nobody can hit. Up close she comes out, leaps, holds on and drinks energy
+  leech(e, m, dt) {
+    const q = e.d.drink, dx = P.x - e.x, ad = Math.abs(dx), dz = P.z - e.z;
+    if (e.state === 'latch') {
+      e.air = false; e.x = P.x + P.face * 12; e.z = P.z + 1; e.y = 0; e.face = -P.face; const w = P; if (P.state === 'down' || P.latch !== e || P.hp <= 0) { detach(e); m.cd = 1.5; mindTo(e, 'up'); return true; }
+      if (!G.dev && P.power != null) P.power = Math.max(0, P.power - q.drain * dt); if ((m.n -= dt) <= 0) { m.n = .5; AU.sfx('suck', 1.2, .8); addText(w.x, w.z, 92, '-' + Math.round(q.drain * .5) + ' energy', '#8fd0ff'); for (let k = 0; k < 4; k++) addFx('mote', w.x + rnd(-10, 10), w.z + 2, rnd(30, 60), { dur: .5 }); }
+      if (m.t > q.hold || e.hitsL >= q.hits) { detach(e); m.cd = 1.5; mindTo(e, 'up'); } return true;
+    }
+    if (m.st === '' || m.st === 'swim') {
+      if (m.st === '') { mindTo(e, 'swim'); m.wait = rnd(.4, 1.2); } e.air = true; e.y = 0; if (ad > 6) e.face = dx > 0 ? 1 : -1; mindWalk(e, P.x - sgn(dx) * 80, P.z, e.d.speed, dt);
+      if (e.inView && m.t > m.wait && (upright() && ad < 125 && Math.abs(dz) < 16 || m.t > 7)) { e.air = false; mindTo(e, 'rise'); AU.sfx('squelch', .9); bits(e.x, e.z, 6, 10, ['#3a3418', '#5c5426', '#2a2612'], 120); } return true;
+    }
+    if (m.st === 'rise') { if (m.t > q.windup * WF()) { mindTo(e, 'leap'); e.vy = 190; m.vx = clamp(dx, -170, 170) / .42; AU.sfx('leap', 1.3, .7); } return true; }
+    if (m.st === 'leap') {
+      e.x += m.vx * dt; e.vy -= 900 * dt; e.y = Math.max(0, e.y + e.vy * dt);
+      if (!m.on && upright() && P.inv <= 0 && Math.abs(P.x - e.x) < (e.w + 26) / 2 && Math.abs(dz) < 18 && P.y < e.y + 50) { m.on = true; if (P.fake) P.fake(4, e.x, e); else if (guarding(e.x)) { guardHit(e.x, false, e); m.vx *= -.5; } else if (!P.latch && !P.root) { e.state = 'latch'; P.latch = e; e.hitsL = 0; m.t = 0; m.n = .1; e.moving = false; AU.sfx('squelch', 1.2); return true; } }
+      if (e.y <= 0 && m.t > .1) { e.y = 0; e.vy = 0; m.cd = 1.2; mindTo(e, 'up'); } return true;
+    }
+    if (m.st === 'up') { e.y = 0; if (m.cd <= 0) { mindTo(e, 'dive'); AU.sfx('squelch', .7, .7); } return true; }
+    if (m.st === 'dive') { if (m.t > .5) mindTo(e, ''); return true; } return mindTo(e, '');
+  },
+  // Hunchbacked Butler: the whole kitchen, one piece after another
+  butler(e, m) {
+    const q = e.d.serve, dx = P.x - e.x, ad = Math.abs(dx); if (m.st === 'throw' || m.st === 'lob') {
+      if (m.t < m.w && ad > 6) e.face = dx > 0 ? 1 : -1; if (m.t >= m.w && m.k < m.L.length && m.t >= m.w + m.k * .2) serve(e, m.L[m.k++], q); if (m.t > m.w + m.L.length * .2 + .2) { m.cd = rr(q.every); mindTo(e, ''); } return true;
+    }
+    if (m.cd <= 0 && e.inView && upright() && ad < 580) { const r = Math.random(), fast = r < q.fast; m.L = fast ? shuffle(['knife', 'fork', 'spoon']).slice(0, 2) : [r < q.fast + q.wine ? 'goblet' : pick(['plate', 'bowl'])]; m.k = 0; m.w = q.windup * WF(); noiseOf(e, .35, .7); return mindTo(e, fast ? 'throw' : 'lob'); } return false;
+  },
+  // Pickpocket Monkey: takes something and runs
+  monkey(e, m, dt) {
+    const q = e.d.steal, dx = P.x - e.x, ad = Math.abs(dx); if (m.st === 'snatch') { if (m.t >= m.w && m.t < m.w + .12) { if (!m.sfx) { m.sfx = true; AU.sfx('snatch'); } if (!m.on) m.on = strike(e, () => { if (m.loot || !hitsPlayer(Math.min(e.x, e.x + e.face * 50), Math.max(e.x, e.x + e.face * 50), 0, 70, e.z, 20)) return false; pocket(e, m, q); return true; }); } if (m.t > m.w + .3) { m.cd = .9; mindTo(e, m.loot ? 'gloat' : ''); if (m.loot) AU.sfx('giggle', 1.5); } return true; }
+    if (m.st === 'gloat') { if (m.t > .6) { mindTo(e, 'flee'); e.face = m.dir = e.x < P.x ? -1 : 1; } return true; }
+    if (m.st === 'flee') { m.free = true; e.moving = true; e.x += m.dir * q.run * slowF(e) * dt; e.face = m.dir; if (e.x < cam.x - 44 || e.x > cam.x + W + 44) { const w = m.loot.who; addText(clamp(e.x, cam.x + 50, cam.x + W - 50), e.z, 70, 'Got away', '#ff8a7a', 14); AU.sfx('giggle', 1.3, .7); if (w) as(w, () => { P.emptyT = .4; }); e.dead = true; e.deadT = 99; } return true; }
+    if (m.cd <= 0 && e.inView && upright() && ad < 46 && Math.abs(P.z - e.z) < 18) { m.w = q.windup * WF(); m.sfx = false; e.face = dx > 0 ? 1 : -1; return mindTo(e, 'snatch'); } return false;
+  }
+};
+function updMind(e, dt) {      // true = dealt with
+  const k = e.d.mind; if (e.state !== 'move' && !(e.state === 'latch' && k === 'leech')) return false; const m = mindOf(e); m.t += dt; if (m.cd > 0) m.cd -= dt; if (!MINDS[k](e, m, dt)) return false;
+  if (!e.inView && e.x > cam.x + 30 && e.x < cam.x + W - 30) e.inView = true; if (e.inView && !m.free && e.state !== 'latch') e.x = clamp(e.x, cam.x + 24, cam.x + W - 24); return true;
+}
+const warded = e => !!e.ward && e.ward.hp > 0 && e.ward.end > G.clock, glowing = e => e.d.mind === 'tesla' && !!e.mn && e.mn.st === 'charge' && !e.dead;
+function mindGuard(e, o) {      // the claw of the Barnacle Brute: true = nothing of it arrives
+  const m = e.mn; if (e.d.mind !== 'brute' || !m || o.quiet || m.st || e.stun > 0 || e.held || e.lau || e.fell > 0 || e.state !== 'move' || P.buff > 0) return false; const s = (o.srcX == null ? P.x : o.srcX) - e.x; if (s && sgn(s) !== e.face) return false;
+  m.blk = .28; if (!((e.tink || 0) > G.clock)) { e.tink = G.clock + .12; AU.sfx('clank', .9, .8); addFx('guard', e.x + e.face * 46, e.z + 2, 62, { dur: .22, face: e.face, s: 1.1 }); if (!((m.say || 0) > G.clock)) { m.say = G.clock + 1.2; addText(e.x, e.z, e.h + 12, 'BLOCKED', '#ffb27a', 13); } } return true;
+}
+function mindTakes(e, dmg, o) {      // what is left of a blow
+  if (e.d.mind === 'scarabs' && !(o.quiet && o.noKb)) { const big = o.fin || o.charge && !o.mel || !o.mel; dmg *= big ? e.d.nibble.heavy : e.d.nibble.lightHit; if (big) bits(e.x, e.z, 14, 7, ['#2a1c3a', '#5a3a1a', '#b8862a'], 190); }
+  if (warded(e)) { const w = e.ward, s = Math.min(w.hp, dmg); w.hp -= s; dmg -= s; AU.sfx('clink', 1.3, .5); if (w.hp <= 0) { AU.sfx('shatter', 1.4, .5); addFx('ring', e.x, e.z, e.h * .5, { dur: .3, col: '255,110,110', r: e.h * .8 }); } } return dmg;
+}
+function mindBlow(e, o) {      // somebody has hit him: what becomes of what he was doing. true = he does not even notice
+  const m = e.mn, k = e.d.mind; if (!m || e.dead) return false;
+  if (glowing(e)) { if (!o.mel || o.pet) { m.cd = 1.4; mindTo(e, ''); return false; } if (!((m.bk || 0) > G.clock)) { m.bk = G.clock + .5; AU.sfx('voltHit', 1.1); addFx('voltarc', e.x, e.z + 2, e.h * .5, { dur: .24, x2: P.x, z2: P.z, y2: P.y + P.h * .5 }); if (P.inv <= 0) { sap(e.d.zap.back * S().dmgMult, '#8fd8ff'); afflict({ numb: e.d.zap.numb }); } } return true; }
+  if (k === 'stump') { if (m.st === 'sleep') { m.up = true; m.cd = .6; mindTo(e, ''); AU.sfx('creak', 1); } else if (m.st === 'grasp' && !m.on) { m.cd = 1.5; mindTo(e, ''); } }
+  if (k === 'priestess' && m.st) { m.cd = 2.2; mindTo(e, ''); } if (k === 'choir' && m.st) { m.cd = 3; mindTo(e, ''); addText(e.x, e.z, e.h + 14, '...', '#ffd0d0', 14); }
+  if (k === 'beast' && (m.st === 'low' || m.st === 'kick' && m.t < m.w)) { m.cd = Math.max(m.cd, .9); mindTo(e, ''); } if (k === 'butler' && m.st && m.t < m.w || k === 'monkey' && m.st === 'snatch' || k === 'brute' && m.st === 'swing' && m.t < m.w) { m.cd = Math.max(m.cd, .7); mindTo(e, ''); }
+  if (k === 'leech' && m.st === 'rise') { m.cd = .8; mindTo(e, 'up'); } return false;
+}
+function mindDead(e) {      // in killEnemy
+  const m = e.mn; if (e.d.burst) { e.bst = { t: 0, w: e.d.burst.fuse }; e.kx *= .4; AU.sfx('fuse', .6, .5); } if (e.d.mind === 'leech') { e.air = false; } if (e.d.mind === 'lantern' && !e.bare) dropLantern(e);
+  if (m && m.loot) { const l = m.loot; m.loot = null; const w = l.who; if (w && w.hp > 0) as(w, () => { if (l.k === 'ammo') P.ammo = Math.min(P.ammoMax, P.ammo + l.n); else gain(l.n, true); addText(P.x, P.z, 92, '+' + Math.round(l.n) + (l.k === 'ammo' ? ' ammo' : ' energy'), l.k === 'ammo' ? '#ffd24a' : '#8fd0ff'); }); AU.sfx('pickup'); drops.push({ kind: 'heart', x: clamp(e.x, cam.x + 30, cam.x + W - 30), z: e.z, t: 0, life: G0.drops.lifetime }); }
+}
+function corpseBurst(e, dt) {      // the Bloated Corpse has been killed: he swells, and then he is all over the street
+  const b = e.bst, q = e.d.burst; e.x += (e.kx || 0) * dt; e.kx = (e.kx || 0) * Math.pow(.02, dt); e.y = Math.max(0, e.y - 260 * dt); b.t += dt; if (b.done || b.t < b.w) return; b.done = true; AU.sfx('squelch', .6); AU.sfx('boom', 1.3, .7); cam.shake = Math.max(cam.shake, 8);
+  addFx('ring', e.x, e.z, 4, { dur: .4, col: '176,206,70', r: q.radius * 1.3 }); for (let k = 0; k < 26; k++) addFx('rind', e.x + rnd(-16, 16), e.z + 2, rnd(14, 66), { dur: rnd(.45, .95), vx: rnd(-270, 270), vy: rnd(40, 330), s: rnd(3, 7), col: GOOP[k % 4] }); for (let k = 0; k < 10; k++) addFx('toxin', e.x + rnd(-40, 40), e.z + rnd(-6, 8), rnd(8, 50), { dur: rnd(.5, 1), vx: rnd(-60, 60), vy: rnd(20, 80) });
+  eachUp(() => { if (P.inv <= 0 && P.y < 74 && inSpot(e.x, e.z, q.radius, q.depth)) hurtPlayer(q.dmg * S().dmgMult, e.x, e); });
+  for (const o of enemies.slice()) { const dx = (o.x - e.x) / (q.radius + o.w / 2), dz = (o.z - e.z) / q.depth; if (o === e || o.dead || o.spawnT > 0 || o.air || o.y > 80 || dx * dx + dz * dz > 1) continue; hurtEnemy(o, o.boss ? q.boss : o.maxHp * q.friends, { srcX: e.x, kb: 260, snd: 'squelch', col: '#c8e05a' }); }
+}
+function dropLantern(e) { e.bare = true; e.d = Object.assign({}, e.d, { ai: 'chase', speed: e.d.light.angry }); AU.sfx('shatter', 1.1); AU.sfx('shriek', 1, .6); shards(e.x + e.face * 38, e.z, 40, ['#ffe08a', '#c89a34', '#8a5a1c'], 12, 170); addFx('ring', e.x + e.face * 38, e.z, 30, { dur: .4, col: '255,190,90', r: 90 }); }
+function pocket(e, m, q) {      // the paw is in somebody's pocket
+  if (P.fake) { P.fake(q.dmg, e.x, e); return; } const kept = guarding(e.x); hurtPlayer(q.dmg * S().dmgMult, e.x, e); if (kept || P.hp <= 0) return; const a = P.ammo >= 1 && P.ammoMax > 0, en = P.power >= 6; if (!a && !en) return;
+  const k = a && (!en || Math.random() < .5) ? 'ammo' : 'energy', n = k === 'ammo' ? Math.max(1, Math.ceil(P.ammo * q.share)) : P.power * q.share; if (!G.dev) { if (k === 'ammo') P.ammo -= n; else P.power -= n; } m.loot = { k, n: G.dev ? 0 : n, who: P }; addText(P.x, P.z, 94, '-' + Math.round(n) + (k === 'ammo' ? ' ammo' : ' energy'), '#ff8a7a', 14);
+}
+function serve(e, k, q) {
+  const x = e.x + e.face * 30, y = 58; if (k === 'knife' || k === 'fork' || k === 'spoon') { const a = Math.atan2(P.z - e.z, P.x - x), L = Math.max(60, Math.hypot(P.x - x, P.z - e.z)); AU.sfx('starThrow', rnd(.9, 1.1)); eshots.push({ kind: 'cutlery', an: k, x, z: e.z, y, vx: Math.cos(a) * q.speed, vz: Math.sin(a) * q.speed, vy: -10 * q.speed / L, g: 0, dmg: q.dmg * S().dmgMult, owner: e, life: 4, t: 0 }); return; }
+  const tx = P.x, tz = P.z, T = clamp(Math.abs(tx - x) / 330, .55, 1.15), g = 900; AU.sfx('lob', k === 'goblet' ? 1.2 : 1); eshots.push({ kind: 'crock', an: k, x, z: e.z, y, vx: (tx - x) / T, vz: (tz - e.z) / T, vy: (4 - y + .5 * g * T * T) / T, g, tx, tz, T, r: q.radius, dmg: q.crock * S().dmgMult, owner: e, life: T + .4, t: 0 });
+}
+function updCrock(s, dt) {
+  s.x += s.vx * dt; s.z += s.vz * dt; s.y += s.vy * dt; s.vy -= s.g * dt; s.t += dt; s.life -= dt; let on = s.y <= 6 || s.life <= 0; eachUp(() => { if (P.state !== 'down' && P.inv <= 0 && Math.abs(P.x - s.x) < P.w * .45 + 12 && Math.abs(P.z - s.z) < 16 && s.y > P.y - 8 && s.y < P.y + P.h) on = true; }); if (!on) return;
+  s.life = 0; const w = s.an === 'goblet', e = s.owner, z = clamp(s.z, ZMIN, ZMAX); AU.sfx(w ? 'clink' : 'shatter', w ? .8 : 1.2, .8); shards(s.x, z, Math.max(5, s.y), w ? ['#942036', '#c04a54', '#e8c864'] : CHINA, 12, 180); addFx('ring', s.x, z, 3, { dur: .26, col: w ? '190,60,80' : '236,232,214', r: s.r * 1.2 });
+  eachUp(() => { if (P.inv <= 0 && P.y < 70 && inSpot(s.x, z, s.r, s.r * .46)) hurtPlayer(s.dmg, s.x - sgn(s.vx || 1) * 20, e); }); if (w) { const q = e.d.serve; hazards.push({ kind: 'wine', t: 0, x: s.x, z, r: q.pool, dur: q.poolT, slow: q.slow }); }
+}
+function updPatch(h, dt) {      // something on the ground: wine slows, embers burn
+  if (h.t < .15 || h.t > h.dur - .35) return; if (h.kind === 'embers' && Math.random() < dt * 1.5) addFx('cinder', h.x + rnd(-h.r, h.r) * .7, h.z + 1, 8, { dur: rnd(.4, .8), vx: rnd(-20, 20), vy: rnd(40, 90) });
+  eachUp(() => { if (P.y > 8 || P.state === 'down' || !inSpot(h.x, h.z, h.r, h.r * .4)) return; if (h.kind === 'wine') { afflict({ slow: h.slow, slowT: .3, col: '#942036' }); return; } if ((P.emT || 0) > G.clock || P.inv > 0) return; P.emT = G.clock + .5; AU.sfx('burn', 1.2, .4); sap(h.dmg, '#ff9a3a'); });
+}
+function patchDraw(h) { const n = h.kind === 'wine' ? 'winepool' : 'firetrail', A = SP[n].anims, a = h.t < A.in.frames / A.in.fps ? 'in' : h.t > h.dur - A.out.frames / A.out.fps ? 'out' : 'fx', t = a === 'in' ? h.t : a === 'out' ? h.t - h.dur + A.out.frames / A.out.fps : h.t; if (a === 'fx' && h.kind !== 'wine') glow(h.x - cam.x, h.z - 6, 38, '255,120,40', .16); drawSpr(n, a, frameAt(n, a, t), h.x - cam.x, h.z, !!h.flip); }
+// ---- the roots of the Living Stump round the legs of P: he can strike, but he cannot leave. Every blow of his tears some of them
+function updRoot(dt) {
+  const r = P.root; if (!r) return; r.t += dt; if (r.off != null) { if ((r.off += dt) > .33) P.root = null; return; } const a = P.act; if (a && a !== r.last && /melee|range|special|dashatk|lab|flask|combo/.test(a.type)) { r.last = a; r.n--; AU.sfx('chop', 1.2, .7); bits(r.x, r.z, 16, 8, BARK, 160); }
+  if (r.n <= 0 || r.t > r.hold || r.by.dead || P.state === 'down' || P.out || P.hp <= 0 || P.stoneT > 0 || G.state !== 'fight') { r.off = 0; AU.sfx('snapBig', 1.2, .6); bits(r.x, r.z, 20, 12, BARK, 190); return; } if (P.leap) endLeap(); P.x = r.x; P.z = r.z; P.y = 0; P.vy = 0; P.kx = 0; P.moving = false;
+}
+function rootDraw() { const r = P.root, A = SP.rootgrab.anims, u = r.off != null ? ['down', Math.min(3, Math.floor(r.off * 12))] : r.t < .31 ? ['up', Math.min(4, Math.floor(r.t * 16))] : ['hold', Math.floor(r.t * A.hold.fps) % 4]; drawSpr('rootgrab', u[0], u[1], r.x - cam.x, r.z + 1, false); }
+// ---- pictures
+function mindFrame(e) {
+  const m = e.mn, k = e.d.mind; if (!m || e.state !== 'move' && !(e.state === 'latch' && k === 'leech') && !(e.state === 'recover' && k === 'leech')) return null; const n = e.d.sprite, F = SP[n].anims, L = a => [a, frameAt(n, a, e.at)], A = (a, f) => [a, clamp(Math.floor(f), 0, F[a].frames - 1)], p = m.w ? m.t / m.w : 1, u = m.t - (m.w || 0), wind = (a, r) => A(a, p < 1 ? p * 3 : 3 + u / (r || .12));
+  switch (m.st) {
+    case 'sleep': return A('sleep', 0); case 'wake': return A('wake', m.t / .1); case 'grasp': return wind('grasp', .19); case 'mend': return L('cast'); case 'charge': return L('charge'); case 'zap': return A('zap', m.t * 11); case 'low': return A('low', p * 4); case 'ram': return L('charge'); case 'kick': return wind('kick', .13);
+    case 'swing': return wind('swing', .1); case 'tired': return L('tired'); case 'sing': return L('sing'); case 'throw': return wind('throw', .14); case 'lob': return wind('lob', .14); case 'snatch': return wind('swing', .1); case 'gloat': return A('gloat', m.t * 10); case 'flee': return L('flee');
+  }
+  if (k === 'brute' && m.blk > 0) return A('block', (.28 - m.blk) * 18); if (k === 'leech') return e.state === 'latch' ? L('latch') : m.st === 'rise' ? A('dive', 4.99 - Math.min(1, m.t / .4) * 5) : m.st === 'leap' ? A('leap', m.t < .12 ? 0 : e.vy > -60 ? 1 : 2) : m.st === 'dive' ? A('dive', m.t * 10) : m.st === 'up' || e.state === 'recover' ? L('stand') : L('swim'); return null;
+}
+function drawMindFloor() {      // where it is going to hurt
+  for (const e of enemies) {
+    if (e.bst && !e.bst.done) { const q = e.d.burst; warnRing(e.x - cam.x, e.z, q.radius, q.depth, clamp(e.bst.t / e.bst.w, 0, 1), '190,220,70'); } const m = e.mn; if (!m || e.dead || e.state !== 'move') continue; const x = e.x - cam.x, p = clamp(m.t / (m.w || 1), 0, 1);
+    if (m.st === 'charge') warnRing(x, e.z, e.d.zap.radius, e.d.zap.depth, p, SPARKY); if (m.st === 'low') reapLane(x + e.face * 26, x + e.face * (e.d.ram.reach + 46), e.z, e.d.ram.depth, p, e.face); if (m.st === 'grasp' && m.t < m.w) warnRing(m.tx - cam.x, m.tz, e.d.grasp.r, e.d.grasp.r * .42, p, '190,140,80');
+    if (m.st === 'zap' && m.t < .3) { const q = e.d.zap, s = Math.floor(G.clock * 20); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + (s % 5) * .17; boltLine(x, e.z, x + Math.cos(a) * q.radius, e.z + Math.sin(a) * q.depth, s + k * 7, 2.2, false, .9); } }
+    if (e.d.light && !e.bare) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, e.z, e.d.light.radius, 74, '255,170,70', .22 + .03 * Math.sin(G.clock * 7)); ctx.restore(); }
+  }
+  for (const s of eshots) if (s.kind === 'crock') warnRing(s.tx - cam.x, s.tz, s.r, s.r * .46, clamp(s.t / s.T, 0, 1), s.an === 'goblet' ? '200,60,90' : '255,190,120');
+}
+function mindDraw(e) {      // over the Frighter himself: shields, sparks, the thread of blood, the light
+  const x = e.x - cam.x, y = e.z - e.y, m = e.mn;
+  if (warded(e)) { const w = e.ward, r = Math.max(e.w, e.h) * .62, cy = y - e.h * .5, al = clamp((w.end - G.clock) / .4, 0, 1) * (.45 + .4 * w.hp / w.max); pxRing(x, cy, r * .82, r, 3, '255,110,110', al); ctx.fillStyle = `rgba(255,70,80,${.13 * al})`; ctx.beginPath(); ctx.ellipse(x, cy, r * .82, r, 0, 0, 7); ctx.fill(); }
+  if (e.quick > G.clock) { const q = (G.clock * 1.6 + (e.offx || 0) * .1) % 1; ctx.fillStyle = `rgba(255,190,90,${.8 * (1 - q)})`; for (const s of [-1, 1]) ctx.fillRect(Math.round(x + s * e.w * .4), Math.round(y - 8 - q * e.h * .8), 3, 7); }
+  if (!m || e.state !== 'move') return; if (glowing(e)) { glow(x, y - 54, 66, SPARKY, .22 + .12 * Math.sin(G.clock * 30)); shockDraw(x, y, e.h * .7, e.w * 1.3); }
+  if (m.st === 'mend' && m.to && !m.to.dead) { const o = m.to, x0 = x + e.face * 26, y0 = y - 66, x1 = o.x - cam.x, y1 = o.z - o.y - o.h * .55, n = Math.max(6, Math.round(Math.hypot(x1 - x0, y1 - y0) / 13)); for (let k = 0; k < n; k++) { const u = (k / n + G.clock * .7) % 1, h = Math.sin(u * Math.PI), s = k % 3 ? 4 : 6; ctx.fillStyle = k % 2 ? '#e0304a' : '#8a1028'; ctx.fillRect(Math.round(x0 + (x1 - x0) * u - s / 2), Math.round(y0 + (y1 - y0) * u - 22 * h + 3 * Math.sin(u * 20 + G.clock * 9)), s, s); } glow(x1, y1, 34, '255,60,80', .22); }
+}
 function enemyFrame(e) { const q = enemyFrame0(e); return e.bare && !e.dead && SP[e.d.sprite].anims[q[0] + '_n'] ? [q[0] + '_n', q[1]] : q; }      // (the Baron while his shield is out on its own)
 function enemyFrame0(e) {
   const sp = SP[lookE(e)], has = a => sp.anims[a], dn = e.rage && has('death_m') ? 'death_m' : 'death', A = (a, f) => [a, Math.min(sp.anims[a].frames - 1, f)];
   if (e.held && e.lift && !e.dead && has('death')) return A(dn, sp.anims.death.frames > 8 ? 4 : 2); if (e.held && !e.dead && has('drained')) return ['drained', e.sip > 0 || sp.anims.drained.frames > 4 ? frameAt(lookE(e), 'drained', e.sip > 0 ? e.sip : G.clock) : Math.floor(G.clock * 7) % 2];
+  if (e.dead && e.bst) { const b = e.bst; return A('burst', b.t < b.w ? Math.min(2, Math.floor(b.t / b.w * 3)) : 3 + Math.floor((b.t - b.w) / .09)); }
   if (e.dead && has('death')) { const t = e.dc || 0; return A(e.noHand ? 'death_h' : dn, e.type === 'dragonBoss' ? step(t, [.06, .14, .21, .28, .35, .43, .52]) : step(t, sp.anims.death.frames > 8 ? [.05, .1, .15, .21, .28, .34, .40, .47, .54, .62, .70] : [.06, .16, .28, .36, .47, .58, .74])); }
   if ((e.lau || e.fell > 0) && has('death')) return A(dn, sp.anims.death.frames > 8 ? e.lau ? e.vy > 90 ? 2 : 4 : e.fell > .3 ? 8 : e.fell > .2 ? 4 : e.fell > .1 ? 2 : 0 : e.lau ? e.vy > 90 ? 1 : 2 : e.fell > .3 ? 3 : e.fell > .12 ? 5 : 0);      // thrown into the air, then flat on his back
-  if (reels(e)) return reelFrame(e);
+  if (reels(e)) return reelFrame(e); if (e.d.mind && !e.dead && !e.risen) { const q = mindFrame(e); if (q) return q; }
   if (e.d.arrow && !e.dead) return e.fs === 'wind' ? A('shoot', Math.min(3, Math.floor(e.ft / (e.d.arrow.windup * DF().windup) * 4))) : e.fs === 'loose' ? A('shoot', e.ft < .18 ? 4 : 5) : [e.fast ? 'walk' : 'stand', frameAt(lookE(e), 'stand', e.at + e.seed)];
   if (e.flyer && e.d.slap && !e.dead) return e.fs === 'slap' ? A('slap', Math.floor(e.ft / e.d.slap.time * 5)) : e.fs === 'wind' ? ['wind', frameAt(lookE(e), 'wind', e.at)] : ['fly', frameAt(lookE(e), 'fly', e.at + e.seed)];
   if (e.flyer) return e.dead ? ['fly', 0] : e.fs === 'wind' ? ['wind', frameAt(lookE(e), 'wind', e.at)] : e.fs === 'dive' ? ['dive', e.dP < e.pb * .55 ? 0 : e.dP < e.pb * 1.15 ? 1 : 2] : ['fly', frameAt(lookE(e), 'fly', e.at + e.seed)];
@@ -4915,7 +5145,7 @@ function drawSlamMarker(e) {
   ctx.beginPath(); ctx.ellipse(x, s.tz, rx, ry, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
 }
 const isReaper = e => e.type === 'reaperBoss';
-const deadLife = e => e.type === 'dragonBoss' ? 3 : e.boss ? 2.6 : e.isBat ? 1.1 : 1.55;      // how long a body lies there
+const deadLife = e => e.bst ? e.bst.w + 1.3 : e.type === 'dragonBoss' ? 3 : e.boss ? 2.6 : e.isBat ? 1.1 : 1.55;      // how long a body lies there
 const sinkAt = (L, f) => { const i = Math.floor(f), a = L[i] || 0; return f === i ? a : Math.round((a + (L[i + 1] || 0)) / 2); };
 const SINK = { god: [0, 44, 46], abyss_boss: [0, 30, 18], zombie_boss: [0, 18, 28], pharaoh_boss: [0, 14, 14], werewolf_boss: [0, 18, 8], vampire_boss: [0, 12, 12] };      // giants topple over, they do not fly: how much lower than ordinary bodies they are in the first pictures of the fall
 function enemyDraw(e) {
@@ -4943,7 +5173,8 @@ function enemyDraw(e) {
   if (hot) withHue(firePal(e.fireBy), () => burnDraw(e, true));
   if (!e.dead && (e.iceT > 0 || e.frzT > 0 || slowF() < 1)) for (let k = 0; k < 3; k++) { const q = (G.clock * .35 + k / 3 + (e.offx || 0) * .07) % 1; ctx.fillStyle = `rgba(206,234,255,${.20 * Math.sin(q * Math.PI)})`; ctx.beginPath(); ctx.ellipse(e.x - cam.x + (k - 1) * 13 * (e.sf || 1) + Math.sin(q * 6 + k) * 5, e.z - 2 - q * 9, (17 + 9 * q) * (e.sf || 1), 5 + 3 * q, 0, 0, 7); ctx.fill(); }      // cold mist round its feet
   if (e.pois && !e.dead) toxinDraw(e.x, e.z, e.y, e.h, e.pois); if (e.tox && !e.dead) { toxinDraw(e.x, e.z, e.y, e.h, e.tox); const n = e.tox.n; for (let k = 0; k < n; k++) { ctx.fillStyle = n >= PN().poison.max ? '#d8ff8a' : '#6fd030'; ctx.fillRect(Math.round(e.x - cam.x - n * 2 + k * 4), Math.round(e.z - e.y - e.h - 22), 3, 3); } } if (e.dazeT > 0 && !e.dead && (e.stun > 0 || e.flyer)) dazeDraw(e.x - cam.x, e.z - e.y - e.h - 8); if (e.bound && !e.dead) boundDraw(e); if (e.jdg > G.clock && !e.dead) markDraw(e); if (e.shockT > 0 && !e.dead && (e.stun > 0 || e.flyer)) shockDraw(e.x - cam.x, e.z - e.y, e.h, e.w, e.shockV);
-  if (!e.boss && !e.dead && e.hp < e.maxHp) { const bw = 34 * e.sf, x = e.x - cam.x - bw / 2, y = e.z - e.y - e.h - 16; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 1, y - 1, bw + 2, 5); ctx.fillStyle = '#b8283a'; ctx.fillRect(x, y, bw * e.hp / e.maxHp, 3); }
+  if (!e.dead && (e.ward || e.mn || e.quick)) mindDraw(e);
+  if (!e.boss && !e.dead && !e.air && e.hp < e.maxHp) { const bw = 34 * e.sf, x = e.x - cam.x - bw / 2, y = e.z - e.y - e.h - 16; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(x - 1, y - 1, bw + 2, 5); ctx.fillStyle = '#b8283a'; ctx.fillRect(x, y, bw * e.hp / e.maxHp, 3); }
 }
 function dogDraw(d) {      // (Jaggy's are wolves, white direwolves with his other look; everybody else's Animal Companion is a dog)
   const S_ = P.id === 'jaggy' && !d.pet ? P.skin ? 'wolf_v' : 'wolf' : 'dog'; shadow(d.x, d.z, S_ === 'dog' ? 13 : P.skin ? 19 : 16); const dy = d.y || 0, bt = SP[S_].anims.bite, biting = d.biteT != null && d.biteT < bt.frames / bt.fps;
@@ -5004,6 +5235,8 @@ function eshotDraw(s) {
   else if (s.kind === 'rock') drawSpr('rock', 'fly', 0, x, y, false, { rot: s.t * 9 });
   else if (s.kind === 'bigbone') drawSpr('bigbone', 'fly', frameAt('bigbone', 'fly', s.t), x, y, s.vx < 0);
   else if (s.kind === 'webball') drawSpr('webball', 'fly', frameAt('webball', 'fly', s.t), x, y, s.vx < 0);
+  else if (s.kind === 'cutlery') { shadow(s.x, s.z, 8); flySpr('cutlery', s.an, 0, x, y, s); }
+  else if (s.kind === 'crock') drawSpr('crockery', s.an, Math.floor(s.t * 14) % 8, x, y, s.vx < 0);
   else if (s.kind === 'jknife') { shadow(s.x, s.z, 8); drawSpr('jknife', 'fly', Math.floor(s.t * 22) % 8, x, y, s.vx < 0); }
   else if (s.kind === 'angelarrow') { glow(x, y, 20, '255,50,44', .26); flySpr('angelarrow', 'fly', frameAt('angelarrow', 'fly', s.t), x, y, s); }
   else if (s.kind === 'arrow') flySpr('arrow', 'fly', 0, x, y, s);
@@ -5318,8 +5551,8 @@ function renderGame() {
   if (G.state !== 'title') {
     const items = [], mine = (z, f) => { const q = P; items.push({ z, f: duo() ? () => as(q, f) : f }); };      // mine = something that belongs to the player it is drawn for
     drawHazardFloor(); if (P) { if (duo() && G.state !== 'entrance' && !(G.vs && G.vs.meet && players.length < 3)) players.forEach(padRing); each(() => withHue(firePal(P), () => { drawEmbers(); aoes.forEach(a => { if (a.kind === 'chant') chantFloor(a); else if (a.kind === 'jstrike') strikeMark(a); }); })); }
-    hazards.forEach(h => { if (h.kind === 'acid') return; if (h.kind === 'beam') { items.push({ z: h.z - 3, f: () => drawBeam(h, false) }); items.push({ z: h.z + h.r * .42, f: () => drawBeam(h, true) }); } else if (h.kind === 'wave') { for (let i = 0; i < WV.lanes; i++) items.push({ z: waveZ(i), f: () => drawWaveSlice(h, i) }); items.push({ z: 1e9, f: () => drawWaveText(h) }); } else items.push({ z: h.kind === 'ray' ? h.z + 3 : h.z + 1, f: () => drawHazard(h) }); });
-    if (P) each(() => { mine(P.z + (P.act && P.act.type === 'dashatk' ? 14 : 0), G.vs ? vsDraw : playerDraw); if (P.kn) mine(P.kn.z, () => withHue(palOf(P), kunaiDraw)); if (P.webT > 0 && !P.out) mine(P.z + 1, () => drawSpr('websnare', 'fx', 0, P.x - cam.x, P.z - P.y + 3, false, { alpha: clamp(P.webT / .2, 0, 1) })); });
+    hazards.forEach(h => { if (h.kind === 'acid' || h.kind === 'wine' || h.kind === 'embers') return; if (h.kind === 'beam') { items.push({ z: h.z - 3, f: () => drawBeam(h, false) }); items.push({ z: h.z + h.r * .42, f: () => drawBeam(h, true) }); } else if (h.kind === 'wave') { for (let i = 0; i < WV.lanes; i++) items.push({ z: waveZ(i), f: () => drawWaveSlice(h, i) }); items.push({ z: 1e9, f: () => drawWaveText(h) }); } else items.push({ z: h.kind === 'ray' ? h.z + 3 : h.z + 1, f: () => drawHazard(h) }); });
+    if (P) each(() => { mine(P.z + (P.act && P.act.type === 'dashatk' ? 14 : 0), G.vs ? vsDraw : playerDraw); if (P.kn) mine(P.kn.z, () => withHue(palOf(P), kunaiDraw)); if (P.root) mine(P.root.z + 1, rootDraw); if (P.webT > 0 && !P.out) mine(P.z + 1, () => drawSpr('websnare', 'fx', 0, P.x - cam.x, P.z - P.y + 3, false, { alpha: clamp(P.webT / .2, 0, 1) })); });
     if (!G.vs) enemies.forEach(e => items.push({ z: e.state === 'latch' && (e.tgt || P) ? (e.tgt || P).z + 1 : e.z, f: () => enemyDraw(e) }));
     if (G.test && G.test.les) lessonItems(items);
     monItems(items); if (G.meet && G.meet.act && (G.state === 'meet' || G.state === 'reward')) { const a = G.meet.act; items.push({ z: a.z, f: () => meetActDraw(a) }); } each(() => { if (P.hj) helperItems(mine); if (P.fh) friendHandItems(mine); });
@@ -5580,7 +5813,7 @@ function init() {
   fitCanvas(); addEventListener('resize', fitCanvas); if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
   requestAnimationFrame(loop);
 }
-window.GAME_VERSION = '0.1.108';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
+window.GAME_VERSION = '0.1.109';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
 window.NB = { setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { if (OWNS.includes(id)) as(players[i], () => { fixDogs(); recalc(); syncDogs(); }); else givePerk(players[i], id); }, toMenu, PV, trySpecial, poison, shock, flaskBurst, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, startLesson, endLesson, LMARKS, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
 // ---- THE START: a picture and a bar while the pictures and letters are on their way. A browser lets nothing be heard before a key is pressed or the screen is touched, so there it waits for that; the desktop version goes on by itself
 const DESK = window.FOF_DESKTOP, FIRSTL = ['camp', 'effects', 'map', ...HEROES], REST = () => ['road', ...LOOKS.slice(1), ...HEROES.filter(wears).flatMap(id => artOf(id, 1)), ...new Set(B.stages.flatMap((s, i) => stageArt(i)))];      // (the other looks are fetched when somebody asks for them)

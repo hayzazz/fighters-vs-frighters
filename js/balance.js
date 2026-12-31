@@ -65,11 +65,11 @@ window.BALANCE = {
      How hard a stage is depends on WHEN it is played: `levels` has one entry for each of the five. minionHp / bossHp = health, dmgMult = damage, crowd = enemies in each of the three waves.
      `tune` in a stage evens the places out: its enemies hit harder or softer by nature, and at the same level every stage should be equally hard */
   campaign: { hp: 1.5, first: ['grave', 'forest'], last: ['heaven', 'hell'], choices: 2, levels: [
-    { minionHp: 35, bossHp: 1313, dmgMult: 1, crowd: [40, 40, 38] },
-    { minionHp: 52, bossHp: 2000, dmgMult: 0.95, crowd: [36, 36, 34] },
-    { minionHp: 74, bossHp: 2850, dmgMult: 1.13, crowd: [34, 34, 32] },
-    { minionHp: 100, bossHp: 4000, dmgMult: 1.36, crowd: [32, 32, 30] },
-    { minionHp: 132, bossHp: 5300, dmgMult: 1.42, crowd: [28, 28, 26] }
+    { minionHp: 35, bossHp: 1313, dmgMult: 1, crowd: [36, 40, 42] },
+    { minionHp: 52, bossHp: 2000, dmgMult: 0.95, crowd: [32, 36, 38] },
+    { minionHp: 74, bossHp: 2850, dmgMult: 1.13, crowd: [30, 34, 36] },
+    { minionHp: 100, bossHp: 4000, dmgMult: 1.36, crowd: [28, 32, 34] },
+    { minionHp: 132, bossHp: 5300, dmgMult: 1.42, crowd: [24, 28, 30] }
   ],
     /* CHANCE ENCOUNTERS, one on the road before every stage but the first (MEETS in js/game.js). odds = how likely each is against the others (never the same twice running; the challenger once in a campaign at most).
        challenger: who = the fighters he can be, in their Variant look (first of all those who have not joined yet, see `unlocks`). hp / dmg = how much stronger than in Versus, before the 2nd, 3rd, 4th and 5th stage. coopHp = x his health against two. level = how well he plays (versus.bot)
@@ -424,38 +424,52 @@ window.BALANCE = {
      dmgMult   : multiplier on all enemy damage this stage
      enemiesPerRound: [wave1, wave2, wave3]  - minions spawned per wave. The boss has a fight of his own after wave 3
      spawnInterval: seconds between spawns. enemiesPerRound x spawnInterval ~= 30-40s per round if you keep killing. There is no on-screen cap.
-     minions / uncommon / rares : the three spawn tiers. uncommonChance and rareChance are the odds of each spawn being that tier
-                                  (everything else is a common minion).                                                    */
+     minions / uncommon / rares : the four Frighter minions of the stage, the simplest first (this is also their order in the Compendium)
+     waves : for each of the three waves how many of every hundred are of which kind. Wave 1 = mostly the simplest one, wave 2 = a third kind joins them, wave 3 = all four, with more of the difficult ones. The numbers are exact, only the order is drawn (dealWave in js/game.js).
+             A stage without `waves` (The Road) draws each one by uncommonChance and rareChance.                                              */
   stages: [
-    { id: 'grave', name: 'Gloomy Grave',        sub: 'The dead do not rest.',            tune: { hp: 1, boss: 1, dmg: 1, crowd: 1 }, spawnInterval: 1.0,  uncommonChance: 0.20, rareChance: 0.24,
-      minions: ['zombie'],   uncommon: ['zombieThrower'], rares: ['zombieRunner'], boss: 'zombieBoss' },
-    { id: 'desert', name: 'Dread Desert',      sub: 'Sand hides what was buried.',      tune: { hp: 1.15, boss: 1.25, dmg: 1.5, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.20, rareChance: 0.24,
-      minions: ['mummy'],    uncommon: ['mummyGrabber'],  rares: ['pharaoh'],      boss: 'pharaohBoss' },
-    { id: 'forest', name: 'Fright Forest',      sub: 'Something is following you.',      tune: { hp: 1, boss: 0.85, dmg: 0.8, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.20, rareChance: 0.24,
-      minions: ['skeleton'], uncommon: ['skeletonArcher'], rares: ['werewolf'],    boss: 'werewolfBoss' },
-    { id: 'cave', name: 'Creepy Cavern',     sub: 'They have been waiting.',          tune: { hp: 1, boss: 1, dmg: 1.03, crowd: 1 }, spawnInterval: 1.0,  uncommonChance: 0.20, rareChance: 0.24,
-      minions: ['thrall'],   uncommon: ['batMinion'],    rares: ['vampire'],      boss: 'vampireBoss' },
-    { id: 'lab', name: 'Lurking Laboratory', indoor: true, sub: 'He never cleaned up after himself.', tune: { hp: 1, boss: 1, dmg: 0.82, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.40, rareChance: 0.16,      // (the slimes are the rare ones here: every big one is seven in the end)
-      minions: ['mutant'], uncommon: ['horror'],        rares: ['slimeL'],      boss: 'frankBoss' },
-    { id: 'farm', name: 'Harrowing Harvest', sub: 'Nobody lives here any more.',      tune: { hp: 1, boss: 1, dmg: 0.79, crowd: 1 }, spawnInterval: 1.0,  uncommonChance: 0.22, rareChance: 0.24,
-      minions: ['farmer'], uncommon: ['crow'],       rares: ['stalker'],      boss: 'jackBoss' },
-    { id: 'village', name: 'Vile Village', sub: 'Do not let her see you.', tune: { hp: 1, boss: 0.92, dmg: 0.82, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.40, rareChance: 0.18,
-      minions: ['yureiChild'], uncommon: ['onryo'],    rares: ['jorogumo'],    boss: 'shinigami' },
-    { id: 'port', name: 'Haunted Harbour',   sub: 'The drowned have come ashore.',    tune: { hp: 1, boss: 1, dmg: 0.8, crowd: 1 }, spawnInterval: 1.0,  uncommonChance: 0.22, rareChance: 0.18,
-      minions: ['pirate'], uncommon: ['pirateGunner'], rares: ['octopus'],     boss: 'abyssBoss' },
-    { id: 'hell', name: 'Demon\'s Inferno',   sub: 'Hell has been waiting for you.',   tune: { hp: 1, boss: 1, dmg: 0.93, crowd: 1 }, spawnInterval: 1.0,  uncommonChance: 0.22, rareChance: 0.24,
-      minions: ['hellhound'],  uncommon: ['imp'],        rares: ['tridentDemon'], boss: 'dragonBoss' },
+    { id: 'grave', name: 'Gloomy Grave',        sub: 'The dead do not rest.',            tune: { hp: 1, boss: 1, dmg: 1, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['zombie'], uncommon: ['zombieThrower'], rares: ['zombieRunner', 'bloat'], boss: 'zombieBoss',
+      waves: [{ zombie: 82, zombieThrower: 18 }, { zombie: 56, zombieThrower: 20, zombieRunner: 24 }, { zombie: 34, zombieThrower: 20, zombieRunner: 26, bloat: 20 }] },
+    { id: 'desert', name: 'Dread Desert',      sub: 'Sand hides what was buried.',      tune: { hp: 1.15, boss: 1.25, dmg: 1.5, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['mummy'], uncommon: ['scarabs'], rares: ['mummyGrabber', 'pharaoh'],      boss: 'pharaohBoss',
+      waves: [{ mummy: 80, scarabs: 20 }, { mummy: 50, scarabs: 20, mummyGrabber: 30 }, { mummy: 28, scarabs: 18, mummyGrabber: 24, pharaoh: 30 }] },
+    { id: 'forest', name: 'Fright Forest',      sub: 'Something is following you.',      tune: { hp: 1, boss: 0.85, dmg: 0.8, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['skeleton'], uncommon: ['skeletonArcher'], rares: ['werewolf', 'stump'],    boss: 'werewolfBoss',
+      waves: [{ skeleton: 82, skeletonArcher: 18 }, { skeleton: 60, skeletonArcher: 20, werewolf: 20 }, { skeleton: 28, skeletonArcher: 22, werewolf: 34, stump: 16 }] },
+    { id: 'cave', name: 'Creepy Cavern',     sub: 'They have been waiting.',          tune: { hp: 1, boss: 1, dmg: 1.03, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['thrall'], uncommon: ['batMinion'], rares: ['vampire', 'priestess'],      boss: 'vampireBoss',
+      waves: [{ thrall: 80, batMinion: 20 }, { thrall: 56, batMinion: 20, vampire: 24 }, { thrall: 40, batMinion: 22, vampire: 30, priestess: 8 }] },
+    { id: 'lab', name: 'Lurking Laboratory', indoor: true, sub: 'He never cleaned up after himself.', tune: { hp: 1, boss: 1, dmg: 0.82, crowd: 1 }, spawnInterval: 1.0,      // (the slimes are the rare ones here: every big one is seven in the end)
+      minions: ['mutant'], uncommon: ['horror'], rares: ['tesla', 'slimeL'],      boss: 'frankBoss',
+      waves: [{ mutant: 78, horror: 22 }, { mutant: 58, horror: 24, tesla: 18 }, { mutant: 24, horror: 32, tesla: 24, slimeL: 20 }] },
+    { id: 'farm', name: 'Harrowing Harvest', sub: 'Nobody lives here any more.',      tune: { hp: 1, boss: 1, dmg: 0.79, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['farmer'], uncommon: ['crow'], rares: ['beast', 'stalker'],      boss: 'jackBoss',
+      waves: [{ farmer: 80, crow: 20 }, { farmer: 56, crow: 22, beast: 22 }, { farmer: 34, crow: 20, beast: 20, stalker: 26 }] },
+    { id: 'village', name: 'Vile Village', sub: 'Do not let her see you.', tune: { hp: 1, boss: 0.92, dmg: 0.82, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['yureiChild'], uncommon: ['onryo'], rares: ['jorogumo', 'lantern'],    boss: 'shinigami',
+      waves: [{ yureiChild: 76, onryo: 24 }, { yureiChild: 46, onryo: 36, jorogumo: 18 }, { yureiChild: 36, onryo: 34, jorogumo: 22, lantern: 8 }] },
+    { id: 'port', name: 'Haunted Harbour',   sub: 'The drowned have come ashore.',    tune: { hp: 1, boss: 1, dmg: 0.8, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['pirate'], uncommon: ['pirateGunner'], rares: ['octopus', 'brute'],     boss: 'abyssBoss',
+      waves: [{ pirate: 82, pirateGunner: 18 }, { pirate: 66, pirateGunner: 20, octopus: 14 }, { pirate: 48, pirateGunner: 22, octopus: 16, brute: 14 }] },
+    { id: 'hell', name: 'Demon\'s Inferno',   sub: 'Hell has been waiting for you.',   tune: { hp: 1, boss: 1, dmg: 0.93, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['hellhound'], uncommon: ['imp'], rares: ['magma', 'tridentDemon'], boss: 'dragonBoss',
+      waves: [{ hellhound: 80, imp: 20 }, { hellhound: 56, imp: 22, magma: 22 }, { hellhound: 36, imp: 20, magma: 20, tridentDemon: 24 }] },
     /* The last stage, the hidden one. supplies: during the boss fight something useful appears every `every` seconds (ammo, or a heart with chance `heart`). No perk after its boss: the run is over */
-    { id: 'heaven', name: 'Fallen Heaven',     sub: 'Nobody answered.',                  tune: { hp: 1, boss: 1, dmg: 1.07, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.26, rareChance: 0.22,
-      minions: ['fallenAngel'], uncommon: ['fallenAngelSpear'], rares: ['fallenAngelArcher'], boss: 'corruptedGod', supplies: { every: 14, heart: 0.35 } },
+    { id: 'heaven', name: 'Fallen Heaven',     sub: 'Nobody answered.',                  tune: { hp: 1, boss: 1, dmg: 1.07, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['fallenAngel'], uncommon: ['fallenAngelSpear'], rares: ['fallenAngelArcher', 'choir'], boss: 'corruptedGod',
+      waves: [{ fallenAngel: 78, fallenAngelSpear: 22 }, { fallenAngel: 52, fallenAngelSpear: 26, fallenAngelArcher: 22 }, { fallenAngel: 38, fallenAngelSpear: 28, fallenAngelArcher: 26, choir: 8 }], supplies: { every: 14, heart: 0.35 } },
     // The Road: not a stage one can choose, only the place where chance encounters happen
     { id: 'road', name: 'The Road', sub: 'It is a long way in the dark.', road: true, tune: { hp: 1, boss: 1, dmg: 1, crowd: 0.8 }, spawnInterval: 0.9, uncommonChance: 0.2, rareChance: 0.3, minions: ['zombie'], uncommon: ['zombieThrower'], rares: ['zombieRunner'] },
-    { id: 'swamp', name: 'Spooky Swamp',      sub: 'Do not listen to the laughing.',   tune: { hp: 1, boss: 1, dmg: 0.98, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.24, rareChance: 0,
-      minions: ['toad', 'gspider'], uncommon: ['moth'], rares: [], boss: 'witch' },
-    { id: 'castle', name: 'Cursed Castle', indoor: true, sub: 'He was betrayed. He has not forgotten.', tune: { hp: 1, boss: 1, dmg: 0.8, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.26, rareChance: 0.20,
-      minions: ['spectre'], uncommon: ['ghost'], rares: ['armour'], boss: 'baron' },
-    { id: 'carnival', name: 'Creepy Carnival', sub: 'The show was never over.', tune: { hp: 1, boss: 1, dmg: 0.86, crowd: 1 }, spawnInterval: 1.0, uncommonChance: 0.32, rareChance: 0.20,
-      minions: ['clown'], uncommon: ['jester'], rares: ['jackbox'], boss: 'doll' },
+    { id: 'swamp', name: 'Spooky Swamp',      sub: 'Do not listen to the laughing.',   tune: { hp: 1, boss: 1, dmg: 0.98, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['toad', 'gspider'], uncommon: ['moth'], rares: ['leech'], boss: 'witch',
+      waves: [{ toad: 60, gspider: 40 }, { toad: 40, gspider: 36, moth: 24 }, { toad: 32, gspider: 32, moth: 22, leech: 14 }] },
+    { id: 'castle', name: 'Cursed Castle', indoor: true, sub: 'He was betrayed. He has not forgotten.', tune: { hp: 1, boss: 1, dmg: 0.8, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['spectre'], uncommon: ['ghost'], rares: ['butler', 'armour'], boss: 'baron',
+      waves: [{ spectre: 80, ghost: 20 }, { spectre: 62, ghost: 22, butler: 16 }, { spectre: 20, ghost: 24, butler: 26, armour: 30 }] },
+    { id: 'carnival', name: 'Creepy Carnival', sub: 'The show was never over.', tune: { hp: 1, boss: 1, dmg: 0.86, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['clown'], uncommon: ['jester'], rares: ['monkey', 'jackbox'], boss: 'doll',
+      waves: [{ clown: 76, jester: 24 }, { clown: 50, jester: 30, monkey: 20 }, { clown: 24, jester: 34, monkey: 14, jackbox: 28 }] },
     // The Road by day: only for the tutorial (startLesson in js/game.js). Always the last one in this list
     { id: 'lesson', name: 'The Road by day', sub: '', road: true, tune: { hp: 1, boss: 1, dmg: 1, crowd: 1 }, spawnInterval: 1, uncommonChance: 0, rareChance: 0, minions: ['strawman'], uncommon: [], rares: [] }
   ],
@@ -490,6 +504,35 @@ window.BALANCE = {
        host : `count` corrupted angels come down from the sky and fight as ordinary enemies. Not used while `max` or more of the last ones are still alive.  */
   enemies: {
     strawman:      { sprite: 'strawman', speed: 0, dmg: 0, hpMult: 1, dummy: true },      // the straw dummy of the tutorial
+    /* ---------------- THE FOURTH FRIGHTER MINION OF EVERY STAGE (v109) ----------------
+       mind = has a head of its own (MINDS in js/game.js). solo = never more than one of them at a time. risenAs = as whom he comes back when a perk raises him from the dead. Damage x the dmgMult of the stage, as everywhere */
+    // bursts `fuse` s after he has been killed (the ring shows it): dmg to Fighters, `friends` = share of their health that other Frighters lose, boss = damage to a boss
+    bloat:         { sprite: 'bloat',     speed: 38, dmg: 0, hpMult: 1.1, ai: 'chase', burst: { fuse: 0.85, radius: 92, depth: 40, dmg: 17, friends: 0.5, boss: 40 }, swing: { windup: 0.55, recover: 0.45, dmg: 8, cooldown: 1.2 } },
+    // nibble: dmg every `tick` s to whoever stands in them. Ordinary blows count `lightHit`, shots, special attacks and the last blow of a combo `heavy`
+    scarabs:       { sprite: 'scarabs',   speed: 84, dmg: 0, hpMult: 0.9, ai: 'chase', stop: 8, noBody: true, noGrab: true, mind: 'scarabs', risenAs: 'mummy', nibble: { tick: 0.55, dmg: 3, r: 46, depth: 18, lightHit: 0.55, heavy: 1.7 } },
+    // grasp: near = he wakes up when somebody is this close (or after `nap` s). The roots come up in the ring and hold whoever stands there for `hold` s or until he has struck `hits` times
+    stump:         { sprite: 'stump',     speed: 44, dmg: 0, hpMult: 1.3, ai: 'chase', mind: 'stump', swing: { windup: 0.55, recover: 0.45, dmg: 13, cooldown: 1.2 }, grasp: { near: 105, nap: 8, range: 340, every: [4.5, 6.5], windup: 0.95, r: 44, dmg: 7, hold: 4, hits: 2 } },
+    // mend: heals one Frighter within `range` px by `heal` of his health a second
+    priestess:     { sprite: 'priestess', speed: 62, dmg: 0, hpMult: 1.15, ai: 'ranged', keepDist: 270, solo: true, mind: 'priestess', risenAs: 'thrall', mend: { range: 420, heal: 0.09 } },
+    // zap: everything within the ring gets dmg and cannot move for `numb` s; a jump clears it. back = what it costs to strike him by hand while he glows
+    tesla:         { sprite: 'tesla',     speed: 46, dmg: 0, hpMult: 1.15, ai: 'chase', stop: 56, mind: 'tesla', risenAs: 'mutant', zap: { near: 96, windup: 1.15, radius: 112, depth: 44, dmg: 18, numb: 0.5, back: 7, every: [2.0, 3.2] } },
+    // ram = head down along the lane that shows. kick = for whoever stands behind him. turn = how long he takes to turn round
+    beast:         { sprite: 'beast',     speed: 46, dmg: 0, hpMult: 1.4, ai: 'chase', mind: 'beast', risenAs: 'farmer', ram: { range: 380, windup: 0.85, lock: 0.25, speed: 520, reach: 360, depth: 22, dmg: 20, every: [2.6, 4.0], turn: 0.7 }, kick: { reach: 60, windup: 0.42, dmg: 15, rest: 0.9 } },
+    // light: Frighters within `radius` px walk `speed` times as fast, until she has lost all but `at` of her health; then the lantern breaks and she attacks herself (`angry` = her speed)
+    lantern:       { sprite: 'lantern',   speed: 58, dmg: 0, hpMult: 1.2, ai: 'ranged', keepDist: 230, solo: true, noBody: true, mind: 'lantern', light: { radius: 230, speed: 1.4, at: 0.6, angry: 92 }, swing: { windup: 0.45, recover: 0.4, dmg: 14, cooldown: 1.0 } },
+    // claw: nothing from the front gets through, except from the moment he strikes until he has got his breath back (`tired` s)
+    brute:         { sprite: 'brute',     speed: 36, dmg: 0, hpMult: 1.5, ai: 'chase', noGrab: true, mind: 'brute', claw: { reach: 72, windup: 0.8, tired: 1.6, turn: 0.75, dmg: 23 }, swing: { windup: 0.8, recover: 0.5, dmg: 23, cooldown: 1.4 } },
+    // trail: a patch of fire every `step` px, burning for `time` s
+    magma:         { sprite: 'magma',     speed: 58, dmg: 0, hpMult: 1.1, ai: 'chase', mind: 'magma', swing: { windup: 0.55, recover: 0.45, dmg: 13, cooldown: 1.4 }, trail: { step: 46, time: 4, r: 34, dmg: 4 } },
+    // song: after `time` s `count` Frighters within `range` px get a shield worth `ward` of their health for `last` s
+    choir:         { sprite: 'choir',     speed: 64, dmg: 0, hpMult: 0.8, ai: 'ranged', keepDist: 290, solo: true, noBody: true, heavenly: true, mind: 'choir', risenAs: 'fallenAngel', song: { time: 1.7, range: 420, count: 3, ward: 0.4, last: 8, every: [4.5, 6.0] } },
+    // drink: `drain` points of energy a second for `hold` s, or until she has been hit `hits` times
+    leech:         { sprite: 'leech',     speed: 112, dmg: 0, hpMult: 1.0, ai: 'chase', mind: 'leech', risenAs: 'toad', drink: { windup: 0.5, drain: 13, hold: 3.5, hits: 3 } },
+    // serve: fast = share of knives, forks and spoons (two at a time, straight), wine = share of goblets (a puddle for `poolT` s, `slow` x speed); the rest are plates and bowls in an arc
+    butler:        { sprite: 'butler',    speed: 50, dmg: 0, hpMult: 0.95, ai: 'ranged', keepDist: 290, mind: 'butler', risenAs: 'spectre', serve: { every: [2.4, 3.8], windup: 0.65, fast: 0.45, wine: 0.2, speed: 430, dmg: 7, crock: 12, radius: 40, pool: 44, poolT: 6, slow: 0.55 } },
+    // steal: `share` of the ammo or of the energy. run = how fast he makes off with it
+    monkey:        { sprite: 'monkey',    speed: 138, dmg: 0, hpMult: 0.8, ai: 'chase', mind: 'monkey', steal: { windup: 0.34, dmg: 4, share: 0.5, run: 150 }, swing: { windup: 0.4, recover: 0.35, dmg: 8, cooldown: 1.0 } },
+
     zombie:        { sprite: 'zombie',         speed: 42,  dmg: 0,  hpMult: 1.0, ai: 'chase', swing: { windup: 0.5, recover: 0.4, dmg: 8, cooldown: 0.9 } },
     zombieThrower: { sprite: 'zombie_thrower', speed: 34,  dmg: 0,  hpMult: 1.0, ai: 'ranged', keepDist: 280,
                      abilities: [ { type: 'lob', shot: 'rock', interval: [2.6, 4], windup: 0.6, speed: 300, gravity: 520, dmg: 10 } ] },

@@ -138,7 +138,7 @@ A round takes about 34 seconds. Some fighters are easier to play than others: on
 
 **The look of the sprites** (`FLAT` in `tools/r3d/hd.py`): three flat shades of every colour, polygon edges smoothed away (`smooth_normals`), no grain. `CLEAN` in the same file (v0.1.95) draws eyes without soft edges, gives patches of a few pixels to their surroundings (`islands`), lifts nearly black colours (`lift`) and darkens the far limbs; `LOOK=0` in the environment draws as before.
 
-**The Compendium** (texts: `js/compendium.js`, cover and paper: `tools/bookart.py`) (`BOOKP`, `openBook` in `js/game.js`; `met`, `kill`, `book` in `js/save.js`): an enemy is shown as soon as it has been on the screen in a campaign. Practice, Versus and developer mode do not count.
+**The Compendium** (texts: `js/compendium.js`, cover and paper: `tools/bookart.py`) (`BOOKP`, `openBook` in `js/game.js`; `met`, `kill`, `book` in `js/save.js`): every stage has two pages, its four minions on the left and its boss on the right, and the monsters of The Road come last. An enemy is shown as soon as it has been on the screen in a campaign. Practice, Versus and developer mode do not count.
 
 **Chance encounters** (`campaign.meets` in `js/balance.js`, `MEETS` in `js/game.js`): one between every two stages, on The Road (`road: true`, no stage of its own). `rollMeet` picks it when a boss is dead, the map shows the fighter walking (`onMapRoad`), `startMeet` runs it. Each is a list of steps: a box of text, a fade, a scene, a fight. The horde is a normal wave. The challenger is Versus with `G.vs.meet`: `startDuel` puts Versus fighters with the campaign's perks in the place of the real ones, `duelOff` brings those back. Online the host answers, and a repair begins the encounter again. `monster` is a boss fight on The Road (`startMonster`): `G.route.mon` says which one, `meets.monster.who` which perk it gives. The Mysterious Challenger comes exactly once in every campaign, before a stage that is drawn at its start (`route.duel`). The Angel's Gift (`meetAngel`) can come once at most, after stage 3 or 4. In developer mode N chooses which comes next. `MEET=challenger node tools/balance_bot.js john` tests one of them.
 
@@ -168,6 +168,26 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 **The castle** (`tools/r3d/castle.py`, no parallax): ghosts and spectral soldiers one can walk through (`noBody`), and possessed armour, slow, tough and heavy. **The Betrayed Baron** strikes, and charges behind his shield. Below half health he sends golden blades along the street and throws his shield, which bounces five times, always in line with the fighter, and then flies home (`bshield`). Meanwhile he fights without it (`bare`, the rows ending in `_n`).
 
 **The carnival** (`js/game.js` under THE CREEPY CARNIVAL, sprites in `tools/r3d/carnival.py`): clowns that turn once somebody is near (`mad`), jesters that throw knives, and the jack in the box (`box`, `updJack`). **The Possessed Doll** punches and breathes gas. Below half health he becomes `big`: other pictures (`doll2`) and two arms that are creatures of their own (`dollArm`, `limb`). They strike with him and fly across the street (`armfly`). Arms and legs count for half (`limbHit`, `lowHit`).
+
+**The waves** (`waves` of every stage in `js/balance.js`; `dealWave`, `nextUp` in `js/game.js`): how many of every hundred are of which kind, for each of the three waves. The numbers are exact, only the order is drawn, and the first few are always the simplest kind. How many come is `campaign.levels[].crowd`. The Road has no `waves` and draws by chance.
+
+**The fourth Frighter minion of every stage** (`mind` in `js/balance.js`; `MINDS`, `mindGuard`, `mindTakes`, `mindBlow`, `mindDead`, `mindFrame` in `js/game.js`; pictures in `tools/r3d/fourth.py`; tested by `tests/fourth.py`). Those who help the others (`solo`) come one at a time:
+
+| | |
+|---|---|
+| Bloated Corpse | swells when he is killed and bursts (ring on the floor); hurts Frighters as well (`burst`) |
+| Scarab Swarm | nibbles at whoever stands in it; heavy blows and shots count more (`nibble`) |
+| Living Stump | sleeps until somebody passes; his roots hold a Fighter until he has struck twice (`grasp`, `P.root`) |
+| Blood Priestess | heals another Frighter from afar until she is hit (`mend`) |
+| Tesla Zombie | electrifies the floor around him; striking him by hand while he glows costs health (`zap`) |
+| Sewn Beast | charges along a lane, and kicks whoever stands behind it (`ram`, `kick`) |
+| Lantern Ghost | Frighters in her light are 40% faster, until the lantern breaks (`light`) |
+| Barnacle Brute | blocks everything from the front, except while he strikes and gets his breath back (`claw`) |
+| Magma Crawler | leaves a trail of fire (`trail`) |
+| Fallen Choirboy | his song puts shields on up to three Frighters (`song`, `ward`) |
+| Bog Leech | cannot be hit under the mud; holds on and drinks energy until she has been hit three times (`drink`) |
+| Hunchbacked Butler | throws cutlery straight, crockery in an arc, and goblets whose puddle slows (`serve`) |
+| Pickpocket Monkey | takes half of the ammo or energy and runs; whoever kills him gets it back, with a heart (`steal`) |
 
 **Hit stun:** an ordinary enemy that is struck loses the attack it was making (`flinch`). Bosses, minibosses, and damage over time do not work that way.
 
@@ -321,7 +341,7 @@ Since 0.1.104 the Neutral perks are meant to be a bit stronger than the boss per
 
 **The tutorial** (texts and steps: `LESSON` in `js/guide.js`; `offerLesson`, `startLesson`, `updLesson`, `lessonHit` in `js/game.js`) is offered in the solo campaign as long as nobody has played a campaign on this save and the setting `tutorial` is not `done` (`firstTime`). It is a practice room with a lesson in it (`G.test.les`), so nothing is saved. Its place is the last stage in `js/balance.js` (`lesson`, `road: true`: never offered on the map), its pictures are `stage15` in `tools/r3d/stages.py` and `tools/r3d/lesson.py` (the instructor and the straw dummy). `python3 tests/lesson.py` plays it from beginning to end.
 
-**Practice mode** starts at once with the fighter you practised with last. Its menu (T, or in the pause screen) has every fighter and look you have unlocked, his moves, all perks and the settings of the room. Nothing done there is saved.
+**Practice mode** starts at once with the fighter you practised with last. Its menu (T, or in the pause screen) has every fighter and look you have unlocked, his moves, all perks and the settings of the room. Every Frighter minion can be summoned (`TM.foe`, `pickFoe`). Nothing done there is saved.
 
 **Cheat codes** (Options; `CODES` in `js/game.js`):
 
@@ -349,7 +369,7 @@ Since 0.1.104 the Neutral perks are meant to be a bit stronger than the boss per
 | `js/save.js` | The save file: settings, stages beaten, unlocks |
 | `desktop/` | The Windows and macOS version (Electron), for Steam |
 | `js/notes.js` | Notes while playing: with the cheat code DEV, F2 stops the game and keeps your words, a picture (not when the game was opened by double-click) and what was going on. "Download notes" makes one file; `tools/notes.py` takes it apart |
-| `tests/` | Tests: `menus.py`, `ownperks.py`, `soak.py`, `build.py` |
+| `tests/` | Tests: `menus.py`, `ownperks.py`, `fourth.py`, `soak.py`, `build.py` |
 | `promo/` | The Steam pictures, made by `tools/promo/capsules.py` |
 | `CLAUDE.md` | What Claude Code reads before it works on the game |
 | `js/input.js` | Keyboard and controller, and what each button does |

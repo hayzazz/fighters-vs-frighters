@@ -1,0 +1,1 @@
+{"w": 168, "h": 100, "ax": 84, "ay": 84, "res": 1.5, "rows": [["stand", 6, 6, true], ["swim", 6, 9, true], ["dive", 5, 10, false], ["leap", 3, 10, false], ["latch", 4, 9, true], ["death", 8, 10, false], ["drained", 4, 8, true], ["hurt", 4, 12, false]], "sf": 1, "body": [48, 74], "hit": {}}

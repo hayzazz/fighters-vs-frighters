@@ -1281,6 +1281,52 @@ def _staticfield(a, i, n, pal, halo):      # Static Discharge: a ring of lightni
         for k in range(6): t = k * TAU_ / 6 + r.uniform(-.3, .3); tw.append(L.fork(at(t, .2), at(t, .92), r, .22, 5))
     im = L.volts(w, h, main, tw, al, pal, halo); return L.dots(im, [(at(q)[0], at(q)[1] - 6 - 10 * u, 2, L.R8[pal][3], 235) for q in np.linspace(.2, 6.2, 16)] if i < 6 else [])
 _jolt('staticfield', (420, 230, 210, 158), [('fx', 7, 17, False)], _staticfield)
+# ------------------------------------------------------------------------------------------------ v90: what the new Frighter minions throw, spill and leave behind
+TABLE = dict(silver=('#4a505c', '#7e8894', '#b8c4ce', '#e4ecf2', '#ffffff'), wood_=('#2a160c', '#4a2a16', '#704426', '#986640', '#c49468'), china=('#8a8674', '#b6b29c', '#dedac6', '#f4f1e2', '#ffffff'), blue_=('#1c2c5c', '#2e4684', '#4e6cac', '#8aa4d4', '#c4d4f0'), gold=('#5c3c10', '#94681c', '#c89a34', '#e8c864', '#fff0b4'), wine=('#3c0614', '#641022', '#942036', '#c04a54', '#e88e8c'))
+@fx('cutlery', (52, 20, 26, 10), [('knife', 1, 1, True), ('fork', 1, 1, True), ('spoon', 1, 1, True)])
+def cutlery(a, i, n):
+    import fourth; X_, Y_ = V(1, 0, 0), V(0, 1, 0)
+    def B(s, m):
+        if a == 'knife': fourth.knife(s, m, V(-5, -.6, 0), X_, Y_, 1.15)
+        elif a == 'fork': fourth.fork(s, m, V(-5, 0, 0), X_, Y_, 1.15)
+        else: s.group(.5); s.cone(m('silver'), V(-16, 0, 0), V(5, 0, 0), 1.7, 1.2); s.ell(m('silver'), V(10, 0, 0), (6.6, 4.4, 1.8))
+    return solid((52, 20, 26, 10), TABLE, B, 0, 0)
+def _crock(k):
+    def B(s, m, R):
+        g = lambda x, y, z: R @ V(x, y, z)
+        if k == 'plate': s.group(.5); s.ell(m('china'), V(0, 0, 0), (12.5, 1.5, 12.5), R); s.group(.3); s.ell(m('blue_'), g(0, .7, 0), (9.6, 1.3, 9.6), R); s.group(.3); s.ell(m('china'), g(0, 1.0, 0), (7.6, 1.3, 7.6), R)
+        elif k == 'bowl': s.group(.6); [s.ell(m('china'), g(0, -5 + 2.2 * q, 0), (4.6 + 5.2 * (q / 4) ** .6, 1.5, 4.6 + 5.2 * (q / 4) ** .6), R) for q in range(5)]; s.group(.3); s.ell(m('blue_'), g(0, 4.2, 0), (9.9, .9, 9.9), R); s.group(.3); s.ell(m('wine'), g(0, 5.0, 0), (8.2, .8, 8.2), R)
+        else: s.group(.5); s.ell(m('gold'), g(0, -9.6, 0), (5.2, 1.2, 5.2), R); s.cone(m('gold'), g(0, -9, 0), g(0, -1, 0), 1.3, 1.5); s.cone(m('gold'), g(0, 2, 0), g(0, 8.5, 0), 4.2, 5.4); s.group(.3); s.ell(m('wine'), g(0, 13.0, 0), (5.2, 1.1, 5.2), R)
+    return B
+def crockery(a, i, n): return solid((44, 44, 22, 22), TABLE, lambda s, m: _crock(a)(s, m, rz(-360 * i / n - 20) @ rx(28)), 0, 8)
+ALL['crockery'] = ((44, 44, 22, 22), [(k, 8, 16, True) for k in ('plate', 'bowl', 'goblet')], crockery)
+def _pool(w, h, cx, cy, rx_, ry_, ramp, a, i, n, seed, th=(.10, .24, .40, .58, .74)):      # something wet (or burning) lying on the street
+    X, Y = grid(w, h); X, Y = np.floor(X / 2) * 2 + 1, np.floor(Y / 2) * 2 + 1; t = i / n if a == 'fx' else 0.; g = (.35, .68, .92, 1.)[i] if a == 'in' else 1 - .07 * i if a == 'out' else 1.; cool = i / (n - 1) if a == 'out' else 0.; x, y = (X - cx) / (rx_ * g), (Y - cy) / (ry_ * g); q = np.arctan2(y, x); r = np.hypot(x, y) / (1 + .09 * np.sin(q * 5 + seed) + .07 * np.sin(q * 3 - 2 * seed)); c, s_ = math.cos(t * TAU_), math.sin(t * TAU_)
+    f = fbm(X / 12 + .5 * c + seed, Y / 5 + .5 * s_, 5); v = np.clip(1.06 - r, 0, 1) ** .55 * .62 + .62 * (f - .32) - .6 * cool; k = np.digitize(v, th); A = np.zeros((h, w, 4), np.uint8); on = r < 1; al = int(255 * (1 - .55 * cool))
+    for j, col in enumerate(ramp): A[on & (k == j)] = (*col, al)
+    A[on & (r > .88)] = (*ramp[0], al); return A
+@fx('winepool', (92, 40, 46, 22), [('in', 4, 14, False), ('fx', 6, 6, True), ('out', 5, 9, False)])
+def winepool(a, i, n):
+    A = _pool(92, 40, 46, 22, 42, 14, [(34, 6, 40), (64, 14, 70), (92, 26, 96), (124, 46, 122), (170, 90, 160), (236, 180, 226)], a, i, n, 3, (.10, .30, .55, .80, .92)); return Image.fromarray(A, 'RGBA')
+@fx('firetrail', (84, 60, 42, 44), [('in', 4, 14, False), ('fx', 8, 11, True), ('out', 5, 9, False)])
+def firetrail(a, i, n):      # where the Magma Crawler has been: a glowing patch with small flames on it
+    im = Image.fromarray(_pool(84, 60, 42, 44, 36, 11, LAVA, a, i, n, 7), 'RGBA'); d = ImageDraw.Draw(im); up = (.2, .6, .9, 1)[i] if a == 'in' else 1 - i / (n - .4) if a == 'out' else 1.
+    for j, (x, y) in enumerate(((-22, 0), (-8, -5), (9, -4), (23, 1), (-13, 5), (4, 4))):
+        t = (i / 8 + j * .37) % 1; h = (9 + 11 * abs(math.sin(math.pi * (t + j * .2)))) * up; b = 4.2 * up; sw = 2.6 * math.sin(TAU_ * t + j); X, Y = 42 + x, 44 + y
+        for q, col in ((1., (206, 58, 20, 255)), (.68, (250, 122, 30, 255)), (.36, (255, 214, 96, 255))): h > 4 and d.polygon([(X - b * q, Y), (X - b * .7 * q, Y - h * .35 * q), (X + sw * q, Y - h * q), (X + b * .8 * q, Y - h * .3 * q), (X + b * q, Y), (X, Y + 1.6 * q)], fill=col)
+    return im
+@fx('rootgrab', (84, 72, 42, 58), [('up', 5, 16, False), ('hold', 4, 6, True), ('down', 4, 12, False)])
+def rootgrab(a, i, n):      # the roots of the Living Stump round somebody's legs
+    u = (.18, .45, .72, .92, 1.)[i] if a == 'up' else 1. if a == 'hold' else (.8, .52, .26, .08)[i]; w = math.sin(TAU_ * i / n) if a == 'hold' else 0.; C_ = dict(bark=('#1c140e', '#36281c', '#584230', '#7c6048', '#a88a68'), moss=('#1c2c14', '#30481e', '#4c6c2c', '#729444', '#a4c074'))
+    def B(s, m):
+        for k in range(8):
+            t0 = TAU_ * k / 8 + .3; P = []
+            for q in range(8): v = q / 7 * u; t = t0 + v * 2.3; r = 24 - 13.5 * ss_(v * 1.5) + .8 * w; P.append(V(r * math.cos(t), -1 + 33 * v ** 1.25 + (k % 3) * 3 * v, r * math.sin(t) * .8))
+            s.group(.7); s.chain(m('bark'), P, [(3.6 * (1 - .82 * q / 7) + .35) * (.55 + .45 * u) for q in range(8)])
+            if k % 3 == 0 and u > .7: s.group(.3); s.ell(m('moss'), P[3], (3.0, 1.6, 2.8))
+            s.group(.5); s.ell(m('bark'), V(25 * math.cos(t0), .6, 20 * math.sin(t0)), (5.0, 2.0, 4.0))
+    return solid((84, 72, 42, 58), C_, B, 0, 14)
+ss_ = lambda x: (lambda t: t * t * (3 - 2 * t))(max(0., min(1., x)))
 if __name__ == '__main__':
     from multiprocessing import Pool
     with Pool(2) as p: print(*p.imap(run, sys.argv[1:] or list(ALL))); print(*p.imap(run, [n + '_g' for n in GREEN if not sys.argv[1:] or n in sys.argv[1:]] + [n + q for q, L_ in (('_r', RED), ('_b', BLUE), ('_p', PURPLE)) for n in L_ if not sys.argv[1:] or n in sys.argv[1:]]))

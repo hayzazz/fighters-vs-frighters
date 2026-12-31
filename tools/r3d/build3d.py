@@ -204,7 +204,7 @@ def claw_arc(st, anim, i, n, ax, ay, steps=14):
         for q in range(steps + 1): t = q / steps; c = s0 + (s1 - s0) * t; r = r0 + (r1 - r0) * t; a = p0 + d * t; u = np.array((np.cos(a), -np.sin(a))); pts.append((tuple(c + u * (r - 9 * k)), tuple(c + u * (r + 15 * k))))
         out.append(pts)
     return out or None
-OWNHIT = dict(baron=dict(swing=[-14, 126, 0, 170]), armour=dict(swing=[-14, 92, 0, 124]), spectre=dict(swing=[-6, 84, 0, 130]), clown=dict(swing=[-10, 62, 0, 96]), doll=dict(swing=[-10, 80, 0, 130]), angel_spear_v=dict(swing=[4, 111, 22, 44]), jacques=dict(melee=[-6, 98, 0, 88], melee2=[-6, 102, 0, 88], melee3=[-8, 98, 0, 104], melee4=[-8, 114, 0, 88], jmelee=[-2, 86, 0, 94]), jupiter=dict(melee=[-10, 74, 0, 90], melee2=[-10, 80, 0, 90], melee3=[-12, 88, 0, 90], jmelee=[-4, 80, 0, 96]), jasper=dict(melee=[-10, 68, 0, 92], melee2=[-10, 68, 0, 90], melee3=[-10, 74, 0, 114], jmelee=[-4, 68, 0, 114]), jackson=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 119]), jackson_ride=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 134]))      # Jacques and Jupiter: read off the finished pictures (tip of the rapier, light round the fists)
+OWNHIT = dict(bloat=dict(swing=[-10, 46, 0, 80]), magma=dict(swing=[-10, 66, 0, 56]), stump=dict(swing=[-10, 56, 0, 86]), lantern=dict(swing=[-10, 52, 0, 92]), monkey=dict(swing=[-6, 50, 0, 60]), baron=dict(swing=[-14, 126, 0, 170]), armour=dict(swing=[-14, 92, 0, 124]), spectre=dict(swing=[-6, 84, 0, 130]), clown=dict(swing=[-10, 62, 0, 96]), doll=dict(swing=[-10, 80, 0, 130]), angel_spear_v=dict(swing=[4, 111, 22, 44]), jacques=dict(melee=[-6, 98, 0, 88], melee2=[-6, 102, 0, 88], melee3=[-8, 98, 0, 104], melee4=[-8, 114, 0, 88], jmelee=[-2, 86, 0, 94]), jupiter=dict(melee=[-10, 74, 0, 90], melee2=[-10, 80, 0, 90], melee3=[-12, 88, 0, 90], jmelee=[-4, 80, 0, 96]), jasper=dict(melee=[-10, 68, 0, 92], melee2=[-10, 68, 0, 90], melee3=[-10, 74, 0, 114], jmelee=[-4, 68, 0, 114]), jackson=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 119]), jackson_ride=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 134]))      # Jacques and Jupiter: read off the finished pictures (tip of the rapier, light round the fists)
 def boxes(name, rows):
     """hit boxes measured on the 3D model, in screen px relative to the feet: body = [width, height] without hats, horns, wings, weapons; hit[anim] = [x0, x1, y0, y1] swept by the attack"""
     import creatures
@@ -227,6 +227,7 @@ def boxes(name, rows):
         P = []
         for k in range(13):
             sc, sg = at(h - .8 + 1.5 * k / 12); P += [sc.pt(q) for s_ in sg for q in s_]
+        if not P: continue      # (a belly or a horned head: no weapon to measure, see OWNHIT)
         hit[a] = [round(max(-14, min(4, min(q[0] for q in P)))), round(max(q[0] for q in P)), round(max(0, min(q[1] for q in P))), round(max(q[1] for q in P))]
     hit.update(OWNHIT.get(name, {})); return dict(body=body, hit=hit)
 def ribbon(at, i, ax, ay, minlen, back=1.15, steps=14):
