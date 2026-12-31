@@ -60,21 +60,21 @@ def one(a):
         q = .5 + .5 * np.cos(2 * np.pi * i / max(1, n)) if anim != 'death' else max(0, 1 - i / 3); mx = lambda a, b_: '#%02x%02x%02x' % tuple(int(x + (y - x) * q) for x, y in zip((int(a[k:k + 2], 16) for k in (1, 3, 5)), (int(b_[k:k + 2], 16) for k in (1, 3, 5)))); st = dict(st, c=dict(st['c'], vein=tuple(mx(a, b_) for a, b_ in zip(('#4a0a10', '#74121a', '#a01c1e', '#b83028', '#d0503c'), ('#a01014', '#e0281e', '#ff4a30', '#ff7a54', '#ffb090')))))
     p = moves.get(st, anim, i, n); b = cast.humanoid(st, p); W, H, ax, ay = canvas(st); poly = None
     if name == 'juno' and p.get('trail') and anim not in ('melee4', 'blink') and not new:
-        import juno; un, ov = juno.trails(lambda u: cast.humanoid(st, moves.get(st, anim, u, n)), anim, i); px = lambda T: [[tuple((ax + q[0], ay - q[1]) for q in e) for e in t] for t in T]
+        import juno; un, ov = juno.trails(lambda u: cast.measure(st, moves.get(st, anim, u, n)), anim, i); px = lambda T: [[tuple((ax + q[0], ay - q[1]) for q in e) for e in t] for t in T]
         for T_, L_ in ((px(un), b.s.under), (px(ov), b.s.over)):
             if T_: L_.append(lambda size, fr, q=1, T_=T_: draw_trail(size, T_, st, q))
     elif name.startswith('jracula') and not new:
-        import jracula; at_ = lambda u: cast.humanoid(st, moves.get(st, anim, u, n)); T_, k_ = jracula.rakes(at_, anim, i, st) or (None, 1)
+        import jracula; at_ = lambda u: cast.measure(st, moves.get(st, anim, u, n)); T_, k_ = jracula.rakes(at_, anim, i, st) or (None, 1)
         if not T_ and name == 'jracula' and anim in ('dashatk', 'djatk'): T_ = jracula.streaks(at_, anim, i)
         if T_: b.s.under.append(lambda size, fr, q=1: draw_trail(size, [[tuple((ax + v[0], ay - v[1]) for v in e) for e in t] for t in T_], dict(st, thin=1, traila=tuple(int(v * (.35 + .65 * k_)) for v in (105, 190, 245))), q))
         if st.get('mood') == 2: b.s.over.append(jracula.glare(b, ax, ay))
     elif p.get('trail') and not (p.get('spin') and st.get('weapon') == 'mysticsword'): poly = trail(st, anim, i, n, ax, ay)
     if (name, anim) in (('john', 'combo'), ('john', 'melee3'), ('juno', 'melee4'), ('juno', 'blink')) and p.get('trail') and i:
         poly = None; b.s.under[:] = [f for f in b.s.under if getattr(f, '__name__', '') != 'jtrail']; b.s.over[:] = [f for f in b.s.over if getattr(f, '__name__', '') != 'jtrail']
-        for T_, L_ in zip(spinring(lambda u: cast.humanoid(st, moves.get(st, anim, u, n)), i, ax, ay), (b.s.under, b.s.over)):
+        for T_, L_ in zip(spinring(lambda u: cast.measure(st, moves.get(st, anim, u, n)), i, ax, ay), (b.s.under, b.s.over)):
             if T_ and not (name == 'juno' and i == 2): L_.append(lambda size, fr, q=1, T_=T_: draw_trail(size, T_, st, q))      # (with her back to us her hoop is hidden but for a scrap)
     if new:
-        at_ = lambda u: cast.humanoid(st, moves.get(st, anim, u, n))
+        at_ = lambda u: cast.measure(st, moves.get(st, anim, u, n))
         if p.get('kick') and i in (2, 6): A = [(-16, 20), (2, -8), (46, -10), (62, 24)]; bz = lambda t: sum(np.array(q, float) * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = np.array((10, 40.)); g_ = lambda q: (ax + q[0] * b.k, ay - q[1] * b.k); poly = [[(tuple(g_(C + (bz(t) - C) * .70)), tuple(g_(bz(t)))) for t in np.linspace(.03, 1, 14)]]      # light only under the boot
         if p.get('hoop') and name == 'jragon':
             for T_, L_ in zip(spinring(at_, i, ax, ay), (b.s.under, b.s.over)):
@@ -85,6 +85,20 @@ def one(a):
                 run = [(f_(t, R_ - 22), f_(t, R_ + 3)) for t in T_ if (-np.sin(np.radians(t)) > 0) == far]
                 if len(run) > 3: L_.append(lambda size, fr, q=1, run=run: draw_trail(size, [run], st, q))
         if p.get('fire') and b.segs: S_ = [b.s.pt(v) for v in b.segs[0]]; mid_ = (S_[0] + S_[1]) / 2; near_ = abs(mid_[0]) < 34; (b.s.under if i < 1 or near_ and mid_[2] > b.s.pt(b.pel)[2] else b.s.over).append(axefire([(ax + q[0], ay - q[1]) for q in S_], i, p['fire'] * (.5 if near_ and i else 1)))      # behind him when the axe is, and low where it passes in front of his face
+    if st['id'] in ('jane','jragon') and anim in ('melee','melee3') and b.segs:
+        # A full overhead swing in one frame. Interpolating the endpoints
+        # alone takes a shortcut through the head. End on the actual weapon.
+        impact = 6 if anim == 'melee3' else 4 if st['id']=='jane' else 5
+        if i == impact:
+            tip = b.s.pt(b.segs[0][1])[:2]
+            pivot = np.array((5., 40.))
+            arc = []
+            for t in np.linspace(0, 1, 24):
+                u = 1-t
+                edge = u**3*np.array((-38,93)) + 3*u*u*t*np.array((21,128)) + 3*u*t*t*np.array((94,87)) + t**3*tip
+                inner = edge*.74 + pivot*.26
+                arc.append(((ax+inner[0],ay-inner[1]),(ax+edge[0],ay-edge[1])))
+            poly = [arc]
     if name == 'god' and anim == 'swing' and i == 3:      # his near arm passes behind the head on the way over, so the arc is drawn by hand
         A = [(-70, 292), (120, 330), (214, 190), (112, 14)]; bz = lambda t: sum(np.array(q, float) * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = np.array((34, 150.)); poly = [[(tuple((lambda q: (ax + q[0], ay - q[1]))(C + (bz(t) - C) * .62)), tuple((lambda q: (ax + q[0], ay - q[1]))(bz(t)))) for t in np.linspace(.08, 1, 13)]]
     if name == 'jerome' and anim == 'melee2' and i == 5:      # the backhand starts at his near hip: drawn as one low sweep under and round him, so it never crosses his face
@@ -144,7 +158,7 @@ def hands(name, rows, o=0):
     out = {}
     for a, n, fps, lp in rows:
         L = []
-        for i in range(dense(name, a, n, fps, lp) if o else n): i = i + o; st = style_for(name, a, i); b = cast.humanoid(st, moves.get(st, a, i, n)); L += [round(float(v)) for h in (b.cf, b.cn) for v in b.s.pt(h)[:2]]
+        for i in range(dense(name, a, n, fps, lp) if o else n): i = i + o; st = style_for(name, a, i); b = cast.measure(st, moves.get(st, a, i, n)); L += [round(float(v)) for h in (b.cf, b.cn) for v in b.s.pt(h)[:2]]
         out[a] = L
     return out
 def weapon(name, rows):
@@ -152,7 +166,7 @@ def weapon(name, rows):
     out = {}
     for a, n, fps, lp in rows:
         L = []
-        for i in range(n): st = style_for(name, a, i); b = cast.humanoid(st, moves.get(st, a, i, n)); w = getattr(b, 'wline', None) or getattr(b, 'seg', None); L += [round(float(v)) for h in w for v in b.s.pt(h)[:2]] if w else []
+        for i in range(n): st = style_for(name, a, i); b = cast.measure(st, moves.get(st, a, i, n)); w = getattr(b, 'wline', None) or getattr(b, 'seg', None); L += [round(float(v)) for h in w for v in b.s.pt(h)[:2]] if w else []
         if len(L) == 4 * n: out[a] = L
     return out
 def eyes(name, rows):
@@ -161,7 +175,7 @@ def eyes(name, rows):
     for a, n, fps, lp in rows:
         L = []
         for i in range(n):
-            st = style_for(name, a, i); b = cast.humanoid(st, moves.get(st, a, i, n)); c = b.s.pt(b.hc)[2]
+            st = style_for(name, a, i); b = cast.measure(st, moves.get(st, a, i, n)); c = b.s.pt(b.hc)[2]
             for q in ((13.2, .8, -5.0), (13.2, .8, 4.8)): e = b.s.pt(b.hl(*q)); L += [round(float(e[0])), round(float(e[1]))] if e[2] < c - 2 else [999, 0]
         out[a] = L
     return out
@@ -189,11 +203,11 @@ TRAIL = dict(john_gold_=((236, 150, 28), (255, 212, 84), (255, 250, 214)), spect
 def trail(st, anim, i, n, ax, ay, back=1.15, steps=12):
     """the ribbon swept by the blade / claws between the previous frame and this one, in sheet pixels (measured on the posed 3D model)"""
     if not st.get('weapon') and i: return claw_arc(st, anim, i, n, ax, ay)
-    def at(u): b = cast.humanoid(st, moves.get(st, anim, u, n)); return b.s, b.segs
+    def at(u): b = cast.measure(st, moves.get(st, anim, u, n)); return b.s, b.segs
     return None if i == 0 else ribbon(at, i, ax, ay, (48 if st.get('weapon') else 60) * st.get('k', 1), back, steps)
 def claw_arc(st, anim, i, n, ax, ay, steps=14):
     """bare hands and claws: a clean arc round the shoulder from where the hand was one frame ago to where it is now. (Sampling the arm in between gave a ragged line whenever a raised arm had to step around the head)"""
-    pa, pb = moves.get(st, anim, max(0, i - 1.1), n), moves.get(st, anim, i, n); A, B = cast.humanoid(st, pa), cast.humanoid(st, pb); out = []; k = st.get('k', 1); f = lambda b, q: np.array((b.s.pt(q)[0] + ax, ay - b.s.pt(q)[1]), float)
+    pa, pb = moves.get(st, anim, max(0, i - 1.1), n), moves.get(st, anim, i, n); A, B = cast.measure(st, pa), cast.measure(st, pb); out = []; k = st.get('k', 1); f = lambda b, q: np.array((b.s.pt(q)[0] + ax, ay - b.s.pt(q)[1]), float)
     for sd, h, z in ((1, 'cf', 'hf'), (-1, 'cn', 'hn')):
         if pb.get('th', sd) != sd: continue
         s0, s1, h0, h1 = f(A, A.arm[sd][0]), f(B, B.arm[sd][0]), f(A, getattr(A, h)), f(B, getattr(B, h)); g = lambda p: np.arctan2(p[z][1] - 57, p[z][0]); turn = (g(pb) - g(pa) + np.pi) % (2 * np.pi) - np.pi; p0, p1 = (np.arctan2(-(q - s)[1], (q - s)[0]) for q, s in ((h0, s0), (h1, s1))); d = p1 - p0
@@ -205,13 +219,22 @@ def claw_arc(st, anim, i, n, ax, ay, steps=14):
         out.append(pts)
     return out or None
 OWNHIT = dict(bloat=dict(swing=[-10, 46, 0, 80]), magma=dict(swing=[-10, 66, 0, 56]), stump=dict(swing=[-10, 56, 0, 86]), lantern=dict(swing=[-10, 52, 0, 92]), monkey=dict(swing=[-6, 50, 0, 60]), baron=dict(swing=[-14, 126, 0, 170]), armour=dict(swing=[-14, 92, 0, 124]), spectre=dict(swing=[-6, 84, 0, 130]), clown=dict(swing=[-10, 62, 0, 96]), doll=dict(swing=[-10, 80, 0, 130]), angel_spear_v=dict(swing=[4, 111, 22, 44]), jacques=dict(melee=[-6, 98, 0, 88], melee2=[-6, 102, 0, 88], melee3=[-8, 98, 0, 104], melee4=[-8, 114, 0, 88], jmelee=[-2, 86, 0, 94]), jupiter=dict(melee=[-10, 74, 0, 90], melee2=[-10, 80, 0, 90], melee3=[-12, 88, 0, 90], jmelee=[-4, 80, 0, 96]), jasper=dict(melee=[-10, 68, 0, 92], melee2=[-10, 68, 0, 90], melee3=[-10, 74, 0, 114], jmelee=[-4, 68, 0, 114]), jackson=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 119]), jackson_ride=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 134]))      # Jacques and Jupiter: read off the finished pictures (tip of the rapier, light round the fists)
+# Keep the reach of the two overhead attacks when the wind-up changes.
+OWNHIT.update(jane=dict(melee=[-9,74,1,100], melee3=[0,71,0,115]),
+              jragon=dict(melee=[-11,77,3,104], melee3=[-3,75,0,123]))
+
 def boxes(name, rows):
     """hit boxes measured on the 3D model, in screen px relative to the feet: body = [width, height] without hats, horns, wings, weapons; hit[anim] = [x0, x1, y0, y1] swept by the attack"""
     import creatures
     if name.endswith(('_v', '_gold', '_free')): j = json.load(open(os.path.join(sheets.ART, 'enemies' if name in creatures.ALL else 'fighters', name.replace('_v', '').replace('_gold', '').replace('_free', '').replace('angel_bow', 'angel') + '.json'))); r_ = {k: j[k] for k in ('body', 'hit') if k in j}; return dict(r_, hit=dict(r_.get('hit', {}), **OWNHIT[name])) if name in OWNHIT else r_      # never measured again: both looks are the same size to the game
     hit = {}; body = creatures.BODY.get(name) or dict(doll2=[64, 262]).get(name)
     if body is None:
-        a0, n0 = ('fly' if any(r[0] == 'fly' for r in rows) else 'stand'), 6; st = style_for(name, a0, 0); b = cast.humanoid(st, moves.get(st, a0, 0, n0)); top = b.s.pt(b.hc + V_(0, b.HRAD[1] * 1.04, 0))[1]; body = [round(2 * st.get('k', 1) * max(b.HRAD[0] * 1.08, 12.5 * st.get('bulk', 1))), round(top - cast.NECK.get(st['id'], 4) * st.get('k', 1))]      # (the longer neck does not make him easier to hit)
+        a0, n0 = ('fly' if any(r[0] == 'fly' for r in rows) else 'stand'), 6; st = style_for(name, a0, 0); b = cast.measure(st, moves.get(st, a0, 0, n0))
+        # Cosmetic head scale must not change the standing collision height.
+        import faces
+        offset = (1 - faces.fit(st)[0]) * 8
+        top = b.s.pt(b.hc + V_(0, b.HRAD[1] * 1.04 + offset, 0))[1]
+        body = [round(2 * st.get('k', 1) * max(b.HRAD[0] * 1.08, 12.5 * st.get('bulk', 1))), round(top - cast.NECK.get(st['id'], 4) * st.get('k', 1))]      # (the longer neck does not make him easier to hit)
     for a, n, *_ in rows:
         if name in creatures.ALL:
             if a != 'swing': continue
@@ -220,10 +243,10 @@ def boxes(name, rows):
             st = style_for(name, a, 3); T = attacks.table(st) if name != 'god' else dict(swing=(0, 3), swing2=(0, 3)); key = a.replace('_ww', ''); key = key if key in T else key.replace('_sw', '')
             if key.startswith(('dashatk', 'djatk')):      # a dash attack hits with everything in front of him: blade, fist, boot or horns
                 P = []
-                for u in (1.6, 2, 2.5): b = cast.humanoid(st, moves.get(st, a, u, n)); P += [b.s.pt(q) for s_ in (b.segs if st['id'] != 'jane' else ()) for q in s_] + [b.s.pt(b.arm[1][2]), b.s.pt(b.arm[-1][2]), b.s.pt(b.ank[1] + V_(8, 0, 0)), b.s.pt(b.hc + V_(b.HRAD[0], 0, 0))]
+                for u in (1.6, 2, 2.5): b = cast.measure(st, moves.get(st, a, u, n)); P += [b.s.pt(q) for s_ in (b.segs if st['id'] != 'jane' else ()) for q in s_] + [b.s.pt(b.arm[1][2]), b.s.pt(b.arm[-1][2]), b.s.pt(b.ank[1] + V_(8, 0, 0)), b.s.pt(b.hc + V_(b.HRAD[0], 0, 0))]
                 hit[a] = [-14, round(max(q[0] for q in P)) + 6, 0, round(max(88, max(q[1] for q in P)))]; continue
             if key not in T: continue
-            h = T[key][1]; at = lambda u: (lambda b: (b.s, b.segs))(cast.humanoid(st, moves.get(st, a, u, n)))
+            h = T[key][1]; at = lambda u: (lambda b: (b.s, b.segs))(cast.measure(st, moves.get(st, a, u, n)))
         P = []
         for k in range(13):
             sc, sg = at(h - .8 + 1.5 * k / 12); P += [sc.pt(q) for s_ in sg for q in s_]

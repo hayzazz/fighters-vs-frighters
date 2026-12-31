@@ -55,6 +55,7 @@ def thin(m, keep=None):
     return m[1:-1, 1:-1]
 import os; CLEAN = os.environ.get('LOOK', '1') == '1'      # v88: crisp eyes, no patches of a few pixels, softer lines inside the body, dark figures easier to read. LOOK=0 = as before
 FACE = np.array((-.16, .74, -.65)); FACE /= np.linalg.norm(FACE)
+SOFT_CHIN = np.array((-.24,.52,-.82))
 FLAT = True      # v70: three flat shades of every colour, no grain, no drawn folds. False = the look of v66 to v69 (nine shades, every surface with a pattern of its own)
 def three(ramps): return np.stack([a for q in [(ramps[:, 0] * .35 + ramps[:, 1] * .65, ramps[:, 2], ramps[:, 3] * .8 + ramps[:, 4] * .2)] for a in (q[0], q[0], q[1], q[2], q[2])], 1)
 def vote_(c, pm, part, pn, R):
@@ -100,9 +101,12 @@ def pixels(sc, mats, W, H, ax, ay, R=4, steps=None, contrast=1.0):
     steps = steps or (1 if FLAT else 2)
     if FLAT: ramps = three(ramps); ramps = lift(ramps) if CLEAN else ramps; nr = smooth_normals(nr, grp, dep, R)
     # ---- light
-    shadow = cv2.GaussianBlur(buf[..., 6], (0, 0), .5 * R); dl = nr @ LIGHT; fm_ = np.isin(grp, list(getattr(sc, 'faces', ()))) if CLEAN else None; dl = np.where(fm_, nr @ FACE, dl) if CLEAN else dl; val = dl - shk[mat] * shadow * np.clip(.4 + dl, 0, 1); f = solid.astype(np.float32); d0 = np.where(solid, dep, 0).astype(np.float32); ao = np.zeros((h, w))
+    shadow = cv2.GaussianBlur(buf[..., 6], (0, 0), .5 * R); dl = nr @ LIGHT; fm_ = np.isin(grp, list(getattr(sc, 'faces', ()))) if CLEAN else None; dl = np.where(fm_, nr @ (SOFT_CHIN if getattr(sc,"soft_chin",False) else FACE), dl) if CLEAN else dl; val = dl - shk[mat] * shadow * np.clip(.4 + dl, 0, 1); f = solid.astype(np.float32); d0 = np.where(solid, dep, 0).astype(np.float32); ao = np.zeros((h, w))
     for sg, k in ((1.6 * R, .05), (4.5 * R, .022)): b = cv2.GaussianBlur(d0, (0, 0), sg) / (cv2.GaussianBlur(f, (0, 0), sg) + 1e-4); ao += np.clip((d0 - b) * k, 0, .22)
-    fres = np.clip(1 + nr[..., 2], 0, 1); rim = ss_(.45, .85, fres) * ss_(.2, .8, nr @ RIM) * (1 - .6 * shadow); val = val - ao * 1.4 + rim * .55; idx = np.interp(val, (-.62, TH[0], TH[1], TH[2], TH[3], 1.12), (0, .5, 1.5, 2.5, 3.5, 4)); idx = np.where(flat[mat], 2., idx)
+    fres = np.clip(1 + nr[..., 2], 0, 1); rim = ss_(.45, .85, fres) * ss_(.2, .8, nr @ RIM) * (1 - .6 * shadow); val = val - ao * 1.4 + rim * .55
+    if CLEAN and getattr(sc,'soft_chin',False):
+        val = np.where(fm_,np.minimum(val*.85+.085,.57+np.clip(nr[...,1]-.04,0,1)*.65),val)
+    idx = np.interp(val, (-.62, TH[0], TH[1], TH[2], TH[3], 1.12), (0, .5, 1.5, 2.5, 3.5, 4)); idx = np.where(flat[mat], 2., idx)
     sf = getattr(sc, 'surf', None) if not FLAT else None; tone = np.zeros((h, w), np.float32)      # tone = the surface itself (creases, fur, grain), kept apart from the light so that it stays crisp
     if sf: _lib.surfaces(Q, len(Q), w, h, R, ox, oy, sf[2], sf[0], sf[1], buf, tone)
     m2 = mat.copy(); cloth = np.array([k in (1, 2) for k in sc.surf[0][:len(mats)]]) if FLAT and getattr(sc, 'surf', None) else np.zeros(max(len(mats), 1), bool); dark = np.zeros((h, w), bool); iV = sc.VM.T

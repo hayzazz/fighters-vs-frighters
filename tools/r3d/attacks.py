@@ -275,6 +275,14 @@ def get(st, anim, i, n):
     if B_ and st['id'] == 'jane' and i > h - 1: c_ = max(0, 1 - (i - h) / 3); p['hf'] = (p['hf'][0] + 4 * c_, p['hf'][1] - (6 if key == 'melee3' else 4 if key == 'melee' else 0) * c_, p['hf'][2])      # her fists stay below her chin
     if st['id'] == 'jerome': p['trail'] = int(h - .6 <= i <= h + 1.6)      # light only follows the blow itself, not the wind-up
     if st['id'] == 'jragon' and p['two']: c_ = max(0, 1 - abs(i - h) / 2.2); p['hf'] = (p['hf'][0] + 3 * c_, p['hf'][1] - 7 * c_, p['hf'][2])      # fists below the chin at the moment of the blow
+    # Cock the long weapon behind the shoulder before the downward cut.
+    # Keep the two-hand solver in charge of the grip and leave contact alone.
+    if st['id'] in ('jane','jragon') and key in ('melee','melee3') and i < h:
+        x,y,z = p['hf']
+        if key == 'melee' or i >= h-2:
+            u = i / (h-1)
+            p['hf'] = (x-6*u, y-3, z)
+            p['sd'] = (-.78-.16*math.sin(math.pi*u), .16+.56*u, -.32)
     if st.get('k', 1) > 1.15: p['px'] = p.get('px', 0) * .7
     p['hf'] = (p['hf'][0] + max(0, p.get('px', 0)), *p['hf'][1:])
     if 'hn' in p: p['hn'] = (p['hn'][0] + max(0, p.get('px', 0)) * (1 if p['hn'][0] > 0 else 0), *p['hn'][1:])

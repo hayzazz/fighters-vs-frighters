@@ -80,13 +80,28 @@ def shaggy(b):
     """messy hair swept back in uneven tufts"""
     s, m, hl, HR = b.s, b.m, b.hl, b.HR; h = base(b, ears=True); lag = b.g('lag'); s.group(1.8)
     s.ell(m('hair'), hl(-2.2, 3.6 * h, 0), (15.4 * h, 15.6 * h, 15.4 * h), HR); s.ell(m('hair'), hl(17 * h, -7.6 * h, 0), (15.5 * h, 15 * h, 18 * h), HR, op=1)
-    T = [((6, 14, -5), (13, 21, -9), 4.4), ((2, 16, 1), (4, 25.5, 2), 4.6), ((7, 13, 6), (14, 20, 9), 4.0), ((-6, 14, -6), (-12, 23, -10), 4.8), ((-7, 14, 6), (-12, 24, 8), 4.6), ((-12, 6, -7), (-22, 12, -11), 4.8), ((-13, 5, 5), (-23, 10, 8), 4.8), ((-12, -4, -6), (-21, -7, -9), 4.4), ((-12, -5, 5), (-20, -10, 7), 4.2),
+    T = [((6, 14, -5), (16, 19, -9), 4.4), ((2, 16, 1), (-3, 24, 2), 4.6), ((7, 13, 6), (14, 20, 9), 4.0), ((-6, 14, -6), (-17, 20, -10), 4.8), ((-7, 14, 6), (-12, 24, 8), 4.6), ((-12, 6, -7), (-22, 12, -11), 4.8), ((-13, 5, 5), (-23, 10, 8), 4.8), ((-12, -4, -6), (-21, -7, -9), 4.4), ((-12, -5, 5), (-20, -10, 7), 4.2),
          ((12, 10, -6), (17, 4.5, -7.5), 2.8), ((13, 11, -1), (18, 6, 0), 2.8), ((12, 10, 6), (16.4, 4.6, 8), 2.8), ((7, 6, -12.5), (8, -5, -15), 2.8), ((7, 6, 12.5), (8, -4, 15), 2.6)]
     for a, c, r in T: s.cone(m('hair'), hl(*(q * h for q in a)), hl(*(q * h for q in c)) - V(lag * .3, 0, 0), r * h, .6)
     if b.st.get('beard'):      # scruffy: patchy growth along the jaw with uneven tufts
         s.group(1.0); s.cone(m('hair'), hl(0, -8.4, -10.4), hl(8.2, -15.2, -3.4), 2.9, 3.0); s.cone(m('hair'), hl(0, -8.4, 10.4), hl(8.2, -15.2, 3.4), 2.9, 3.0); s.ell(m('hair'), hl(9.0, -15.6, 0), (3.8, 2.7, 5.0), HR)
         for a, c, r in [((9.6, -16, 0), (12.6, -22.4, .6), 2.3), ((8.6, -16, -3.6), (10.6, -21.4, -4.6), 2.2), ((8.6, -16, 3.6), (10.4, -20.6, 4.8), 2.2), ((5, -14, -7), (5.6, -19, -8.8), 2.0), ((5, -14, 7), (5.4, -18.6, 8.6), 2.0), ((0, -9, -10.6), (-1, -14, -12.2), 1.8), ((0, -9, 10.6), (-1, -14, 12.2), 1.8)]: s.cone(m('hair'), hl(*a), hl(*c), r, .5)
-        for z in (-1, 1): s.group(.4); s.cone(m('hair'), hl(14.8, -8.9, z * 1.0), hl(12.2, -10.6, z * 5.6), 1.0, .8)
+        for z in (-1, 1):
+            s.group(.4); s.cone(m('hair'), hl(14.8, -8.9, z * 1.0), hl(12.2, -10.6, z * 5.6), 1.0, .8)
+            b.face_groups.append(s.g)
+    if b.st['id'] != 'jaggy': return
+
+    for a,t,r in [((5,14,-6),(8,25,-12),3.4),((0,15,-4),(-9,22,-13),3.5),((-10,10,-5),(-21,19,-6),3.6),((-12,4,-9),(-24,2,-12),3),((-11,-4,-6),(-17,-14,-10),3.6),((9,11,-8),(16,4,-11),2.6),((5,5,-13),(9,-7,-13),3.3),((-7,9,-12),(-16,8,-18),3.3),((12,13,2),(18,9,6),2.2),((4,14,6),(8,22,12),3.1)]:
+        s.group(.6); s.cone(m('hair'),hl(*a),hl(*t),r,.38)
+    s.group(1.5)
+    s.ell(m('hair'),hl(9,-16.5,0),(5.5,5.1,8.3),HR)
+    for z in (-1,1):
+        s.chain(m('hair'),[hl(1,-4,11*z),hl(4,-10,10*z),hl(10,-15,5*z)],[2.4,3.4,3.7])
+        for a,t,r in [((3,-8,11),(1,-16,14),2.2),((5,-11,10),(4,-20,11),3),((8,-15,6),(10,-24,8),3.1),((10,-16,3),(14,-22,5),2.7),((10,-14,5),(14,-17,7),1.9)]:
+            s.cone(m('hair'),hl(a[0],a[1],a[2]*z),hl(t[0],t[1],t[2]*z),r,.4)
+    s.cone(m('hair'),hl(10,-17,0),hl(12,-26,-1),3.8,.6)
+    b.face_groups.append(s.g)
+
 
 def patchy(b):
     """zombie: balding, a few limp strands"""
@@ -96,7 +111,7 @@ def patchy(b):
 def kunoichi(b):
     """Juno: a black cloth mask over nose and mouth, a straight black fringe, long side locks and a high ponytail that streams out behind her"""
     s, m, hl, HR = b.s, b.m, b.hl, b.HR; base(b, ears=True); sw, lag = b.g('sway'), b.g('lag')
-    s.group(3.5); s.ell(m('mask'), hl(2.4, -4.6, 0), (12.5, 10.0, 12.9), HR); s.ell(m('mask'), hl(6.4, -9.6, 0), (8.2, 6.7, 8.0), HR); s.ell(m('mask'), hl(14.6, -6.6, 0), (2.4, 2.4, 2.2), HR); s.box(m('mask'), hl(-2, 9.2, 0), (30, 16.6, 30), HR @ rz(7), .3, op=1, k=0)
+    s.group(3.5); s.ell(m('mask'), hl(2.4, -4.6, 0), (13.0, 10.8, 13.4), HR); s.ell(m('mask'), hl(7.2, -10.1, 0), (8.6, 7.4, 8.7), HR); s.ell(m('mask'), hl(14.6, -6.6, 0), (2.4, 2.4, 2.2), HR); s.box(m('mask'), hl(-2, 9.2, 0), (30, 16.6, 30), HR @ rz(7), .3, op=1, k=0)
     s.group(1.2); s.ell(m('hair'), hl(-2.0, 2.4, 0), (15.6, 14.8, 15.4), HR); s.ell(m('hair'), hl(17.4, -9.6, 0), (15.4, 13.6, 17.2), HR, op=1)
     s.cone(m('hair'), hl(7.6, 12.6, -5), hl(7.6, 12.6, 5), 5.4)
     for a, c, r in [((9.4, 11.5, -10.0), (14.0, 4.6, -11.0), 3.2), ((11.0, 13.0, -5.6), (15.8, 4.2, -7.2), 3.4), ((11.6, 13.6, -1), (16.6, 5.0, -2.8), 3.4), ((11.2, 13.0, 3.8), (16.4, 4.0, 1.8), 3.4), ((9.6, 11.4, 8.4), (15.0, 4.8, 6.4), 3.2), ((7, 9, 11.4), (12.4, 3.6, 10.6), 3.0)]: s.cone(m('hair'), hl(*a), hl(*c), r, 1.0)
@@ -289,7 +304,7 @@ def longhair(b):
     """John: dark, wavy, shoulder-length hair parted in the middle, falling in uneven locks around a face with a short beard"""
     s, m, hl, HR = b.s, b.m, b.hl, b.HR; base(b, ears=False); fg = b.face_groups[-1]; hc = b.hc; lag, sw = b.g('lag'), b.g('sway')
     def beard(P, N):      # short and trimmed: sideburns into the jaw, a moustache, the lower lip left free
-        q = (P - hc) @ HR; z = np.abs(q[:, 2]); jaw = q[:, 1] < -11.4 + .80 * np.maximum(0, z - 3.6) + .30 * np.maximum(0, 8 - q[:, 0]); tache = (z < 5.2) & (q[:, 1] < -8.3 - .10 * z) & (q[:, 1] > -10.6 - .8 * np.maximum(0, z - 1.2)); return np.where((jaw | tache) & (q[:, 1] > -19), m('stub'), 0)
+        q = (P - hc) @ HR; z = np.abs(q[:, 2]); jaw = q[:, 1] < -10.8 + .94 * np.maximum(0, z - 3.6) + .30 * np.maximum(0, 8 - q[:, 0]); tache = (z < 5.6) & (q[:, 1] < -6.4 - .13 * z) & (q[:, 1] > -7.7 - .8 * np.maximum(0, z - 1.2)); return np.where((jaw | tache) & (q[:, 1] > -19), m('stub'), 0)
     s.tex.append(((fg,), beard))
     s.group(.7); s.ell(m('hair'), hl(-2.0, 3.0, 0), (14.6, 14.6, 14.6), HR); s.ell(m('hair'), hl(17.4, -6.0, 0), (16.0, 17.0, 16.4), HR, op=1)
     def lock(P, r, k, mt='hair', a=1.7):      # a lock follows its key points, waving more and swinging more towards the tip
@@ -309,6 +324,11 @@ def longhair(b):
     lock([(-10, 14.0, 0), (-16.0, 6, .6), (-15.6, -7, 0), (-14.6, -23, 1)], 3.3, .8, 'hair2')
     lock([(-10, 13.6, 1), (-15.6, 4, 4.4), (-15, -8, 4.6), (-13.6, -26.5, 4)], 2.9, 2.2); lock([(-10, 13.6, -1), (-15.6, 4, -4.4), (-15, -8, -4.6), (-13.8, -25, -4)], 2.9, 3.4)
     s.group(.4); lock([(12.4, 12.6, -1.0), (15.0, 9.0, -5.4), (13.8, 3.0, -9.2), (13.2, -5.0, -10.2)], 1.25, .2, 'hair2', .9); lock([(12.6, 12.4, 1.0), (15.0, 8.4, 4.8), (13.6, 1.0, 9.0)], 1.15, 2.0, 'hair2', .8)      # loose strands over the brow
+
+    s.group(1.1)
+    for z in (-1,1):
+        s.chain(m('stub'),[hl(1,-5.6,11*z),hl(3,-9.3,10*z),hl(8.3,-13,5.6*z),hl(10,-14,0)],[1.65,2.25,2.5,2.45])
+        s.cone(m('stub'),hl(14.8,-6.9,z*.9),hl(12.9,-9.3,z*5.2),.65,1.0)
 
 def fairhair(b):
     """Jerome: short fair hair, parted on the far side and combed across his forehead, trimmed close around the ears"""

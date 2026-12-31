@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.112**
+  - All twelve Fighters have smaller heads, individually shaped jaws and revised faces in both outfits and the health bar portraits. John has a short beard, Jaggy has messier hair and a full beard with a connected moustache, and Jragon has glowing yellow eyes. The campfire and tutorial pictures follow the new proportions.
+  - Jane draws her rifle back over her shoulder and Jragon does the same with his axe, keeping their faces clear. The swing trails follow the overhead blows to the weapon tips. Jacques leans back before lunging and Jupiter puts more weight into his punches. Attack timing and hit boxes stay the same.
+
 - **0.1.111**
   - New faces for all twelve Fighters, in both looks and in the portraits: tall eyes full of colour with white beside them, thinner brows, a nose of three pixels, a short mouth, smaller and rounder heads. Eyes, nose and mouth sit higher, so that foreheads are not so large. Players had called the old faces uncanny. Brows go down when a Fighter is angry and up when hurt. (`tools/r3d/faces.py`: `FACES` has the height of eyes and mouth for each of them.)
   - Jasper's glasses, brows and moustache sit higher as well. The trainer of the tutorial and John at the campfire have the new face too. The masks, the pumpkin head, the werewolf and the glowing eyes of Jracula at his thirstiest stay as they were.
