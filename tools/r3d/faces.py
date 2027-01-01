@@ -8,7 +8,7 @@ import math
 import numpy as np
 from core import *
 FACES = dict(john=dict(head='strong', mouth=-7), jane=dict(mouth=8), jones=dict(head='long', mouth=2), jaggy=dict(head='strong', mouth=-9), jerome=dict(mouth=8), juno=dict(head='small', lift=8), jackson=dict(head='strong', mouth=5),
-             jacques=dict(head='strong', lift=15, mouth=5, brow=2), jupiter=dict(head='strong', lift=16, mouth=5, brow=2), jasper=dict(head='long', mouth=4), jracula=dict(lift=12, mouth=7), jragon=dict(head='strong', head_v='small', mouth=3, brow=2, tall=1))
+             jacques=dict(head='strong', lift=15, mouth=5, brow=2), jupiter=dict(head='strong', lift=16, mouth=5, brow=2), jasper=dict(head='long', mouth=4), jracula=dict(lift=12, mouth=7), jragon=dict(head='strong', head_v='small', mouth=3))
 # slim: three balls, each smaller than the one before (where, how big). The others: half the width of the cheeks; then on each side: the corner of the jaw, where it meets the chin; how deep and how wide the chin is
 HEADS = dict(slim=[((2.8, -3.6, 0), (11.4, 8.6, 11.0)), ((5.6, -8.4, 0), (7.2, 5.0, 6.8)), ((8.2, -11.6, 0), (3.6, 2.6, 3.0))], strong=(11.2, (-.6, -8.2, 8.5), (8.4, -13.2, 4.3), -13.8, 4.7), small=(11.0, (.4, -6.8, 7.4), (7.6, -10.6, 3.0), -11.0, 3.4), long=(10.6, (-.4, -8.0, 7.6), (8.6, -14.0, 3.0), -14.7, 3.7))
 # D lash, d iris dark, c iris, h iris light, P pupil, W white, w white in shadow. An almond: a corner on each side, the upper lid higher than the lower one. The eye on our side, then the far one; the face looks to the right
@@ -18,7 +18,7 @@ hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 mix = lambda a, b, t: tuple(int(x + (y - x) * t) for x, y in zip(a, b))
 def of(b): return b.st.get('newface') or FACES.get(b.st['id'])      # newface = the trainer of the tutorial, who is a John with another head
 def scale(b): return b.k * b.st.get('hs', 1.0)
-def tall(b): f = of(b); e = b.st.get('eyes'); return bool(f and e and (e.get('soft') or f.get('tall')))
+def tall(b): f = of(b); e = b.st.get('eyes'); return bool(f and e and e.get('soft'))
 def ramp(b): sm = b.m.l[b.m('skin')]; return [hx(q) for q in sm['ramp']] if 'ramp' in sm else [tuple(int(v) for v in q) for q in shade_ramp(sm['c'])]
 def head(b, mat, ears):
     s, hl, HR = b.s, b.hl, b.HR; h = b.st.get('hs', 1.0); M = b.m(mat); q = lambda x, y, z: hl(x * h, y * h, z * h); r = lambda *a: tuple(v * h for v in a); b.F = dict(hl=0, hollow=0, lip=0, gaunt=0)

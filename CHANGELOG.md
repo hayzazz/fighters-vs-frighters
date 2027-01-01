@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.115**
+  - Jragon has his glowing eyes back, in both looks and in the portraits, at the height of the new face.
+
 - **0.1.114**
   - Jane, Jerome and Jracula, in all their looks and forms: a much smaller jaw that runs into the chin in one soft line. The old one had corners and a chin that caught a light of its own. (`slim` in `HEADS`, `tools/r3d/faces.py`; the trainer of the tutorial has it too.)
 
