@@ -15,6 +15,8 @@ HEADS = dict(slim=[((2.8, -3.6, 0), (11.4, 8.6, 11.0)), ((5.6, -8.4, 0), (7.2, 5
 # D lash, d iris dark, c iris, h iris light, P pupil, W white, w white in shadow. An almond: a corner on each side, the upper lid higher than the lower one. The eye on our side, then the far one; the face looks to the right
 EYES = (['..DDDDD.', '.DDdddDD', 'DWWdWdWD', '.WWcPcW.', '..wchc..'], ['.DDDD.', 'DDdddD', 'WdWdWD', 'WcPcW.', '.chc..'])
 LARGE = (['...DDDDD...', '..DDDDDDDD.', '.DWddddddWD', 'DDWdWWPdWWD', '.WWcWPPcWWD', '..wccPPcww.', '...wchhcw..'], ['..DDDDD.', '.DDDDDDD', 'DWddddWD', 'WWdWWPdD', 'WWcWPPcD', '.wccPPc.', '..chhc..'])      # the portraits
+# the portraits: narrow eyes under a heavy lid, the same size on the head as in the game
+STERN = (['.DDDDDDD.', 'DDWdPPdDD', '.WWcPhwD.', '..wccw...'], ['DDDDDD.', 'DWPPdDD', 'WcPhwD.', '.ccw...'])
 hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 mix = lambda a, b, t: tuple(int(x + (y - x) * t) for x, y in zip(a, b))
 def of(b): return b.st.get('newface') or FACES.get(b.st['id'])      # newface = the trainer of the tutorial, who is a John with another head
@@ -45,10 +47,11 @@ def nose(b, fr, put):
     R = ramp(b); x, y = spot(b, fr, 1, -23 + of(b).get('lift', 11)); c = mix(R[0], (70, 26, 30) if R[0][0] >= R[0][1] else (10, 20, 24), .25)
     for i, j in ((1, -1), (0, 0), (1, 0)) if scale(b) < 1.12 else ((1, -2), (2, -1), (0, 0), (1, 0), (2, 0)): put(x + i, y + j, c)
 def eyes(b, fr, put):
-    st, g, f = b.st, b.g, of(b); e = st['eyes']; col = hx(e.get('c', '#4a7c34')); D = (30, 20, 26); big = scale(b) >= 1.12; bc = hx(e.get('brow') or '#7c7e8a'); mad = max(g('angry'), e.get('mad', 0)); sad = g('angry') < 0
+    st, g, f = b.st, b.g, of(b); e = st['eyes']; col = hx(e.get('c', '#4a7c34')); D = (30, 20, 26); big = scale(b) >= 1.12; bc = hx(e.get('brow') or '#7c7e8a'); mad = max(g('angry'), e.get('mad', 0), .45 if st.get('portrait') else 0); sad = g('angry') < 0
+    if st.get('portrait'): bc = mix(bc, D, .3)
     pal = dict(D=D, W=(250, 246, 240), w=(206, 196, 204), c=col, d=mix(col, (16, 10, 24), .5), h=mix(col, (255, 255, 225), .42), P=(24, 16, 26))
     for side, yaw in enumerate((-23, 22)):
-        X, Y = spot(b, fr, yaw, -13 + f.get('lift', 11)); pat = (LARGE if big else EYES)[side]; w, h = len(pat[0]), len(pat); x0, y0 = X - w // 2, Y - h // 2
+        X, Y = spot(b, fr, yaw, -13 + f.get('lift', 11)); pat = (STERN if st.get('portrait') else LARGE if big else EYES)[side]; w, h = len(pat[0]), len(pat); x0, y0 = X - w // 2, Y - h // 2
         if g('shut'):      # closed: one line, hanging a little in the middle
             n = w - 1 - side
             for i in range(n): put(x0 + i + (1 - side), y0 + h // 2 + (0 < i < n - 1), D)
@@ -59,7 +62,7 @@ def eyes(b, fr, put):
         n = max(w - 1, 5 - side) - (1 if big else 0); th = f.get('brow', 1) + big
         for i in range(n):
             t = i / (n - 1); u = t if side == 0 else 1 - t; dy = round((2.2 * u * mad - .4) * (1.3 if big else 1)) if mad > 0 else -int(1.6 * u + .3) if sad else int(u + .45)      # angry: down towards the nose. Hurt or afraid: up
-            for q in range(th if u > .2 else max(1, th - 1)): put(x0 + i + (0 if side else 1), y0 - 2 - th + (th > 1 and not big) + dy + q, bc)
+            for q in range(th if u > .2 else max(1, th - 1)): put(x0 + i + (0 if side else 1), y0 - 2 - th + (th > 1 and not big) + bool(st.get('portrait')) + dy + q, bc)
 def mouth(b, fr, put, mo):
     """False = no face of this kind, or the grin of a vampire: that is drawn in cast.py"""
     st, g, f = b.st, b.g, of(b)

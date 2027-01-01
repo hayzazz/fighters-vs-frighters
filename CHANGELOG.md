@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.126**
+  - New faces beside the health bar: narrow eyes under heavier brows, the same size on the head as in the game, nine shades of every colour instead of three, and strands in hair and fur (`portrait` in `tools/r3d/faces.py` and `fx3d.py`). The sprites in the game are unchanged.
+
 - **0.1.125**
   - All sounds and music are back to what they were in 0.1.119, for everybody: generated while you play, no sound files. The recorded sounds and music of 0.1.120 to 0.1.124, their tools and their preview pages are gone (they are still in the history, up to commit 89f3986).
 
