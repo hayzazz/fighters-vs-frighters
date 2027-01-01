@@ -575,10 +575,10 @@ function startAct(type) {
   if (type === 'melee') swingSound(hit);
 }
 // which sound each fighter's three melee hits make: [sound, pitch]
-const SWINGS = { john: [['bladeAir'], ['bladeAir', 1.14], ['bladeWide']], jane: [['rifleAir'], ['rifleAir', 1.12], ['rifleAir', .8]], jones: [['staff'], ['staff', 1.15], ['staffBig']], jaggy: [['claw'], ['claw', 1.14], ['claw', .84]], jragon: [['axe'], ['axe', 1.12], ['axeBig']], jerome: [['bookAir'], ['bookAir', 1.14], ['bookBig']], juno: [['kunai'], ['kunai', 1.12], ['kunai', 1.24], ['kunai', .94], ['kunai', 1.16], ['kunaiBig']], jracula: [['talon'], ['talon', 1.14], ['talon', .8]], jacques: [['rapier'], ['rapier', 1.12], ['rapier', .86], ['rapierBig']], jasper: [['clip'], ['clip', 1.14], ['clip', .8]], jackson: [['hoe'], ['hoe', 1.12], ['hoe', .92], ['hoeBig']], jupiter: [['volt'], ['volt', 1.14], ['voltBig']] };
+const SWINGS = { john: [['bladeAir'], ['bladeAir', 1.14], ['bladeWide']], jane: [['rifleAir'], ['rifleAir', 1.12], ['rifleAir', .8]], jones: [['staff'], ['staff', 1.15], ['staffBig']], jaggy: [['jaggyAir'], ['jaggyAir'], ['jaggyAir', .91]], jragon: [['axe'], ['axe', 1.12], ['axeBig']], jerome: [['bookAir'], ['bookAir', 1.14], ['bookBig']], juno: [['kunai'], ['kunai', 1.12], ['kunai', 1.24], ['kunai', .94], ['kunai', 1.16], ['kunaiBig']], jracula: [['jraculaAir'], ['jraculaAir'], ['jraculaAir', .92]], jacques: [['rapier'], ['rapier', 1.12], ['rapier', .86], ['rapierBig']], jasper: [['clip'], ['clip', 1.14], ['clip', .8]], jackson: [['hoe'], ['hoe', 1.12], ['hoe', .92], ['hoeBig']], jupiter: [['volt'], ['volt', 1.14], ['voltBig']] };
 const cry = () => { if (!P.fake) AU.say(P.id, (P.skin ? .88 : 1) * (isWW() ? .8 : 1)); };      // the shout of an Ultimate, the only thing a Fighter ever says (cryJohn, cryJane ... in js/audio.js)
-const NOBIG = new Set(['jane', 'jaggy', 'jracula', 'jasper']);      // the last blow of these is the same sound, lower: it gets some weight
-function swingSound(hit) { const end = lastHit(hit); if (bare()) { AU.sfx('airPunch', [1.25, 1.4, 1][hit]); return; } if (end && (NOBIG.has(P.id) || isWW())) AU.sfx('heft'); if (jonesSword()) AU.sfx('energySword', [1, 1.16, .82][hit]); else if (isWW()) AU.sfx('clawBig', [1, 1.13, .84][hit]); else AU.sfx(...SWINGS[P.id][hit]); }
+const NOBIG = new Set(['jane', 'jasper']);      // the last blow of these is the same sound, lower: it gets some weight
+function swingSound(hit) { const end = lastHit(hit); if (bare()) { AU.sfx('airPunch', [1.25, 1.4, 1][hit]); return; } if (end && NOBIG.has(P.id)) AU.sfx('heft'); if (jonesSword()) AU.sfx('energySword', [1, 1.16, .82][hit]); else if (isWW()) AU.sfx('jaggyAir', [.9, .94, .84][hit]); else AU.sfx(...SWINGS[P.id][hit]); }
 const meleeHit = () => jonesSword() ? 'cut' : bare() ? 'blunt' : { john: 'cut', jane: 'crack', jones: 'staffHit', jaggy: isWW() ? 'wolfStab' : 'maul', jragon: 'chop', jerome: 'bookThud', juno: 'nick', jracula: 'rake', jacques: 'pierce', jasper: 'smack', jackson: 'till', jupiter: 'voltHit' }[P.id];
 function startSpecial() {
   const c = P.c; if (swordOut()) { if (P.emptyT <= 0 && !P.brain) { P.emptyT = .5; AU.sfx('empty'); addText(P.x, P.z, 84, 'No sword', '#ffd24a'); } return; } pay(ULT); empWave(ULT); cry();
@@ -2727,7 +2727,7 @@ const SAY = {
   dragonBoss: { t: ['YOU HAVE MET', 'YOUR DOOM!'], at: [119, 220], shape: 'yell', size: 29, dur: 2.7, cps: 15, voice: 'sayDrake', ink: '#a01c08' },
   stranger: { t: ['I cannot offer much,', 'but I hope this helps', 'your next fight.'], at: [14, 104], shape: 'say', size: 22, dur: 4.2, cps: 22, voice: 'sayPilgrim', ink: '#4a2e1c' },
   dealer: { t: ['This potion will give you', 'extraordinary health,', 'care to try it?'], at: [16, 118], shape: 'say', size: 22, dur: 4.4, cps: 22, voice: 'sayDealer', ink: '#3a1460' },
-  witch: { t: ['DOUBLE, DOUBLE', 'TOIL AND TROUBLE.', 'I CAN\u2019T WAIT TO', 'WATCH YOU STRUGGLE.'], at: [40, 104], shape: 'say', size: 23, dur: 5.2, cps: 17, voice: 'sayWitch', ink: '#4a1670' },
+  witch: { t: ['DOUBLE, DOUBLE', 'TOIL AND TROUBLE.', 'I CAN\u2019T WAIT TO', 'WATCH YOU STRUGGLE.'], at: [40, 104], shape: 'say', size: 23, dur: 5.9, cps: 11, voice: 'sayWitch', ink: '#4a1670' },
   baron: { t: ['ARE YOU HERE TO', 'END MY TORTURE?'], at: [32, 134], shape: 'say', size: 27, dur: 3.6, cps: 11, voice: 'sayBaron', ink: '#1c3a6a' },
   tux: { t: ['It\u2019s not me', 'I swear!'], at: [18, 84], shape: 'yell', size: 26, dur: 2.1, cps: 22, voice: 'sayTux', ink: '#3a1420' },
   fallen: { t: ['Please\u2026 take this\u2026', 'it is the only way\u2026'], at: [16, 82], shape: 'say', size: 22, dur: 4.4, cps: 11, voice: 'sayPilgrim', ink: '#2a4a7a' },
@@ -2759,7 +2759,7 @@ const updSay = dt => { if (G.say && (G.say.t += dt) >= G.say.q.dur) G.say = null
 // ------------------------------------------------------------------ the bosses' entrances
 // After the third wave the fighter walks to his mark, everything goes quiet, and the boss arrives in his own way. SC = the scene that is playing: t runs from the moment the fighter stands still (negative = still walking)
 let SC = null;
-const ENTER = { zombieBoss: { end: 7.4, f: enterHulk }, pharaohBoss: { end: 8.3, f: enterPharaoh }, werewolfBoss: { end: 12.2, f: enterWolf }, vampireBoss: { end: 8.7, f: enterCount }, reaperBoss: { end: 8.3, f: enterReaper }, abyssBoss: { end: 9.2, f: enterDreamer }, dragonBoss: { end: 9.2, f: enterDrake }, jackBoss: { end: 9.1, f: enterJack }, shinigami: { end: 9.2, f: enterPortal }, gargoyle: { end: 5.6, f: enterGargoyle }, murderer: { end: 10.6, f: enterMurderer }, lurker: { end: 7.9, f: enterLurker }, witch: { end: 12.2, f: enterWitch }, baron: { end: 9.2, f: enterBaron }, doll: { end: 9.7, f: enterDoll }, frankBoss: { end: 10.2, f: enterFrank }, corruptedGod: { end: 8.9, f: enterGod } };
+const ENTER = { zombieBoss: { end: 7.4, f: enterHulk }, pharaohBoss: { end: 8.3, f: enterPharaoh }, werewolfBoss: { end: 12.2, f: enterWolf }, vampireBoss: { end: 8.7, f: enterCount }, reaperBoss: { end: 8.3, f: enterReaper }, abyssBoss: { end: 9.2, f: enterDreamer }, dragonBoss: { end: 9.2, f: enterDrake }, jackBoss: { end: 9.1, f: enterJack }, shinigami: { end: 9.2, f: enterPortal }, gargoyle: { end: 5.6, f: enterGargoyle }, murderer: { end: 10.6, f: enterMurderer }, lurker: { end: 7.9, f: enterLurker }, witch: { end: 12.9, f: enterWitch }, baron: { end: 9.2, f: enterBaron }, doll: { end: 9.7, f: enterDoll }, frankBoss: { end: 10.2, f: enterFrank }, corruptedGod: { end: 8.9, f: enterGod } };
 const lastStage = () => G.depth === LEVELS - 1;
 function beginEntrance() {
   const type = bossKind(), E = ENTER[type]; if (!E) return startBossFight();
@@ -3158,7 +3158,7 @@ function endLeap() { if (P.y === 0 && P.state !== 'down') { addFx('puff', P.x - 
 // DASH JUMP ATTACK: melee during a dash jump. He throws himself into it: faster, flatter, straight ahead. Whoever stands in the way is lifted off his feet, so that the next blow can follow
 function startLeapAttack(a, D) {
   const L = P.leap; a.leap = true; a.d0 = a.dur; a.got = new Set(); L.v = Math.max(L.v, D.speed || (G.vs ? VB.dashJump : G0.dashJump).thrust); P.vy = clamp(P.vy, 40, 150); if (G.vs) P.dashCd += VB.leapAttack.wait;
-  AU.sfx(jonesSword() ? 'energySword' : isWW() ? 'clawBig' : bare() ? PUNCH[0] : LUNGE[P.id][0], .9); AU.sfx('leap', 1.3, .6);
+  AU.sfx(jonesSword() ? 'energySword' : bare() ? PUNCH[0] : LUNGE[P.id][0], .9); AU.sfx('leap', 1.3, .6);
 }
 function leapMelee(a) {
   const D = P.c.leapAttack, f = P.face, sw = jonesSword(), b = hitBoxOf('djatk'), L = sw ? LUNGE.john : bare() ? PUNCH : LUNGE[P.id]; let dmg = P.c.melee.damage * bladeK() * D.damageMult * (1 + skN('skyward', 'dmg')) * might(), x1 = Math.max(b[1], D.x1 || 0), depth = D.depth;
@@ -3173,13 +3173,13 @@ function leapLand(a) {      // back on the ground: a blow that landed is over at
 }
 // DASH ATTACK: the speed of the dash goes into one lunging blow. John thrusts, Jane slides in boot first, Jones punches with the rune gauntlet, Jaggy pounces, Jerome runs them down behind his raised book, Juno cuts her way past, Jragon charges shoulder first, Jacques lunges with the point ahead, Jupiter with both fists.
 // Everything in front of the fighter while he is moving is hit once
-const PUNCH = ['airPunch', 'blunt'], LUNGE = { jracula: ['cloak', 'rake'], john: ['bladeDive', 'cut'], jane: ['slide', 'deepKick'], jones: ['palm', 'fizz'], jaggy: ['pounce', 'rake'], jragon: ['charge', 'chop'], jerome: ['faith', 'holyhit'], juno: ['dashcut', 'nick'], jacques: ['thrust', 'pierce'], jasper: ['clip', 'smack'], jackson: ['hoeBig', 'till'], jupiter: ['voltBig', 'voltHit'] };      // [sound, sound of the hit]
+const PUNCH = ['airPunch', 'blunt'], LUNGE = { jracula: ['jraculaAir', 'rake'], john: ['bladeDive', 'cut'], jane: ['slide', 'deepKick'], jones: ['palm', 'fizz'], jaggy: ['jaggyAir', 'rake'], jragon: ['charge', 'chop'], jerome: ['faith', 'holyhit'], juno: ['dashcut', 'nick'], jacques: ['thrust', 'pierce'], jasper: ['clip', 'smack'], jackson: ['hoeBig', 'till'], jupiter: ['voltBig', 'voltHit'] };      // [sound, sound of the hit]
 function startDashAttack(minX, maxX) {
   const D = P.c.dashAttack, f = P.face, sw = jonesSword(), b = hitBoxOf('dashatk'), fist = swordOut(), L = sw ? LUNGE.john : fist ? PUNCH : LUNGE[P.id], A_ = {}; let dmg = P.c.melee.damage * bladeK() * arm(A_) * (skN('footwork', 'mult') || 1) * (1 + skN('savageleap', 'dmg')) * D.damageMult * might(), x1 = b[1], depth = D.depth;
   if (sw) { const c3 = P.c.spells.spellSword; dmg *= c3.damageMult * P.swK; x1 *= 1.5; depth *= c3.areaMult; } if (isWW()) dmg *= P.c.special.damageMult; dmg *= craze('claw'); clawCost();
   P.dashT = 0; P.mBuf = 0; P.kx = 0; P.act = { type: 'dashatk', t: 0, dur: D.duration, fired: true, x0: P.x, x1: clamp(P.x + f * D.dist, minX, maxX), time: D.time, blow: false, reach: x1, dmg, sw, hit: new Set(), L, rip: A_.rip, fist }; P.inv = Math.max(P.inv, D.time * (D.guard == null ? 1 : D.guard)); if (G.vs) P.dashCd += VB.dashAttack.wait;
   zones.push({ air: true, bx: [b[0], x1, 0, b[3]], x: P.x, z: P.z, hw: (x1 - b[0]) / 2, hd: depth, t: D.time * .88 + .06, delay: D.time * .12, dmg, hit: P.act.hit, push: P.act, charge: true, mel: true, burn: P.id === 'jragon' ? 1 : 0, kb: D.knockback, stop: 'finisher', stun: P.id === 'jupiter' ? 0 : D.stun + skN('steelboots', 'stun'), shock: P.id === 'jupiter' ? D.stun : 0, snd: sw ? 'cut' : L[1] });
-  AU.sfx(sw ? 'energySword' : isWW() ? 'clawBig' : L[0], isWW() ? .8 : 1); if (isWW()) AU.sfx('pounce', .7); if (P.id === 'jaggy' && !isWW()) AU.sfx('claw', 1.05);
+  AU.sfx(sw ? 'energySword' : L[0], isWW() ? .85 : 1);
 }
 function plough(a, e) {      // whoever is struck is driven along in front of him
   if (e.dead || e.boss || e.flyer || e.isBat) return; const f = P.face, lim = P.x + f * Math.min(58, a.reach * .7); if ((e.x - lim) * f < 0) e.x = clamp(lim, cam.x + 24, cam.x + W - 24);
@@ -4396,7 +4396,7 @@ function swampFrame(e, A, L, m) {      // pictures of the Witch and the Baron wh
 }
 function enterWitch(s, dt, at) {      // first one only hears her
   const t = s.t, IN = 2.6, F = 4.3; if (at(.3)) AU.sfx('witchlaugh', .8, .7); if (at(1.5)) AU.sfx('witchlaugh', .95, 1); s.dark = .4 * ease(t / 1.2) * (1 - ease((t - 9.6) / .8)); if (at(IN)) { sceneBoss(WITCHY + 40, ['walk', 0]); s.b.x = cam.x + W + 150; AU.sfx('swoop', .8); } const b = s.b; if (!b) return; const u = ease((t - IN) / (F - IN)); b.x = cam.x + W + 150 + (s.x - cam.x - W - 150) * u; b.y = WITCHY + 40 * (1 - u) + 6 * Math.sin(t * 2.4); b.hov = true; b.cut = t < F - .2 ? loopCut(b, 'walk') : speaks(t, F + .2, 'witch') ? loopCut(b, 'talk') : t > F + .2 + SAY.witch.dur ? loopCut(b, 'laugh') : loopCut(b, 'stand');
-  if (at(F + .2)) say('witch', b); if (at(F + .4 + SAY.witch.dur)) { AU.sfx('witchlaugh', 1, 1.2); announce('190,90,255'); }
+  if (at(F + .2)) say('witch', b); if (at(F + .4 + SAY.witch.dur)) { announce('190,90,255'); }
 }
 function enterBaron(s, dt, at) {      // he has been standing there all the time
   const t = s.t, A = 1.0, B_ = 3.6; if (at(.2)) { AU.sfx('ghost', .6); AU.sfx('heart', .8); } s.dark = .42 * ease(t / 1.2) * (1 - ease((t - 7.4) / .8)); if (at(A)) { sceneBoss(0, ['stand', 0]); s.b.fade = 0; AU.sfx('wail', .6, .8); } const b = s.b; if (!b) return; const u = ease((t - A) / (B_ - A)); b.fade = u < 1 ? u * (.82 + .18 * Math.sin(t * 17)) : null; b.veil = u < 1 ? `rgba(150,214,255,${.85 * (1 - u)})` : null; if (u < 1 && Math.random() < dt * 40) addFx('boonmote', b.x + rnd(-50, 50), b.z + 1, rnd(0, 150), { dur: rnd(.5, .9), vx: rnd(-16, 16), vy: rnd(20, 70), col: '160,220,255' });

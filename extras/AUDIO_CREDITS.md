@@ -1,5 +1,19 @@
 # Fighters vs Frighters audio
 
+## Stereo stage remasters
+
+All 15 stage and tutorial tracks and 14 boss tracks use the original score generators at 48 kHz. The new mix adds stereo room reflections, gentle tonal balancing and peak control. The game streams one 192 kb/s stereo MP3 pack at a time and blends both channels at the loop point. The live menu, map and fallback themes are unchanged.
+
+Run extras/tools/remaster.py with NumPy and bpy in an empty output directory to create WAV masters and game packs. Existing music packs in the output directory are skipped. Copy only the finished music packs to sounds before rebuilding the release.
+
+## Melee swings
+
+Jaggy and Jracula each use one isolated Sound arm swing with two speed variations. The edits reduce microphone rumble and fade the edges.
+
+## Character audio update
+
+Sound supplied a single adult wolf howl shared by Jaggy and the Alpha and a new Swamp Witch performance including the closing cackle. Both are mono 24 kHz PCM WAVs with trimmed edges and adjusted gain.
+
 ## Version 0.1.128
 
 Sound provided new dialogue, animal calls, laughs, attacks and character performances. Some takes are pitch, timing and mix variations of a shared performance. The boss pitch changes use the previous performances. Shinigami’s Japanese shout continues the previous recording. The lever and bolt impacts use the existing sword and shuriken sounds.

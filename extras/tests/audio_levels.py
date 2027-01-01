@@ -10,12 +10,15 @@ import bpy  # registers aud
 import aud
 
 
-def decode(folder, encoded):
+def decode(folder, encoded, music=False):
     raw = base64.b64decode(encoded, validate=True)
     file = folder / ('take.wav' if raw.startswith(b'RIFF') else 'take.flac' if raw.startswith(b'fLaC') else 'take.mp3')
     file.write_bytes(raw)
     sound = aud.Sound(str(file)).cache()
     rate, channels = sound.specs
+    if music:
+        assert channels == 2 and rate == 48000
+        return sound.data().astype(float)
     assert channels == 1 and rate == 24000
     return sound.data().flatten().astype(float)
 
@@ -28,28 +31,29 @@ def levels(y):
 def check():
     files = list(Path('sounds').glob('*.js'))
     size = sum(p.stat().st_size for p in files)
-    assert size < 48_000_000  # uncompressed effects plus the original score
+    assert size < 115_000_000  # PCM effects and 192 kb/s stereo score
     stats, tracks, samples = [], [], {}
     with TemporaryDirectory() as temp:
         for path in sorted(files):
             data = json.loads(path.read_text().split('bank=')[1].strip()[:-1])
             if 'audio' in data:
-                y = decode(Path(temp), data['audio'])
-                a, b = [round(s*24000) for s in (data['start'], data['start']+data['duration'])]
-                assert 60 <= data['duration'] <= 120 and 960 <= a < b <= len(y)
-                # Identical to the runtime blend at the source sample rate.
-                y[b-960:b] += (y[a-960:a]-y[b-960:b])*np.arange(960)/960
-                loop = y[a:b]
-                join = abs(loop[-1]-loop[0])
-                assert join < np.percentile(abs(np.diff(loop)), 99.9), path
-                peak, rms = levels(loop)
-                assert peak < -3 and -25 < rms < -21
+                stereo = decode(Path(temp), data['audio'], music=True)
+                a, b = [round(s*48000) for s in (data['start'], data['start']+data['duration'])]
+                assert 60 <= data['duration'] <= 120 and 1920 <= a < b <= len(stereo)
+                stereo[b-1920:b] += (stereo[a-1920:a]-stereo[b-1920:b])*np.arange(1920)[:,None]/1920
+                loop = stereo[a:b]
+                assert .5 < np.corrcoef(loop.T)[0,1] < .995, path
+                for channel in loop.T:
+                    join = abs(channel[-1]-channel[0])
+                    assert join < np.percentile(abs(np.diff(channel)), 99.9), path
+                    peak, rms = levels(channel)
+                    assert peak < -3 and -25 < rms < -21, path
                 tracks.append((peak, rms, join, data['duration']))
                 if path.stem == 'heaven-boss':
-                    backing = loop[:48000].copy()
+                    backing = loop[:96000:2,0].copy()
                 continue
             for name, takes in data.items():
-                assert (len(takes) == 1 if name == "sayBaron" else 2 <= len(takes) <= 3) and len(set(takes)) == len(takes), name
+                assert (len(takes) == 1 if name in ['sayBaron', 'sayWitch', 'packHowl', 'alphaHowl', 'howl', 'wolfhowl'] else 2 <= len(takes) <= 3) and len(set(takes)) == len(takes), name
                 for take in takes:
                     assert base64.b64decode(take)[:4] == b"RIFF", name
                     y = decode(Path(temp), take)

@@ -94,7 +94,7 @@ def instrument(kind, f, length):
     return x*(1-exp(-t/attack))*np.minimum(1, (length-t)/min(.13, length*.28))
 
 
-def render(name, boss):
+def render(name, boss, dry=False):
     root, beat, bars, kind, scale, progression, tune = parts[name]
     beat *= .83 if boss else 1
     lines = tune.split()
@@ -243,6 +243,7 @@ def render(name, boss):
         if name in ('harbour','carnival','swamp','cavern','forest','menu'):
             t = times(beat*beats)
             mix(pos, band(t, 390 if name != 'carnival' else 2050, 250)*sin(pi*t/t[-1])**2, .026)
+    if dry: return x
     x = g.master(g.room(x, 3.8 if sparse else 2.45, .42 if sparse else .27, True),
                  .078 if boss else .071, .46)
     pad = R//2

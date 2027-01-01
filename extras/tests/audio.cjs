@@ -60,14 +60,20 @@ async function test() {
     assert(a.names.includes(name) && a.hasSample(name), name);
     let last;
     for (let i = 0; i < 6; i++) {
-      ac.currentTime += .4;
+      ac.currentTime += 126;
       const before = starts.length;
       a.sfx(name); a.sfx(name);
       assert.equal(starts.length, before+1);
       const b = starts.at(-1).buffer;
       assert(b.decoded, name);
-      // The Baron keeps only the approved second recording. Every other cue rotates.
-      if (last) assert.equal(b === last, name === 'sayBaron', name);
+      // Single performances stay fixed. Other cues rotate.
+      if (last) assert.equal(b === last, ['sayBaron', 'sayWitch', 'packHowl', 'alphaHowl', 'howl', 'wolfhowl'].includes(name), name);
+      if (name === 'alphaHowl') {
+        assert.equal(starts.at(-1).playbackRate.value, 1);
+        ac.currentTime += .2;
+        a.sfx('packHowl');
+        assert.equal(starts.length, before+1);
+      }
       last = b;
     }
   }

@@ -80,7 +80,7 @@ def bell(t, f):
                 (2.02, .28, 4), (2.76, .22, 5), (4.16, .12, 9), (6.2, .06, 22)])
 
 
-def score(boss):
+def score(boss, dry=False):
     beat = .64 if boss else .8
     x = times(96*beat)*0
 
@@ -146,6 +146,7 @@ def score(boss):
                         add(pos+j+k*.25, sin((990-130*k)*t)*exp(-16*t), .56)
     t = times(beat*96)
     x += .037*band(t, 370, 130)*(1+sin(2*pi*t/(beat*16)))
+    if dry: return x
     x = master(room(x, 2.9, .32, True), .078 if boss else .071, .48)
     # Include the music on both sides of the edit so codec padding is never heard.
     pad = R//2
