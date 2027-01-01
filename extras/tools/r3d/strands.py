@@ -33,13 +33,13 @@ def painter(b, fur):
         for k in order:
             y, x = ys[k], xs[k]
             if done[y, x]: continue
-            n = R.randint(3, 6) if fur else R.randint(6, 13); v = (.14, .25, -.18, -.10)[R.randint(4)]
+            n = R.randint(3, 6) if fur else R.randint(6, 13); v = (.07, .12, -.09, -.05)[R.randint(4)]
             for i, j in walk(x + .5, y + .5, n, R.uniform(-.35, .35)):
                 if not (0 <= i < W and 0 <= j < H and hair[j, i]): break
                 if not done[j, i]:
                     tone[j, i] = v; done[j, i] = True
                     side = i + 1
-                    if side < W and hair[j, side] and not done[j, side]: tone[j, side] = -.15 if v > 0 else .08; done[j, side] = True
+                    if side < W and hair[j, side] and not done[j, side]: tone[j, side] = -.07 if v > 0 else .04; done[j, side] = True
         c = base[..., :3].astype(float); t = tone[..., None]
         lit = c + (np.array((255., 240, 214)) - c) * np.clip(t * .75, 0, 1); dark = c * np.clip(1 + t * 1.25, 0, 1)
         img[..., :3] = np.where((hair & (tone > 0))[..., None], lit, np.where((hair & (tone < 0))[..., None], dark, c))
@@ -49,8 +49,8 @@ def painter(b, fur):
         ys, xs = np.where(edge); last = []
         for k in R.permutation(len(ys)):
             y, x = int(ys[k]), int(xs[k])
-            if any(abs(x - i) + abs(y - j) < 3 for i, j in last): continue
-            last.append((x, y)); n = R.randint(1, 3) if fur else R.randint(2, 5); bend = R.choice((-1, 1)) * R.uniform(.35, .9)
+            if any(abs(x - i) + abs(y - j) < 5 for i, j in last): continue
+            last.append((x, y)); n = R.randint(1, 3) if fur else R.randint(2, 4); bend = R.choice((-1, 1)) * R.uniform(.35, .9)
             col = img[y, x].copy()
             for i, j in walk(x + .5, y + .5, n, bend):
                 if 0 <= i < W and 0 <= j < H and not solid[j, i]: img[j, i] = col; mat[j, i] = mat[y, x]

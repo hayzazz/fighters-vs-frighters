@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.131**
+  - The strands in the hair of the faces are half as strong, with fewer and shorter loose ends.
+  - Jaggy has no fangs in human form any more, on his face beside the health bar and in the game, in both looks. The werewolf keeps them.
+
 - **0.1.130**
   - Faces beside the health bar: thin strands in all hair, beards and fur, and loose ends that break up the blocky outline (`extras/tools/r3d/strands.py`). The sprites in the game are unchanged.
 
