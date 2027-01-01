@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.129**
+  - The Alpha Wolf was much harder than the Grave Giant. His ranged howl (Claw wave) is gone. He walks slower, warns longer before claws and pounce, pounces and leaps less often, and calls one Werewolf from each side instead of two, less often.
+
 - **0.1.128**
   - Revised 77 takes across 39 effects, including solo wolf calls, animal sounds, Ultimate voices and boss dialogue.
   - Kept only the second Baron take and added a separate review page for the revised audio.

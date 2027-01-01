@@ -511,11 +511,10 @@ window.BALANCE = {
     werewolf:      { sprite: 'werewolf',       speed: 130, dmg: 0, hpMult: 1.4, ai: 'chase', swing: { windup: 0.38, recover: 0.4, dmg: 12, cooldown: 0.9 },
                      abilities: [ { type: 'pounce', interval: [3, 5], windup: 0.55, range: [120, 380], leapTime: 0.55, dmg: 13 } ] },
     werewolfBoss:  { sprite: 'werewolf_boss',  boss: true,
-                     phase2: { at: 0.5, aura: '255,50,40', kind: 'leap', every: 2.5, first: 1.5, warn: 0.95, lockAt: 0.35, flight: 0.5, height: 150, maxDist: 560, radius: 84, dmg: 42, howlSpawn: { type: 'werewolf', perSide: 2 },
-                               alt: { kind: 'gust', windup: 0.95, speed: 540, depth: 34, height: 96, push: 900, dmg: 34 } },
-                     title: 'THE ALPHA WOLF', speed: 120, dmg: 0, ai: 'chase', swing: { windup: 0.45, recover: 0.45, dmg: 22, cooldown: 0.9 },
-                     abilities: [ { type: 'pounce', interval: [4, 6],   windup: 0.55, range: [120, 400], leapTime: 0.6, dmg: 24 },
-                                  { type: 'howl',   interval: [14, 18], windup: 1.3 } ] },
+                     phase2: { at: 0.5, aura: '255,50,40', kind: 'leap', every: 4.5, first: 1.5, warn: 1.05, lockAt: 0.35, flight: 0.5, height: 150, maxDist: 560, radius: 84, dmg: 36, howlSpawn: { type: 'werewolf', perSide: 1 } },      // (his only special move below half health)
+                     title: 'THE ALPHA WOLF', speed: 70, dmg: 0, ai: 'chase', swing: { windup: 0.7, recover: 0.6, dmg: 22, cooldown: 1.0 },
+                     abilities: [ { type: 'pounce', interval: [6, 8.5], windup: 0.75, range: [120, 400], leapTime: 0.6, dmg: 20 },
+                                  { type: 'howl',   interval: [20, 26], windup: 1.3 } ] },
 
     thrall:        { sprite: 'thrall',         speed: 66,  dmg: 0, hpMult: 1.0, ai: 'chase', swing: { windup: 0.5, recover: 0.45, dmg: 18, cooldown: 0.8 } },
     batMinion:     { sprite: 'bat',            flyer: true, speed: 190, dmg: 10, hpMult: 0.42, ai: 'flyer' },     // swoops down at the player, then flies off

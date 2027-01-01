@@ -41,7 +41,7 @@ window.LORE = {
     skeletonArcher: { name: 'Skeleton Archer', desc: 'He has no eyes, and he still hardly ever misses.', attacks: [['Arrow', 'Shoots an arrow in an arc from far away.']] },
     werewolf: { name: 'Werewolf', desc: 'A friendly neighbour on every other night of the month.', attacks: [['Claws', 'A quick rake at close range.'], ['Pounce', 'Crouches, then leaps at you.']] },
     stump: { name: 'Living Stump', desc: 'Somebody cut him down, and he would like to talk about it.', attacks: [['Branches', 'A slow, wide swipe.'], ['Roots', 'Hold your legs. Strike twice to tear them.']] },
-    werewolfBoss: { name: 'The Alpha Wolf', desc: 'The harmless old man at the edge of the forest was never harmless.', attacks: [['Claws', 'Fast and savage.'], ['Pounce', 'A long leap at your throat.'], ['Howl', 'Two Werewolves come from each side.', 'rage'], ['Moon leap', 'Jumps high and crashes down.', 'rage'], ['Claw wave', 'A gust that blows you away.', 'rage']] },
+    werewolfBoss: { name: 'The Alpha Wolf', desc: 'The harmless old man at the edge of the forest was never harmless.', attacks: [['Claws', 'Fast and savage.'], ['Pounce', 'A long leap at your throat.'], ['Howl', 'A Werewolf comes from each side.', 'rage'], ['Moon leap', 'Jumps high and crashes down.', 'rage']] },
     // ---- Creepy Cavern
     thrall: { name: 'Thrall', desc: 'He opened the door to the wrong guest, and has served him ever since.', attacks: [['Slash', 'Not quick, but it hurts.']] },
     batMinion: { name: 'Bloodsucker Bat', desc: 'Small, hungry and never alone.', attacks: [['Dive', 'Swoops down, bites and flies off again.']] },

@@ -207,13 +207,12 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 
 **What a boss says on his way in** is `SAY` in `js/game.js`: the lines (all in capitals), where his mouth is, the shape of the bubble (`say`, `yell`, `alien`), how long it stays and how fast the letters come. `say()` draws the bubble once in dots of 3 pixels and starts the voice. Boss voices are packed wordless vocal effects. Their fallback is made in `js/audio.js` (`voice()`: a rough tone through three moving resonances, syllable by syllable; no recordings). While he talks he plays his `talk` row. The Dreamer's letters are the dot pictures in `RUNES`.
 
-**Bosses below half health** (`phase2` in `js/balance.js`) have two special moves each and take turns with them: one, a pause, the other, a pause, and so on, never two at once (`runs2`). The second ones (`alt`; `ALT` and `updLaser` in `js/game.js`, poses in `extras/tools/r3d/enrage.py`):
+**Bosses below half health** (`phase2` in `js/balance.js`) have two special moves each and take turns with them: one, a pause, the other, a pause, and so on, never two at once (`runs2`). The Alpha Wolf has only his first, the leap. The second ones (`alt`; `ALT` and `updLaser` in `js/game.js`, poses in `extras/tools/r3d/enrage.py`):
 
 | | |
 |---|---|
 | Grave Giant | takes a bone out of his coffin and throws it in an arc at where you stand |
 | Cursed Pharaoh | levels his ankh; a lane on the floor shows where the beam will cross the screen |
-| Alpha Wolf | crosses his arms, then howls a blast of air straight ahead that hurts and shoves |
 | Count | laughs, and for 2 seconds only he can be seen |
 | Jack the Reaper | shows all his claws and sweeps along his line, off the screen, and a second later back along the line you are standing on. (His first one: a pumpkin bomb out from behind his back; the ring shows where it lands) |
 | Professor's Monster | throws his hand, once, and charges more often from then on |
