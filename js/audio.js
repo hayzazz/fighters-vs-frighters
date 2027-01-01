@@ -55,15 +55,15 @@
         try {
           const buffer = await decode(x);
           // Some decoders retain the MP3 encoder delay. Skip only leading silence.
-          const samples = buffer.getChannelData(0);
+          const sides = Array.from({length: buffer.numberOfChannels}, (_, c) => buffer.getChannelData(c)), samples = sides[0];
           let i = 0;
           while (i < samples.length && Math.abs(samples[i]) < .001) i++;
           if (i === samples.length) return null;
           const start = Math.max(0, i - Math.round(buffer.sampleRate * .001));
           const edge = Math.min(Math.round(buffer.sampleRate * .00075), samples.length - start);
-          for (let j = 0; j < edge; j++) {
-            samples[start + j] *= j / edge;
-            samples[samples.length - 1 - j] *= j / edge;
+          for (const side of sides) for (let j = 0; j < edge; j++) {
+            side[start + j] *= j / edge;
+            side[side.length - 1 - j] *= j / edge;
           }
           return {buffer, offset: start / buffer.sampleRate};
         } catch { /* Keep the other takes or use live synthesis. */ }
@@ -113,11 +113,12 @@
       if (pending !== request || !(data.duration > 0 && data.start >= 0 && data.start + data.duration <= buffer.duration)) return;
       // The half-second prefix is the same music as the tail. Blend the two
       // decodes before the join to remove tiny MP3 and resampling differences.
-      const pcm = buffer.getChannelData(0), rate = buffer.sampleRate;
+      const rate = buffer.sampleRate;
       const begin = Math.round(data.start * rate), end = Math.round((data.start + data.duration) * rate);
       const overlap = Math.min(begin, Math.round(.04 * rate));
-      for (let j = 1; j <= overlap; j++) {
-        pcm[end - j] += (pcm[begin - j] - pcm[end - j]) * (1 - j / overlap);
+      for (let c = 0; c < buffer.numberOfChannels; c++) {      // left and right
+        const pcm = buffer.getChannelData(c);
+        for (let j = 1; j <= overlap; j++) pcm[end - j] += (pcm[begin - j] - pcm[end - j]) * (1 - j / overlap);
       }
       const src = ac.createBufferSource(), gain = ac.createGain();
       src.buffer = buffer; src.loop = true;

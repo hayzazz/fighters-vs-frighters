@@ -1,13 +1,13 @@
-"""Run from the project root with Python, NumPy and Blender's bpy 5.3 wheel."""
+"""Run from the project root with Python, NumPy and imageio-ffmpeg (or ffmpeg on the path)."""
 import base64
 import json
 from pathlib import Path
+import shutil
+import subprocess
 import tempfile
 import numpy as np
-import bpy  # registers aud
-import aud
 
-R = 24000
+R = 48000
 rng = np.random.default_rng(120)
 pi = np.pi
 sin, exp = np.sin, np.exp
@@ -15,17 +15,39 @@ out = Path('sounds')
 out.mkdir(exist_ok=True)
 
 
-def codec(x, music, bitrate=48000):
-    """Read back the actual compressed file for QC."""
+def ffmpeg():
+    try:
+        import imageio_ffmpeg
+        return imageio_ffmpeg.get_ffmpeg_exe()
+    except ImportError:
+        return shutil.which('ffmpeg')
+
+
+def decode(data):
+    """The compressed file as the game gets it: an array of (samples, channels) and the rate."""
     with tempfile.TemporaryDirectory() as folder:
-        ext = 'MP3' if music else 'FLAC'
-        path = Path(folder) / ('audio.'+ext)
-        sound = aud.Sound.buffer(x.astype('f')[:, None], R)
-        sound.write(str(path), R, 1, aud.FORMAT_S16, getattr(aud, 'CONTAINER_'+ext),
-                    getattr(aud, 'CODEC_'+ext), bitrate, 4096)
-        y = aud.Sound(str(path)).cache().data().flatten()
-        assert len(y) == len(x)
-        return base64.b64encode(path.read_bytes()).decode(), y
+        path = Path(folder) / 'audio.mp3'
+        path.write_bytes(data)
+        head = subprocess.run([ffmpeg(), '-hide_banner', '-i', str(path)], capture_output=True).stderr.decode()
+        channels = 2 if 'stereo' in head else 1
+        rate = int(head.split(' Hz')[0].split()[-1])
+        raw = subprocess.run([ffmpeg(), '-v', 'error', '-i', str(path), '-f', 'f32le', '-'], capture_output=True, check=True).stdout
+    return np.frombuffer(raw, '<f4').reshape(-1, channels).astype(float), rate
+
+
+def codec(x, music):
+    """Variable bit rate MP3, the best setting for effects and the second best for music. Read back for QC."""
+    x = x if x.ndim == 2 else x[:, None]
+    args = ['-f', 'f32le', '-ar', str(R), '-ac', str(x.shape[1]), '-i', '-', '-c:a', 'libmp3lame', '-q:a', '2' if music else '0']
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / 'audio.mp3'
+        subprocess.run([ffmpeg(), '-v', 'error', *args, '-map_metadata', '-1', '-id3v2_version', '0', str(path)],
+                       input=x.astype('<f4').tobytes(), check=True)
+        data = path.read_bytes()
+    y, rate = decode(data)
+    assert rate == R and len(y) >= len(x)
+    y = y[:len(x)]
+    return base64.b64encode(data).decode(), y if y.shape[1] == 2 else y[:, 0]
 
 
 def times(d):
@@ -37,15 +59,27 @@ def rms(x):
 
 
 def band(t, freq, width):
+    """Noise around one frequency. Above 400 Hz it also has a faint, falling tail of air, like real wind and breath."""
     f = np.fft.rfftfreq(len(t), 1/R)
-    b = np.fft.irfft(np.fft.rfft(rng.normal(size=len(t))) *
-                     exp(-.5*((f-freq)/width)**2) * np.minimum(f/75, 1), len(t))
+    shape = exp(-.5*((f-freq)/width)**2)
+    if freq >= 400:
+        shape = np.hypot(shape, .05*(freq/np.maximum(f, freq))*(f > freq)*np.clip((20000-f)/3000, 0, 1))
+    b = np.fft.irfft(np.fft.rfft(rng.normal(size=len(t))) * shape * np.minimum(f/75, 1), len(t))
     return b/rms(b)
 
 
+def pan(x, side):
+    """One channel to two: -1 left, 0 middle, 1 right, always equally loud."""
+    a = (side+1)*pi/4
+    return x[:, None]*np.sqrt(2)*np.array([np.cos(a), sin(a)])
+
+
 def room(x, length, wet, loop=False):
+    """Music (two channels) gets a different echo on each side, which is what makes a room sound wide."""
+    if x.ndim == 2:
+        return np.stack([room(x[:, 0], length, wet, loop), room(x[:, 1], length, wet, loop)], 1)
     t = times(length)
-    ir = (band(t, 850, 1500) + .25*band(t, 3400, 2300))*exp(-6*t/length)
+    ir = (band(t, 850, 1500) + .25*band(t, 3400, 2300))*exp(-6*t/length) + .09*band(t, 8000, 3200)*exp(-13*t/length)
     ir[t < .019] = 0
     ir /= np.linalg.norm(ir)
     for delay, gain in [(.026, .5), (.041, -.32), (.067, .37)]:
@@ -54,20 +88,43 @@ def room(x, length, wet, loop=False):
     return x + wet*np.fft.irfft(np.fft.rfft(x, n)*np.fft.rfft(ir, n), n)[:len(x)]
 
 
+def limit(x, peak):
+    """Turns the volume down for an instant around a peak. The wave keeps its shape: nothing is cut off."""
+    level = abs(x) if x.ndim == 1 else abs(x).max(1)
+    g = np.minimum(1, peak/np.maximum(level, 1e-9))
+    n = round(.0015*R)
+    k = 1                      # the lowest gain within 1.5 ms on either side
+    low = np.pad(g, n, constant_values=1)
+    while k < 2*n+1:
+        s = min(k, 2*n+1-k)
+        low = np.minimum(low[:-s], low[s:])
+        k += s
+    w = np.hanning(2*n+1)
+    w /= w.sum()
+    m = len(low)+2*n
+    smooth = np.fft.irfft(np.fft.rfft(np.pad(low, n, mode='edge'), m+2*n)*np.fft.rfft(w, m+2*n), m+2*n)[2*n:2*n+len(low)]
+    smooth = np.clip(smooth, 0, 1)
+    return x*(smooth if x.ndim == 1 else smooth[:, None])
+
+
 def master(x, target, peak):
-    x = x/rms(x)
-    return peak*np.tanh(x*target/peak)
+    x = x*target/rms(x)
+    loud = rms(peak*np.tanh(x/peak))      # as loud as the first mix, which clipped its peaks
+    for _ in range(4):
+        y = limit(x, peak)
+        x = x*min(loud/rms(y), 1.25)
+    return limit(x, peak)
 
 
 def check(name, y, music=False):
     peak = np.max(abs(y))
-    start = np.argmax(abs(y) > .001)*1000/R
-    step = abs(y[0]-y[-1])
+    start = np.argmax((abs(y) if y.ndim == 1 else abs(y).max(1)) > .001)*1000/R
+    step = np.max(abs(y[0]-y[-1]))
     print(f'{name:15} {20*np.log10(rms(y)):6.2f} RMS {20*np.log10(peak):6.2f} peak dBFS  '
           f'{start:.2f} ms   join {step:.6f}')
     assert .01 < peak < .95 and (start < 5 or music)
     if music:
-        assert step < np.percentile(abs(np.diff(y)), 99)
+        assert step < np.percentile(abs(np.diff(y, axis=0)), 99.9)
 
 
 def hz(note):
@@ -82,13 +139,13 @@ def bell(t, f):
 
 def score(boss):
     beat = .64 if boss else .8
-    x = times(96*beat)*0
+    x = np.zeros((len(times(96*beat)), 2))
 
-    def add(pos, sound, gain):
+    def add(pos, sound, gain, side=0):
         i = round(pos*beat*R)
         n = min(len(x)-i, len(sound))
-        sound = sound*gain
-        sound[-200:] *= np.linspace(1, 0, 200)
+        sound = sound*gain if sound.ndim == 2 else pan(sound*gain, side)
+        sound[-400:] *= np.linspace(1, 0, 400)[:, None]
         x[i:i+n] += sound[:n]
         x[:len(sound)-n] += sound[n:]
 
@@ -104,9 +161,9 @@ def score(boss):
         for note in [root, third, top]:
             f = hz(note)
             phase = 2*pi*f*t + .055*sin(t*30)
-            strings = sum(sin(phase*h + drift*t*h)/h**1.45
-                          for h in range(1, 7) for drift in [-2.1, .7, 1.4])
-            add(pos, strings*sin(pi*t/(beat*5))**2, .096 if note == root else .048)
+            strings = sum(pan(sum(sin(phase*h + drift*t*h)/h**1.45 for h in range(1, 13)), side)
+                          for drift, side in [(-2.1, -.7), (.7, 0), (1.4, .7)])
+            add(pos, strings*(sin(pi*t/(beat*5))**2)[:, None], .096 if note == root else .048)
         notes = tune[bar % 8]
         if bar == 15:
             notes = (73, 76, 79, 81)
@@ -118,7 +175,7 @@ def score(boss):
                 continue
             t = times(3.5)
             stroke = bell(t, hz(note))*(1-exp(-450*t))
-            add(pos+offset, stroke, [.48, .24, .37, .26][j])
+            add(pos+offset, stroke, [.48, .24, .37, .26][j], [-.1, .2, .05, -.2][j])
             if bar >= 16 or boss:
                 add(pos+offset+.015, bell(t, hz(note-12))*exp(-3*t), .21)
         if bar % 8 == 0:
@@ -129,8 +186,8 @@ def score(boss):
             t = times(.62)
             f = hz([root, root+12, top, root+7, root, third, top, third][j])
             pluck = sum(sin(2*pi*f*k*(1+.00023*k*k)*t)*exp(-(7+k*2)*t)/k
-                        for k in range(1, 9))
-            add(pos+j*.5, pluck, .6 if boss else .35)
+                        for k in range(1, 17) if f*k < 18000)
+            add(pos+j*.5, pluck, .6 if boss else .35, .35 if j % 2 else -.35)
         for j in ([0, 1, 2, 3] if boss else [0, 2]):
             t = times(.5)
             for d, gain in [(0, .82), (.31, .39)]:
@@ -138,18 +195,18 @@ def score(boss):
                 add(pos+j+d, drum*exp(-15*t)*(1-exp(-700*t)), gain)
             if boss:
                 t = times(.32)
-                add(pos+j+.5, band(t, 5500, 1900)*exp(-38*t), .095)
+                add(pos+j+.5, band(t, 5500, 1900)*exp(-38*t), .095, .3)
                 if j % 2:
                     add(pos+j, (band(t, 1500, 1250)+1.7*sin(1080*t))*exp(-20*t), .35)
                 if bar % 4 == 3 and j == 3:
                     for k in range(1, 4):
-                        add(pos+j+k*.25, sin((990-130*k)*t)*exp(-16*t), .56)
+                        add(pos+j+k*.25, sin((990-130*k)*t)*exp(-16*t), .56, .3*(k-2))
     t = times(beat*96)
-    x += .037*band(t, 370, 130)*(1+sin(2*pi*t/(beat*16)))
+    x += np.stack([.037*band(t, 370, 130)*(1+sin(2*pi*t/(beat*16))) for _ in range(2)], 1)
     x = master(room(x, 2.9, .32, True), .078 if boss else .071, .48)
     # Include the music on both sides of the edit so codec padding is never heard.
     pad = R//2
-    audio, y = codec(np.pad(x, pad, mode='wrap'), True)
+    audio, y = codec(np.pad(x, ((pad, pad), (0, 0)), mode='wrap'), True)
     name = 'grave-boss' if boss else 'grave'
     check(name, y[pad:-pad], True)
     return name, dict(audio=audio, start=.5, duration=len(x)/R)

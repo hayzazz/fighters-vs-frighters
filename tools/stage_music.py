@@ -53,7 +53,7 @@ def instrument(kind, f, length):
     if kind in ('lute', 'koto', 'bass', 'marimba'):
         bend = .009 if kind == 'koto' else .002
         p += 2*pi*f*bend*(1-exp(-17*t))
-        x = sum(sin(p*k*(1+.00015*k*k))*exp(-(4+.88*k)*t)/k for k in range(1, 10))
+        x = sum(sin(p*k*(1+.00015*k*k))*exp(-(4+.88*k)*t)/k for k in range(1, 19) if f*k < 16000)
         if kind == 'marimba':
             x = sin(p)*exp(-7*t)+.38*sin(3.98*p)*exp(-25*t)
         x += .19*breath*exp(-88*t)
@@ -72,12 +72,15 @@ def instrument(kind, f, length):
         attack = .12 if kind != 'brass' else .025
         p += .08*sin(31*t)
         x = 0
-        for k in range(1, 11):
+        for k in range(1, 21):
+            if f*k > 16000:
+                break
             formant = exp(-((f*k-690)/220)**2)+.55*exp(-((f*k-1210)/180)**2)
             amp = (.25/k+.47*formant) if kind == 'choir' else k**(-1.23)
-            x += amp*(sin(p*k)+sin((p*1.004+.4)*k)+sin((p*.997-.3)*k))*.34
+            # three players: one in the middle, one on either side
+            x = x + amp*.34*(g.pan(sin(p*k), 0)+g.pan(sin((p*1.004+.4)*k), .75)+g.pan(sin((p*.997-.3)*k), -.75))
         if kind == 'brass':
-            x = np.tanh(2*x)*exp(-2*t)
+            x = np.tanh(2*x)*exp(-2*t)[:, None]
     else:
         attack = .033
         p += .08*sin(32*t)
@@ -87,11 +90,12 @@ def instrument(kind, f, length):
         elif kind == 'organ':
             x = .61*sin(p)+.31*sin(2*p)+.23*sin(3*p)+.2*sin(.5*p)+.1*sin(6*p)
         else:
-            x = sum(sin(p*k)/k**1.26 for k in range(1, 10, 2))
+            x = sum(sin(p*k)/k**1.26 for k in range(1, 20, 2) if f*k < 16000)
             if kind == 'free':
                 x = .6*x+.42*sin(p*1.006)+.31*sin(2*p)
             x += .05*breath
-    return x*(1-exp(-t/attack))*np.minimum(1, (length-t)/min(.13, length*.28))
+    shape = (1-exp(-t/attack))*np.minimum(1, (length-t)/min(.13, length*.28))
+    return x*(shape if x.ndim == 1 else shape[:, None])
 
 
 def render(name, boss):
@@ -103,7 +107,7 @@ def render(name, boss):
     beats = steps//2
     duration = bars*beats*beat
     assert 60 <= duration <= 120, (name,duration)
-    x = np.zeros(round(duration*R))
+    x = np.zeros((round(duration*R), 2))
     sparse = name in ('road','cavern','village')
     notes = scales[scale]
     cache = {}
@@ -111,23 +115,26 @@ def render(name, boss):
     def freq(degree):
         return hz(root+degree//7*12+notes[degree%7])
 
-    def mix(pos, a, level):
+    def mix(pos, a, level, side=0):
+        if a.ndim == 1:
+            a = g.pan(a, side)
         i = round(pos*beat*R) % len(x)
         n = min(len(x)-i, len(a))
         x[i:i+n] += a[:n]*level
         x[:len(a)-n] += a[n:]*level
 
-    def play(pos, sound, degree, length, gain):
+    def play(pos, sound, degree, length, gain, side=0):
         key = (sound, degree, round(length, 3))
         if key not in cache:
             cache[key] = instrument(sound, freq(degree), length)
-        mix(pos, cache[key], gain)
+        mix(pos, cache[key], gain, side)
 
-    def drum(pos, f, strength, decay=.35, snap=.16):
+    def drum(pos, f, strength, decay=.35, snap=.16, side=None):
+        side = (0 if f < 90 else .25 if f < 130 else -.25) if side is None else side
         t = times(decay)
         skin = sin(2*pi*(f*t+1.45*(1-exp(-65*t))))+.33*sin(2*pi*f*1.52*t)
         noise = band(t, 1200, 1100)*snap + .18*band(t, f*2, f)
-        mix(pos, (skin+noise)*exp(-6*t/decay)*(1-exp(-850*t)), strength)
+        mix(pos, (skin+noise)*exp(-6*t/decay)*(1-exp(-850*t)), strength, side)
 
     for bar in range(bars):
         pos, turn, i = bar*beats, bar//8, bar%8
@@ -148,7 +155,7 @@ def render(name, boss):
             play(pos,'brass',base-7,beat*.74,.52)
             for off in (1,2):
                 for k in (2,4,7):
-                    play(pos+off,'steam',base+k,beat*.32,.19)
+                    play(pos+off,'steam',base+k,beat*.32,.19,.4*(off*2-3))
         # The middle passage answers in a lower register before the final reprise.
         bridge = turn == 1 and bars >= 24
         full = boss or bar >= bars-8
@@ -172,22 +179,22 @@ def render(name, boss):
                 length += 1.18
             play(at, kind, note, length, .5 if kind != 'choir' else .8)
             if name == 'harbour':
-                play(at+1.55,kind,note, length,.21)
-                play(at+3.1,kind,note-7,length,.13)
+                play(at+1.55,kind,note, length,.21,-.5)
+                play(at+3.1,kind,note-7,length,.13,.5)
             if name == 'carnival':
                 t = times(length)
                 f = freq(note)
                 mix(at,g.bell(t,f)*np.minimum(1,(length-t)*40),.21)
                 mix(at,sin(2*pi*f*1.009*t+.09*sin(36*t))*sin(pi*t/length)**2,.14)
             if name in ('cavern','village','swamp'):
-                play(at+.75, kind, note, length, .16)
-                play(at+1.5, kind, note, length, .063)
+                play(at+.75, kind, note, length, .16, -.6)
+                play(at+1.5, kind, note, length, .063, .6)
             if full and j == 0 and not sparse:
                 play(at+.014, 'strings' if name != 'heaven' else 'organ', note-7, beat*1.55, .23)
             if name == 'heaven' and j % 2 == 0:
                 play(at, 'choir', note+2, length+.22, .35)
             if name == 'lab' and j % 2:
-                mix(at, band(times(.07), 4400, 1400)*exp(-85*times(.07)), .096)
+                mix(at, band(times(.07), 4400, 1400)*exp(-85*times(.07)), .096, .4)
         # A sustained harmony behind the foreground playing.
         pad = 'choir' if name in ('heaven','castle','cavern') else 'strings'
         if not (name == 'menu' and bar < 4):
@@ -202,7 +209,7 @@ def render(name, boss):
             play(pos,'bass',base,beat*1.86,.48)
             for j in [1,2]:
                 for k in [7,9,11]:
-                    play(pos+j, 'steam' if name == 'carnival' else 'lute', base+k, beat*.51, .107)
+                    play(pos+j, 'steam' if name == 'carnival' else 'lute', base+k, beat*.51, .107, {7:-.45, 9:0, 11:.45}[k])
         elif name != 'cavern':
             pattern = [0,3,5,6] if name in ('desert','swamp','forest') else [0,3,4,7]
             if name in ('inferno','lab') or boss:
@@ -229,7 +236,7 @@ def render(name, boss):
             for j in range(beats):
                 drum(pos+j, 56 if j%2==0 else 122, .58, .3, .58 if j%2 else .13)
                 t = times(.102)
-                mix(pos+j+.5, band(t, 6100, 1850)*exp(-44*t), .109)
+                mix(pos+j+.5, band(t, 6100, 1850)*exp(-44*t), .109, .3)
             if i in (3,7):
                 for k in [1,2,3]:
                     drum(pos+beats-1+k/4, 174-32*k, .48)
@@ -242,11 +249,12 @@ def render(name, boss):
             play(pos+.5,'choir',base+15,beat*3,.15)
         if name in ('harbour','carnival','swamp','cavern','forest','menu'):
             t = times(beat*beats)
-            mix(pos, band(t, 390 if name != 'carnival' else 2050, 250)*sin(pi*t/t[-1])**2, .026)
+            air = [band(t, 390 if name != 'carnival' else 2050, 250)*sin(pi*t/t[-1])**2 for _ in range(2)]
+            mix(pos, np.stack(air, 1), .026)
     x = g.master(g.room(x, 3.8 if sparse else 2.45, .42 if sparse else .27, True),
                  .078 if boss else .071, .46)
     pad = R//2
-    audio, y = g.codec(np.pad(x, pad, mode='wrap'), True, 40000)
+    audio, y = g.codec(np.pad(x, ((pad, pad), (0, 0)), mode='wrap'), True)
     key = name+('-boss' if boss else '')
     g.check(key, y[pad:-pad], True)
     g.save(key, dict(audio=audio, start=.5, duration=len(x)/R))

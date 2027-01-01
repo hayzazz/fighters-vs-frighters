@@ -16,7 +16,7 @@ class Context {
   async decodeAudioData(bytes) {
     if (fail) throw Error('broken');
     assert(bytes.byteLength > 100);
-    return { decoded: true, duration: 125, sampleRate: 24000, getChannelData: () => new Float32Array([0,.1]) };
+    return { decoded: true, duration: 125, sampleRate: 48000, numberOfChannels: 2, getChannelData: () => new Float32Array([0,.1]) };
   }
 }
 for (const type of ['DynamicsCompressor','WaveShaper','Gain','Delay','BufferSource','Oscillator','BiquadFilter'])

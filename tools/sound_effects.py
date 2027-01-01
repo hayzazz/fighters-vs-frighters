@@ -71,7 +71,7 @@ def texture(t, o, v):
         x += band(t,freq,max(45,width*freq))*exp(-((u-pos)/.39)**2)
     if o.get('buf') == 'crack':
         sparks = g.rng.random(len(t)) < 110/R
-        x *= np.convolve(sparks,exp(-np.arange(185)/49),mode='full')[:len(t)]+.045
+        x *= np.convolve(sparks,exp(-np.arange(370)/98),mode='full')[:len(t)]+.045
     return x
 
 
@@ -153,13 +153,13 @@ def render(name, events, variant):
     if t[-1] > 1.7:
         target = .15
     y = g.master(y,target,.69)
-    y = np.pad(y, (48, 576+(-(len(y)+48))%576))
-    audio, z = g.codec(y,True,64000)
+    y = np.pad(y, (96, 1152+(-(len(y)+96))%1152))
+    audio, z = g.codec(y,False)
     for _ in range(4):
         if np.max(abs(z)) < .93:
             break
         y *= .8/np.max(abs(z))
-        audio, z = g.codec(y,True,64000)
+        audio, z = g.codec(y,False)
     g.check(name+str(variant),z)
     return audio
 

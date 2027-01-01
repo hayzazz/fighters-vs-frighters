@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.124**
+  - All recorded music and effects rendered again in better quality, with the same tunes and the same loudness: 48 kHz instead of 24 kHz (the highs were missing), music in stereo at about 150 kb/s instead of mono at 40 kb/s, effects at about 130 kb/s, and peaks are turned down instead of cut off. `python tools/sounds.py` renders everything. John's original sounds are untouched.
+
 - **0.1.123**
   - John has his original sounds from 0.1.119 back: sword, fists, crossbow, sword boomerang, skills, guard, jumps and voice, and his shout in his victory pose. All other Fighters, the Frighters and the music keep the new sounds (`own` in `js/game.js`, `classic` in `js/audio.js`).
 

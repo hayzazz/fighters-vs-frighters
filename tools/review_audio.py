@@ -114,9 +114,9 @@ def rebuild():
             x,level = make(n,[.974,1.033,1][i])
             x = g.room(x,.32,.088 if n in air else .14)
             x = g.master(x,level,.72)
-            x *= np.clip(np.arange(len(x))/14,0,1)*np.clip(np.arange(len(x))[::-1]/410,0,1)
-            x = np.pad(x,(48,576+(-(len(x)+48))%576))
-            data,y = g.codec(x,True,96000)
+            x *= np.clip(np.arange(len(x))/28,0,1)*np.clip(np.arange(len(x))[::-1]/820,0,1)
+            x = np.pad(x,(96,1152+(-(len(x)+96))%1152))
+            data,y = g.codec(x,False)
             g.check(n,y)
             takes.append(data)
         b[n] = takes

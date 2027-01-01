@@ -1,23 +1,20 @@
-"""Decode and measure the shipped banks with bpy/aud, independently of rendering.
+"""Decode and measure the shipped banks with ffmpeg, independently of rendering.
 Run from the repository root with python tests/audio_levels.py.
 """
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
-from tempfile import TemporaryDirectory
 import base64
 import json
+import sys
 import numpy as np
-import bpy  # registers aud
-import aud
+sys.path.insert(0, 'tools')
+import grave_audio as g
 
 
-def decode(folder, encoded):
-    raw = base64.b64decode(encoded, validate=True)
-    file = folder / ('take.flac' if raw.startswith(b'fLaC') else 'take.mp3')
-    file.write_bytes(raw)
-    sound = aud.Sound(str(file)).cache()
-    rate, channels = sound.specs
-    assert channels == 1 and rate == 24000
-    return sound.data().flatten().astype(float)
+def decode(encoded, channels):
+    y, rate = g.decode(base64.b64decode(encoded, validate=True))
+    assert rate == 48000 and y.shape[1] == channels
+    return y
 
 
 def levels(y):
@@ -28,32 +25,31 @@ def levels(y):
 def check():
     files = list(Path('sounds').glob('*.js'))
     size = sum(p.stat().st_size for p in files)
-    assert size < 25_000_000
+    assert size < 75_000_000
     stats, tracks, samples = [], [], {}
-    with TemporaryDirectory() as temp:
+    with ThreadPoolExecutor(8) as pool:
         for path in sorted(files):
             data = json.loads(path.read_text().split('bank=')[1].strip()[:-1])
             if 'audio' in data:
-                y = decode(Path(temp), data['audio'])
-                a, b = [round(s*24000) for s in (data['start'], data['start']+data['duration'])]
-                assert 60 <= data['duration'] <= 120 and 960 <= a < b <= len(y)
+                y = decode(data['audio'], 2)
+                a, b = [round(s*48000) for s in (data['start'], data['start']+data['duration'])]
+                assert 60 <= data['duration'] <= 120 and 1920 <= a < b <= len(y)
                 # Identical to the runtime blend at the source sample rate.
-                y[b-960:b] += (y[a-960:a]-y[b-960:b])*np.arange(960)/960
+                y[b-1920:b] += (y[a-1920:a]-y[b-1920:b])*(np.arange(1920)/1920)[:, None]
                 loop = y[a:b]
-                join = abs(loop[-1]-loop[0])
-                assert join < np.percentile(abs(np.diff(loop)), 99.9), path
+                join = np.max(abs(loop[-1]-loop[0]))
+                assert join < np.percentile(abs(np.diff(loop, axis=0)), 99.9), path
                 peak, rms = levels(loop)
                 assert peak < -3 and -25 < rms < -21
                 tracks.append((peak, rms, join, data['duration']))
                 if path.stem == 'heaven-boss':
-                    backing = loop[:48000].copy()
+                    backing = loop[:96000].mean(1)
                 continue
             for name, takes in data.items():
                 assert 2 <= len(takes) <= 3 and len(set(takes)) == len(takes), name
-                for take in takes:
-                    y = decode(Path(temp), take)
+                for y in pool.map(lambda take: decode(take, 1)[:, 0], takes):
                     peak, rms = levels(y)
-                    onset = np.flatnonzero(abs(y) >= .001)[0]/24
+                    onset = np.flatnonzero(abs(y) >= .001)[0]/48
                     assert peak < 0 and -25 < rms < -12 and onset < 5, name
                     stats.append((peak, rms, onset))
                     samples[name] = y
