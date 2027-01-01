@@ -49,7 +49,7 @@ def check():
                     backing = loop[:48000].copy()
                 continue
             for name, takes in data.items():
-                assert 2 <= len(takes) <= 3 and len(set(takes)) == len(takes), name
+                assert (len(takes) == 1 if name == "sayBaron" else 2 <= len(takes) <= 3) and len(set(takes)) == len(takes), name
                 for take in takes:
                     assert base64.b64decode(take)[:4] == b"RIFF", name
                     y = decode(Path(temp), take)

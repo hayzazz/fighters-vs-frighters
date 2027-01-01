@@ -65,7 +65,9 @@ async function test() {
       a.sfx(name); a.sfx(name);
       assert.equal(starts.length, before+1);
       const b = starts.at(-1).buffer;
-      assert(b.decoded && b !== last);
+      assert(b.decoded, name);
+      // The Baron keeps only the approved second recording. Every other cue rotates.
+      if (last) assert.equal(b === last, name === 'sayBaron', name);
       last = b;
     }
   }

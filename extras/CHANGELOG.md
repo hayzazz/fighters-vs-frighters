@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.128**
+  - Revised 77 takes across 39 effects, including solo wolf calls, animal sounds, Ultimate voices and boss dialogue.
+  - Kept only the second Baron take and added a separate review page for the revised audio.
+
 - **0.1.127**
   - Replaced Jaggy’s and the Alpha Wolf’s layered howls with real wolf recordings.
   - Added a full sound review page with GIFs, per-take feedback and JSON export.

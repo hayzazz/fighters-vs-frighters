@@ -1,5 +1,13 @@
 # Fighters vs Frighters audio
 
+## Version 0.1.128
+
+Sound provided new dialogue, animal calls, laughs, attacks and character performances. Some takes are pitch, timing and mix variations of a shared performance. The boss pitch changes use the previous performances. Shinigami’s Japanese shout continues the previous recording. The lever and bolt impacts use the existing sword and shuriken sounds.
+
+The solo howl edits isolate one call in the U.S. Fish and Wildlife Service recording credited below. The Baron uses only the approved second performance. The Witch’s existing line stays in place.
+
+Open the local audio masters copy of Review-128.html to audition the 77 revised PCM WAVs and export feedback.
+
 ## Version 0.1.127
 
 Jaggy and the Alpha Wolf use four excerpts of [Wolf howls](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) by the U.S. Fish and Wildlife Service, public domain. The public copy is Ogg Vorbis. Excerpts were filtered, slowed, trimmed and faded, then stored as uncompressed 24 kHz PCM WAVs.
