@@ -531,7 +531,8 @@ def portraits(a, i, n):      # the face beside the health bar: the same model, a
     import cast, moves, styles, skins, newcast, newcast2
     k, z, dx, dy = PORTRAITS[i]; st = dict(getattr(newcast2, k) if k.startswith('JAS') or k.startswith('JACKS') else getattr(skins if k.endswith('_V') else styles, k.replace('_V', '')), k=z, portrait=True); k = k.replace('_V', ''); k == 'JACKSON' and st.update(newface=dict(head='slim', mouth=5)); b = cast.humanoid(st, dict(moves.get(st, 'stand_ww' if k.endswith('_WW') else 'stand', 0, 6), weapon=None, two=False, anchor=0, near='')); q = b.s.pt(b.hc); X, Y = grid(56, 56); r = np.hypot(X - 28, Y - 30); bg = np.zeros((56, 56, 4), np.uint8); bg[:] = (30, 20, 36, 255); bg[r < 27] = (52, 30, 50, 255); bg[r < 20] = (76, 38, 56, 255)
     if st.get('mood') == 2: import jracula; b.s.over.append(jracula.glare(b, 28 - q[0] + dx, 28 + q[1] + dy))
-    import hd, finish; finish.surfaces(b.s, b.mats.l, st['id'] if not k.endswith('_WW') else 'jaggy_ww', 1.1, 1.35); im = Image.fromarray(bg, 'RGBA'); flat, hd.FLAT = hd.FLAT, False      # a portrait is looked at closely: nine shades of every colour, strands in hair and fur, grain in cloth and leather
+    import hd, finish; finish.surfaces(b.s, b.mats.l, st['id'] if not k.endswith('_WW') else 'jaggy_ww', 1.1, 1.35); im = Image.fromarray(bg, 'RGBA'); import strands; b.s.px.insert(0, strands.painter(b, k in ('JAGGY_WW', 'JRAGON')))      # (first: eyes and mouth are painted over the hair, not under it)
+    flat, hd.FLAT = hd.FLAT, False      # a portrait is looked at closely: nine shades of every colour, strands in hair and fur, grain in cloth and leather
     try: im.alpha_composite(hd.pixels(b.s, b.mats.l, 56, 56, int(28 - q[0] + dx), int(28 + q[1] + dy)))
     finally: hd.FLAT = flat
     return im

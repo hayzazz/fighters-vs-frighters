@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.130**
+  - Faces beside the health bar: thin strands in all hair, beards and fur, and loose ends that break up the blocky outline (`extras/tools/r3d/strands.py`). The sprites in the game are unchanged.
+
 - **0.1.129**
   - The Alpha Wolf was much harder than the Grave Giant. His ranged howl (Claw wave) is gone. He walks slower, warns longer before claws and pounce, pounces and leaps less often, and calls one Werewolf from each side instead of two, less often.
 
