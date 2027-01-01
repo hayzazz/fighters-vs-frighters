@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.114**
+  - Jane, Jerome and Jracula, in all their looks and forms: a much smaller jaw that runs into the chin in one soft line. The old one had corners and a chin that caught a light of its own. (`slim` in `HEADS`, `tools/r3d/faces.py`; the trainer of the tutorial has it too.)
+
 - **0.1.113** (0.1.112 was taken back)
   - The eyes of the Fighters are more almond-shaped: wider, with a corner on each side. Their heads are less round: each has a jaw and a chin, slim, strong or long (`HEADS` in `tools/r3d/faces.py`).
   - John and Jaggy, in both looks: a full beard that covers jaw and chin, with a moustache that runs into it.
