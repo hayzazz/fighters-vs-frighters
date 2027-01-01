@@ -77,12 +77,12 @@ async function test() {
   a.toggleMute(); a.setVol('music', .4); assert.equal(a.vol('music'), .4);
   const stages = 'grave desert forest cavern lab harvest village harbour inferno heaven road swamp castle carnival tutorial'.split(' ');
   let loops = 0;
-  for (const i of ['menu', ...stages.keys()]) {
+  for (const i of ['menu', 'map', ...stages.keys()]) {
     let normalDuration;
-    for (const boss of (i === 'menu' || i === 14 ? [false] : [false,true])) {
+    for (const boss of (typeof i === 'string' || i === 14 ? [false] : [false,true])) {
       a.music(i,boss);
       schedule();
-      const key = i === 'menu' ? 'menu' : stages[i]+(boss ? '-boss' : '');
+      const key = typeof i === 'string' ? i : stages[i]+(boss ? '-boss' : '');
       assert.equal(requests.length,1);
       assert.equal(requests[0].src, 'sounds/'+key+'.js');
       const data = deliver();

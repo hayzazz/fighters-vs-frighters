@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.124**
+  - Blades make a short wet stab on contact and clang against armour. New Fighter and Frighter effects include distinct Ultimate cries.
+  - The main menu and campaign map now have separate original themes.
+
 - **0.1.123**
   - New uncompressed recordings for hit materials, weapon impacts, John’s sword and crossbow, and his Ultimate battle cry.
 

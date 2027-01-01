@@ -55,7 +55,7 @@ function row(label, sound, parent = 'tracks') {
       if (typeof sound === 'boolean') {
         old.stopMusic(); fresh.stopMusic(); playing = title;
         document.querySelectorAll('.active').forEach(x => x.classList.remove('active'));
-        b.classList.add('active'); a.music(stage.value === 'menu' ? 'menu' : Number(stage.value), sound);
+        b.classList.add('active'); a.music(['menu', 'map'].includes(stage.value) ? stage.value : Number(stage.value), sound);
         statusLine.textContent = title;
         return;
       }
@@ -77,20 +77,24 @@ heading('Music');
 const stage = document.createElement('select');
 stage.setAttribute('aria-label','Stage');
 const stages = ['Gloomy Grave','Dread Desert','Fright Forest','Creepy Cavern','Lurking Laboratory','Harrowing Harvest','Vile Village','Haunted Harbour',"Demon’s Inferno",'Fallen Heaven','The Road','Spooky Swamp','Cursed Castle','Creepy Carnival','Tutorial'];
-stage.add(new Option('Main menu and map','menu'));
+stage.add(new Option('Main menu','menu'));
+stage.add(new Option('Campaign map','map'));
 stages.forEach((name,i) => stage.add(new Option(name,i)));
 document.querySelector('#tracks').append(stage);
 row('Theme', false); row('Boss', true);
 const bossRow = stage.parentElement.lastElementChild;
 stage.onchange = () => {
   document.querySelector('#stop').click();
-  bossRow.hidden = stage.value === 'menu' || stage.value === '14';
+  bossRow.hidden = ['menu','map','14'].includes(stage.value);
 };
 bossRow.hidden = true;
 setInterval(() => {
   if (fresh.playing && statusLine.textContent.startsWith(playing))
     statusLine.textContent = playing + (fresh.recordedMusic ? ' • playing' : ' • original while loading');
 }, 250);
+heading('Blade contact');
+row('Sword against a zombie', () => [[0,'bladeAir'],[100,'cut'],[100,'onFlesh']]);
+row('Sword against armour', modern => modern ? [[0,'bladeAir'],[100,'onMetal']] : [[0,'bladeAir'],[100,'cut'],[100,'onMetal']]);
 heading('John');
 row('Three sword hits', () => [[0,'bladeAir'],[95,'cut'],[95,'onFlesh'],[285,'bladeAir',1.14],[375,'cut'],[375,'onFlesh'],[595,'heft'],[595,'bladeWide'],[740,'cut'],[740,'heavyHit'],[740,'onFlesh']]);
 row('Crossbow', () => [[0,'crossbow'],[255,'thunk'],[255,'onFlesh']]);
@@ -103,6 +107,14 @@ function flight(p) {
 }
 row('Sword Boomerang', flight(1)); row('Boomerang during Ultimate', flight(1.3));
 row('Sword Flurry', () => [[0,'cryJohn'],[0,'special'],[0,'unsheathe'],[690,'bladeAir'],[745,'flurry'],[845,'flurry'],[935,'flurry'],[1020,'cut']]);
+heading('Fighter Ultimates');
+for (const id of ['John','Jane','Jones','Jaggy','Jerome','Juno','Jragon','Jracula','Jacques','Jasper','Jackson','Jupiter']) {
+  row(id + ' battle cry', 'cry'+id);
+}
+heading('Frighters');
+row('Skeleton attack', () => [[0,'rattle'],[340,'rusty'],[510,'cut']]);
+row('Witch casting a spell', () => [[0,'witchlaugh'],[820,'hexed']]);
+row('Reaper scythe', () => [[0,'sayReaper'],[850,'scythe'],[1080,'cut']]);
 heading('Zombies');
 row('Groan', 'groan'); row('Punch', () => [[0,'fist'],[175,'blunt'],[175,'hurt',1,.4]]);
 row('Defeat', () => [[0,'groan',.55,.8],[0,'die'],[320,'fall']]);

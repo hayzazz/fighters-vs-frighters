@@ -1,5 +1,7 @@
 # Fighters vs Frighters audio
 
+Version 0.1.124 uses Sound for the new combat effects, wordless vocal performances and original instrumental menu and map themes. The two new scores loop after 64 and 80 seconds respectively. Their stereo masters live in the local audio archive. The game uses uncompressed mono 24 kHz PCM WAV playback for both tracks and all effects. Stage and boss music is unchanged.
+
 The two effects packs contain uncompressed mono 24 kHz PCM WAV files, 16 bits per sample. Version 0.1.123 uses new Sound recordings for John, weapon impacts and material layers. The game’s original synthesis recipes guided the timing, pitch and layering. The 63 cues have 130 variations made by editing and combining recordings, including a wordless human battle cry for John’s Ultimate. The other Fighters keep their previous Sound battle cries. The three existing wolf howl cues were retained and decoded to PCM. The game varies timing, pitch and layers across related actions. Music and the live synthesis fallback are separate from these recordings.
 
 The shipped packs are the current effects masters for distribution. The historical synthesis tools below produce the previous effects and should only be used in a scratch copy. The full-resolution Sound sources are archived separately from the game.
