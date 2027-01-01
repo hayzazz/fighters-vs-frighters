@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.113** (0.1.112 was taken back)
+  - The eyes of the Fighters are more almond-shaped: wider, with a corner on each side. Their heads are less round: each has a jaw and a chin, slim, strong or long (`HEADS` in `tools/r3d/faces.py`).
+  - John and Jaggy, in both looks: a full beard that covers jaw and chin, with a moustache that runs into it.
+  - Jerome's other look no longer grins. Jracula's second form has a much smaller smile.
+
 - **0.1.111**
   - New faces for all twelve Fighters, in both looks and in the portraits: tall eyes full of colour with white beside them, thinner brows, a nose of three pixels, a short mouth, smaller and rounder heads. Eyes, nose and mouth sit higher, so that foreheads are not so large. Players had called the old faces uncanny. Brows go down when a Fighter is angry and up when hurt. (`tools/r3d/faces.py`: `FACES` has the height of eyes and mouth for each of them.)
   - Jasper's glasses, brows and moustache sit higher as well. The trainer of the tutorial and John at the campfire have the new face too. The masks, the pumpkin head, the werewolf and the glowing eyes of Jracula at his thirstiest stay as they were.

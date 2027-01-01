@@ -1,16 +1,19 @@
-"""The faces of the Fighters (v111): a small soft head, tall eyes full of colour, a nose of three pixels, a short mouth. Placed pixel by pixel.
+"""The faces of the Fighters (v111): a small head with a jaw, almond eyes full of colour, a nose of three pixels, a short mouth. Placed pixel by pixel.
 FACES says who has one and what is different about it; everybody else keeps the face of cast.py and heads.py.
-    head   soft (round cheeks) or heart (a small chin)
+    head   slim (a small chin), strong (the corners of the jaw show) long or small (under a mask or a thick beard): see HEADS. head_v = in the other look
     lift   how far eyes and nose sit above the middle of the face, in degrees: a high hairline needs more, a mask less
     mouth  how far the mouth sits up, in degrees; with a beard it stays down in the beard
     brow   how many pixels thick the brows are"""
 import math
+import numpy as np
 from core import *
-FACES = dict(john=dict(mouth=-1), jane=dict(head='heart', mouth=9), jones=dict(mouth=3), jaggy=dict(mouth=4), jerome=dict(head='heart', mouth=9), juno=dict(head='heart', lift=8), jackson=dict(mouth=9),
-             jacques=dict(lift=15, mouth=5, brow=2), jupiter=dict(lift=16, mouth=5, brow=2), jasper=dict(lift=14, mouth=4), jracula=dict(lift=12, mouth=8), jragon=dict(mouth=6, brow=2, tall=1))
-# D lash, d iris dark, c iris, h iris light, P pupil, W white, w white in shadow. The eye on our side, then the far one; the face looks to the right
-EYES = (['.DDDDD.', 'DDddDDD', '.WdWdW.', '.WcPcW.', '.wchc..', '..hh...'], ['DDDD.', 'dddDD', 'dWdW.', 'cPcW.', 'chc..', '.h...'])
-LARGE = (['.DDDDDDD.', 'DDDDDDDDD', 'DWddddDWD', '.WdWWdWW.', '.WcWPcWW.', '.WcPPcWW.', '.wchhcw..', '..chhc...'], ['.DDDDD.', 'DDDDDDD', 'DddddWD', 'WdWWdW.', 'WcWPcW.', 'WcPPcW.', '.chhc..', '..hh...'])      # the portraits
+FACES = dict(john=dict(head='strong', mouth=-7), jane=dict(mouth=6), jones=dict(head='long', mouth=2), jaggy=dict(head='strong', mouth=-9), jerome=dict(mouth=5), juno=dict(head='small', lift=8), jackson=dict(head='strong', mouth=5),
+             jacques=dict(head='strong', lift=15, mouth=5, brow=2), jupiter=dict(head='strong', lift=16, mouth=5, brow=2), jasper=dict(head='long', mouth=4), jracula=dict(head='long', lift=12, mouth=4), jragon=dict(head='strong', head_v='small', mouth=3, brow=2, tall=1))
+# half the width of the cheeks; then on each side: the corner of the jaw, where it meets the chin; how deep and how wide the chin is
+HEADS = dict(slim=(11.0, (0, -7.6, 7.2), (8.4, -12.8, 2.6), -13.4, 3.3), strong=(11.2, (-.6, -8.2, 8.5), (8.4, -13.2, 4.3), -13.8, 4.7), small=(11.0, (.4, -6.8, 7.4), (7.6, -10.6, 3.0), -11.0, 3.4), long=(10.6, (-.4, -8.0, 7.6), (8.6, -14.0, 3.0), -14.7, 3.7))
+# D lash, d iris dark, c iris, h iris light, P pupil, W white, w white in shadow. An almond: a corner on each side, the upper lid higher than the lower one. The eye on our side, then the far one; the face looks to the right
+EYES = (['..DDDDD.', '.DDdddDD', 'DWWdWdWD', '.WWcPcW.', '..wchc..'], ['.DDDD.', 'DDdddD', 'WdWdWD', 'WcPcW.', '.chc..'])
+LARGE = (['...DDDDD...', '..DDDDDDDD.', '.DWddddddWD', 'DDWdWWPdWWD', '.WWcWPPcWWD', '..wccPPcww.', '...wchhcw..'], ['..DDDDD.', '.DDDDDDD', 'DWddddWD', 'WWdWWPdD', 'WWcWPPcD', '.wccPPc.', '..chhc..'])      # the portraits
 hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 mix = lambda a, b, t: tuple(int(x + (y - x) * t) for x, y in zip(a, b))
 def of(b): return b.st.get('newface') or FACES.get(b.st['id'])      # newface = the trainer of the tutorial, who is a John with another head
@@ -19,9 +22,9 @@ def tall(b): f = of(b); e = b.st.get('eyes'); return bool(f and e and (e.get('so
 def ramp(b): sm = b.m.l[b.m('skin')]; return [hx(q) for q in sm['ramp']] if 'ramp' in sm else [tuple(int(v) for v in q) for q in shade_ramp(sm['c'])]
 def head(b, mat, ears):
     s, hl, HR = b.s, b.hl, b.HR; h = b.st.get('hs', 1.0); M = b.m(mat); q = lambda x, y, z: hl(x * h, y * h, z * h); r = lambda *a: tuple(v * h for v in a); b.F = dict(hl=0, hollow=0, lip=0, gaunt=0)
-    s.group(4.5); s.ell(M, q(-.6, 3.0, 0), r(14.8, 13.8, 14.2), HR)
-    if of(b).get('head') == 'heart': s.ell(M, q(2.8, -3.8, 0), r(11.8, 8.8, 12.0), HR); s.ell(M, q(7.6, -10.2, 0), r(5.6, 5.0, 5.4), HR)
-    else: s.ell(M, q(2.4, -4.2, 0), r(12.0, 9.4, 12.6), HR); s.ell(M, q(5.6, -8.6, 0), r(8.0, 5.8, 8.2), HR)
+    cw, A, C, cy, cz = HEADS[b.st.get('variant') and of(b).get('head_v') or of(b).get('head', 'slim')]; s.group(3.4); s.ell(M, q(-.6, 3.2, 0), r(14.6, 13.6, 13.8), HR); s.ell(M, q(3.0, -4.4, 0), r(11.3, 8.8, cw), HR)
+    for z in (-1, 1): s.cone(M, q(A[0], A[1], A[2] * z), q(C[0], C[1], C[2] * z), 3.5 * h, 3.0 * h)
+    s.ell(M, q(9.7, cy, 0), r(3.3, 2.8, cz), HR)
     b.face_groups.append(s.g); b.nose_g = s.g; s.group(); s.cone(M, hl(-2, -10 * h, 0), b.tl(0, 21, 0), 4.8, 5.2)
     if ears:
         for z in (-1, 1): s.group(); s.ell(M, q(-.8, -3.0, z * 13.3), r(2.6, 3.6, 1.7), HR)
@@ -62,3 +65,8 @@ def mouth(b, fr, put, mo):
     if st.get('fangs'):
         for i in (a, z - 1): [put(x + i, y + (1 if mo <= .3 else 0) + q, (255, 252, 240)) for q in range(2 + big)]
     return True
+def beard(b, mt, tache=1):
+    """short and full, painted on the skin: sideburns into the jaw, all of the chin, a moustache that runs into it round the mouth"""
+    hc, HR, h, k = b.hc, b.HR, b.st.get('hs', 1.0), b.m(mt)
+    def f(P, N): q = (P - hc) @ HR / h; x, y, z = q[:, 0], q[:, 1], np.abs(q[:, 2]); jaw = y < -9.6 + .95 * np.maximum(0, z - 4.6) + .34 * np.maximum(0, 8 - x); t = (z < 5.4) & (y < -6.9 - .16 * z) if tache else jaw; return np.where(jaw | t, k, 0)
+    b.s.tex.append(((b.face_groups[-1],), f))

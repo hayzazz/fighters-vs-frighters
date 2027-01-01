@@ -84,7 +84,7 @@ def shaggy(b):
          ((12, 10, -6), (17, 4.5, -7.5), 2.8), ((13, 11, -1), (18, 6, 0), 2.8), ((12, 10, 6), (16.4, 4.6, 8), 2.8), ((7, 6, -12.5), (8, -5, -15), 2.8), ((7, 6, 12.5), (8, -4, 15), 2.6)]
     for a, c, r in T: s.cone(m('hair'), hl(*(q * h for q in a)), hl(*(q * h for q in c)) - V(lag * .3, 0, 0), r * h, .6)
     if b.st.get('beard'):      # scruffy: patchy growth along the jaw with uneven tufts
-        s.group(1.0); s.cone(m('hair'), hl(0, -8.4, -10.4), hl(8.2, -15.2, -3.4), 2.9, 3.0); s.cone(m('hair'), hl(0, -8.4, 10.4), hl(8.2, -15.2, 3.4), 2.9, 3.0); s.ell(m('hair'), hl(9.0, -15.6, 0), (3.8, 2.7, 5.0), HR)
+        import faces; faces.beard(b, 'hair'); s.group(1.0); s.cone(m('hair'), hl(-1, -8.4, -9.4), hl(7.6, -15.0, -3.6), 2.3, 2.5); s.cone(m('hair'), hl(-1, -8.4, 9.4), hl(7.6, -15.0, 3.6), 2.3, 2.5); s.ell(m('hair'), hl(8.6, -15.4, 0), (3.6, 2.4, 4.6), HR)
         for a, c, r in [((9.6, -16, 0), (12.6, -22.4, .6), 2.3), ((8.6, -16, -3.6), (10.6, -21.4, -4.6), 2.2), ((8.6, -16, 3.6), (10.4, -20.6, 4.8), 2.2), ((5, -14, -7), (5.6, -19, -8.8), 2.0), ((5, -14, 7), (5.4, -18.6, 8.6), 2.0), ((0, -9, -10.6), (-1, -14, -12.2), 1.8), ((0, -9, 10.6), (-1, -14, 12.2), 1.8)]: s.cone(m('hair'), hl(*a), hl(*c), r, .5)
         for z in (-1, 1): s.group(.4); s.cone(m('hair'), hl(14.8, -8.9, z * 1.0), hl(12.2, -10.6, z * 5.6), 1.0, .8)
 
@@ -288,9 +288,7 @@ def trencher(b):
 def longhair(b):
     """John: dark, wavy, shoulder-length hair parted in the middle, falling in uneven locks around a face with a short beard"""
     s, m, hl, HR = b.s, b.m, b.hl, b.HR; base(b, ears=False); fg = b.face_groups[-1]; hc = b.hc; lag, sw = b.g('lag'), b.g('sway')
-    def beard(P, N):      # short and trimmed: sideburns into the jaw, a moustache, the lower lip left free
-        q = (P - hc) @ HR; z = np.abs(q[:, 2]); jaw = q[:, 1] < -11.4 + .80 * np.maximum(0, z - 3.6) + .30 * np.maximum(0, 8 - q[:, 0]); tache = (z < 5.2) & (q[:, 1] < -8.3 - .10 * z) & (q[:, 1] > -10.6 - .8 * np.maximum(0, z - 1.2)); return np.where((jaw | tache) & (q[:, 1] > -19), m('stub'), 0)
-    s.tex.append(((fg,), beard))
+    import faces; faces.beard(b, 'stub')
     s.group(.7); s.ell(m('hair'), hl(-2.0, 3.0, 0), (14.6, 14.6, 14.6), HR); s.ell(m('hair'), hl(17.4, -6.0, 0), (16.0, 17.0, 16.4), HR, op=1)
     def lock(P, r, k, mt='hair', a=1.7):      # a lock follows its key points, waving more and swinging more towards the tip
         z_ = P[1][2]; P = [P[0], tuple((V(*P[0]) + V(*P[1])) / 2 + V(-.8 if P[1][0] < 0 else 1.0, .9, 1.1 * (z_ > 1) - 1.1 * (z_ < -1))), *P[1:]] if len(P) == 4 else P      # round over the crown instead of a corner

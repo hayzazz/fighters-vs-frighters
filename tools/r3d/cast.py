@@ -295,9 +295,9 @@ class Body:
             if mk is None: return
             K = b.k * st.get('hs', 1.0); X, Y, _ = fr(b.surf(st.get('myaw', 1), st.get('mpit', -37))) if 'mouthat' not in st else fr(b.hl(*st['mouthat'])); X, Y = int(round(X)), int(round(Y)); hw = int(round(st.get('mw', 2) * K)); D = (58, 20, 26)
             if st.get('grin'):      # Jracula, thirsty: all teeth, the corners pulled right up. Opens into a snarl
-                w = int(round((4.4 + .2 * st['grin']) * K)); h = int(round((2.7 + 3.2 * max(0, mo - .12)) * K)); Y -= int(round(1.0 * K)); LP = (84, 14, 26); X -= int(round(.4 * K))
+                big = st['grin'] > 1; w = int(round((4.8 if big else 2.7) * K)); h = int(round((2.7 + 3.2 * max(0, mo - .12) if big else 1.6 + 2.4 * max(0, mo - .3)) * K)); Y -= int(round(1.0 * K)); LP = (84, 14, 26); X -= int(round(.4 * K))
                 for i in range(-w, w + 1):
-                    t = abs(i) / w; up = int(round(2.7 * K * t ** 2)); hh = max(1, int(round(h * (1 - t ** 2.6)))) if t < .99 else 0; put(X + i, Y - up - 1, LP); put(X + i, Y - up + hh, LP)
+                    t = abs(i) / w; up = int(round((2.7 if big else 1.3) * K * t ** 2)); hh = max(1, int(round(h * (1 - t ** 2.6)))) if t < .99 else 0; put(X + i, Y - up - 1, LP); put(X + i, Y - up + hh, LP)
                     for j in range(hh):
                         fang = abs(abs(i) - round(w * .55)) < .6; tooth = j < max(2, round(1.2 * K)) and (j == 0 or i % 2 == 0 or h < 5) or fang and j < max(3, round(2.6 * K)) or h > 5 and j >= hh - max(1, round(.6 * K)) and t < .75; put(X + i, Y - up + j, (255, 252, 242) if tooth else (120, 14, 26) if j > hh * .5 else (52, 8, 16))
                 if st['grin'] > 1:      # and somebody else's blood on his chin
