@@ -527,7 +527,7 @@
     const t = ac.currentTime; if (t - (last[n] == null ? -9 : last[n]) < .045) return;      // the same blow on five enemies is one sound
     busy = busy.filter(e => e > t); if (busy.length > (UNDER.has(n) ? 9 : 14) && !TUNED.has(n)) return; busy.push(t + .3); last[n] = t;
     PF = (p || 1) * (TUNED.has(n) ? 1 : rnd(.93, 1.07)); VF = (v == null ? 1 : v) * (LEVEL[n] || 1);      // never exactly the same twice
-    try { if (!sample(n, v == null ? 1 : v)) SFX[n](); } finally { PF = VF = 1; }
+    try { if (window.NBAudio.classic || !sample(n, v == null ? 1 : v)) SFX[n](); } finally { PF = VF = 1; }
   }
 
   // ---- THE VOICES OF THE FIGHTERS: the shout of the Ultimate (cryJohn, cryJane ...) and nothing else.
@@ -635,7 +635,8 @@
     resume() { if (init() && ac.state !== 'running') ac.resume(); }, sleep(on) { if (ac) { if (on) ac.suspend(); else ac.resume(); } },
     get effectsReady() { return ready; }, hasSample(name) { return effects.has(name); }, get recordedMusic() { return !!track; },
     count: 0, sfx(n, pitch, vol) { this.count++; if (ac && sfxOn && SFX[n]) play(n, pitch, vol); }, names: Object.keys(SFX),
-    say(id, pitch) { if (ac && sfxOn) shout(id, pitch); },
+    classic: false,      // true while John's sounds are played: he keeps the original ones (see own() in js/game.js)
+    say(id, pitch) { if (!ac || !sfxOn) return; const was = this.classic; this.classic = id === 'john'; try { shout(id, pitch); } finally { this.classic = was; } },
     music(i, isBoss) {
       if (!init()) { stageI = i; return; }
       if (theme === THEMES[i] && boss === !!isBoss) return;

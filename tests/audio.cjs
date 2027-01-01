@@ -49,13 +49,14 @@ async function test() {
   assert.deepEqual(Object.keys(bank).sort(), Array.from(a.names).sort());
   for (const [, name] of read('js/game.js').matchAll(/AU\.sfx\('([a-zA-Z]+)'(?!\s*\+)/g))
     assert(bank[name], name);
-  for (const id of 'john jane jones jaggy jerome juno jragon jracula jacques jasper jackson jupiter'.split(' ')) {
+  for (const id of 'jane jones jaggy jerome juno jragon jracula jacques jasper jackson jupiter'.split(' ')) {
     ac.currentTime += 1;
     const before = starts.length;
     a.say(id,1);
     assert.equal(starts.length, before+1, id);
     assert(starts.at(-1).buffer.decoded);
   }
+  ac.currentTime += 1; a.say('john', 1); assert(!starts.at(-1).buffer?.decoded && !a.classic);      // John keeps the original sounds
   for (const name of Object.keys(bank)) {
     assert(a.names.includes(name) && a.hasSample(name), name);
     let last;

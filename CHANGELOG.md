@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.123**
+  - John has his original sounds from 0.1.119 back: sword, fists, crossbow, sword boomerang, skills, guard, jumps and voice, and his shout in his victory pose. All other Fighters, the Frighters and the music keep the new sounds (`own` in `js/game.js`, `classic` in `js/audio.js`).
+
 - **0.1.122**
   - Revised weapon swings, impacts, explosions, Fighter voices and creature calls. Jacques now uses the Kraken perk silently and the Possessed Doll entrance no longer starts the menu music.
   - Haunted Harbour and Creepy Carnival have new stage and boss arrangements.
