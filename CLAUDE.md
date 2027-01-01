@@ -26,7 +26,7 @@ Fighters (the player's characters). Frighters (all enemies); one that is no boss
 
 ## Where things are
 
-- `js/balance.js`: every number, stage, perk, stat upgrade. `js/versus.js`: numbers for Versus mode.
+- `js/balance.js`: every number, stage, perk, stat upgrade. `js/skills.js`: the skill tree of every Fighter, texts and numbers. `js/versus.js`: numbers for Versus mode.
 - `js/compendium.js`: names and descriptions in the Compendium. `js/guide.js`: attacks of the Fighters. `SAY` in `js/game.js`: what bosses say.
 - `js/game.js`: the game. Its lines are very long: use `python3 tools/find.py js/game.js "function killEnemy" 0 600` instead of grep, and never print whole lines.
 - `js/save.js` save, `js/input.js` keys and controllers, `js/net.js` online play, `js/bot.js` computer opponents, `js/notes.js` notes.
@@ -53,7 +53,7 @@ This needs `sh tools/setup.sh` once (Python packages and a C++ compiler). It wor
     node --check js/game.js
     python3 tests/menus.py                 menus, Compendium, abandoned campaign
     python3 tests/lesson.py                the tutorial from beginning to end, the offer and skipping it
-    python3 tests/ownperks.py              the own perks of every Fighter, the choice after a boss
+    python3 tests/skills.py                every skill of every Fighter and the tree (or: tests/skills.py john tree)
     python3 tests/dashjump.py              dash jump and dash jump attack of every Fighter, campaign and Versus
     python3 tests/fourth.py                the fourth Frighter minion of every stage, the mix of the waves
     python3 tests/soak.py castle grave     every Fighter in these stages, must end with 0 crashes

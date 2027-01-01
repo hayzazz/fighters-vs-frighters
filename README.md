@@ -142,7 +142,7 @@ A round takes about 34 seconds. Some fighters are easier to play than others: on
 
 **Chance encounters** (`campaign.meets` in `js/balance.js`, `MEETS` in `js/game.js`): one between every two stages, on The Road (`road: true`, no stage of its own). `rollMeet` picks it when a boss is dead, the map shows the fighter walking (`onMapRoad`), `startMeet` runs it. Each is a list of steps: a box of text, a fade, a scene, a fight. The horde is a normal wave. The challenger is Versus with `G.vs.meet`: `startDuel` puts Versus fighters with the campaign's perks in the place of the real ones, `duelOff` brings those back. Online the host answers, and a repair begins the encounter again. `monster` is a boss fight on The Road (`startMonster`): `G.route.mon` says which one, `meets.monster.who` which perk it gives. The Mysterious Challenger comes exactly once in every campaign, before a stage that is drawn at its start (`route.duel`). The Angel's Gift (`meetAngel`) can come once at most, after stage 3 or 4. In developer mode N chooses which comes next. `MEET=challenger node tools/balance_bot.js john` tests one of them.
 
-**Dogs and wolves** (`dogs` in `js/balance.js`, `updDogs`): Jaggy starts with a grey wolf and gets more from his own perk; everybody else can get one dog (Animal Companion). They behave the same. Each has its own place near its master (`HEEL`) and keeps his speed there (`pv`). An enemy within 250 px of him is chased and bitten every 0.7 s until it is dead; more than 370 px away from him it lets go and runs back. Several share the enemies out and attack from different sides.
+**Dogs and wolves** (`dogs` in `js/balance.js`, `updDogs`): Jaggy starts with a grey wolf and gets more from his skills; everybody else can get one dog (Animal Companion). They behave the same. Each has its own place near its master (`HEEL`) and keeps his speed there (`pv`). An enemy within 250 px of him is chased and bitten every 0.7 s until it is dead; more than 370 px away from him it lets go and runs back. Several share the enemies out and attack from different sides.
 
 **Juno's kunai** cuts everyone it passes, lands after half a screen and stays there (never outside the picture). Until she has it back she cannot cut, only throw shuriken. Press melee, on the ground or in the air, to appear beside it and slash everyone around her, or walk over it. While she has vanished only bosses can still see and hurt her.
 
@@ -235,58 +235,191 @@ Block + Ranged, held, pulls the nearest minion in front of him over (460 px, nev
 | Lasting Power (John, Jane, Jaggy, Juno, Jacques, Jackson) | Ultimate ability 2 s longer, energy comes in 10% faster |
 | Energy Boost (Jones, Jerome, Jragon, Jracula, Jasper, Jupiter) | Room for 10 more energy, and it comes in 15% faster |
 
-**Perks** (`perks.major`) come from bosses, and everybody chooses twice (`openReward`, `G.turns`). First one of three: two random neutral ones and the one that only this boss gives (`boss` in `perks.major`; whoever has it already gets a third neutral one). Then one of the three that belong to his fighter (`perks.unique`, `unique2`, `unique3`; `P.uniq`, `P.uniq2`, `P.uniq3` = how many of each). Those are always shown (locked ones as black boxes, see Unlocks) and stack (only Lone Wolf takes Wolf Pack out of the choice): two copies do twice as much, limits included. What one boss has offered no later boss offers again (`P.seen`). The three pairs of wings are neutral perks (`wing`): they are meant to be far stronger than everything else, for whoever is lucky enough to meet the dying angel. Nobody can have two pairs. The first of the fighters' own:
+**Perks** (`perks.major`) come from bosses: a choice of three, two random neutral ones and the one that only this boss gives (`boss` in `perks.major`; whoever has it already gets a third neutral one). What one boss has offered no later boss offers again (`P.seen`). The three pairs of wings are neutral perks (`wing`): they are meant to be far stronger than everything else, for whoever is lucky enough to meet the dying angel. Nobody can have two pairs.
+
+**Skills** (`js/skills.js`: texts, numbers, and the tree in `skillTree`): every Fighter has ten of his own in four rows. After each of the first four bosses, once the perk is chosen, everybody learns one skill of the next row (`openReward`, `G.turns`, `skillOffers`); the fifth boss gives none. In the first row both are open, after that only those that the last one leads to: 1A to 2A or 2B, 1B to 2B or 2C, 2A to 3A, 2B to both, 2C to 3B, 3A to 4A or 4B, 3B to 4B or 4C. Nothing stacks and nothing has to be unlocked. `treeHtml` draws the screen. `P.sk` holds what a Fighter has learned; `sk(id)` gives the numbers of a skill he has, `skN(id, k)` one of them or 0. What a skill keeps in mind during a fight stands in `skFresh`. Icons: `tools/r3d/skillicons.py` and `fx3d.py`. In Practice mode every skill can be switched on by itself.
+
+Tested by `tests/skills.py`. `SKILLS=1A,2B,3A,4B node tools/balance_bot.js john` plays a campaign along one way through the tree.
+
+**John**
 
 | | |
 |---|---|
-| John: Art of the Blade | Melee damage and melee speed +15% |
-| Jane: Ricochet Bullet | Every 5th bullet bounces to a second enemy nearby; with every further copy every 4th, 3rd, 2nd, then every one. The bullet glows (`loaded`, `glanceOff` in `js/game.js`) |
-| Jones: Clear Mind | 2 more energy every second |
-| Jaggy: Wolf Pack | One more wolf, and all of them bite 20% harder (`packK`). Jaggy gets an Animal Companion only from the stray dog on the road |
-| Jerome: Restorative Mastery | Everything that heals him heals 50% more |
-| Juno: Deadly Precision | 15% chance of a critical hit for double damage |
-| Jragon: Hellfire | His fire burns 1 s longer and does 3 more damage a second |
-| Jracula: Taste for Blood | Every enemy on the screen counts as 5 lost health for his thirst |
-| Jacques: Another Anchor | One more anchor with every anchor attack, on a line of its own, for 40% of the damage |
-| Jasper: Lasting Reactions | What his flasks do to somebody (fire, poison, cold, paralysis) lasts 50% longer, and all his damage is 10% higher |
-| Jackson: Harvest Rhythm | From the 4th hit in a row on, every further hit of the same combo does 4% more damage than the one before, without a limit. A pause of 1.5 s ends the combo; a blow counts once, however many it hits |
-| Jupiter: Lingering Shock | Minions he paralyses stay paralysed 1 s longer, and all his damage is 10% higher |
+| 1A Art of the Blade (`blade`) | Melee attacks do 20% more damage and are 15% faster. |
+| 1B Crossbow Mastery (`mastery`) | Bolts do 100% more damage and pierce 1 more Frighter. Every melee kill gives 2 bolts back. |
+| 2A Riposte (`riposte`) | After a successful block the next sword attack does triple damage. Ready again 2 seconds after that attack. |
+| 2B Skyward (`skyward`) | Jump attacks do 50% more damage. Hitting with one lets John jump once more in mid-air. |
+| 2C Quick Reload (`quickload`) | Shoots 40% faster and carries 5 more bolts. |
+| 3A Shockwave (`shockwave`) | The third sword slash and the downward slash in the air send a wave along the ground. |
+| 3B Triple Shot (`tripleshot`) | Every third shot fires three bolts for the price of one. In the air every shot does. |
+| 4A Golden Sword (`goldensword`) | Every sword slash sends out a flying blade, all the time. The Ultimate sends out more of them. |
+| 4B Falling Star (`fallingstar`) | The downward slash in the air crashes into the ground, hurting and stunning everyone around. Frighters in the air take 50% more damage. |
+| 4C Explosive Bolts (`explobolts`) | Every bolt explodes when it hits. John gets 1 bolt back every 2 seconds. |
 
-The second ones (`ownK`, `ownHit`, `slain` in `js/game.js`; tested by `tests/ownperks.py`):
+**Jane**
 
 | | |
 |---|---|
-| John: Crossbow Mastery | Bolts do 150% more damage and pierce 1 more enemy; every melee kill gives 2 bolts back |
-| Jane: Point Blank | Bullets do up to 50% more damage the closer the target is; every melee attack that hits gives 1 bullet back |
-| Jones: Weaver of Elements | A spell is 40% stronger if it differs from the last one (`P.lastSp`, `P.spK`). The blizzard lasts longer, the beam also dazes longer, the shield protects better |
-| Jaggy: Full Moon | Every kill as a werewolf makes it last 1 s longer, up to 12 s in all |
-| Jerome: Mark of Judgement | The first melee hit on a marked Frighter bursts for 40 damage all round (`judge`), besides the healing every mark gives |
-| Juno: Shadow Dance | Jumping to the kunai: unseen for 1.5 s (`veilT`, `gone`), which another jump does not renew, and the attack after it does 150% more damage |
-| Jragon: Dragon Scales | 10% less damage taken; whoever lands a melee attack on him burns for 2 s (`scorch`; `FAR` tells shots and hazards apart). Every copy has one stack of its own, which the next hit only renews |
-| Jracula: Vampire Thrall | 20% chance that a minion he kills himself (not a thrall: `pet`) gets up and fights for him for 5 s, four at most (`raiseGhost`, in red) |
-| Jacques: Duellist | Every rapier hit in a row on the same enemy does 5% more damage, up to 50%. A thrust that also catches somebody else does not end the row |
-| Jasper: Lab Stocktake | One more random item with every throw and one more flask with every flask, for 40% of the damage |
-| Jackson: Born to Ride | The horse stays 3 s longer and tramples whoever is in its way for 200% of his melee damage (`trample`) |
-| Jupiter: Chain Lightning | His bolt jumps on to 1 more enemy for 75% of the damage and paralyses him too (`chainBolt`) |
+| 1A Point Blank (`pointblank`) | Bullets do up to 50% more damage the closer the target is. Every melee attack that hits gives 1 bullet back. |
+| 1B Ricochet Bullet (`ricochet`) | Every 4th bullet bounces and hits a second Frighter nearby. |
+| 2A Steel Boots (`steelboots`) | Melee attacks do 25% more damage. Slide and Spinning Kick stun 1 second longer. |
+| 2B Heavy Grenades (`heavynades`) | Grenade blasts are 30% bigger and grenades cost 10 less energy. |
+| 2C Extended Magazine (`extmag`) | Carries 25 more bullets and shoots 20% faster. |
+| 3A Boomstick (`boomstick`) | The third swing of the rifle sets off an explosion in front of Jane. |
+| 3B Demolition Expert (`demolition`) | Every 10th bullet that hits explodes and hurts everyone close by. |
+| 4A Shock Trooper (`shocktrooper`) | Every melee hit also fires a free bullet through the Frighter. |
+| 4B Carpet Bombing (`carpetbomb`) | Throws three grenades at once, and they leave fire behind. |
+| 4C Bullet Storm (`bulletstorm`) | The longer Jane keeps firing the faster she shoots, up to twice as fast. Golden Gun lasts 4 seconds longer. |
 
-The third ones (`own3K`, `own3Hit`, same test):
+**Jones**
 
 | | |
 |---|---|
-| John: Riposte | Every blocked attack has a 15% chance that he strikes back for 50% of the health he has left (`riposte`). Both numbers add up with every copy, no other bonus changes the damage |
-| Jane: Demolition Expert | Every 12th bullet that hits explodes for 45 damage (`demolish`); grenade blasts 20% bigger |
-| Jones: Battle Mage | For 8 s after a spell the staff hits 30% harder and every blow that hits gives 1 more energy (`P.mageT`) |
-| Jaggy: Lone Wolf | The wolves leave for good (`fixDogs`), Wolf Pack is no longer offered. 20% more damage, 10% more health, and 10% of both for every extra wolf he had (`loneK`). Command is a light Ravage of his own every 2 s (`ownLeap`). A dog from the road stays |
-| Jerome: Guardian Angel | One more angel with his Ultimate, and all of them hit 10% harder |
-| Juno: Bouncing Knives | Kunai, shuriken and dart bounce on to 1 more enemy for full damage (`skip`, `updKunai`); the dart poisons him too |
-| Jragon: Molten Core | A fireball leaves a burning pool for 3 s: 18 damage a second and fire (`P.pools`, `updPools`, `moltenDraw`) |
-| Jracula: Blood Pact | A minion drained to death: 50% more damage for 10 s (`P.pactT`) |
-| Jacques: Dead Weight | The anchor slows whoever it hits by 75% for 1 s, bosses by 40% |
-| Jasper: Chain Reaction | Flasks do 40% more damage to whoever is burning, poisoned, frozen or paralysed |
-| Jackson: Hogtie | 10% chance with every lasso hit that a minion is tied up for good (`bind`): it stands there and has to be finished off |
-| Jupiter: Static Discharge | Every 5 s a field breaks out of him: 10 damage to everybody close by, minions stunned for 1 s (`discharge`). Every further copy only makes it 1 s faster, down to 1 s (`disEvery`) |
+| 1A Battle Mage (`battlemage`) | For 8 seconds after a spell or Special attack the staff hits 30% harder and every hit gives 1 more energy. |
+| 1B Clear Mind (`clear`) | Regains 3 more energy every second. |
+| 2A Runed Staff (`runedstaff`) | The third strike of the staff fires three free energy bolts. |
+| 2B Storm Gauntlet (`stormgaunt`) | Lightning and Tornado do 40% more damage and cost 5 less energy. |
+| 2C Weaver of Elements (`weaver`) | A spell is 40% stronger if it is not the same as the one before. |
+| 3A Charged Staff (`chargedstaff`) | After a Special attack the next 5 hits with the staff also shock everyone nearby. |
+| 3B Overflow (`overflow`) | A spell makes the next Special attack free. A Special attack makes the next spell 20 energy cheaper. |
+| 4A Runeblade (`runeblade`) | Spell Sword lasts twice as long and reaches 3 times as far instead of twice. |
+| 4B Eye of the Storm (`stormeye`) | The Tornado stays for 3 seconds, pulls Frighter minions in and strikes them with lightning. |
+| 4C Archmage (`archmage`) | Every spell is cast a second time at half strength. |
 
-**How the own perks were balanced (0.1.91, 0.1.92):** `tools/balance_bot.js` with `PERK=uniq`, `uniq2` and `uniq3` (named twice = two copies) against campaigns without any. It hardly shoots and does not play up to a perk, so the crossbow, the holy bolts, the kunai, the lightning and the thrown things were measured by damage a second against dummies, and set by hand. The levels of stages 2 to 5 (`campaign.levels`) were raised until a whole campaign cost the bot as much health as in 0.1.90, stage by stage.
+**Jaggy**
+
+| | |
+|---|---|
+| 1A Sharp Claws (`sharpclaws`) | Claws do 15% more damage, and max health is 10% higher. |
+| 1B Wolf Pack (`wolf`) | One more wolf joins the pack, and all of them bite 20% harder. |
+| 2A Lone Wolf (`lonewolf`) | The wolf leaves for good. 30% more damage, 15% more health, and Command becomes Jaggy’s own leap. |
+| 2B Full Moon (`fullmoon`) | Every kill as a Werewolf makes the transformation last 1 second longer, up to 12 seconds in all. |
+| 2C Pack Leader (`packleader`) | Command sends every wolf at once. |
+| 3A Savage Leap (`savageleap`) | Pounce, Ravage and the leap of the Lone Wolf do 50% more damage. Every kill with them gives 10 energy. |
+| 3B Call of the Wild (`callwild`) | Howl makes Jaggy and the wolves 30% stronger for 8 seconds. |
+| 4A Rip and Tear (`ripntear`) | Claws leave bleeding wounds that add up. The last attack of the combo tears them all open at once, on bosses too. |
+| 4B Alpha (`alpha`) | While Jaggy is a Werewolf the wolves grow huge and bite twice as hard. A Lone Wolf has 40% stronger claws as a Werewolf instead. |
+| 4C Endless Pack (`endlesspack`) | Two more wolves. Frighter minions they kill have a 50% chance to come back as ghost wolves for 10 seconds. |
+
+**Jerome**
+
+| | |
+|---|---|
+| 1A Mark of Judgement (`judgement`) | The first hit with the book on a marked Frighter also causes a holy explosion. |
+| 1B Guiding Light (`guidinglight`) | Holy bolts do 60% more damage and pierce 1 more Frighter. |
+| 2A Heavy Scripture (`heavyscript`) | The book does 40% more damage to marked Frighters. |
+| 2B Restorative Mastery (`restore`) | Everything that heals Jerome heals 50% more. |
+| 2C Radiance (`radiance`) | Holy Beam does triple damage and costs 15 less energy. |
+| 3A Absolution (`absolution`) | Killing a marked Frighter with the book marks the two nearest ones. |
+| 3B Guardian Angel (`guardangel`) | One angel always fights beside Jerome. Each of its hits heals 2 health. |
+| 4A Last Judgement (`lastjudge`) | The third swing of the book strikes every marked Frighter on the screen. |
+| 4B Overflowing Grace (`grace`) | Healing above full health becomes a shield of up to 40. Whenever Jerome heals, Frighters nearby are hurt. |
+| 4C Heavenly Host (`heavenhost`) | Three more angels come with the Ultimate, it lasts 5 seconds longer, and their hits mark. |
+
+**Juno**
+
+| | |
+|---|---|
+| 1A Deadly Precision (`crit`) | All attacks have a 15% chance to land a critical hit for double damage. |
+| 1B Bouncing Blades (`bounceknife`) | Shuriken and Blow darts bounce on to 1 more Frighter. |
+| 2A Quick Hands (`quickhands`) | The melee combo is 20% faster, and its last attack always does double damage. |
+| 2B Shadow Dance (`shadowdance`) | Jumping to the kunai hides Juno for 1.5 seconds, and the next attack does 150% more damage. |
+| 2C Hidden Pockets (`pockets`) | Carries 5 more shuriken, and Blow dart uses none. |
+| 3A Backstab (`backstab`) | Attacks from behind or while unseen do 60% more damage. |
+| 3B Ring of Steel (`steelring`) | Jumping to the kunai throws shuriken in all directions for free. |
+| 4A Thousand Cuts (`thousandcuts`) | The last attack of the combo hits everyone around Juno three times. |
+| 4B One with the Night (`onenight`) | Kunai throws are free. Jumping to the kunai hides Juno for 3 seconds, every kill while hidden adds 1, up to 6 in all. Then 4 seconds until it works again. |
+| 4C Rain of Blades (`bladerain`) | Throws three shuriken for the price of one, and they poison. |
+
+**Jragon**
+
+| | |
+|---|---|
+| 1A Molten Edge (`moltenedge`) | Every hit with the axe sets Frighters on fire. |
+| 1B Greater Fireball (`greatfire`) | Fireballs explode 40% wider and cost 3 less energy. |
+| 2A Dragon Scales (`scales`) | Takes 10% less damage, and Frighters that land a melee attack catch fire for 2 seconds. |
+| 2B Hellfire (`hellfire`) | Burning Frighters burn 1 second longer and take 3 more damage per second. |
+| 2C Molten Core (`moltencore`) | Fireballs leave a burning pool on the ground for 3 seconds. |
+| 3A Stoke the Flames (`stoke`) | The axe does 10% more damage for every stack of fire on the target, up to 50%. |
+| 3B Wildfire (`wildfire`) | Burning Frighter minions explode when they die and set others on fire. |
+| 4A Earthsplitter (`earthsplit`) | The third swing of the axe tears open a line of lava ahead. |
+| 4B Eternal Flame (`eternal`) | Frighter minions burn until they die. Bosses burn twice as long. |
+| 4C Dragon’s Breath (`dragonbreath`) | Throws three fireballs at once, and Flamethrower costs half. |
+
+**Jracula**
+
+| | |
+|---|---|
+| 1A Taste for Blood (`taste`) | Bloodthirst also grows with every Frighter on the screen, as if 5 more health were lost for each. |
+| 1B Hungry Bats (`hungrybats`) | The bat of the ranged attack does 30% more damage and heals 2 health when it bites. |
+| 2A Nothing to Lose (`nothinglose`) | Below half health, claws cost no health and Jracula takes 20% less damage. |
+| 2B Blood Pact (`bloodpact`) | Draining a Frighter to death gives 50% more damage for 10 seconds. |
+| 2C Twin Bats (`twinbats`) | The ranged attack sends two bats. |
+| 3A Blood Feast (`bloodfeast`) | A kill with the claws makes the next Drain free. A Drain makes the claws 20% faster for 8 seconds. |
+| 3B Vampire Thrall (`vthrall`) | Frighter minions Jracula kills have a 20% chance to rise and fight for 5 seconds. Drained ones always do. |
+| 4A Undying Thirst (`undying`) | Once per stage Jracula survives a deadly blow and is untouchable for 4 seconds, at full Bloodthirst. |
+| 4B Blood Lord (`bloodlord`) | Drain pulls in three Frighter minions at once and drinks from all of them. |
+| 4C Lord of Bats (`lordbats`) | Three bats always circle Jracula and attack by themselves. |
+
+**Jacques**
+
+| | |
+|---|---|
+| 1A Duellist (`duellist`) | Every rapier hit in a row on the same Frighter does 5% more damage than the one before, up to 50%. |
+| 1B Another Anchor (`anchor2`) | One more anchor flies with every anchor attack, for 40% of the damage. |
+| 2A Footwork (`footwork`) | The rapier is 20% faster, and the lunge out of a dash does double damage. |
+| 2B Reel Them In (`reelin`) | The hook catches 2 more Frighter minions and costs 10 less energy. |
+| 2C Dead Weight (`deadweight`) | The anchor slows whoever it hits by 75% for 1 second, bosses by 40%. |
+| 3A Opening (`opening`) | The rapier does 40% more damage to anyone hit by a lunge or the anchor in the last 3 seconds. |
+| 3B Undertow (`undertow`) | The returning anchor drags Frighter minions along. |
+| 4A Master’s Thrust (`masterthrust`) | The fourth blow of the rapier pierces everyone in a long line for triple damage. |
+| 4B Keelhaul (`keelhaul`) | The hook catches every Frighter minion in its line and runs them all through. |
+| 4C Unmoored (`unmoored`) | A cursed anchor always floats beside Jacques and strikes by itself, and he can still throw his own. |
+
+**Jasper**
+
+| | |
+|---|---|
+| 1A Volatile Mixture (`volatile`) | All explosions are 30% bigger and do 30% more damage. |
+| 1B Lab Stocktake (`stocktake`) | Every throw is followed by another random one for 40% of the damage. |
+| 2A Safety Goggles (`goggles`) | The beaker costs 5 less energy, and Jasper takes 30% less damage for 6 seconds after it. |
+| 2B Lasting Reactions (`lasting`) | Fire, poison, cold and paralysis from flasks last 50% longer. |
+| 2C Rushed Experiment (`rushed`) | Throws lab equipment and flasks 30% faster. |
+| 3A Chain Reaction (`chainreact`) | Explosions and flasks do 40% more damage to Frighters that are burning, poisoned, frozen or paralysed. |
+| 3B Contaminated (`contaminated`) | Lab equipment has a 25% chance to have the effect of a random flask. |
+| 4A Critical Mass (`critmass`) | The beaker explodes three times, each time bigger. |
+| 4B Perfect Formula (`formula`) | Every flask has two effects at once. |
+| 4C Clear the Shelves (`clearshelf`) | Throws three things at once. |
+
+**Jackson**
+
+| | |
+|---|---|
+| 1A Sharpened Hoe (`sharphoe`) | The hoe does 20% more damage and swings 20% wider. |
+| 1B Long Rope (`longrope`) | The lasso does 25% more damage and reaches 25% further. |
+| 2A Groundbreaker (`groundbreak`) | The fourth blow of the hoe knocks down all Frighter minions nearby. |
+| 2B Harvest Rhythm (`chain`) | From the 4th hit in a row on, every hit does 4% more damage than the one before. |
+| 2C Hogtie (`hogtie`) | Every lasso hit has a 10% chance to tie up a Frighter minion for good. |
+| 3A Reap (`reap`) | Every 5th hit in a row is a full circle with the hoe for double damage. |
+| 3B Crack the Whip (`crackwhip`) | From the 4th hit in a row on, hits with the lasso stun for 1 second. |
+| 4A Grim Harvest (`grimharvest`) | The hoe kills Frighter minions below 30% health at once. Bosses below 30% take 50% more damage from it. |
+| 4B Endless Harvest (`endlessharv`) | Hits in a row may be twice as far apart, and every 10th sets off a free Whirling lasso. |
+| 4C Born to Ride (`borntoride`) | The horse stays 5 seconds longer and tramples whoever it runs into, for 200% of the melee damage. |
+
+**Jupiter**
+
+| | |
+|---|---|
+| 1A Storm Fists (`stormfists`) | Every hit with the fists sparks over to 1 more Frighter for 30% of the damage. |
+| 1B Chain Lightning (`chainbolt`) | Lightning bolts jump on to 1 more Frighter for 75% of the damage. |
+| 2A Thunder Step (`thunderstep`) | Dashes do triple damage, and the next punch after one does double damage. |
+| 2B Lingering Shock (`shock`) | Frighter minions stay paralysed 1 second longer. |
+| 2C Conductor (`conductor`) | Lightning bolts do 20% more damage and cost 4 less energy. |
+| 3A Static Discharge (`discharge`) | Every 5 seconds an electrical field hurts everyone nearby and stuns Frighter minions for 1 second. |
+| 3B Overload (`overload`) | Paralysed Frighters take 40% more damage. |
+| 4A Fists of Heaven (`heavenfists`) | Every punch paralyses for half a second, and the third calls down lightning. |
+| 4B Heart of the Storm (`stormheart`) | Paralysis spreads to everyone close by and hurts again when it ends. |
+| 4C Wrath Unbound (`wrathless`) | Every third lightning bolt is a free Lightning beam. |
 
 **The other perks** (numbers: `perkNums`):
 
@@ -347,7 +480,7 @@ Since 0.1.104 the Neutral perks are meant to be a bit stronger than the boss per
 
 | | |
 |---|---|
-| `ALL` | Unlocks all fighters, all Variant looks and all their own perks. This is saved |
+| `ALL` | Unlocks all fighters, and all Variant looks. This is saved |
 | `DEV` | Developer mode: no damage taken (he still flinches, is knocked down, grabbed and slowed like anybody else), endless energy, no waiting times. In a run P skips the wave and B brings in the boss at half health (both are also in the pause menu), U switches one-hit kills, H shows the hit boxes. Works in the campaign and in practice, never in Versus or online. It stays on until the code is entered again or the game is closed, and runs played with it unlock nothing (`devRuns` in `js/balance.js`) |
 
 ## Files
@@ -366,10 +499,11 @@ Since 0.1.104 the Neutral perks are meant to be a bit stronger than the boss per
 | `js/net.js` | Online play: codes, connection, sending |
 | Variant effects | Jragon green (`_g`), Jerome red (`_r`), John's Ultimate blue (`_b`), Jane's rifle blue during hers (`jane_gold_v`), Juno purple (`_p`): `palOf`, `hueOf` in `js/game.js`, `hue` in `tools/r3d/skins.py`. Jane: `dynamite`; bullets are grey in both looks (`bullet_grey`), golden during the Ultimate (`bullet`) and blue during the one of her Variant (`bullet_blue`). Jaggy: `wolf_v`. Jracula: `vbat_v`. Jones: spell names in UnifrakturMaguntia (SIL Open Font License), inside `index.html` |
 | `js/vendor/` | PeerJS 1.5.5 (MIT licence), only loaded when somebody opens Online multiplayer |
+| `js/skills.js` | The skill tree of every Fighter: texts and numbers |
 | `js/save.js` | The save file: settings, stages beaten, unlocks |
 | `desktop/` | The Windows and macOS version (Electron), for Steam |
 | `js/notes.js` | Notes while playing: with the cheat code DEV, F2 stops the game and keeps your words, a picture (not when the game was opened by double-click) and what was going on. "Download notes" makes one file; `tools/notes.py` takes it apart |
-| `tests/` | Tests: `menus.py`, `ownperks.py`, `fourth.py`, `soak.py`, `build.py` |
+| `tests/` | Tests: `menus.py`, `skills.py`, `fourth.py`, `soak.py`, `build.py` |
 | `promo/` | The Steam pictures, made by `tools/promo/capsules.py` |
 | `CLAUDE.md` | What Claude Code reads before it works on the game |
 | `js/input.js` | Keyboard and controller, and what each button does |
@@ -395,9 +529,7 @@ Everybody starts with John and Jane in their normal look. The rules are in `js/b
 
 `startDuel` picks the challenger, `showUnlocks` plays the scene (the fighter turns a somersault into the dark, then the words), `finish(true)` counts a won campaign.
 
-`js/save.js` keeps one small text with a checksum: settings, who has `joined`, who has `won` on which difficulty, which `perks` have been earned, and what has been `shown`. Everything else is worked out from that, so two saves can be merged without losing anything. Progress from before v73 followed other rules and is not taken over; settings and the logbook are.
-
-- **A Fighter's own perks**: one is there from the start, the other two are earned by winning the campaign with that Fighter on Normal or Hard, one with Fallen Heaven as the last stage and one with Demon's Inferno (`unlocks.perks`). A win of two players counts for both Fighters, on both devices. Wins from before 0.1.101 do not count.
+`js/save.js` keeps one small text with a checksum: settings, who has `joined`, who has `won` on which difficulty, and what has been `shown`. Everything else is worked out from that, so two saves can be merged without losing anything. Progress from before v73 followed other rules and is not taken over; settings and the logbook are.
 
 Runs played in Developer mode unlock nothing. While it is on, Options has two more buttons: play the next unlock scene, delete the progress. ("Delete all save data", which everybody has there, also deletes the settings and the backup: `wipe` in `js/save.js`.) If nobody should be able to use the cheat codes in the finished game, delete them from `CODES` in `js/game.js`.
 

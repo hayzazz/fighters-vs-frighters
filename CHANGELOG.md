@@ -1,5 +1,11 @@
 # Changelog
 
+- **0.1.116**
+  - Skills. Every Fighter has a tree of ten skills of his own, in four rows. After each of the first four bosses, once the perk is chosen, everybody learns one skill of the next row, on a new screen that shows the whole tree. What can be learned depends on the skill before. Nothing stacks, and nothing has to be unlocked. (`js/skills.js`)
+  - The three own perks of every Fighter are gone, and so are their unlocks. Some of them live on as skills. Neutral perks, the perks of the bosses and stat upgrades are as before.
+  - Practice mode: every skill of the Fighter can be switched on and off.
+  - 84 new icons (`tools/r3d/skillicons.py`). `tests/skills.py` tries every skill and takes the place of `tests/ownperks.py`.
+
 - **0.1.115**
   - Jragon has his glowing eyes back, in both looks and in the portraits, at the height of the new face.
 

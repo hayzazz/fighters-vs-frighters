@@ -3,7 +3,7 @@
    What everybody can do in the same way (block, recovery attack) stands once in `all` and is shown under every list.
    Numbers come from js/balance.js, so they stay right when that changes. Keep the texts short: two lines each, or the list no longer fits next to the fighters. */
 (function () {
-  const P = window.BALANCE.players, U = window.BALANCE.perks, own = id => [U.unique[id], U.unique2[id], U.unique3[id]].map(r => ['', 'Own perk: ' + r.name, r.desc]), pc = v => Math.round(v * 100) + '%', F = window.BALANCE.fire, s = v => v + ' s', G = window.BALANCE.global, en = (id, k) => ` ${P[id][k].energy} energy.`;
+  const P = window.BALANCE.players, pc = v => Math.round(v * 100) + '%', F = window.BALANCE.fire, s = v => v + ' s', G = window.BALANCE.global, en = (id, k) => ` ${P[id][k].energy} energy.`;
   window.GUIDE_ALL = [
     ['block', 'Block', `Takes ${pc(G.block.reduce)} less from the front.`],
     ['dashbtn', 'Dash', 'In any direction. Nothing can hit you meanwhile.'],
@@ -20,8 +20,7 @@
         ['srange', 'Golden slice', 'One great cut that sends flying blades across the screen.' + en('john', 'srange')],
         ['air', 'Air slash', 'Upwards: throws enemies into the air. Downwards: strikes enemies down.'],
         ['dash', 'Lunge', 'A thrust straight through the line.'],
-        ['ult', 'Sword Flurry', `For ${s(P.john.special.duration)} every swing sends out ${P.john.special.flurryCount} flying blades.`],
-        ...own('john')
+        ['ult', 'Sword Flurry', `For ${s(P.john.special.duration)} every swing sends out ${P.john.special.flurryCount} flying blades.`]
       ] },
     jane: {
       moves: [
@@ -31,8 +30,7 @@
         ['srange', 'Grenade', 'Throws an explosive grenade in front of her.' + en('jane', 'srange')],
         ['air', 'Overhead swing', 'Clubs whoever is below her.'],
         ['dash', 'Slide', 'Slides in boot first and trips everybody.'],
-        ['ult', 'Golden Gun', `For ${s(P.jane.special.duration)}, her gun shoots 3x as fast, with double damage, unlimited bullets, and can walk while firing.`],
-        ...own('jane')
+        ['ult', 'Golden Gun', `For ${s(P.jane.special.duration)}, her gun shoots 3x as fast, with double damage, unlimited bullets, and can walk while firing.`]
       ] },
     jones: {
       hold: true,
@@ -49,8 +47,7 @@
         ['', 'Up: Blizzard', `Slows and freezes every Frighter for ${s(P.jones.spells.blizzard.duration)}.`],
         ['', 'Down: Earthquake', 'Shakes and damages everybody on the screen.'],
         ['', 'Ranged: Arcane laser', 'Cuts through everybody in its line at once.'],
-        ['', 'Block: Nature shield', `${pc(P.jones.spells.nature.reduce)} less incoming damage for ${s(P.jones.spells.nature.duration)}. The leaves cut everybody close to him.`],
-        ...own('jones')
+        ['', 'Block: Nature shield', `${pc(P.jones.spells.nature.reduce)} less incoming damage for ${s(P.jones.spells.nature.duration)}. The leaves cut everybody close to him.`]
       ] },
     jaggy: {
       moves: [
@@ -60,8 +57,7 @@
         ['srange', 'Ravage', 'Leaps at the closest Frighter in front of him, however far away, and the whole pack with him.' + en('jaggy', 'srange')],
         ['air', 'Air rake', 'Both claws straight down.'],
         ['dash', 'Pounce', 'Flies at them with both claws for double damage.'],
-        ['ult', 'Werewolf', `For ${s(P.jaggy.special.duration)} becomes twice as fast, more than twice as strong, and regenerates health.`],
-        ...own('jaggy')
+        ['ult', 'Werewolf', `For ${s(P.jaggy.special.duration)} becomes twice as fast, more than twice as strong, and regenerates health.`]
       ] },
     jerome: {
       moves: [
@@ -71,8 +67,7 @@
         ['srange', 'Holy Beam', `Marks everybody in its line and dazes them for ${s(P.jerome.srange.stun)}.` + en('jerome', 'srange')],
         ['air', 'Overhead swing', 'Brings the book down on whoever is below.'],
         ['dash', 'Charge', 'Runs them down behind the raised book.'],
-        ['ult', 'Holy Army', `${P.jerome.special.angels} angels fight beside him for ${s(P.jerome.special.duration)}.`],
-        ...own('jerome')
+        ['ult', 'Holy Army', `${P.jerome.special.angels} angels fight beside him for ${s(P.jerome.special.duration)}.`]
       ] },
     juno: {
       moves: [
@@ -82,8 +77,7 @@
         ['srange', 'Blow dart', `Poison for ${s(P.juno.srange.poison.time)}: ${P.juno.srange.poison.dps} damage a second, slower, and she hurts them more. Costs ${P.juno.srange.ammo} ammo and` + en('juno', 'srange')],
         ['air', 'Air cut', 'A quick cut downwards. She can jump twice.'],
         ['dash', 'Passing cut', 'One long cut as she runs past them.'],
-        ['ult', 'Vanish', `Unseen for ${s(P.juno.special.duration)}, ${pc(P.juno.special.moveMult - 1)} faster and stronger. Bosses still see her.`],
-        ...own('juno')
+        ['ult', 'Vanish', `Unseen for ${s(P.juno.special.duration)}, ${pc(P.juno.special.moveMult - 1)} faster and stronger. Bosses still see her.`]
       ] },
     jragon: {
       moves: [
@@ -94,8 +88,7 @@
         ['air', 'Axe drop', 'A big swing down on whoever is below.'],
         ['dash', 'Shoulder charge', 'Ploughs through a crowd and sets it on fire.'],
         ['ult', 'Lava Wave', 'A wave of lava rolls in from behind him over the whole stage.'],
-        ['', 'Fire stacks', `${F.dps} damage a second for each stack. The more somebody burns, the longer every new stack lasts.`],
-        ...own('jragon')
+        ['', 'Fire stacks', `${F.dps} damage a second for each stack. The more somebody burns, the longer every new stack lasts.`]
       ] },
     jracula: {
       moves: [
@@ -106,8 +99,7 @@
         ['air', 'Air rake', 'Both claws straight down.'],
         ['dash', 'Swoop', 'Low over the ground with both claws.'],
         ['ult', 'Swarm', 'Spawns a bat for every Frighter on the screen, which latches on and leeches health back to him.'],
-        ['', 'Bloodthirst', 'The less health he has left, the faster and the stronger he gets.'],
-        ...own('jracula')
+        ['', 'Bloodthirst', 'The less health he has left, the faster and the stronger he gets.']
       ] },
     jacques: {
       moves: [
@@ -117,8 +109,7 @@
         ['srange', 'Anchor hook', 'Hauls in the first Frighter minion it meets and runs it through.' + en('jacques', 'srange')],
         ['air', 'Air thrust', 'Straight down in front of him.'],
         ['dash', 'Lunge', 'A long thrust, point first.'],
-        ['ult', 'Cursed Anchor', `For ${s(P.jacques.special.duration)} the anchor floats behind him and flies at whoever comes near in front of him. He cannot use it himself meanwhile.`],
-        ...own('jacques')
+        ['ult', 'Cursed Anchor', `For ${s(P.jacques.special.duration)} the anchor floats behind him and flies at whoever comes near in front of him. He cannot use it himself meanwhile.`]
       ] },
     jasper: {
       moves: [
@@ -128,8 +119,7 @@
         ['srange', 'Elemental flask', 'Throws the flask in his hand. Its colour is its effect: explosion, fire, poison, cold or shock.' + en('jasper', 'srange')],
         ['air', 'Clipboard slap', 'Down on whoever is below.'],
         ['dash', 'Paperwork', 'Clipboard first, straight into them.'],
-        ['ult', 'It’s in here somewhere', `For ${s(P.jasper.special.time)}, he throws one flask after the other at everybody on the screen.`],
-        ...own('jasper')
+        ['ult', 'It’s in here somewhere', `For ${s(P.jasper.special.time)}, he throws one flask after the other at everybody on the screen.`]
       ] },
     jackson: {
       moves: [
@@ -139,8 +129,7 @@
         ['srange', 'Catch', 'Throws the loop out and hauls the first Frighter minion right up to him.' + en('jackson', 'srange')],
         ['air', 'Hoe from above', 'Down on whoever is below.'],
         ['dash', 'Charge', 'The hoe straight ahead.'],
-        ['ult', 'Horse', `For ${s(P.jackson.special.duration)}: twice the speed, twice the reach with the lasso.`],
-        ...own('jackson')
+        ['ult', 'Horse', `For ${s(P.jackson.special.duration)}: twice the speed, twice the reach with the lasso.`]
       ] },
     jupiter: {
       moves: [
@@ -151,8 +140,7 @@
         ['air', 'Air punch', 'A fist straight down.'],
         ['dash', 'Double punch', 'Both fists first.'],
         ['ult', 'Wrath of Heaven', `For ${s(P.jupiter.special.time)} lightning strikes all over the place.`],
-        ['', 'Living storm', `Every dash paralyses for ${s(P.jupiter.dash.stun)}.`],
-        ...own('jupiter')
+        ['', 'Living storm', `Every dash paralyses for ${s(P.jupiter.dash.stun)}.`]
       ] }
   };
 
