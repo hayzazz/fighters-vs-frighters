@@ -1,5 +1,15 @@
 # Changelog
 
+- **0.1.121**
+  - New music throughout the game, including a new music-box melody for the menu and map and a new steam-organ waltz for Creepy Carnival. Each boss gets a faster arrangement of the stage theme.
+  - All Fighters, Frighters, boss voices, menu cues and rewards use offline sound effects. The previously silent step and breath cues now play.
+  - The sound preview has a track selector and a search box for individual effects.
+
+- **0.1.120**
+  - Gloomy Grave has a new bell and heartbeat theme. The Grave Giant gets a faster arrangement with drums.
+  - John and the zombies have new sounds. Listen for the throw, spin and catch of Sword Boomerang, pitched higher during Sword Flurry. Shared sounds also play elsewhere. John now saves his shout for his Ultimate and draws his blade in victory.
+  - The original sounds cover loading and missing packs. The separate sound preview lets you compare both mixes.
+
 - **0.1.119**
   - John's flying sword lies flat and spins like a frisbee, seen a little from above (_swordfly in 	ools/r3d/fx3d.py).
   - John cannot start his Ultimate until the sword is back (before: it called the sword back at once).
