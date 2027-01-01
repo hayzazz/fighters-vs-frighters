@@ -55,7 +55,7 @@ function row(label, sound, parent = 'tracks') {
       if (typeof sound === 'boolean') {
         old.stopMusic(); fresh.stopMusic(); playing = title;
         document.querySelectorAll('.active').forEach(x => x.classList.remove('active'));
-        b.classList.add('active'); a.music(['menu', 'map'].includes(stage.value) ? stage.value : Number(stage.value), sound);
+        b.classList.add('active'); a.music(stage.value === 'menu' ? 'menu' : Number(stage.value), sound);
         statusLine.textContent = title;
         return;
       }
@@ -77,20 +77,19 @@ heading('Music');
 const stage = document.createElement('select');
 stage.setAttribute('aria-label','Stage');
 const stages = ['Gloomy Grave','Dread Desert','Fright Forest','Creepy Cavern','Lurking Laboratory','Harrowing Harvest','Vile Village','Haunted Harbour',"Demon’s Inferno",'Fallen Heaven','The Road','Spooky Swamp','Cursed Castle','Creepy Carnival','Tutorial'];
-stage.add(new Option('Main menu','menu'));
-stage.add(new Option('Campaign map','map'));
+stage.add(new Option('Main menu and map','menu'));
 stages.forEach((name,i) => stage.add(new Option(name,i)));
 document.querySelector('#tracks').append(stage);
 row('Theme', false); row('Boss', true);
 const bossRow = stage.parentElement.lastElementChild;
 stage.onchange = () => {
   document.querySelector('#stop').click();
-  bossRow.hidden = ['menu','map','14'].includes(stage.value);
+  bossRow.hidden = ['menu','14'].includes(stage.value);
 };
 bossRow.hidden = true;
 setInterval(() => {
   if (fresh.playing && statusLine.textContent.startsWith(playing))
-    statusLine.textContent = playing + (fresh.recordedMusic ? ' • playing' : ' • original while loading');
+    statusLine.textContent = playing + (stage.value === 'menu' ? ' • original theme' : fresh.recordedMusic ? ' • playing' : ' • original while loading');
 }, 250);
 heading('Blade contact');
 row('Sword against a zombie', () => [[0,'bladeAir'],[100,'cut'],[100,'onFlesh']]);

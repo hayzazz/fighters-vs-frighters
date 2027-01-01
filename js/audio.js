@@ -100,7 +100,7 @@
   const scores = ['grave', 'desert', 'forest', 'cavern', 'lab', 'harvest', 'village', 'harbour',
     'inferno', 'heaven', 'road', 'swamp', 'castle', 'carnival', 'tutorial'];
   function scoreKey(index, fight) {
-    if (index === 'menu' || index === 'map') return index;
+    if (index === 'menu') return null; // Main menu and campaign map use the original live theme.
     const name = scores[index];
     return name && name + (fight && name !== 'tutorial' ? '-boss' : '');
   }
@@ -584,7 +584,6 @@
     if (s % 48 === 24) tone(mtof(64 + (turn % 3) * 5), 1.6, { t, slide: 60, type: 'triangle', vol: .024, lp: 900, attack: .5, vib: 5, send: .9 }); if (s % 24 === 0) noise(st * 26, { t, type: 'bandpass', f: 340, slide: 180, q: 1.6, vol: .04, attack: st * 10 });      // somebody far off who may be laughing, and the wind
   }
   THEMES.menu = { play: playMenu, step: .295 };
-  THEMES.map = { play: playMenu, step: .34 };
 
   function stepTime() { if (theme.step) return theme.step * (boss ? .82 : 1); return 60 / (theme.tempo * (boss ? 1.18 : 1)) / 4; }
   function note(deg, oct) { const sc = theme.scale; const o = Math.floor(deg / sc.length); return theme.root + 12 * (oct + o) + sc[((deg % sc.length) + sc.length) % sc.length]; }

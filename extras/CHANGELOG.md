@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.125**
+  - Restored the original live music-box theme on the main menu and campaign map.
+  - Remastered all 327 original effects, keeping their pitch and timing and adding recorded texture to weapons, voices and movement.
+
 - **0.1.124**
   - Blades make a short wet stab on contact and clang against armour. New Fighter and Frighter effects include distinct Ultimate cries.
   - The main menu and campaign map now have separate original themes.
