@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.126**
+  - Updated fighter Ultimate cries, boss dialogue and creature calls. Added werewolf howls and a Japanese performance for the Shinigami.
+  - Reworked the instruments on the original menu and map melody.
+  - Added an offline review page with gameplay GIFs and individual feedback for each take.
+
 - **0.1.125**
   - Restored the original live music-box theme on the main menu and campaign map.
   - Remastered all 327 original effects, keeping their pitch and timing and adding recorded texture to weapons, voices and movement.

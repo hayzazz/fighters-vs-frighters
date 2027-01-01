@@ -89,7 +89,7 @@ stage.onchange = () => {
 bossRow.hidden = true;
 setInterval(() => {
   if (fresh.playing && statusLine.textContent.startsWith(playing))
-    statusLine.textContent = playing + (stage.value === 'menu' ? ' • original theme' : fresh.recordedMusic ? ' • playing' : ' • original while loading');
+    statusLine.textContent = playing + (stage.value === 'menu' ? ' • remastered theme' : fresh.recordedMusic ? ' • playing' : ' • original while loading');
 }, 250);
 heading('Blade contact');
 row('Sword against a zombie', () => [[0,'bladeAir'],[100,'cut'],[100,'onFlesh']]);

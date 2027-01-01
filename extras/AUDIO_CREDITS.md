@@ -1,5 +1,11 @@
 # Fighters vs Frighters audio
 
+## Version 0.1.126
+
+Sound supplied the recorded performances used for the Ultimate cries and new boss voices. The Shinigami speaks Japanese. The Swamp Witch keeps her existing spoken line and has a new cackle. The howls layer the original game howl with a growl. The live menu and map score uses the original notes and timing with new music-box tones, bowed strings, bells and stereo room reflections.
+
+Open Voice-Review.html to hear the two uncompressed game takes for each changed cue and the first 32 bars of the shared theme. The GIFs show example triggers. Playback in combat can vary with pitch, volume and other effects. Use Export feedback to save decisions outside the browser.
+
 ## Version 0.1.125
 
 The main menu and campaign map use the original live music-box score from the game. Stage and boss tracks are unchanged.

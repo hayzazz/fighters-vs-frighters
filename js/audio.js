@@ -91,7 +91,7 @@
     node.gain.linearRampToValueAtTime(0, now + .08);
   }
   function silence() {
-    pending = null;
+    pending = null; boxRoom = null;
     clearInterval(timer); timer = null;
     if (track) { fade(track.gain); track.src.stop(ac.currentTime + .09); track = null; }
     if (synth) { fade(synth); synth = null; }
@@ -514,7 +514,11 @@
     "blast": "boom",
     "graveSlam": "slam",
     "earthRoll": "quake",
-    "packHowl": "howl"
+    "packHowl": "howl",
+    "alphaHowl": "wolfhowl",
+    "gargoyleCall": "roar", "lurkerCall": "growl", "tombCall": "moan",
+    "giantCall": "groan", "fangCall": "hiss", "shadeCall": "rasp",
+    "harvestCall": "rasp", "deepCall": "gurgle", "drakeCall": "drake", "wolfSnarl": "snarl"
   };
   for (const [cue, base] of Object.entries(alternatives)) SFX[cue] = SFX[base];
   const TUNED = new Set(['cryJohn', 'cryJane', 'cryJones', 'cryJaggy', 'cryJuno', 'cryJragon', 'cryJracula', 'cryJacques', 'dolllaugh', 'sayTux', 'gong', 'bellToll', 'sayWitch', 'sayBaron', 'witchlaugh', 'sayPilgrim', 'sayTeacher', 'sayDealer', 'sayMurderer', 'sayWoman', 'sayHulk', 'sayPharaoh', 'sayOldman', 'sayCount', 'sayDreamer', 'sayDrake', 'sayGod', 'sayReaper', 'sayJack', 'sayFrank', 'sayShin', 'cryJupiter', 'cryJasper', 'cryJackson', 'cryJerome', 'whistle', 'neigh', 'jutsu', 'ready', 'reward', 'pick', 'heal', 'pickup', 'stage', 'wave', 'boss', 'over', 'win', 'special', 'jump', 'empty', 'chant', 'heaven']);      // menu and music cues always play at the same pitch
@@ -532,7 +536,7 @@
   }
 
   // ---- THE VOICES OF THE FIGHTERS: the shout of the Ultimate (cryJohn, cryJane ...) and nothing else.
-  function shout(id, pitch) { const n = 'cry' + id[0].toUpperCase() + id.slice(1); if (!SFX[n]) return; last[n] = -9; play(n, pitch, 1.12); }
+  function shout(id, pitch) { const n = 'cry' + id[0].toUpperCase() + id.slice(1); if (!SFX[n]) return; last[n] = -9; play(n, original ? pitch : 1, 1.12); }
 
   // ------------------------------------------------------------------ music
   const SC = { min: [0, 2, 3, 5, 7, 8, 10], phr: [0, 1, 4, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], dim: [0, 1, 3, 4, 6, 7, 9, 10], chrom: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
@@ -561,17 +565,119 @@
     '81 - 84 - 81 -', '79 - - 76 - 79', '82 - 81 - 79 -', '77 - - - 74 -', '86 - 84 - 82 -', '81 - 79 - 77 -', '76 - 79 - 82 -', '81 - - - 73 -',
     '81 - 77 - 74 -', '76 77 - - 81 -', '82 - 81 - 79 -', '86 - - - 81 -', '82 - 79 - 77 -', '76 - 79 - 82 -', '81 - 76 - 73 -', '74 - - - - -'].map(b => b.split(' ').map(n => +n || 0));
   const CH = { Dm: [38, 57, 62, 65], Gm: [43, 58, 62, 67], Bb: [34, 58, 62, 65], A: [33, 57, 61, 64], F: [41, 57, 60, 65], C: [36, 55, 60, 64], E: [40, 55, 58, 64] }, HARM = 'Dm Dm Gm Dm Bb Gm A A Dm Dm Gm Dm Bb Gm A Dm F C Gm Dm Bb F E A Dm Dm Gm Dm Bb E A Dm'.split(' ');
+  // The live remaster reads the original BOX, CH and HARM tables and uses the same clock.
+  let boxRoom;
+  function makeBoxRoom(out) {
+    if (!ac.createConvolver) return null;
+    const room = ac.createConvolver(), wet = ac.createGain();
+    const ir = ac.createBuffer(2, Math.round(ac.sampleRate * 1.55), ac.sampleRate);
+    // Keep the room independent of the game and effect random number streams.
+    let seed = 126;
+    for (let ch = 0; ch < 2; ch++) {
+      const y = ir.getChannelData(ch);
+      let a = 0;
+      for (let i = Math.round(.018 * ac.sampleRate); i < y.length; i++) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        const t = i / ac.sampleRate;
+        a += (.34 / (1 + t * 4)) * (seed / 2147483648 - 1 - a);
+        y[i] = a * Math.exp(-4.7 * t);
+      }
+      for (const [delay, gain] of [[.023, .93], [.041, -.73], [.065, .54]])
+        y[Math.round((delay + ch * .004) * ac.sampleRate)] += gain;
+    }
+    room.buffer = ir; wet.gain.value = .53;
+    room.connect(wet); wet.connect(out);
+    return room;
+  }
+  function boxBus(pan, send) {
+    const p = ac.createStereoPanner ? ac.createStereoPanner() : ac.createGain();
+    if (p.pan) p.pan.value = pan;
+    p.connect(synth);
+    if (boxRoom) {
+      const g = ac.createGain(); g.gain.value = send;
+      p.connect(g); g.connect(boxRoom);
+    }
+    return p;
+  }
+  function partial(out, f, t, volume, attack, decay, type = 'sine', drift = 0) {
+    if (f > .44 * ac.sampleRate) return;
+    const osc = ac.createOscillator(), g = ac.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f + drift, t);
+    if (drift) osc.frequency.exponentialRampToValueAtTime(f, t + attack + .046);
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(volume, t + attack);
+    g.gain.exponentialRampToValueAtTime(.00002, t + attack + decay);
+    osc.connect(g); g.connect(out); osc.start(t); osc.stop(t + attack + decay + .005);
+  }
+  function combNote(f, t, q) {
+    const out = boxBus(Math.max(-.24, Math.min(.24, (f - 620) / 1300)), .82);
+    const v = q === 0 ? 1 : .92;
+    // Short inharmonic modes over a longer ringing fundamental and a soft mechanical click.
+    for (const [ratio, level, decay] of [[1,.147,2.12],[1.0014,.032,1.23],[2.006,.028,.64],[3.012,.041,.59],[5.39,.017,.205],[8.12,.008,.083]])
+      partial(out, f * ratio, t, level * v, .0024, decay, 'sine', ratio * .85);
+    partial(out, 860, t, .023, .0007, .024, 'triangle', 390);
+    partial(out, 257, t, .018, .001, .087);
+  }
+  function bowed(f, t, dur, v, pan, attack) {
+    const out = boxBus(pan, 1.06);
+    for (const side of [-1, 1]) {
+      const o = ac.createOscillator(), g = ac.createGain(), filter = ac.createBiquadFilter();
+      o.type = 'sawtooth'; o.frequency.value = f;
+      o.detune.value = side * 3;
+      filter.type = 'lowpass'; filter.Q.value = .4;
+      filter.frequency.setValueAtTime(520, t);
+      filter.frequency.linearRampToValueAtTime(Math.min(f * 4, 1750), t + attack);
+      filter.frequency.linearRampToValueAtTime(540, t + dur);
+      const lfo = ac.createOscillator(), width = ac.createGain();
+      lfo.frequency.value = side === 1 ? 4.85 : 5.21;
+      width.gain.setValueAtTime(0, t); width.gain.linearRampToValueAtTime(8, t + attack);
+      lfo.connect(width); width.connect(o.detune);
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .57, t + attack);
+      g.gain.exponentialRampToValueAtTime(.0001, t + dur + .28);
+      o.connect(filter); filter.connect(g); g.connect(out);
+      for (const src of [o, lfo]) { src.start(t); src.stop(t + dur + .3); }
+    }
+  }
+  function boxArrangement(s, t, q, part, turn, st, c, n, full) {
+    if (n) {
+      const f = mtof(n), u = t + (q ? MR() * .018 : 0);
+      combNote(f, u, q);
+      if (part === 3 || turn && part === 1) bowed(f/2, u, st*2.4, .042, -.25, .09);
+    }
+    if (full && q === 0) {
+      const out = boxBus(-.06, .32), f = mtof(c[0]);
+      for (const [m,v] of [[1,.185],[2,.078],[3,.036],[4,.021],[6,.011]])
+        partial(out, f*m, t, v, .019, st*(6.2-.56*m), 'sine', 1.4*m);
+    }
+    if (full && (q === 2 || q === 4)) for (const k of [1,2,3]) {
+      const f = mtof(c[k]), u = t+k*.008, out = boxBus((k-2)*.32, .55);
+      partial(out, f, u, .062, .005, .46, 'triangle');
+      partial(out, 2.002*f, u, .022, .004, .205);
+    }
+    if (q === 0 && (part >= 2 || turn)) for (const [k,d] of [[1,-7],[2,6],[3,-3]])
+      bowed(mtof(c[k])*2**(d/1200), t, st*6.4, part === 2 ? .039 : .029, (k-2)*.42, st*2);
+    if (s % 48 === 0) {
+      const out = boxBus(.13, 1.18);
+      for (const [m,v,d] of [[1,.128,5],[2.01,.067,3.4],[2.76,.052,2.4],[5.4,.025,1.2],[6.82,.011,.63]])
+        partial(out,146.8*m,t,v,.006,d);
+    }
+  }
+
   function playMenu(s, t) {
     const bar = Math.floor(s / 6) % 32, q = s % 6, part = bar >> 3, turn = Math.floor(s / 192), st = stepTime(), c = CH[HARM[bar]], n = BOX[bar][q], full = part > 0 || turn > 0;
-    if (n) {      // the box itself: a clear pluck, its overtone, and the little click of the comb. A note now and then comes a hair late: the spring is nearly run down
-      const f = mtof(n), u = t + (q ? MR() * .018 : 0); tone(f, 1.7, { t: u, type: 'sine', vol: .15, send: .55 }); tone(f * 3.01, .5, { t: u, type: 'sine', vol: .036, send: .4 }); tone(f * 5.4, .12, { t: u, type: 'sine', vol: .02 }); if (part === 3 || turn && part === 1) tone(f / 2, st * 2.4, { t: u, type: 'sawtooth', vol: .034, lp: 1500, attack: .09, vib: 5.2, send: .6 });      // a fiddle joins in an octave below
+    if (!original) boxArrangement(s, t, q, part, turn, st, c, n, full);
+    else {
+      if (n) {      // the box itself: a clear pluck, its overtone, and the little click of the comb. A note now and then comes a hair late: the spring is nearly run down
+        const f = mtof(n), u = t + (q ? MR() * .018 : 0); tone(f, 1.7, { t: u, type: 'sine', vol: .15, send: .55 }); tone(f * 3.01, .5, { t: u, type: 'sine', vol: .036, send: .4 }); tone(f * 5.4, .12, { t: u, type: 'sine', vol: .02 }); if (part === 3 || turn && part === 1) tone(f / 2, st * 2.4, { t: u, type: 'sawtooth', vol: .034, lp: 1500, attack: .09, vib: 5.2, send: .6 });      // a fiddle joins in an octave below
+      }
+      if (full) {
+        if (q === 0) { tone(mtof(c[0]), st * 5.2, { t, type: 'sawtooth', vol: .2, lp: 260, attack: .05 }); tone(mtof(c[0]), st * 5, { t, type: 'sine', vol: .16, attack: .05 }); }
+        if (q === 2 || q === 4) for (const k of [1, 2, 3]) tone(mtof(c[k]), .3, { t: t + k * .008, type: 'triangle', vol: .055, lp: 1300, send: .3 });
+      }
+      if (q === 0 && (part >= 2 || turn)) for (const [k, d] of [[1, -7], [2, 6], [3, -3]]) tone(mtof(c[k]), st * 6.4, { t, type: 'sawtooth', vol: part === 2 ? .042 : .03, lp: 620, attack: st * 2, detune: d, vib: 4.6, send: .6 });      // and a choir behind the hill
+      if (s % 48 === 0) { const b = 146.8; [[1, .16, 5], [2.01, .07, 3.4], [2.76, .05, 2.4], [5.4, .02, 1]].forEach(([m, v, d]) => tone(b * m, d, { t, type: 'sine', vol: v, send: .7 })); }      // the church bell
     }
-    if (full) {
-      if (q === 0) { tone(mtof(c[0]), st * 5.2, { t, type: 'sawtooth', vol: .2, lp: 260, attack: .05 }); tone(mtof(c[0]), st * 5, { t, type: 'sine', vol: .16, attack: .05 }); }
-      if (q === 2 || q === 4) for (const k of [1, 2, 3]) tone(mtof(c[k]), .3, { t: t + k * .008, type: 'triangle', vol: .055, lp: 1300, send: .3 });
-    }
-    if (q === 0 && (part >= 2 || turn)) for (const [k, d] of [[1, -7], [2, 6], [3, -3]]) tone(mtof(c[k]), st * 6.4, { t, type: 'sawtooth', vol: part === 2 ? .042 : .03, lp: 620, attack: st * 2, detune: d, vib: 4.6, send: .6 });      // and a choir behind the hill
-    if (s % 48 === 0) { const b = 146.8; [[1, .16, 5], [2.01, .07, 3.4], [2.76, .05, 2.4], [5.4, .02, 1]].forEach(([m, v, d]) => tone(b * m, d, { t, type: 'sine', vol: v, send: .7 })); }      // the church bell
     if (s % 24 === 0) noise(st * 26, { t, type: 'bandpass', f: 300 + MR() * 160, slide: 180 + MR() * 260, q: 1.6, vol: .05, attack: st * 11 });      // wind
     if (turn % 2 === 0 && s % 192 === 90) { tone(330, 1.5, { t, slide: 210, type: 'triangle', vol: .035, lp: 900, attack: .5, vib: 5, send: .9 }); tone(540, 1.3, { t: t + 1.45, slide: -190, type: 'triangle', vol: .03, lp: 900, attack: .1, vib: 5, send: .9 }); }      // something far away
   }
@@ -643,6 +749,7 @@
       silence();
       synth = ac.createGain(); synth.connect(musG);
       synthEcho = echo(synth);
+      boxRoom = i === 'menu' && !original ? makeBoxRoom(synth) : null;
       const key = scoreKey(i, isBoss);
       if (!original && key) stageMusic(key);
       theme = THEMES[i]; stageI = i; boss = !!isBoss; if (isBoss) step = Math.ceil(step / 32) * 32; else step = 0;
