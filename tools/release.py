@@ -1,4 +1,4 @@
-"""Makes the version you publish: release/ holds index.html, one minified game.js, the packed sprites and sounds, the icons, the loading picture and PeerJS (js/vendor, for online play), nothing else.
+"""Makes the version you publish: release/ holds index.html, one minified game.js, the packed sprites, the icons, the loading picture and PeerJS (js/vendor, for online play), nothing else.
     python3 tools/release.py        (needs Node.js for the minifier; without it the scripts are only joined together)
 Zip the CONTENTS of release/ and upload that zip to itch.io, Newgrounds, your own site ... or just open release/index.html."""
 import os, re, shutil, subprocess
@@ -22,7 +22,6 @@ def main():
     html = re.sub(r'(<script src="[^"]+"></script>\s*)+', '<script src="game.js"></script>', html); html = re.sub(r'<style>(.*?)</style>', lambda m: '<style>' + esbuild(m[1], 'css') + '</style>', html, flags=re.S)
     html = re.sub(r'<!--.*?-->', '', html, flags=re.S); html = re.sub(r'\n\s+', '\n', html); open(os.path.join(OUT, 'index.html'), 'w', encoding='utf8').write(html)
     for d in ('sprites', 'icons', 'pics'): shutil.copytree(os.path.join(ROOT, d), os.path.join(OUT, d), ignore=shutil.ignore_patterns('*.js'))
-    shutil.copytree(os.path.join(ROOT, 'sounds'), os.path.join(OUT, 'sounds'))
     shutil.copytree(os.path.join(ROOT, 'js', 'vendor'), os.path.join(OUT, 'js', 'vendor'))      # PeerJS, fetched only when somebody opens Online multiplayer
     shutil.copy(os.path.join(ROOT, 'manifest.webmanifest'), OUT); n = [os.path.join(r, f) for r, _, fs in os.walk(OUT) for f in fs]; print('release/: %d files, %.2f MB, game.js %.0f KB' % (len(n), sum(map(os.path.getsize, n)) / 1e6, os.path.getsize(os.path.join(OUT, 'game.js')) / 1e3))
 

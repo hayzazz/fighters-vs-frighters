@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.125**
+  - All sounds and music are back to what they were in 0.1.119, for everybody: generated while you play, no sound files. The recorded sounds and music of 0.1.120 to 0.1.124, their tools and their preview pages are gone (they are still in the history, up to commit 89f3986).
+
 - **0.1.124**
   - All recorded music and effects rendered again in better quality, with the same tunes and the same loudness: 48 kHz instead of 24 kHz (the highs were missing), music in stereo at about 150 kb/s instead of mono at 40 kb/s, effects at about 130 kb/s, and peaks are turned down instead of cut off. `python tools/sounds.py` renders everything. John's original sounds are untouched.
 

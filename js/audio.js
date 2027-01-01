@@ -1,136 +1,27 @@
-/* FIGHTERS VS FRIGHTERS - packed audio with live synthesis as fallback.
+/* FIGHTERS VS FRIGHTERS - generated audio (no audio files needed).
    window.NBAudio.sfx(name, pitch, volume) | .music(stageIndex, boss) | .stopMusic() | .toggleMute() | .resume() */
 (function () {
-  let seed = Date.now() >>> 0;
-  const MR = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);      // the sounds draw their own lots: in an online match the game's have to come out the same on both computers
-  let ac = null, master, sfxG, musG, noiseBuf, crackBuf, rumbleBuf, bus, sfxEcho, PF = 1, VF = 1, sfxOn = true, musicOn = true, vS = .7, vM = .7, theme = null, step = 0, nextT = 0, timer = null, boss = false, stageI = 0;
+  const MR = Math.random.bind(Math);      // the sounds draw their own lots: in an online match the game's have to come out the same on both computers
+  let ac = null, master, sfxG, musG, noiseBuf, crackBuf, rumbleBuf, bus, sfxEcho, musEcho, PF = 1, VF = 1, sfxOn = true, musicOn = true, vS = .7, vM = .7, theme = null, step = 0, nextT = 0, timer = null, boss = false, stageI = 0;
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const rnd = (a, b) => a + MR() * (b - a), pick = a => a[Math.floor(MR() * a.length)];
 
   // 70% is the loudness the sounds were mixed at; 100% is half as loud again
   const curve = v => v <= 0 ? 0 : Math.pow(v / .7, 1.25);
-  function setGains() { if (!ac) return; sfxG.gain.value = sfxOn ? .55 * curve(vS) : 0; musG.gain.value = musicOn ? .55 * curve(vM) : 0; }
-  const echo = out => { const d = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); d.delayTime.value = .38; fb.gain.value = .38; wet.gain.value = .2; d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(out); return d; };
+  function setGains() { if (!ac) return; sfxG.gain.value = .55 * curve(vS); musG.gain.value = musicOn ? .55 * curve(vM) : 0; }
   function init() {
     if (ac) return true;
     const A = window.AudioContext || window.webkitAudioContext; if (!A) return false;
-    ac = new A(); master = ac.createGain(); master.gain.value = 0.8; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .12; master.connect(lim); const ceiling = ac.createWaveShaper();
-    ceiling.curve = Float32Array.from({length: 2049}, (_, i) => {
-      const x = i / 1024 - 1;
-      return Math.abs(x) < .75 ? x : Math.sign(x) * (.75 + .19 * Math.tanh((Math.abs(x) - .75) / .19));
-    });
-    lim.connect(ceiling); ceiling.connect(ac.destination);      // a limiter, so loud settings never crackle
+    ac = new A(); master = ac.createGain(); master.gain.value = 0.8; const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 3; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .12; master.connect(lim); lim.connect(ac.destination);      // a limiter, so loud settings never crackle
     sfxG = ac.createGain(); sfxG.connect(master);
     musG = ac.createGain(); musG.connect(master); setGains(); bus = sfxG;
-    sfxEcho = echo(sfxG);
-    if (!original) ready = Promise.all(['effects', 'ensemble'].map(loadEffects));
+    const echo = out => { const d = ac.createDelay(1), fb = ac.createGain(), wet = ac.createGain(); d.delayTime.value = .38; fb.gain.value = .38; wet.gain.value = .2; d.connect(fb); fb.connect(d); d.connect(wet); wet.connect(out); return d; };
+    sfxEcho = echo(sfxG); musEcho = echo(musG);
     noiseBuf = ac.createBuffer(1, ac.sampleRate * 1.5, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = MR() * 2 - 1;
     crackBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const k = crackBuf.getChannelData(0); let e = 0; for (let i = 0; i < k.length; i++) { if (MR() < 90 / ac.sampleRate) e = .3 + MR() * .7; k[i] = e * (MR() * 2 - 1); e *= .9965; }      // scattered snaps: fire and electricity
     rumbleBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const b = rumbleBuf.getChannelData(0); let y = 0; for (let i = 0; i < b.length; i++) { y = (y + .02 * (MR() * 2 - 1)) / 1.02; b[i] = y * 9; }      // deep brown noise: the ground, explosions
     return true;
   }
-  // Classic scripts work on file:// and stay outside the release bundle.
-  const original = document.currentScript?.hasAttribute('data-original');
-  let ready;
-  const effects = new Map(), previous = new Map();
-  let track, pending, synth, synthEcho;
-  function pack(name) {
-    return new Promise(resolve => {
-      const tag = document.createElement('script');
-      tag.src = 'sounds/' + name + '.js';
-      tag.onload = tag.onerror = () => { tag.remove(); resolve(tag.bank); };
-      document.head.appendChild(tag);
-    });
-  }
-  async function decode(data) {
-    const raw = atob(data), bytes = new Uint8Array(raw.length);
-    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-    return ac.decodeAudioData(bytes.buffer);
-  }
-  async function loadEffects(key) {
-    const bank = await pack(key);
-    for (const [name, takes] of Object.entries(bank || {})) {
-      if (!Array.isArray(takes)) continue;
-      const buffers = await Promise.all(takes.map(async x => {
-        try {
-          const buffer = await decode(x);
-          // Some decoders retain the MP3 encoder delay. Skip only leading silence.
-          const sides = Array.from({length: buffer.numberOfChannels}, (_, c) => buffer.getChannelData(c)), samples = sides[0];
-          let i = 0;
-          while (i < samples.length && Math.abs(samples[i]) < .001) i++;
-          if (i === samples.length) return null;
-          const start = Math.max(0, i - Math.round(buffer.sampleRate * .001));
-          const edge = Math.min(Math.round(buffer.sampleRate * .00075), samples.length - start);
-          for (const side of sides) for (let j = 0; j < edge; j++) {
-            side[start + j] *= j / edge;
-            side[side.length - 1 - j] *= j / edge;
-          }
-          return {buffer, offset: start / buffer.sampleRate};
-        } catch { /* Keep the other takes or use live synthesis. */ }
-        return null;
-      }));
-      if (buffers.some(Boolean)) effects.set(name, buffers.filter(Boolean));
-    }
-  }
-  function sample(name, volume) {
-    const a = effects.get(name);
-    if (!a) return false;
-    const lastTake = previous.get(name);
-    let i = Math.floor(MR() * (a.length - (lastTake != null && a.length > 1 ? 1 : 0)));
-    if (a.length > 1 && i >= lastTake) i++;
-    previous.set(name, i);
-    const src = ac.createBufferSource(), gain = ac.createGain();
-    src.buffer = a[i].buffer; src.playbackRate.value = PF; gain.gain.value = volume;
-    src.connect(gain); gain.connect(sfxG); src.start(0, a[i].offset);
-    return true;
-  }
-  function fade(node) {
-    const now = ac.currentTime;
-    node.gain.cancelScheduledValues(now);
-    node.gain.setValueAtTime(node.gain.value, now);
-    node.gain.linearRampToValueAtTime(0, now + .08);
-  }
-  function silence() {
-    pending = null;
-    clearInterval(timer); timer = null;
-    if (track) { fade(track.gain); track.src.stop(ac.currentTime + .09); track = null; }
-    if (synth) { fade(synth); synth = null; }
-  }
-  // Indexed by the stage number passed to music(), including the road and lesson.
-  const scores = ['grave', 'desert', 'forest', 'cavern', 'lab', 'harvest', 'village', 'harbour',
-    'inferno', 'heaven', 'road', 'swamp', 'castle', 'carnival', 'tutorial'];
-  function scoreKey(index, fight) {
-    if (index === 'menu') return 'menu';
-    const name = scores[index];
-    return name && name + (fight && name !== 'tutorial' ? '-boss' : '');
-  }
-  async function stageMusic(key) {
-    const request = pending = {};
-    try {
-      const data = await pack(key);
-      if (!data || pending !== request) return;
-      const buffer = await decode(data.audio);
-      if (pending !== request || !(data.duration > 0 && data.start >= 0 && data.start + data.duration <= buffer.duration)) return;
-      // The half-second prefix is the same music as the tail. Blend the two
-      // decodes before the join to remove tiny MP3 and resampling differences.
-      const rate = buffer.sampleRate;
-      const begin = Math.round(data.start * rate), end = Math.round((data.start + data.duration) * rate);
-      const overlap = Math.min(begin, Math.round(.04 * rate));
-      for (let c = 0; c < buffer.numberOfChannels; c++) {      // left and right
-        const pcm = buffer.getChannelData(c);
-        for (let j = 1; j <= overlap; j++) pcm[end - j] += (pcm[begin - j] - pcm[end - j]) * (1 - j / overlap);
-      }
-      const src = ac.createBufferSource(), gain = ac.createGain();
-      src.buffer = buffer; src.loop = true;
-      src.loopStart = data.start; src.loopEnd = data.start + data.duration;
-      src.connect(gain); gain.connect(musG);
-      gain.gain.setValueAtTime(0, ac.currentTime);
-      gain.gain.linearRampToValueAtTime(1, ac.currentTime + .09);
-      src.start(0, src.loopStart);
-      silence(); track = {src, gain};
-    } catch { /* The live score keeps playing. */ }
-  }
-
   function tone(f, dur, o) {
     o = o || {}; f *= PF; const t = (o.t || ac.currentTime), g = ac.createGain(), os = ac.createOscillator(); os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t);
     if (o.slide) os.frequency.exponentialRampToValueAtTime(Math.max(20, f + o.slide), t + dur);
@@ -139,14 +30,14 @@
     g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     let n = os; if (o.lp) { const fl = ac.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = o.lp; os.connect(fl); n = fl; }
     if (o.vib) { const l = ac.createOscillator(), lg = ac.createGain(); l.frequency.value = o.vib; lg.gain.value = f * 0.012; l.connect(lg); lg.connect(os.frequency); l.start(t); l.stop(t + dur + .1); }
-    n.connect(g); g.connect(bus); if (o.send) { const s = ac.createGain(); s.gain.value = o.send; g.connect(s); s.connect(bus === synth ? synthEcho : sfxEcho); }
+    n.connect(g); g.connect(bus); if (o.send) { const s = ac.createGain(); s.gain.value = o.send; g.connect(s); s.connect(bus === musG ? musEcho : sfxEcho); }
     os.start(t); os.stop(t + dur + 0.05);
   }
   function noise(dur, o) {
     o = o || {}; const t = o.t || ac.currentTime, s = ac.createBufferSource(); s.buffer = o.buf === 'crack' ? crackBuf : o.buf === 'rumble' ? rumbleBuf : noiseBuf; s.loop = true; const pf = PF;
     const f = ac.createBiquadFilter(); f.type = o.type || 'lowpass'; f.frequency.setValueAtTime(Math.min(16000, (o.f || 2000) * pf), t); if (o.slide) f.frequency.exponentialRampToValueAtTime(Math.min(16000, Math.max(40, o.slide * pf)), t + dur);
-    f.Q.value = o.q || 0.7; const g = ac.createGain(); const v = (o.vol == null ? .3 : o.vol) * VF; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.attack || .004)); g.gain.exponentialRampToValueAtTime(bus === synth ? .0001 : Math.max(.0001, v * .012), t + dur); if (bus !== synth) g.gain.linearRampToValueAtTime(0, t + dur + .04);
-    s.connect(f); f.connect(g); g.connect(bus); if (o.send) { const q = ac.createGain(); q.gain.value = o.send; g.connect(q); q.connect(bus === synth ? synthEcho : sfxEcho); } s.start(t, MR()); s.stop(t + dur + .06);
+    f.Q.value = o.q || 0.7; const g = ac.createGain(); const v = (o.vol == null ? .3 : o.vol) * VF; g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + (o.attack || .004)); g.gain.exponentialRampToValueAtTime(bus === musG ? .0001 : Math.max(.0001, v * .012), t + dur); if (bus !== musG) g.gain.linearRampToValueAtTime(0, t + dur + .04);
+    s.connect(f); f.connect(g); g.connect(bus); if (o.send) { const q = ac.createGain(); q.gain.value = o.send; g.connect(q); q.connect(bus === musG ? musEcho : sfxEcho); } s.start(t, MR()); s.stop(t + dur + .06);
   }
 
   const crackle = (dur, vol, f, o) => noise(dur, Object.assign({ buf: 'crack', type: 'bandpass', f: f || 2400, q: .6, vol }, o));
@@ -178,9 +69,6 @@
 
   // Every attack has its own sound. Swings are the weapon moving through the air, hits are what it does when it lands.
   const SFX = {
-    swordThrow: () => { SFX.slashBig(); SFX.throwBody(); },
-    swordSpin: () => SFX.slash(),
-    swordCatch: () => SFX.clink(),
     // ---- blades and claws
     // ---- what a blow lands on: a second, softer sound under the one of the weapon
     onFlesh: () => { noise(.07, { f: 620, slide: 170, vol: .5 }); tone(96, .1, { slide: -44, vol: .34 }); },
@@ -483,41 +371,8 @@
     wave: () => { tone(98, .5, { type: 'sawtooth', slide: 30, vol: .25, lp: 500 }); noise(.4, { f: 400, vol: .2 }); },
     boss: () => { for (let i = 0; i < 3; i++) tone(65 - i * 5, 1.4, { t: at(i * .35), type: 'sawtooth', slide: -10, vol: .25, lp: 400, attack: .1 }); noise(1.2, { f: 250, vol: .3, attack: .3 }); },
     over: () => [0, -3, -7, -12].forEach((s, i) => tone(mtof(60 + s), .9, { t: at(i * .35), type: 'triangle', vol: .22, send: .3 })),
-    win: () => [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => tone(mtof(60 + s), .5, { t: at(i * .12), type: 'triangle', vol: .2, send: .25 })),
-    step: () => { noise(.064, { f: 1250, slide: 270, vol: .4 }); tone(149, .105, { slide: -71, vol: .32 }); },
-    breath: () => { noise(.55, { type: 'bandpass', f: 860, slide: 285, q: 1.7, attack: .07, vol: .45 }); noise(.37, { f: 2300, slide: 900, attack: .11, vol: .13 }); }
+    win: () => [0, 4, 7, 12, 16, 19, 24].forEach((s, i) => tone(mtof(60 + s), .5, { t: at(i * .12), type: 'triangle', vol: .2, send: .25 }))
   };
-  // Each reviewed sample has an existing live fallback if the bank is unavailable.
-  const alternatives = {
-    "skillCut": "cut",
-    "rootChop": "chop",
-    "hookPierce": "pierce",
-    "clawHit": "rake",
-    "ripHit": "maul",
-    "bladeAir": "slash",
-    "bladeWide": "slashBig",
-    "bladeDive": "thrust",
-    "airPunch": "woodSwing",
-    "rifleAir": "rifleSwing",
-    "bookAir": "book",
-    "vanishAir": "smoke",
-    "emberHit": "burn",
-    "wolfStab": "maul",
-    "petBite": "bite",
-    "bladeStab": "impale",
-    "fang": "nip",
-    "deepKick": "thump",
-    "bookThud": "thump",
-    "dragonWin": "cryJragon",
-    "mummyCall": "moan",
-    "wolfCommand": "whistle",
-    "skyStrike": "strike",
-    "blast": "boom",
-    "graveSlam": "slam",
-    "earthRoll": "quake",
-    "packHowl": "howl"
-  };
-  for (const [cue, base] of Object.entries(alternatives)) SFX[cue] = SFX[base];
   const TUNED = new Set(['cryJohn', 'cryJane', 'cryJones', 'cryJaggy', 'cryJuno', 'cryJragon', 'cryJracula', 'cryJacques', 'dolllaugh', 'sayTux', 'gong', 'bellToll', 'sayWitch', 'sayBaron', 'witchlaugh', 'sayPilgrim', 'sayTeacher', 'sayDealer', 'sayMurderer', 'sayWoman', 'sayHulk', 'sayPharaoh', 'sayOldman', 'sayCount', 'sayDreamer', 'sayDrake', 'sayGod', 'sayReaper', 'sayJack', 'sayFrank', 'sayShin', 'cryJupiter', 'cryJasper', 'cryJackson', 'cryJerome', 'whistle', 'neigh', 'jutsu', 'ready', 'reward', 'pick', 'heal', 'pickup', 'stage', 'wave', 'boss', 'over', 'win', 'special', 'jump', 'empty', 'chant', 'heaven']);      // menu and music cues always play at the same pitch
   // how loud each one plays, measured so that they all sit at the right level above the music
   const LEVEL = { onFlesh: 2.1, onBone: 1.9, onMetal: 1.7, onStone: 2.5, onWood: 2.4, onSlime: 1.9, onCloth: 2.1, onGhost: 2.1, onScale: 3.1, heft: .8, blunt: 3, slap: 3.7, staffHit: 3.6, maul: 2.2, woodSwing: 2.4, katana: 2, wetClaw: 2.5, coldClaw: 2.4, ghostBlade: 2.2, click: 1.6, grabReach: 2.2, grabHold: 1.6, throwBody: 1.4, clownlaugh: 1.1, clownmad: 1.1, jingle: 2.4, boxhop: 2.2, boing: 1.3, dolllaugh: 1, clack: 2.6, sayTux: 1.1, clip: 2.5, smack: 2.4, clink: 3, shatter: 1.7, clank: 2.6, labThrow: 2.6, labHit: 2.6, fuse: 1.5, cough: 1.5, gas: 2.5, iceburst: 1.8, giggle: 1.1, hoe: 2.4, hoeBig: 1.3, till: 2.6, snap: 2, snapBig: 1.5, lashHit: 2.3, ropeWhirl: 2.8, whistle: 2.1, neigh: 1.6, hoof: 1.3, poof: 1.8, cryJasper: .75, rapier: 2.3, rapierBig: 1.8, pierce: 3.1, anchorThrow: 1.2, anchorHit: 1.8, anchorWake: 1.2, anchorLand: 1.3, ropePull: 3.6, anchorGrab: 3.6, anchorSwing: 1.1, lash: 2.6, volt: 1.5, voltBig: 1.1, voltHit: 2.5, joltcast: 2.1, joltHit: 1.45, joltstrike: 1.2, pistol: 1.8, flintlock: 2.4, scythe: 2, scytheWhirl: 2.6, reaperCall: .7, shriek: 2.6, sayReaper: 1.6, sayJack: 1.6, sayFrank: 1.3, sayShin: 1.4, squelch: 1.2, skitter: 4, caw: .5, cryJacques: .62, tornado: 2, gustHit: 2.1, nature: 2.6, spiritGuard: 1.9, stoneHum: 2.8, hammerHit: 2.1, shroud: 2.4, guard: 1.9, guardSoft: 1.9, crit: 1.35, goldblade: 1.6, goldcut: 1.7, kickwhirl: 2.2, lightbeam: 2, holybolt: 1.7, blowdart: 2, dartHit: 2.2, wolfhowl: .75, ricochet: 3.4, gong: 1.7, tick: 7, ko: 1.25, sayHulk: 1.3, sayPharaoh: 2.7, sayOldman: 2.5, sayCount: 2.4, sayDreamer: 2, drake: .95, sayDrake: 1, sayGod: 1.1, firebeam: 1.3, firehum: .9, boltcharge: 1.7, cryJohn: 1.2, cryJane: .8, cryJones: 1.8, cryJaggy: .8, cryJerome: 1.9, cryJuno: 1.7, cryJragon: .7, cryJracula: 1.5, groan: 1.5, moan: .8, rattle: 2.6, snarl: .75, hiss: 1.3, cackle: 1.2, wail: .45, gurgle: 1.5, choke: 1,
@@ -528,7 +383,7 @@
     const t = ac.currentTime; if (t - (last[n] == null ? -9 : last[n]) < .045) return;      // the same blow on five enemies is one sound
     busy = busy.filter(e => e > t); if (busy.length > (UNDER.has(n) ? 9 : 14) && !TUNED.has(n)) return; busy.push(t + .3); last[n] = t;
     PF = (p || 1) * (TUNED.has(n) ? 1 : rnd(.93, 1.07)); VF = (v == null ? 1 : v) * (LEVEL[n] || 1);      // never exactly the same twice
-    try { if (window.NBAudio.classic || !sample(n, v == null ? 1 : v)) SFX[n](); } finally { PF = VF = 1; }
+    try { SFX[n](); } finally { PF = VF = 1; }
   }
 
   // ---- THE VOICES OF THE FIGHTERS: the shout of the Ultimate (cryJohn, cryJane ...) and nothing else.
@@ -629,28 +484,21 @@
   }
   function sched() {
     if (!ac || !theme) return;
-    bus = synth; try { while (nextT < ac.currentTime + .35) { playStep(step, Math.max(nextT, ac.currentTime)); nextT += stepTime(); step++; } } finally { bus = sfxG; }      // the music has its own volume
+    bus = musG; try { while (nextT < ac.currentTime + .35) { playStep(step, Math.max(nextT, ac.currentTime)); nextT += stepTime(); step++; } } finally { bus = sfxG; }      // the music has its own volume
   }
 
   window.NBAudio = {
     resume() { if (init() && ac.state !== 'running') ac.resume(); }, sleep(on) { if (ac) { if (on) ac.suspend(); else ac.resume(); } },
-    get effectsReady() { return ready; }, hasSample(name) { return effects.has(name); }, get recordedMusic() { return !!track; },
     count: 0, sfx(n, pitch, vol) { this.count++; if (ac && sfxOn && SFX[n]) play(n, pitch, vol); }, names: Object.keys(SFX),
-    classic: false,      // true while John's sounds are played: he keeps the original ones (see own() in js/game.js)
-    say(id, pitch) { if (!ac || !sfxOn) return; const was = this.classic; this.classic = id === 'john'; try { shout(id, pitch); } finally { this.classic = was; } },
+    say(id, pitch) { if (ac && sfxOn) shout(id, pitch); },
     music(i, isBoss) {
       if (!init()) { stageI = i; return; }
       if (theme === THEMES[i] && boss === !!isBoss) return;
-      silence();
-      synth = ac.createGain(); synth.connect(musG);
-      synthEcho = echo(synth);
-      const key = scoreKey(i, isBoss);
-      if (!original && key) stageMusic(key);
       theme = THEMES[i]; stageI = i; boss = !!isBoss; if (isBoss) step = Math.ceil(step / 32) * 32; else step = 0;
       nextT = ac.currentTime + .1; if (!timer) timer = setInterval(sched, 80);
     },
-    stopMusic() { theme = null; silence(); },
-    setSfx(on) { sfxOn = !!on; setGains(); },
+    stopMusic() { theme = null; if (timer) { clearInterval(timer); timer = null; } },
+    setSfx(on) { sfxOn = !!on; },
     setMusic(on) { musicOn = !!on; setGains(); },
     setVol(which, v) { v = Math.max(0, Math.min(1, v)); if (which === 'sfx') vS = v; else vM = v; setGains(); }, vol(which) { return which === 'sfx' ? vS : vM; },
     get playing() { return !!theme; },
