@@ -57,7 +57,7 @@ def sculpt(b, img, mat, grp, fr, ink):
         k[inside] = v
     e, n, m = -13 + lift, -23 + lift, -37 + f.get('mouth', 0)
     for z in (-1, 1):
-        area([(z * 66, e + 2), (z * 40, e - 12), (z * 20, m + 1), (z * 30, m - 14), (z * 62, m - 6)], .80)      # the hollow of the cheek
+        area([(z * 66, e + 2), (z * 40, e - 12), (z * 20, m + 1), (z * 22, m - 12), (z * 7, m - 21), (z * 16, m - 34), (z * 52, m - 26), (z * 72, m - 8)], .80)      # the hollow of the cheek, running down the jaw into the chin
         area([(z * 56, e - 4), (z * 38, e - 8), (z * 22, n - 5), (z * 30, e - 7), (z * 46, e - 2)], 1.12)      # the light on the cheekbone above it
         area([(z * 38, e + 9), (z * 8, e + 6), (z * 8, e - 5), (z * 36, e - 7)], .82)      # the eye lies under the brow
     area([(-9, e + 4), (-1, e + 2), (-1, n - 1), (-11, n - 4)], .72)      # the side of the nose
@@ -65,6 +65,12 @@ def sculpt(b, img, mat, grp, fr, ink):
     area([(-11, n - 4), (10, n - 4), (4, n - 10), (-6, n - 10)], .68)      # the shadow under it
     area([(-9, m - 6), (11, m - 6), (7, m - 11), (-5, m - 11)], .78)      # under the lower lip
     area([(-5, m - 13), (8, m - 13), (6, m - 19), (-3, m - 19)], 1.10)      # chin
+    low = k == .80      # the shade of a cheek does not stop above the chin: it follows the jaw down to the edge of the face, drawing in towards the chin
+    mid = fr(b.surf(0, m))[0]
+    for y in range(1, H):
+        up = low[y - 1]; side = np.arange(W) + .5 < mid
+        low[y] |= on[y] & (up | (np.roll(up, 1) & side) | (np.roll(up, -1) & ~side))
+    k[low & (k == 1)] = .80
     t = img[..., :3].astype(float); lit = t + (np.array((255., 236, 205)) - t) * np.clip((k - 1) * 2, 0, 1)[..., None]; dark = t * np.clip(k[..., None] * np.array((1., .97, .98)), 0, 1)
     img[..., :3] = np.where((on & (k > 1))[..., None], lit, np.where((on & (k < 1))[..., None], dark, t))
 def eyes(b, fr, put):

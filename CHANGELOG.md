@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.128**
+  - Faces beside the health bar: the shade of the cheeks runs down the jaw to the chin instead of stopping above it.
+
 - **0.1.127**
   - Faces beside the health bar: slightly bigger eyes, and light and shadow on brow, nose, cheekbones, lip and chin (`sculpt` in `tools/r3d/faces.py`). Jackson has a narrower chin there and the whole of it is in the picture. The sprites in the game are unchanged.
 
