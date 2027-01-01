@@ -1,10 +1,10 @@
 release/
-notes/*.html
+extras/notes/*.html
 __pycache__/
 *.pyc
 node_modules/
-tools/r3d/sdf.so
-desktop/game/
-desktop/build/
+extras/tools/r3d/sdf.so
+extras/desktop/game/
+extras/desktop/build/
 .DS_Store
 Thumbs.db

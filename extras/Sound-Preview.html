@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<base href="../"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fighters vs Frighters • Sound preview</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#100f1a;color:#f7f1e6;font:16px/1.5 system-ui}
+main{max-width:750px;margin:auto;padding:32px 18px 64px}h1,h2,p{margin:0 0 10px}
+h1{font: bold clamp(36px,7vw,60px) Georgia;color:#fbc370}h2{font-size:19px;margin-top:22px}
+small{color:#b6a5ea;font-weight:bold;letter-spacing:2px}p{color:#cdc7da}
+.row,header{display:grid;grid-template-columns:1fr 23% 23%;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #373145}
+button{font:inherit;font-weight:650;color:#f4ecff;background:#37304c;border:1px solid #62517c;border-radius:7px;padding:9px 0;cursor:pointer}
+button:last-child{background:#aee7c1;color:#132d29;border-color:#d0ffd8}
+button:hover,button:focus-visible,button.active{outline:2px solid #ffc364;outline-offset:1px}
+header{position:sticky;top:0;background:#100f1af7;padding:12px 0;z-index:1}
+header span{grid-column:1/3;font-size:14px;color:#fbc370}header button:last-child{background:#49263b;color:#ffcbcf;border-color:#774159}
+details{margin-top:24px}select,input{width:100%;padding:12px;background:#231f33;color:#fff;border:1px solid #62517c;border-radius:7px;font:inherit}
+[hidden]{display:none}summary{cursor:pointer;color:#b6a5ea}
+</style>
+<main>
+<small>FIGHTERS VS FRIGHTERS &nbsp; / &nbsp; SOUND PREVIEW</small>
+<h1>Sound room</h1>
+<p>Pick a track, then try a combo over it. Play a sound a few times to hear the different takes.</p>
+<header><span id="status" role="status">Ready to play</span><button id="stop">Stop all</button></header>
+<div id="tracks"></div>
+<details><summary>Individual sounds</summary><input id="search" type="search" placeholder="Find a sound" aria-label="Find a sound"><div id="single"></div></details>
+</main>
+<script src="js/audio.js" data-original></script>
+<script>const old = window.NBAudio;</script>
+<script src="js/audio.js"></script>
+<script>
+const fresh = window.NBAudio, statusLine = document.querySelector('#status');
+let sequence = 0, timers = [], playing = '';
+function cancel() {
+  sequence++;
+  timers.forEach(clearTimeout); timers = [];
+  for (const a of [old, fresh]) a.setSfx(false);
+}
+document.querySelector('#stop').onclick = () => {
+  cancel(); old.stopMusic(); fresh.stopMusic(); playing = '';
+  document.querySelectorAll('.active').forEach(b => b.classList.remove('active'));
+  statusLine.textContent = 'Stopped';
+};
+function row(label, sound, parent = 'tracks') {
+  const r = document.createElement('div');
+  r.className = 'row'; r.append(label);
+  document.getElementById(parent).append(r);
+  for (const a of [old, fresh]) {
+    const b = document.createElement('button'), modern = a === fresh;
+    b.textContent = modern ? 'New' : 'Old'; b.setAttribute('aria-label', label+' '+b.textContent);
+    r.append(b);
+    b.onclick = async () => {
+      a.resume();
+      const title = b.textContent+' · '+label;
+      if (typeof sound === 'boolean') {
+        old.stopMusic(); fresh.stopMusic(); playing = title;
+        document.querySelectorAll('.active').forEach(x => x.classList.remove('active'));
+        b.classList.add('active'); a.music(stage.value === 'menu' ? 'menu' : Number(stage.value), sound);
+        statusLine.textContent = title;
+        return;
+      }
+      cancel(); const id = sequence;
+      statusLine.textContent = 'Loading…';
+      await a.effectsReady;
+      if (sequence !== id) return;
+      a.setSfx(true);
+      const events = typeof sound === 'function' ? sound(modern) : [[0, sound]];
+      statusLine.textContent = modern && events.some(e => !a.hasSample(e[1])) ? 'Using original fallback' : title;
+      for (const [ms, name, pitch, vol] of events) timers.push(setTimeout(() => a.sfx(name, pitch, vol), ms));
+    };
+  }
+}
+function heading(text) {
+  const h = document.createElement('h2'); h.textContent = text; document.querySelector('#tracks').append(h);
+}
+heading('Music');
+const stage = document.createElement('select');
+stage.setAttribute('aria-label','Stage');
+const stages = ['Gloomy Grave','Dread Desert','Fright Forest','Creepy Cavern','Lurking Laboratory','Harrowing Harvest','Vile Village','Haunted Harbour',"Demon’s Inferno",'Fallen Heaven','The Road','Spooky Swamp','Cursed Castle','Creepy Carnival','Tutorial'];
+stage.add(new Option('Main menu and map','menu'));
+stages.forEach((name,i) => stage.add(new Option(name,i)));
+document.querySelector('#tracks').append(stage);
+row('Theme', false); row('Boss', true);
+const bossRow = stage.parentElement.lastElementChild;
+stage.onchange = () => {
+  document.querySelector('#stop').click();
+  bossRow.hidden = stage.value === 'menu' || stage.value === '14';
+};
+bossRow.hidden = true;
+setInterval(() => {
+  if (fresh.playing && statusLine.textContent.startsWith(playing))
+    statusLine.textContent = playing + (fresh.recordedMusic ? ' • playing' : ' • original while loading');
+}, 250);
+heading('John');
+row('Three sword hits', () => [[0,'slash'],[95,'cut'],[95,'onFlesh'],[285,'slash',1.14],[375,'cut'],[375,'onFlesh'],[595,'heft'],[595,'slashBig'],[740,'cut'],[740,'heavyHit'],[740,'onFlesh']]);
+row('Crossbow', () => [[0,'crossbow'],[255,'thunk'],[255,'onFlesh']]);
+function flight(p) {
+  return modern => [
+    ...modern ? [[0,'swordThrow',p]] : [[0,'slashBig',1.1],[0,'throwBody',1.3,.6]],
+    ...[180,360,540,720,900].map(t => modern ? [t,'swordSpin',p,.55] : [t,'slash',1.35,.35]),
+    modern ? [1040,'swordCatch',p,.8] : [1040,'clink',.9,.8]
+  ];
+}
+row('Sword Boomerang', flight(1)); row('Boomerang during Ultimate', flight(1.3));
+row('Sword Flurry', () => [[0,'cryJohn'],[0,'special'],[0,'unsheathe'],[690,'slash'],[745,'flurry'],[845,'flurry'],[935,'flurry'],[1020,'cut']]);
+heading('Zombies');
+row('Groan', 'groan'); row('Punch', () => [[0,'fist'],[175,'blunt'],[175,'hurt',1,.4]]);
+row('Defeat', () => [[0,'groan',.55,.8],[0,'die'],[320,'fall']]);
+row('Grave Giant entrance', () => [[0,'falling'],[1050,'giant',.7],[1050,'slam',.8],[1370,'roar',.6],[2300,'sayHulk']]);
+row('Grave Giant defeat','bossdie');
+const names = {slash:'Sword swing', slashBig:'Heavy swing', flurry:'Flurry blade', thrust:'Dash thrust', heft:'Swing weight', fist:'Fist', giant:'Giant swing', axeBig:'Bone throw', lob:'Rock throw', jump:'Jump', leap:'Dash', falling:'Falling coffin', grabReach:'Reach', throwBody:'Throw', cut:'Blade impact', onFlesh:'Flesh', heavyHit:'Finishing hit', thunk:'Bolt impact', fall:'Landing', guard:'Guard', guardSoft:'Soft guard', crit:'Critical hit', hurt:'Hurt', blunt:'Punch impact', bluntBig:'Giant impact', bones:'Bones', empty:'Empty', thump:'Thump', grab:'Grab', boss:'Boss warning', hit:'Hit', grabHold:'Hold', die:'Minion defeat', rockHit:'Rock impact', slam:'Slam', boom:'Explosion', quake:'Quake', cryJohn:'Ultimate shout', sayHulk:'Grave Giant voice', roar:'Roar', crossbow:'Crossbow release', special:'Ultimate chime', unsheathe:'Draw sword', summon:'Summon'};
+const friendly = key => names[key] || key.replace(/^cry/, 'Ultimate shout · ').replace(/^say/, 'Boss voice · ')
+  .replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, s => s.toUpperCase());
+for (const key of fresh.names.slice().sort((a,b) => friendly(a).localeCompare(friendly(b)))) {
+  if (key.startsWith('sword')) continue;
+  row(friendly(key), key, 'single');
+}
+document.querySelector('#search').oninput = e => {
+  const q = e.target.value.toLowerCase().trim();
+  for (const item of document.querySelector('#single').children)
+    item.hidden = !item.firstChild.textContent.toLowerCase().includes(q);
+};
+</script>
+</html>
