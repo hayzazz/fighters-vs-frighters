@@ -315,8 +315,8 @@ function movementSound(actor, fighter) {
   AU.sfx(cue, actor.boss ? .68 : .88, actor.boss ? .35 : .17);
 }
 function updPlayer(dt, canAct) {
-  if (P.out) { P.outT += dt; P.flash -= dt; if (P.y > 0 || P.vy) { P.vy -= G0.gravity * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.vy = 0; } } P.x = Math.max(P.x, cam.x - 60); return; }      // fallen: lies there until his partner has won the wave
-  const c = P.c; P.at += dt; P.calmT = (P.calmT || 0) + dt; P.inv -= dt; P.flash -= dt; P.emptyT -= dt; P.lackT -= dt; if (P.sk.size) skTick(dt); if (sk('taste')) P.foes = enemies.reduce((n, e) => n + (!e.dead && !(e.spawnT > 0) && !e.isBat && e.x > cam.x - 10 && e.x < cam.x + W + 10 ? 1 : 0), 0);
+  if (P.out) { P.outT += dt; P.flash -= dt; P.ouch -= dt; if (P.y > 0 || P.vy) { P.vy -= G0.gravity * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.vy = 0; } } P.x = Math.max(P.x, cam.x - 60); return; }      // fallen: lies there until his partner has won the wave
+  const c = P.c; P.at += dt; P.calmT = (P.calmT || 0) + dt; P.inv -= dt; P.flash -= dt; P.ouch -= dt; P.emptyT -= dt; P.lackT -= dt; if (P.sk.size) skTick(dt); if (sk('taste')) P.foes = enemies.reduce((n, e) => n + (!e.dead && !(e.spawnT > 0) && !e.isBat && e.x > cam.x - 10 && e.x < cam.x + W + 10 ? 1 : 0), 0);
   if (P.cmdCd > 0) P.cmdCd -= dt; if (P.chainT > 0) P.chainT -= dt; if (P.mBuf > 0) P.mBuf -= dt; if (P.rBuf > 0) P.rBuf -= dt; if (P.id === 'jackson') updHorse(dt);
   if (P.buff > 0) { P.buff -= dt; if (P.buff <= 0) { P.spell = null; P.moonX = 0; if (P.id === 'juno') reappear(); else if (P.id === 'jacques') ; else if (P.id !== 'jackson') addFx('poof', P.x, P.z, 0, { dur: .5 }); if (P.id === 'jaggy') recalc(); } }
   if (P.veilT > 0) { P.veilT -= dt; if (P.veilT <= 0) { if (P.nightOn) { P.nightOn = false; P.nightCd = skN('onenight', 'wait'); } if (!P.hidden) for (const e of enemies) e.dcy = null; } } if (P.mageT > 0) { P.mageT -= dt; if (Math.random() < dt * 12) addFx('glint', P.x + P.face * rnd(8, 26), P.z - 1, P.y + rnd(6, 40), { dur: rnd(.2, .4), vx: 0, vy: rnd(20, 70), cold: true }); } if (P.pactT > 0) { P.pactT -= dt; if (Math.random() < dt * 14) addFx('gore', P.x + rnd(-18, 18), P.z - 1, P.y + rnd(4, 30), { dur: rnd(.3, .5), vx: 0, vy: rnd(60, 130), s: 3 }); } if (P.pools.length) updPools(dt); if (sk('discharge') && G.state === 'fight' && P.state !== 'down' && P.hp > 0 && (P.disT += dt) >= skN('discharge', 'every')) { P.disT = 0; discharge(); } if (P.dance > 0 && Math.random() < dt * 14) addFx('glint', P.x + rnd(-18, 18), P.z - 1, P.y + rnd(8, 44), { dur: rnd(.2, .4), vx: 0, vy: rnd(20, 70) });
@@ -1622,7 +1622,7 @@ function hurtPlayer(d, srcX, src, bladeShot = false) {
   }
   if (P.shield > 0) { const soak = Math.min(d, P.shield); P.shield -= soak; d -= soak; addText(P.x, P.z, 92, Math.max(1, Math.round(soak)), '#8fd0ff'); AU.sfx('clink', 1.2, .8); if (d < .5) { P.inv = G0.hurtIframes; return; } }      // Overflowing Grace
   const sh = G.dev ? 0 : Math.max(1, Math.round(d)); if (!G.dev) P.hp -= d; if (G.test && G.test.hp) P.hp = P.maxHp; P.inv = G0.hurtIframes;      /* dev mode: struck, pushed, grabbed and floored like anybody else, but no blow costs any health */
-  if (grd) { guardHit(srcX, strong, src); addText(P.x, P.z, 78, sh, '#a9c4e0'); } else if (spg) { spiritBlock(); addText(P.x, P.z, 78, sh, '#7ab8ff'); } else { P.calmT = 0; P.flash = .15; struckBy(src, bladeShot); addText(P.x, P.z, 78, sh, '#ff5a5a'); cam.shake = Math.max(cam.shake, 3); }
+  if (grd) { guardHit(srcX, strong, src); addText(P.x, P.z, 78, sh, '#a9c4e0'); } else if (spg) { spiritBlock(); addText(P.x, P.z, 78, sh, '#7ab8ff'); } else { P.calmT = 0; P.flash = .15; P.ouch = OUCH; struckBy(src, bladeShot); addText(P.x, P.z, 78, sh, '#ff5a5a'); cam.shake = Math.max(cam.shake, 3); }
   if (!grd && !spg && sk('scales')) scorch(src, srcX);
   if (!P.latch && !P.pull) { const K = G0.hurtKnockback; P.kx = (sgn(P.x - (srcX == null ? P.x - P.face : srcX)) || -P.face) * K.px * 7.1 * (P.c.knockbackMult || 1) * (grd || spg ? B_.push : 1); }   // pushed a little way off the attacker, so nobody can stand inside you and keep hitting
   if (!grd && !spg && P.act && P.act.anchor && P.act.type === 'range' && P.act.fired) P.act = null;      // Jacques is hit while his anchor is out: it comes straight home
@@ -2703,6 +2703,7 @@ function resetStage() {
   enemies = []; eshots = []; fx = []; drops = []; hazards = []; SC = null; round = 0; cam.x = 0; cam.shake = 0; G.flash = 0; each(resetFighter);
 }
 const laneOf = q => 430 + (duo() ? q.i ? 22 : -18 : 0);      // where each of the two stands when they line up
+const OUCH = .45, hurtFace = () => P.ouch > 0 ? 'hurt' : 'face';      // how long the face beside the health bar shows the blow
 function resetFighter() {
   shots = []; zones = []; aoes = []; embers = []; allies = []; angels = []; vbats = []; motes = []; phantoms = [];
   Object.assign(P, { out: false, outT: 0, x: 140 - P.i * 44, z: laneOf(P), y: 0, vy: 0, hp: P.maxHp, power: 0, buff: 0, anc: null, act: null, state: 'idle', latch: null, root: null, log: [], inv: .6, ready: false, ammo: P.ammoMax, pull: null, emptyT: 0, spell: null, chillT: 0, webT: 0, numbT: 0, frogT: 0, slT: 0, dots: null, acT: 0, fh: null, bellT: null, hexT: null, leafT: 0, passT: 0, shove: 0, riseT: 0, sBuf: 0, upB: 0, rPrev: false, spells: 0, chillTicks: 0, chillAcc: 0, cmdCd: 0, hj: null, stoneT: 0, stoneCd: 0, dv: null, diveCd: 0, wetT: 0, blkT: -9, dtN: 0, kx: 0, kn: null, hidden: false, spCd: 0, flNext: null, demN: 0, mageT: 0, magBy: null, pactT: 0, disT: 0, pools: [], lastSp: null, spK: 1, swK: 1, leafK: 1, moonX: 0, veilT: 0, dance: 0, danceAt: 0, danceBy: null, duel: null, gotBy: null, ghosts: [], shades: [], drink: 0, krk: null, rBuf: 0, rode: false, rowN: 0, rowT: -9 }, skFresh());
@@ -2781,7 +2782,7 @@ function crash(x, z, k, o) {      // something very heavy hits the ground: stone
 }
 function updEntrance(dt) {
   const s = SC, spot = cam.x + CUT.stop; eachUp(() => { readInput(); jumpQ = specQ = false; });
-  G.t += dt; eachUp(() => { P.at += dt; P.inv = 0; P.flash = 0; P.state = 'idle'; if (P.y > 0 || P.vy) { P.vy -= G0.gravity * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.vy = 0; } } });
+  G.t += dt; eachUp(() => { P.at += dt; P.inv = 0; P.flash = 0; P.ouch = 0; P.state = 'idle'; if (P.y > 0 || P.vy) { P.vy -= G0.gravity * dt; P.y += P.vy * dt; if (P.y <= 0) { P.y = 0; P.vy = 0; } } });
   if (s.t < 0) {      // to his mark, on the left
     let there = true; eachUp(() => { const dx = spot + (duo() ? P.i ? -34 : 26 : 0) - P.x, dz = laneOf(P) - P.z, v = Math.max(210, Math.abs(dx) / 2.2) * dt; P.moving = Math.abs(dx) > 3 || Math.abs(dz) > 3; if (Math.abs(dx) > 3) P.face = sgn(dx); P.x += clamp(dx, -v, v); P.z += clamp(dz, -v * .6, v * .6); if (P.moving) there = false; else P.face = 1; }); if (there) s.t = 0;
   } else { const o = s.t; s.t += dt; eachUp(() => { P.moving = false; P.face = 1; }); s.E.f(s, dt, q => o < q && s.t >= q); }
@@ -3327,7 +3328,7 @@ function bindTest() {
 const VB = B.versus, BOT = window.NBBot, VSM = { mode: 'bot', level: 'normal', need: VB.firstTo, stage: -1, picks: [] };      // VSM = what is set in the menu
 function rivalOf(q) {
   const e = { rival: true, q, boss: false, type: 'rival', d: { sprite: q.id }, inView: true, offx: 0, sf: 1, state: 'move', dead: false, air: false, stunS: 0 }, link = (k, get, set) => Object.defineProperty(e, k, { get, set: set || (() => {}) });
-  for (const k of ['x', 'z', 'y', 'vy', 'kx', 'flash', 'face']) link(k, () => q[k], v => { q[k] = v; }); for (const k of ['hp', 'maxHp', 'w', 'h']) link(k, () => q[k]);
+  for (const k of ['x', 'z', 'y', 'vy', 'kx', 'flash', 'ouch', 'face']) link(k, () => q[k], v => { q[k] = v; }); for (const k of ['hp', 'maxHp', 'w', 'h']) link(k, () => q[k]);
   Object.defineProperty(e, 'dead', { get: () => q.hp <= 0, set() {} }); link('spawnT', () => q.jug && q.state === 'down' && q.y > 4 ? 0 : q.inv > 0 || q.state === 'down' ? 1 : 0); link('stun', () => q.stunT, v => vsStun(q, v)); link('sip', () => q.sip, v => { q.sip = v; });
   link('held', () => q.held, v => { if (v && !q.held) as(q, vsBreak); q.held = !!v; }); return e;
 }
@@ -3364,7 +3365,7 @@ function hurtRival(e, dmg, o) {
     if (q.hp <= 0) vsDown(q, sgn(q.x - from), o.kb || 150); return true;
   }
   if (!soft) { q.cN = q.cN > 0 ? q.cN + 1 : 1; dmg *= Math.max(VB.combo.min, 1 - VB.combo.step * (q.cN - 1)); q.freeT = 0; me_.landed = G.clock; } dmg *= VB.damage * (P.c.power || 1); if (dmg <= 0) return false;
-  const was = q.hp; q.hp = Math.max(0, q.hp - dmg); if (q.hp < .05) q.hp = 0; q.cD = (q.cN > 0 ? q.cD || 0 : 0) + (soft && !(q.cN > 0) ? 0 : dmg); if (V.log) V.log(me_, q, was - q.hp, o); if (!dot) { q.flash = .12; q.calmT = 0; } if (q.cN > 1 && !soft) { q.showN = q.cN; q.showT = 1.3; }
+  const was = q.hp; q.hp = Math.max(0, q.hp - dmg); if (q.hp < .05) q.hp = 0; q.cD = (q.cN > 0 ? q.cD || 0 : 0) + (soft && !(q.cN > 0) ? 0 : dmg); if (V.log) V.log(me_, q, was - q.hp, o); if (!dot) { q.flash = .12; q.ouch = OUCH; q.calmT = 0; } if (q.cN > 1 && !soft) { q.showN = q.cN; q.showT = 1.3; }
   addText(q.x, q.z, q.y + q.h * .8, Math.max(1, Math.round(dmg)), o.col || '#fff'); if (!o.quiet) { if (!o.noSpark) addFx('spark', q.x + q.face * 4, q.z, q.y + q.h * .55, { dur: .24 }); impactSound('flesh', o, false); }
   if (!o.quiet && (o.snd === 'nick' || P.id === 'jracula' && o.snd === 'rake')) addFx('gash', q.x - P.face * 4, q.z + 2, q.y + q.h * .55, { dur: .17, face: P.face, rot: GASH[P.act && P.act.hit || 0], n: P.id === 'jracula' ? 3 : 1, s: 1 });
   if (o.charge && (P.buff <= 0 || P.id === 'jerome')) gain(P.c.powerPerHit || VB.energy.hit); if (q.buff <= 0) as(q, () => gain((was - q.hp) / q.maxHp * 100 * VB.energy.hurt));
@@ -3512,7 +3513,7 @@ function hudDuel() {      // one player: both sides, as in Versus, without clock
 }
 function vsSide(W, H, pt) {
   const R_ = P.i === 1, bot = P.ctl && P.ctl.dev === 'bot', mid = pt ? 34 : 44, fw = pt ? 44 : 64, bx0 = 12 + fw + 8, bw = W / 2 - mid - bx0, bx = R_ ? W - bx0 - bw : bx0, fx0 = R_ ? W - 12 - fw : 12, al = R_ ? 'right' : 'left', nx = R_ ? bx + bw : bx, c1 = PCOL[P.i], fr = P.hp / P.maxHp, bh = pt ? 14 : 20, y = 26;
-  ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(fx0, 8, fw, fw); ctx.fillStyle = P.flash > 0 ? '#ff5a4a' : c1; ctx.fillRect(fx0 + 2, 10, fw - 4, fw - 4); drawSpr('portraits', 'face', FACES.indexOf(faceOf()), fx0 + fw / 2, 8 + fw / 2, R_, Object.assign(pt ? { scale: PX * .68 } : {}, P.hp <= 0 ? { tint: 'rgba(20,14,24,.78)' } : P.flash > 0 ? { tint: 'rgba(220,30,30,.45)' } : {}));
+  ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(fx0, 8, fw, fw); ctx.fillStyle = P.flash > 0 ? '#ff5a4a' : c1; ctx.fillRect(fx0 + 2, 10, fw - 4, fw - 4); drawSpr('portraits', hurtFace(), FACES.indexOf(faceOf()), fx0 + fw / 2, 8 + fw / 2, R_, Object.assign(pt ? { scale: PX * .68 } : {}, P.hp <= 0 ? { tint: 'rgba(20,14,24,.78)' } : P.flash > 0 ? { tint: 'rgba(220,30,30,.45)' } : {}));
   text(P.c.name + (bot && !G.vs.meet ? '  \u00B7  ' + 'Computer' : ''), nx, 20, pt ? 13 : 16, c1, al);
   const part = (f, col, y0, h) => { const q = Math.round(bw * clamp(f, 0, 1)); ctx.fillStyle = col; ctx.fillRect(R_ ? bx : bx + bw - q, y0, q, h); };      // both bars run dry towards the outside, away from the clock ... the full end is in the middle
   ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(bx - 2, y - 2, bw + 4, bh + 4); part(P.ghost / P.maxHp, '#e8c9a0', y, bh); part(fr, fr < .25 ? '#e0303c' : '#b8283a', y, bh); ctx.fillStyle = 'rgba(255,255,255,.13)'; part(fr, 'rgba(255,255,255,.13)', y, 4); if (!pt) text(Math.ceil(P.hp) + ' / ' + Math.ceil(P.maxHp), R_ ? bx + bw - 6 : bx + 6, y + 15, 13, '#fff', al);
@@ -3875,7 +3876,7 @@ function meetPick(i) {
   AU.sfx('pick'); M.pick = i; if (s.on) M.list.splice(M.i + 1, M.list.length, ...s.on[i]); $('meet').classList.add('hidden');
 }
 function updMeet(dt) {
-  const M = G.meet, s = M.list[M.i]; M.t += dt; G.t += dt; each(() => { readInput(); jumpQ = specQ = false; P.at = (P.at || 0) + dt; P.flash = 0; updDogs(dt); }); updFx(dt); updSay(dt); if (M.act) M.act.t += dt;
+  const M = G.meet, s = M.list[M.i]; M.t += dt; G.t += dt; each(() => { readInput(); jumpQ = specQ = false; P.at = (P.at || 0) + dt; P.flash = 0; P.ouch = 0; updDogs(dt); }); updFx(dt); updSay(dt); if (M.act) M.act.t += dt;
   if (s.text) { if (M.pick >= 0) meetNext(); } else if ('to' in s) { M.dark = clamp(M.dark + (s.to ? dt : -dt) / .7, 0, 1); if (!s.to && !NET.play && !ART.ready(stageArt(ROAD).concat('road'))) M.dark = 1; if (M.dark === s.to) meetNext(); } else if (s.run && s.run(M.t, dt, M)) meetNext();
 }
 function meetPlace(x, face) { const M = G.meet; cam.x = 0; M.dark = 1; M.n = 0; each(() => { Object.assign(P, { x: x + (face < 0 ? 44 : -44) * P.i, z: laneOf(P), y: 0, vy: 0, face: face || 1, moving: false, act: null, state: 'idle', inv: 0 }); dogs.forEach((d, i) => { d.x = P.x - (face || 1) * (60 + 26 * i); d.face = face || 1; }); }); }
@@ -4245,7 +4246,7 @@ function afflict(o) {      // o: numb (s), slow (x his speed), slowT (s), dot (d
   if (P.stoneT > 0 || P.hp <= 0 || P.state === 'down') return; if (o.numb && !(P.numbG > G.clock)) { P.numbG = G.clock + o.numb + 1.5; P.numbT = Math.max(P.numbT || 0, o.numb); AU.sfx('voltHit', .8, .7); } if (o.slow) { P.slK = P.slT > 0 ? Math.min(P.slK, o.slow) : o.slow; P.slT = Math.max(P.slT || 0, o.slowT); P.slC = o.col; } if (o.dot) (P.dots = P.dots || []).push({ d: o.dot * S().dmgMult, t: o.dotT, tk: 0, col: o.col });
 }
 function sap(d, col) {      // damage that is no blow: it pushes nobody, floors nobody, and no guard stops it
-  if (P.stoneT > 0 || P.hp <= 0 || P.out) return; d *= P.up.taken * takenK(); if (!G.dev) P.hp -= d; if (G.test && G.test.hp) P.hp = P.maxHp; addText(P.x, P.z, 78, Math.max(1, Math.round(d)), col); P.flash = .06; if (P.hp <= 0) { P.hp = 0; die(); }
+  if (P.stoneT > 0 || P.hp <= 0 || P.out) return; d *= P.up.taken * takenK(); if (!G.dev) P.hp -= d; if (G.test && G.test.hp) P.hp = P.maxHp; addText(P.x, P.z, 78, Math.max(1, Math.round(d)), col); P.flash = .06; P.ouch = OUCH; if (P.hp <= 0) { P.hp = 0; die(); }
 }
 function updAfflicted(dt) {      // true = he can do nothing
   if (P.slT > 0) P.slT -= dt; if (P.dots && P.dots.length) { for (const q of P.dots) { q.t -= dt; q.tk += dt; if (q.tk >= .5) { q.tk -= .5; sap(q.d * .5, q.col); if (Math.random() < .8) addFx(q.col === '#ff9a3a' ? 'cinder' : 'toxin', P.x + rnd(-12, 12), P.z + 1, rnd(10, 70), { dur: rnd(.4, .7), vx: rnd(-20, 20), vy: rnd(20, 90) }); } } P.dots = P.dots.filter(q => q.t > 0); }
@@ -5734,7 +5735,7 @@ const buffName = () => ({ john: 'Sword flurry', jaggy: 'Werewolf', jerome: 'Holy
 function hudSide(W, H, pt) {      // pt = an upright phone (online): no room between the two, so what goes beside the bars goes under them
   const R_ = P.i === 1, c1 = PCOL[P.i], bx = R_ ? W - 298 : 86, bw = 212, fx0 = R_ ? W - 76 : 12, tx = pt ? R_ ? W - 14 : 14 : R_ ? bx - 8 : bx + bw + 8, ty = pt ? 112 : 64, al = R_ ? 'right' : 'left', ex = R_ ? W - 14 : 14, nx = R_ ? bx + bw : bx, jn = P.id === 'jones', fr = P.hp / P.maxHp;
   ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(fx0, 8, 64, 64); ctx.fillStyle = P.out ? '#3a333c' : P.flash > 0 ? '#ff5a4a' : c1; ctx.fillRect(fx0 + 2, 10, 60, 60);
-  drawSpr('portraits', 'face', FACES.indexOf(faceOf()), fx0 + 32, 40, false, P.out ? { tint: 'rgba(20,14,24,.78)' } : P.flash > 0 ? { tint: 'rgba(220,30,30,.45)' } : P.state === 'down' ? { tint: 'rgba(20,10,20,.55)' } : undefined);
+  drawSpr('portraits', hurtFace(), FACES.indexOf(faceOf()), fx0 + 32, 40, false, P.out ? { tint: 'rgba(20,14,24,.78)' } : P.flash > 0 ? { tint: 'rgba(220,30,30,.45)' } : P.state === 'down' ? { tint: 'rgba(20,10,20,.55)' } : undefined);
   text('P' + (P.i + 1) + '  ' + P.c.name, nx, 22, 16, P.out ? '#8c7f66' : c1, al); bar(bx, 28, bw, 16, fr, fr < .3 ? '#d4202f' : '#b8283a');
   if (P.out) { text('DOWN', bx + bw / 2, 41, 13, '#ff6a5a', 'center'); text(R && R.boss ? 'Back once the boss is beaten' : 'Can be revived after this wave', nx, 64, 13, '#c9bda0', al); return; }
   text(Math.ceil(P.hp) + ' / ' + Math.ceil(P.maxHp), bx + 6, 41, 12, '#fff'); if (jn) spellBar(bx, 54, bw, 12); else { bar(bx, 54, bw, 12, G.dev ? 1 : P.power / P.powerMax, P.ready ? (Math.floor(G.clock * 6) % 2 ? '#ffe27a' : '#e0a13a') : '#3a7bd5'); ultNotch(bx, 54, bw, 12); lackBar(bx, 54, bw, 12); } energyText(bx);
@@ -5758,7 +5759,7 @@ function bossBar(bs, bw, x, y) { const sl = swarmLeft(bs), q2 = bs.d.phase2; tex
 function hudBody(W, H, rx, pt) {
   const bx = 86, bw_ = 212, jn = P.id === 'jones', fr = P.hp / P.maxHp;      // face on the left, name and bars beside it
   ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(12, 8, 64, 64); ctx.fillStyle = P.flash > 0 ? '#ff5a4a' : P.buff > 0 ? '#e0a13a' : '#8a7a5c'; ctx.fillRect(14, 10, 60, 60);
-  drawSpr('portraits', 'face', FACES.indexOf(faceOf()), 44, 40, false, P.flash > 0 ? { tint: 'rgba(220,30,30,.45)' } : P.state === 'down' ? { tint: 'rgba(20,10,20,.55)' } : undefined);
+  drawSpr('portraits', hurtFace(), FACES.indexOf(faceOf()), 44, 40, false, P.flash > 0 ? { tint: 'rgba(220,30,30,.45)' } : P.state === 'down' ? { tint: 'rgba(20,10,20,.55)' } : undefined);
   text(P.c.name, bx, 22, 16, '#e8dfc6'); bar(bx, 28, bw_, 16, fr, fr < .3 ? '#d4202f' : '#b8283a'); text(Math.ceil(P.hp) + ' / ' + Math.ceil(P.maxHp), bx + 6, 41, 12, '#fff');
   const pr = G.dev ? 1 : P.power / P.powerMax; if (jn) spellBar(bx, 54, bw_, 12); else { bar(bx, 54, bw_, 12, pr, P.ready ? (Math.floor(G.clock * 6) % 2 ? '#ffe27a' : '#e0a13a') : '#3a7bd5'); ultNotch(bx, 54, bw_, 12); lackBar(bx, 54, bw_, 12); } energyText(bx);
   if (jn) { text(spellText(), bx + bw_ + 8, 64, 13, '#ffe27a'); [[P.buff, P.buffMax, '#7ab8ff', 'Spell sword'], [P.chillT, P.chillMax, '#a8e0ff', 'Blizzard'], [P.leafT, P.leafMax, '#8fdc5a', 'Nature shield']].filter(q => q[0] > 0).forEach((q, i) => { bar(bx, 71 + i * 10, bw_, 5, q[0] / q[1], q[2]); text(q[3], bx + bw_ + 8, 79 + i * 13, 13, q[2]); }); }
@@ -6075,7 +6076,7 @@ function init() {
   fitCanvas(); addEventListener('resize', fitCanvas); if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
   requestAnimationFrame(loop);
 }
-window.GAME_VERSION = '0.1.131';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
+window.GAME_VERSION = '0.1.132';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
 window.NB = { runSnap, setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { givePerk(players[i], id); }, setSkills(i, ids) { as(players[i], () => { P.sk = new Set(ids); skillsChanged(); }); }, skillOffers(i) { return as(players[i], skillOffers); }, toMenu, PV, trySpecial, poison, shock, flaskBurst, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, startLesson, endLesson, LMARKS, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
 // ---- THE START: a picture and a bar while the pictures and letters are on their way. A browser lets nothing be heard before a key is pressed or the screen is touched, so there it waits for that; the desktop version goes on by itself
 const DESK = window.FOF_DESKTOP, FIRSTL = ['camp', 'effects', 'map', ...HEROES], REST = () => ['road', ...LOOKS.slice(1), ...HEROES.filter(wears).flatMap(id => artOf(id, 1)), ...new Set(B.stages.flatMap((s, i) => stageArt(i)))];      // (the other looks are fetched when somebody asks for them)

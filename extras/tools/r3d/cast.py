@@ -207,6 +207,7 @@ class Body:
         HS = b.k * st.get('hs', 1.0); mad = max(g('angry'), e.get('mad', 0)); alm = kind == 'oval'
         for yaw, near in ((-sp - .5, 1), (sp - .5, 0)):
             X, Y, _ = fr(b.surf(yaw, pt))
+            if st.get('hurt'): import faces; faces.wince(int(round(X)), int(round(Y)), 1 - near, put, D); continue
             if g('shut') and alm and e.get('soft'):
                 n = 5 if near else 4; x0, y0 = int(round(X - n / 2)), int(round(Y)); [put(x0 + q, y0 + (1 if 0 < q < n - 1 else 0), D) for q in range(n)]; continue
             if alm and e.get('soft') and K < 2:      # the fighters: placed pixel by pixel. Lash line, a darker rim, the colour, a light lower edge, one white glint

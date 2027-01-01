@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.132**
+  - Every face beside the health bar has a hurt version (eyes squeezed shut, teeth clenched, head knocked back; `hurt` row of `portraits`). It shows for almost half a second when the Fighter takes damage, together with the red flash (`ouch` in `js/game.js`).
+
 - **0.1.131**
   - The strands in the hair of the faces are half as strong, with fewer and shorter loose ends.
   - Jaggy has no fangs in human form any more, on his face beside the health bar and in the game, in both looks. The werewolf keeps them.

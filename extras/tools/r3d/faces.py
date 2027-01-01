@@ -75,13 +75,21 @@ def sculpt(b, img, mat, grp, fr, ink):
     k = np.where(k == 1, soft, np.minimum(k, soft))
     t = img[..., :3].astype(float); lit = t + (np.array((255., 236, 205)) - t) * np.clip((k - 1) * 2, 0, 1)[..., None]; dark = t * np.clip(k[..., None] * np.array((1., .97, .98)), 0, 1)
     img[..., :3] = np.where((on & (k > 1))[..., None], lit, np.where((on & (k < 1))[..., None], dark, t))
+# struck: the eyes squeezed shut, a corner pointing at the nose from each side
+WINCE = (['DD.......', '.DDDD....', '...DDDDDD', '.DDDD....', 'DD.......'], ['.....DD', '..DDDD.', 'DDDDD..', '..DDDD.', '.....DD'])
+def wince(X, Y, side, put, D):
+    pat = WINCE[side]; w = len(pat[0])
+    for j, row in enumerate(pat):
+        for i, q in enumerate(row):
+            if q != '.': put(X - w // 2 + i, Y - 2 + j, D)
 def eyes(b, fr, put):
     st, g, f = b.st, b.g, of(b); e = st['eyes']; col = hx(e.get('c', '#4a7c34')); D = (30, 20, 26); big = scale(b) >= 1.12; bc = hx(e.get('brow') or '#7c7e8a'); mad = max(g('angry'), e.get('mad', 0), .45 if st.get('portrait') else 0); sad = g('angry') < 0
     if st.get('portrait'): bc = mix(bc, D, .3)
     pal = dict(D=D, W=(250, 246, 240), w=(206, 196, 204), c=col, d=mix(col, (16, 10, 24), .5), h=mix(col, (255, 255, 225), .42), P=(24, 16, 26))
     for side, yaw in enumerate((-23, 22)):
         X, Y = spot(b, fr, yaw, -13 + f.get('lift', 11)); pat = (STERN if st.get('portrait') else LARGE if big else EYES)[side]; w, h = len(pat[0]), len(pat); x0, y0 = X - w // 2, Y - h // 2
-        if g('shut'):      # closed: one line, hanging a little in the middle
+        if st.get('hurt'): wince(X, Y, side, put, D)
+        elif g('shut'):      # closed: one line, hanging a little in the middle
             n = w - 1 - side
             for i in range(n): put(x0 + i + (1 - side), y0 + h // 2 + (0 < i < n - 1), D)
         else:
@@ -98,7 +106,11 @@ def mouth(b, fr, put, mo):
     if not f: return False
     R = ramp(b); big = scale(b) >= 1.12; L = st['lip'] if st.get('variant') and 'lip' in st else (112, 48, 46) if R[0][0] >= R[0][1] else (24, 40, 30); L = mix(L, (60, 16, 24), .3) if st['id'] != 'jragon' else (44, 8, 14) if R[0][0] >= R[0][1] else (6, 24, 12)
     x, y = spot(b, fr, *fr(b.hl(*st['mouthat']))) if 'mouthat' in st else spot(b, fr, st.get('myaw', 1), -37 + f.get('mouth', 0)); a, z = (-2, 4) if big else (-1, 3); a -= bool(f.get('bare'))
-    if mo > .3 and not g('smug'):
+    if st.get('hurt'):      # teeth clenched, the corners pulled down
+        for j, row in enumerate(('.DDDDDDD.', 'DWWdWWdWD', 'DWWdWWdWD', 'DDDDDDDDD', 'D.......D')):
+            for i, q in enumerate(row):
+                if q != '.': put(x + i - 4, y - 1 + j, dict(D=(48, 14, 22), W=(250, 246, 238), d=(190, 172, 172))[q])
+    elif mo > .3 and not g('smug'):
         h = int(round((3 + mo * 2) * (1.25 if big else 1)))
         for j in range(h):
             for i in range(a - 1, z + 1):
@@ -106,7 +118,7 @@ def mouth(b, fr, put, mo):
     else:
         for i in range(a, z + (1 if g('smug') else 0)): put(x + i, y - (1 if g('smug') and i >= z - 1 else 0), L)
     if f.get('bare'):      # a little skin in the beard, right under the lower lip
-        q = y + (h - 1 if mo > .3 and not g('smug') else 1)
+        q = y + (4 if st.get('hurt') else h - 1 if mo > .3 and not g('smug') else 1)
         for j, (i0, i1) in enumerate(((a, z), (a + 1, z - 1))): [put(x + i, q + j, R[2]) for i in range(i0, i1)]
     if st.get('fangs'):
         for i in (a, z - 1): [put(x + i, y + (1 if mo <= .3 else 0) + q, (255, 252, 240)) for q in range(2 + big)]

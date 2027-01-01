@@ -526,15 +526,16 @@ def sanctum(a, i, n):      # Jerome's chant: a ring of gold script turning slowl
     im[L_ & (v > .06) & (v < .94)] = (255, 244, 190, 255); im[(np.hypot(x, y) > 1.02)] = 0; return Image.fromarray(im, 'RGBA')
 PORTRAITS = (('JOHN', 1.30, 0, 0), ('JANE', 1.22, 1, 3), ('JONES', 1.30, 1, 1), ('JAGGY', 1.22, 1, 2), ('JAGGY_WW', 1.16, 5, 4), ('JRAGON', 1.16, 0, 6), ('JEROME', 1.22, -3, 4), ('JUNO', 1.24, -1, 4), ('JRACULA', 1.22, -1, 5), ('JRACULA_MAD', 1.22, -1, 4), ('JRACULA_WILD', 1.18, -1, 4))
 PORTRAITS += tuple((k + '_V', *q) for k, *q in PORTRAITS) + (('JACQUES', 1.26, 1, 3), ('JUPITER', 1.20, 0, 3), ('JACQUES_V', 1.18, 1, 6), ('JUPITER_V', 1.20, 0, 3), ('JASPER', 1.20, 1, 3), ('JACKSON', 1.12, 1, 2), ('JASPER_V', 1.20, 1, 3), ('JACKSON_V', 1.16, 0, 6))      # and the same eleven in their other look
-@fx('portraits', (56, 56, 28, 28), [('face', len(PORTRAITS), 1, False)])
+@fx('portraits', (56, 56, 28, 28), [('face', len(PORTRAITS), 1, False), ('hurt', len(PORTRAITS), 1, False)])
 def portraits(a, i, n):      # the face beside the health bar: the same model, a little closer, on two flat bands of colour
     import cast, moves, styles, skins, newcast, newcast2
-    k, z, dx, dy = PORTRAITS[i]; st = dict(getattr(newcast2, k) if k.startswith('JAS') or k.startswith('JACKS') else getattr(skins if k.endswith('_V') else styles, k.replace('_V', '')), k=z, portrait=True); k = k.replace('_V', ''); k == 'JACKSON' and st.update(newface=dict(head='slim', mouth=5)); b = cast.humanoid(st, dict(moves.get(st, 'stand_ww' if k.endswith('_WW') else 'stand', 0, 6), weapon=None, two=False, anchor=0, near='')); q = b.s.pt(b.hc); X, Y = grid(56, 56); r = np.hypot(X - 28, Y - 30); bg = np.zeros((56, 56, 4), np.uint8); bg[:] = (30, 20, 36, 255); bg[r < 27] = (52, 30, 50, 255); bg[r < 20] = (76, 38, 56, 255)
+    k, z, dx, dy = PORTRAITS[i]; st = dict(getattr(newcast2, k) if k.startswith('JAS') or k.startswith('JACKS') else getattr(skins if k.endswith('_V') else styles, k.replace('_V', '')), k=z, portrait=True, hurt=a == 'hurt'); k = k.replace('_V', ''); k == 'JACKSON' and st.update(newface=dict(head='slim', mouth=5)); b = cast.humanoid(st, dict(moves.get(st, 'stand_ww' if k.endswith('_WW') else 'stand', 0, 6), weapon=None, two=False, anchor=0, near='', **(dict(shut=1, angry=1, mouth=.7, nod=11) if st['hurt'] else {}))); q = b.s.pt(b.hc); X, Y = grid(56, 56); r = np.hypot(X - 28, Y - 30); bg = np.zeros((56, 56, 4), np.uint8); bg[:] = (30, 20, 36, 255); bg[r < 27] = (52, 30, 50, 255); bg[r < 20] = (76, 38, 56, 255)
     if st.get('mood') == 2: import jracula; b.s.over.append(jracula.glare(b, 28 - q[0] + dx, 28 + q[1] + dy))
     import hd, finish; finish.surfaces(b.s, b.mats.l, st['id'] if not k.endswith('_WW') else 'jaggy_ww', 1.1, 1.35); im = Image.fromarray(bg, 'RGBA'); import strands; b.s.px.insert(0, strands.painter(b, k in ('JAGGY_WW', 'JRAGON')))      # (first: eyes and mouth are painted over the hair, not under it)
     flat, hd.FLAT = hd.FLAT, False      # a portrait is looked at closely: nine shades of every colour, strands in hair and fur, grain in cloth and leather
     try: im.alpha_composite(hd.pixels(b.s, b.mats.l, 56, 56, int(28 - q[0] + dx), int(28 + q[1] + dy)))
     finally: hd.FLAT = flat
+    if st['hurt']: jolt = Image.fromarray(bg, 'RGBA'); a_ = np.array(im); fig = (a_ != bg).any(-1); fig = Image.fromarray(np.where(fig[..., None], a_, 0).astype(np.uint8), 'RGBA'); jolt.alpha_composite(fig.rotate(7, Image.NEAREST, center=(28, 50), translate=(-2, 0))); return jolt      # the head is knocked back
     return im
 @fx('stab', (94, 156, 47, 140), [('fx', 6, 18, False)])
 def stab(a, i, n):
