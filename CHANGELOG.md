@@ -1,5 +1,14 @@
 # Changelog
 
+- **0.1.117**
+  - Faces of the Fighters hold still: the head always sits on whole pixels (`hc` in `tools/r3d/cast.py`), and eyes, nose and mouth are counted from one point (`spot` in `tools/r3d/faces.py`). Before, one eye could slip a pixel against the other while standing or walking. The same goes for glasses, masks and glowing eyes.
+  - John, in both looks: his mouth sits 2 pixels higher in the beard and is 1 pixel wider, with a little skin right under it (`bare` in `FACES`).
+  - Hell: no lava on the ground any more, so that the trails of the Magma Crawlers stand out.
+  - The Infernal Drake is 20% larger, and so are his hit box, the reach of his claws and the circle of his slam. He hovers a little lower for his stream of fire.
+  - Giant Moths shoot their dust in a straight line at the Fighter, at any height and depth. It no longer sinks first and then flies along the street.
+  - The Swamp Witch throws her potions after half a second and laughs while she throws. She waits half a second longer between two of them, so there are as many as before.
+  - Jupiter's Blessing no longer paralyses bosses.
+
 - **0.1.116**
   - Skills. Every Fighter has a tree of ten skills of his own, in four rows. After each of the first four bosses, once the perk is chosen, everybody learns one skill of the next row, on a new screen that shows the whole tree. What can be learned depends on the skill before. Nothing stacks, and nothing has to be unlocked. (`js/skills.js`)
   - The three own perks of every Fighter are gone, and so are their unlocks. Some of them live on as skills. Neutral perks, the perks of the bosses and stat upgrades are as before.

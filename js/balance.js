@@ -309,7 +309,7 @@ window.BALANCE = {
       { id: 'dream',   name: 'Eyes of the Dreamer', boss: 'abyssBoss', desc: 'When you block an attack, all Frighter minions close in front of you are stunned for 1.25 seconds.' },
       { id: 'kraken',  name: 'Kraken\u2019s Tentacles', desc: 'Six tentacles grow out of your back. Now and then they strike whoever comes near you: 14 damage (scales with your damage), and they throw him back.' },
       { id: 'helper',  name: 'Jack\u2019s Little Helper', boss: 'jackBoss', desc: 'A tiny Jack walks behind you. For every 6 seconds that your energy is full he throws a pumpkin bomb at a random Frighter: 36 damage to everyone close by (scales with your damage).' },
-      { id: 'blessing',  name: 'Jupiter\u2019s Blessing', desc: 'Lightning crackles round your hands. The last hit of your melee combo does 40% more damage and paralyses for 0.5 seconds, bosses too.' },
+      { id: 'blessing',  name: 'Jupiter\u2019s Blessing', desc: 'Lightning crackles round your hands. The last hit of your melee combo does 40% more damage and paralyses Frighter minions for 0.5 seconds.' },
       { id: 'mirror',    name: 'Mirror Charm', desc: 'A silver mirror floats before your face: half of all projectiles that hit you from the front fly back instead, at triple damage.' },
       { id: 'magicskin', name: 'Magic Skin', desc: 'A ghostly shield soaks up 25 damage. It grows back after 8 seconds without being hit.' },
       { id: 'decoy',     name: 'Substitution Decoy', desc: 'When you dash, your little straw man grows and takes your place: Frighters go for it for 2 seconds. Ready again 6 seconds later.' },
@@ -603,13 +603,13 @@ window.BALANCE = {
                      abilities: [ { type: 'grab', tongue: true, interval: [2.6, 4.4], windup: 0.6, range: [90, 330], speed: 430, dmg: 4, pullSpeed: 420, pullTime: 0.7 } ] },
     gspider:       { sprite: 'gspider',        speed: 145, dmg: 0, hpMult: 0.8, ai: 'chase', stop: 110,      // runs in, crouches, leaps; now and then a web instead
                      abilities: [ { type: 'pounce', interval: [1.7, 2.9], windup: 0.45, range: [0, 230], leapTime: 0.42, dmg: 13 }, { type: 'shoot', interval: [5, 8], windup: 0.7, count: 1, spread: 0, speed: 330, dmg: 6, kind: 'webball', min: 0 } ] },
-    moth:          { sprite: 'moth',           flyer: true, speed: 95, dmg: 0, hpMult: 0.8, ai: 'flyer', height: [94, 106],      // never touches anybody: one beat of its wings, and a cloud of dust goes along the street. Whoever breathes it cannot move for `numb` s
+    moth:          { sprite: 'moth',           flyer: true, speed: 95, dmg: 0, hpMult: 0.8, ai: 'flyer', height: [94, 106],      // never touches anybody: one beat of its wings, and a cloud of dust flies in a straight line to where its victim stood. Whoever breathes it cannot move for `numb` s
                      arrow: { dust: true, keep: 175, range: 480, every: [3.4, 5.2], windup: 0.9, speed: 330, life: 1.7, dmg: 0, numb: 1 } },
     witch:         { sprite: 'witch', boss: true, title: 'THE SWAMP WITCH', brain: 'witch',
                      phase2: { at: 0.5, aura: '190,90,255', kind: 'cauldron', every: 7.5, first: 1.2, windup: 1.0, speed: 420, depth: 26, last: 20, dmg: 5,      // over to the right, and along the street with a cauldron of acid. The strip boils for `last` s: dmg every half second
                                alt: { kind: 'hexcast', windup: 1.5, time: 2 } },      // everybody is a frog for `time` s, wherever he stands
                      speed: 105, hpMult: 0.56, dmg: 0, ai: 'chase',
-                     abilities: [ { type: 'potion', interval: [2.8, 4.0], windup: 1.05, radius: 66, flasks: { boom: { dmg: 24 }, flame: { dmg: 10, dot: 5, dotT: 3 }, poison: { dmg: 6, dot: 3, dotT: 5, slow: 0.75, slowT: 5 }, freeze: { dmg: 10, slow: 0.5, slowT: 3 }, shock: { dmg: 11, numb: 1 } } },
+                     abilities: [ { type: 'potion', interval: [3.3, 4.5], windup: 0.55, radius: 66, flasks: { boom: { dmg: 24 }, flame: { dmg: 10, dot: 5, dotT: 3 }, poison: { dmg: 6, dot: 3, dotT: 5, slow: 0.75, slowT: 5 }, freeze: { dmg: 10, slow: 0.5, slowT: 3 }, shock: { dmg: 11, numb: 1 } } },
                                   { type: 'broom', interval: [6.0, 8.5], windup: 1.3, speed: 980, away: 0.7, depth: 23, dmg: 20 } ] },
     spectre:       { sprite: 'spectre',        speed: 62,  dmg: 0, hpMult: 1.0, ai: 'chase', alpha: 0.74, noBody: true, swing: { windup: 0.55, recover: 0.45, dmg: 15, cooldown: 1.0 } },      // noBody: one walks straight through him
     armour:        { sprite: 'armour',         noGrab: true, speed: 34,  dmg: 0, hpMult: 2.4, ai: 'chase', rim: ['80,160,255', 0.16, 3], swing: { windup: 0.95, recover: 0.75, dmg: 30, cooldown: 1.2 } },
@@ -643,12 +643,12 @@ window.BALANCE = {
     imp:           { sprite: 'imp',            flyer: true, speed: 150, dmg: 14, hpMult: 0.9, ai: 'flyer' },     // circles overhead, then dives
     tridentDemon:  { sprite: 'demon_trident',  speed: 40,  dmg: 0, hpMult: 1.2, ai: 'ranged', keepDist: 270,
                      abilities: [ { type: 'shoot', interval: [2.6, 4], windup: 0.7, count: 1, spread: 0, speed: 230, dmg: 14, kind: 'fire' } ] },
-    dragonBoss:    { sprite: 'dragon_boss', spriteScale: 1.333, sizeSf: 2.6,   boss: true,
+    dragonBoss:    { sprite: 'dragon_boss', spriteScale: 1.333, sizeSf: 3.1,   boss: true,
                      phase2: { at: 0.5, aura: '190,90,255', kind: 'pillars', every: 5, first: 1.5, windup: 0.75, time: 5, gap: 0.36, aimed: 0.3, warn: 1.0, radius: 42, depth: 17, dmg: 34,
-                               alt: { kind: 'laser', windup: 0.5, rise: 1.1, charge: 0.7, time: 5, fall: 0.8, height: 84, delay: 0.5, speed: 250, radius: 30, tick: 0.8, dmg: 16 } },
+                               alt: { kind: 'laser', windup: 0.5, rise: 1.1, charge: 0.7, time: 5, fall: 0.8, height: 66, delay: 0.5, speed: 250, radius: 30, tick: 0.8, dmg: 16 } },
                      title: 'THE INFERNAL DRAKE', speed: 44, dmg: 0, ai: 'chase', swing: { windup: 0.7, recover: 0.6, dmg: 27, cooldown: 1.2 },
-                     abilities: [ { type: 'shoot', interval: [3.0, 4.2], windup: 0.75, count: 3, spread: 0.26, speed: 240, dmg: 16, kind: 'fire', muzzle: [123, 55], rest: 0.6 },      // on all fours: muzzle = where his mouth is, px ahead of him and off the ground
-                                  { type: 'slam',  interval: [7, 9], windup: 0.6, riseTime: 0.35, airTime: 1.05, lockAt: 0.6, fallTime: 0.22, radius: 126, dmg: 45 } ] },
+                     abilities: [ { type: 'shoot', interval: [3.0, 4.2], windup: 0.75, count: 3, spread: 0.26, speed: 240, dmg: 16, kind: 'fire', muzzle: [148, 66], rest: 0.6 },      // on all fours: muzzle = where his mouth is, px ahead of him and off the ground
+                                  { type: 'slam',  interval: [7, 9], windup: 0.6, riseTime: 0.35, airTime: 1.05, lockAt: 0.6, fallTime: 0.22, radius: 151, dmg: 45 } ] },
 
     corruptedGod:  { sprite: 'god', boss: true, title: 'THE FALLEN DEITY', smash: true,
                      phase2: { at: 0.5, aura: '255,44,30', kind: 'fury', every: 4.5, first: 1.2, windup: 0.8, time: 3, gap: 0.27, aimed: 0.3, warn: 1.15, radius: 50, dmg: 30,

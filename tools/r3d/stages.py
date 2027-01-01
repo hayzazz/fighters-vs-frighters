@@ -298,16 +298,14 @@ def stage7():
     for i, (L, cg) in enumerate(((96, True), (64, True))): S.add('chain%d' % i, many(lambda p: hangchain(i + 1, L, p, cg), 8, 90, 200, 45, 4, tn), 'mid', [((268, 0), (830, 0))[i] + (i * .3,)], fps=5)
     S.add('bat', bat_frames('#3a1014', .36), 'sky', [(0, 80, 0), (0, 130, .5)], fps=13, fly=70); S.add('mist', ([mist(1, 260, 24, '#ff9a50', (18, 14)), mist(5, 260, 24, '#ff9a50', (18, 14))], 0, 0), 'midfront', [(40, 268, 0), (380, 274, .6), (700, 266, 0)], fps=0, vx=10)
     X, Y = floor_xy(); d, idn = cells(X, Y + 16 * fbm(X, Y, 70, 81, 2), 118, 9); q = fbm(X, Y, 150, 83, 4); n = fbm(X, Y, 26, 85, 3); lk = fbm(X, Y, 180, 87, 3) + .05 * n; act = fbm(X, Y, 200, 91, 2); m = Mats(rock='#4c2a2c', alt='#3e2226', gap='#1c0c10', rim='#5e3432', hot=dict(c='#ffb84a', flat=True), lava=dict(c='#ee7420', flat=True), red=dict(c='#a82e18', flat=True), ember=dict(c='#7a2018', flat=True)); base = np.where(h2(idn, idn * 0, 5) > .55, m('alt'), m('rock')); H = np.minimum(d, 6) * 1.9 + 20 * q + 9 * n + 1.4 * fbm(X, Y, 14, 89, 1) + h2(idn, idn * 0, 2) * 6; fr = []
-    for k in range(6):
-        w = 1.0 + .5 * math.sin(k / 6 * math.tau); t = act + .05 * math.sin(k / 6 * math.tau); Mx = np.where(d < 1.7, m('gap'), base); hotk = t > .56; Mx = np.where(hotk & (d < 2.6), m('red'), Mx); Mx = np.where(hotk & (d < 1.5), m('lava'), Mx); Mx = np.where((t > .62) & (d < .5 + w * .25), m('hot'), Mx); Mx = np.where((t > .48) & (t <= .56) & (d < 1.2), m('ember'), Mx)
-        e = lk > .715; Mx = np.where(lk > .698, m('rim'), Mx); Mx = np.where(e, m('red'), Mx); sw = fbm(X + k * 0, Y * 2.2, 60, 93, 2) + .10 * np.sin(k / 6 * math.tau + X / W * math.tau * 9 + Y * .05); Mx = np.where((lk > .722), np.where(sw > .56, m('hot'), np.where(sw > .40, m('lava'), m('red'))), Mx); fr.append(relief(np.where(lk > .698, H + 5, H), Mx, m, .85, .66, .62))
+    Mx = np.where(d < 1.7, m('gap'), base); fr.append(relief(H, Mx, m, .85, .66, .62))      # no lava in the street: the trails of the Magma Crawlers and every fire have to stand out
     for l in fr: lip(l, '#18080c')
     put = []
     for i, (x, y) in enumerate(spots(rnd, 40, 14, 236, 46)):
         if lk[int(y), x] > .68: continue
         k = i % 6; r = bones(i) if k == 1 else obsidian(i, 20, 4.4, glow_=False) if k in (0, 3) else pebble(i, rnd.uniform(3, 7), '#5a3436'); put.append((r, x, y, k))
     for l in fr: [drop(l, tint(r[0], '#2a1214', .28 if k == 1 else .1), x, y, r[1], r[2], 8) for r, x, y, k in put]
-    S.img['bg_ground_7'] = fr[0].im; (o, _, _), dx, dy = diff([l.im for l in fr], 0, 0); S.add('lava', (o, 0, 0), 'ground', [(dx, 300 + dy, 0)], fps=4); return S
+    S.img['bg_ground_7'] = fr[0].im; return S
 def plume(p, seed):
     """smoke rolling up out of a crater"""
     rnd = random.Random(seed); s = scene(20, 0); m = Mats(a='#4a2226', b='#7a3422'); s.group(4)

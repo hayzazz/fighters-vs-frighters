@@ -535,7 +535,10 @@ def humanoid(st, p):
     if p.get('dropped'): d_ = p['drop']; b.p = dict(p, club=1, two=False); b.weapon(p['dropped'], V(*d_[:3]), norm(V(*d_[3:]))); b.p = p; b.seg = None; b.segs = []      # it has slipped out of his hand and lies on the ground in front of him
     b.head_from = s.g + 1
     # ---- head
-    HR = b.HR = ry(g('hy', st.get('hyaw', 29))) @ rz(-g('nod')); hs = st.get('hs', 1.0); b.HRAD = tuple(q * hs for q in st.get('hrad', (15, 16.8, 14.4))); hc = b.hc = neck + V(1.2 + st.get('hfwd', 0), 14.5 * hs + neckup(st), 0) + V(g('hx'), g('hyy'), 0); hl = b.hl = lambda *a: hc + HR @ V(*a)
+    HR = b.HR = ry(g('hy', st.get('hyaw', 29))) @ rz(-g('nod')); hs = st.get('hs', 1.0); b.HRAD = tuple(q * hs for q in st.get('hrad', (15, 16.8, 14.4))); hc = b.hc = neck + V(1.2 + st.get('hfwd', 0), 14.5 * hs + neckup(st), 0) + V(g('hx'), g('hyy'), 0)
+    import faces
+    if faces.of(b) or st['id'].startswith(tuple(faces.FACES)): q_ = b.s.pt(hc); hc = b.hc = hc + b.s.GR.T @ b.s.V0.T @ V(round(q_[0]) - q_[0], round(q_[1]) - q_[1], 0) / b.s.S      # the head of a Fighter always sits on whole pixels: otherwise eyes, glasses and masks are rounded differently in every frame and wobble
+    hl = b.hl = lambda *a: hc + HR @ V(*a)
     getattr(heads, st['head'])(b); b.head_to = s.g
     if getattr(b, 'after_head', None): b.after_head()
     b.paint_face()

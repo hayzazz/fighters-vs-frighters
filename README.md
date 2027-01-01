@@ -460,7 +460,7 @@ Tested by `tests/skills.py`. `SKILLS=1A,2B,3A,4B node tools/balance_bot.js john`
 | Philosopher's Stone (only on the road; costs a quarter of his maximum health for the rest of the campaign) | Once, he gets up again at half health instead of dying (`stoneSave`, `stoneRise`) |
 | Kraken's Tentacles | Six arms out of his back; now and then each of them strikes somebody close by: 14 damage, knocked back (`updKraken`, `krakenItems`) |
 | Eyes of the Dreamer (from the Drowned Dreamer) | A blocked blow stuns the minions a quarter of the screen in front of him for 1.25 s (`dreamStare`, `dreamHead`): his head appears round the two eyes that hang over the fighter; Spirit Guard's shields count too |
-| Jupiter's Blessing | Electricity on both hands (`voltHand`). The last blow of the combo does 40% more and paralyses for 0.5 s, bosses too (`blessHit`) |
+| Jupiter's Blessing | Electricity on both hands (`voltHand`). The last blow of the combo does 40% more and paralyses Frighter minions for 0.5 s (`blessHit`) |
 | Mirror Charm | Half of the projectiles that hit him from the front fly back at three times their damage (`reflect`, sprite `mirror`) |
 | Magic Skin | A blue rim that soaks up 25 damage, back after 8 s without being hit (`skinAura`) |
 | Substitution Decoy | A little straw man follows him; a dash makes it grow and Frighters go for it for 2 s, again 6 s later (`dropDecoy`, `lured`, `strawPet`) |

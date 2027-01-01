@@ -3,11 +3,12 @@ FACES says who has one and what is different about it; everybody else keeps the 
     head   slim (a small chin), strong (the corners of the jaw show) long or small (under a mask or a thick beard): see HEADS. head_v = in the other look
     lift   how far eyes and nose sit above the middle of the face, in degrees: a high hairline needs more, a mask less
     mouth  how far the mouth sits up, in degrees; with a beard it stays down in the beard
-    brow   how many pixels thick the brows are"""
+    brow   how many pixels thick the brows are
+    bare   a little skin under the lower lip, in the middle of a full beard, and a mouth 1 pixel wider"""
 import math
 import numpy as np
 from core import *
-FACES = dict(john=dict(head='strong', mouth=-7), jane=dict(mouth=8), jones=dict(head='long', mouth=2), jaggy=dict(head='strong', mouth=-9), jerome=dict(mouth=8), juno=dict(head='small', lift=8), jackson=dict(head='strong', mouth=5),
+FACES = dict(john=dict(head='strong', mouth=1, bare=True), jane=dict(mouth=8), jones=dict(head='long', mouth=2), jaggy=dict(head='strong', mouth=-9), jerome=dict(mouth=8), juno=dict(head='small', lift=8), jackson=dict(head='strong', mouth=5),
              jacques=dict(head='strong', lift=15, mouth=5, brow=2), jupiter=dict(head='strong', lift=16, mouth=5, brow=2), jasper=dict(head='long', mouth=4), jracula=dict(lift=12, mouth=7), jragon=dict(head='strong', head_v='small', mouth=3))
 # slim: three balls, each smaller than the one before (where, how big). The others: half the width of the cheeks; then on each side: the corner of the jaw, where it meets the chin; how deep and how wide the chin is
 HEADS = dict(slim=[((2.8, -3.6, 0), (11.4, 8.6, 11.0)), ((5.6, -8.4, 0), (7.2, 5.0, 6.8)), ((8.2, -11.6, 0), (3.6, 2.6, 3.0))], strong=(11.2, (-.6, -8.2, 8.5), (8.4, -13.2, 4.3), -13.8, 4.7), small=(11.0, (.4, -6.8, 7.4), (7.6, -10.6, 3.0), -11.0, 3.4), long=(10.6, (-.4, -8.0, 7.6), (8.6, -14.0, 3.0), -14.7, 3.7))
@@ -34,15 +35,20 @@ def head(b, mat, ears):
     if ears:
         for z in (-1, 1): s.group(); s.ell(M, q(-.8, -3.0, z * 13.3), r(2.6, 3.6, 1.7), HR)
     return h
+def spot(b, fr, *at):
+    """a place on the face in whole pixels. Everything is counted from the near eye: if eyes, nose and mouth were rounded each for itself, one of them would slip a pixel against the others from frame to frame"""
+    lift = of(b).get('lift', 11); N, F = (fr(b.surf(w, -13 + lift)) for w in (-23, 22)); tilt = F[1] - N[1]; y0 = (N[1] + F[1]) / 2; x, y, _ = at if len(at) == 3 else fr(b.surf(*at))
+    if len(at) == 2 and at[1] == -13 + lift and abs(tilt) < 1.6 * scale(b): y = y0      # (only a head that is really tilted has one eye higher than the other)
+    return int(round(N[0])) + int(round(x - N[0])), int(round(y0)) + int(round(y - y0))
 def nose(b, fr, put):
     if b.st.get('eyes') is None and b.st['id'] != 'jasper': return
-    R = ramp(b); x, y, _ = fr(b.surf(1, -23 + of(b).get('lift', 11))); x, y = int(round(x)), int(round(y)); c = mix(R[0], (70, 26, 30) if R[0][0] >= R[0][1] else (10, 20, 24), .25)
+    R = ramp(b); x, y = spot(b, fr, 1, -23 + of(b).get('lift', 11)); c = mix(R[0], (70, 26, 30) if R[0][0] >= R[0][1] else (10, 20, 24), .25)
     for i, j in ((1, -1), (0, 0), (1, 0)) if scale(b) < 1.12 else ((1, -2), (2, -1), (0, 0), (1, 0), (2, 0)): put(x + i, y + j, c)
 def eyes(b, fr, put):
     st, g, f = b.st, b.g, of(b); e = st['eyes']; col = hx(e.get('c', '#4a7c34')); D = (30, 20, 26); big = scale(b) >= 1.12; bc = hx(e.get('brow') or '#7c7e8a'); mad = max(g('angry'), e.get('mad', 0)); sad = g('angry') < 0
     pal = dict(D=D, W=(250, 246, 240), w=(206, 196, 204), c=col, d=mix(col, (16, 10, 24), .5), h=mix(col, (255, 255, 225), .42), P=(24, 16, 26))
     for side, yaw in enumerate((-23, 22)):
-        X, Y, _ = fr(b.surf(yaw, -13 + f.get('lift', 11))); pat = (LARGE if big else EYES)[side]; w, h = len(pat[0]), len(pat); x0, y0 = int(round(X - w / 2)), int(round(Y - h / 2))
+        X, Y = spot(b, fr, yaw, -13 + f.get('lift', 11)); pat = (LARGE if big else EYES)[side]; w, h = len(pat[0]), len(pat); x0, y0 = X - w // 2, Y - h // 2
         if g('shut'):      # closed: one line, hanging a little in the middle
             n = w - 1 - side
             for i in range(n): put(x0 + i + (1 - side), y0 + h // 2 + (0 < i < n - 1), D)
@@ -59,7 +65,7 @@ def mouth(b, fr, put, mo):
     st, g, f = b.st, b.g, of(b)
     if not f: return False
     R = ramp(b); big = scale(b) >= 1.12; L = st['lip'] if st.get('variant') and 'lip' in st else (112, 48, 46) if R[0][0] >= R[0][1] else (24, 40, 30); L = mix(L, (60, 16, 24), .3) if st['id'] != 'jragon' else (44, 8, 14) if R[0][0] >= R[0][1] else (6, 24, 12)
-    x, y, _ = fr(b.hl(*st['mouthat'])) if 'mouthat' in st else fr(b.surf(st.get('myaw', 1), -37 + f.get('mouth', 0))); x, y = int(round(x)), int(round(y)); a, z = (-2, 4) if big else (-1, 3)
+    x, y = spot(b, fr, *fr(b.hl(*st['mouthat']))) if 'mouthat' in st else spot(b, fr, st.get('myaw', 1), -37 + f.get('mouth', 0)); a, z = (-2, 4) if big else (-1, 3); a -= bool(f.get('bare'))
     if mo > .3 and not g('smug'):
         h = int(round((3 + mo * 2) * (1.25 if big else 1)))
         for j in range(h):
@@ -67,6 +73,9 @@ def mouth(b, fr, put, mo):
                 if not (j in (0, h - 1) and i in (a - 1, z)): put(x + i, y - 1 + j, (250, 246, 238) if j == 0 else (206, 86, 86) if j == h - 1 else (62, 20, 28))
     else:
         for i in range(a, z + (1 if g('smug') else 0)): put(x + i, y - (1 if g('smug') and i >= z - 1 else 0), L)
+    if f.get('bare'):      # a little skin in the beard, right under the lower lip
+        q = y + (h - 1 if mo > .3 and not g('smug') else 1)
+        for j, (i0, i1) in enumerate(((a, z), (a + 1, z - 1))): [put(x + i, q + j, R[2]) for i in range(i0, i1)]
     if st.get('fangs'):
         for i in (a, z - 1): [put(x + i, y + (1 if mo <= .3 else 0) + q, (255, 252, 240)) for q in range(2 + big)]
     return True
