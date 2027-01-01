@@ -16,7 +16,7 @@ HEADS = dict(slim=[((2.8, -3.6, 0), (11.4, 8.6, 11.0)), ((5.6, -8.4, 0), (7.2, 5
 EYES = (['..DDDDD.', '.DDdddDD', 'DWWdWdWD', '.WWcPcW.', '..wchc..'], ['.DDDD.', 'DDdddD', 'WdWdWD', 'WcPcW.', '.chc..'])
 LARGE = (['...DDDDD...', '..DDDDDDDD.', '.DWddddddWD', 'DDWdWWPdWWD', '.WWcWPPcWWD', '..wccPPcww.', '...wchhcw..'], ['..DDDDD.', '.DDDDDDD', 'DWddddWD', 'WWdWWPdD', 'WWcWPPcD', '.wccPPc.', '..chhc..'])      # the portraits
 # the portraits: narrow eyes under a heavy lid, the same size on the head as in the game
-STERN = (['.DDDDDDD.', 'DDWdPPdDD', '.WWcPhwD.', '..wccw...'], ['DDDDDD.', 'DWPPdDD', 'WcPhwD.', '.ccw...'])
+STERN = (['..DDDDDD.', '.DDDDDDDDD', 'DDWddPPddD', '.WWcPPhwD.', '..wcccw...'], ['.DDDDD.', 'DDDDDDDD', 'DWdPPddD', 'WcPPhwD.', '.cccw...'])
 hx = lambda c: tuple(int(c[i:i + 2], 16) for i in (1, 3, 5))
 mix = lambda a, b, t: tuple(int(x + (y - x) * t) for x, y in zip(a, b))
 def of(b): return b.st.get('newface') or FACES.get(b.st['id'])      # newface = the trainer of the tutorial, who is a John with another head
@@ -46,6 +46,27 @@ def nose(b, fr, put):
     if b.st.get('eyes') is None and b.st['id'] != 'jasper': return
     R = ramp(b); x, y = spot(b, fr, 1, -23 + of(b).get('lift', 11)); c = mix(R[0], (70, 26, 30) if R[0][0] >= R[0][1] else (10, 20, 24), .25)
     for i, j in ((1, -1), (0, 0), (1, 0)) if scale(b) < 1.12 else ((1, -2), (2, -1), (0, 0), (1, 0), (2, 0)): put(x + i, y + j, c)
+def sculpt(b, img, mat, grp, fr, ink):
+    """the portraits only: planes of light and shadow on bare skin, so that brow, nose, cheekbones and jaw stand out of the round head"""
+    f = of(b) or {}; lift = f.get('lift', 11); skin = b.m('skin'); H, W = mat.shape; on = (mat == skin) & np.isin(grp, b.face_groups) & ~ink; k = np.ones((H, W))
+    Y, X = np.mgrid[:H, :W] + .5
+    def area(pts, v):
+        P = [fr(b.surf(y, p))[:2] for y, p in pts]; inside = np.zeros((H, W), bool)
+        for (ax, ay), (bx, by) in zip(P, P[1:] + P[:1]):
+            if ay != by: inside ^= ((ay > Y) != (by > Y)) & (X < (bx - ax) * (Y - ay) / (by - ay) + ax)
+        k[inside] = v
+    e, n, m = -13 + lift, -23 + lift, -37 + f.get('mouth', 0)
+    for z in (-1, 1):
+        area([(z * 66, e + 2), (z * 40, e - 12), (z * 20, m + 1), (z * 30, m - 14), (z * 62, m - 6)], .80)      # the hollow of the cheek
+        area([(z * 56, e - 4), (z * 38, e - 8), (z * 22, n - 5), (z * 30, e - 7), (z * 46, e - 2)], 1.12)      # the light on the cheekbone above it
+        area([(z * 38, e + 9), (z * 8, e + 6), (z * 8, e - 5), (z * 36, e - 7)], .82)      # the eye lies under the brow
+    area([(-9, e + 4), (-1, e + 2), (-1, n - 1), (-11, n - 4)], .72)      # the side of the nose
+    area([(0, e + 5), (6, e + 4), (7, n + 1), (1, n)], 1.16)      # its bridge
+    area([(-11, n - 4), (10, n - 4), (4, n - 10), (-6, n - 10)], .68)      # the shadow under it
+    area([(-9, m - 6), (11, m - 6), (7, m - 11), (-5, m - 11)], .78)      # under the lower lip
+    area([(-5, m - 13), (8, m - 13), (6, m - 19), (-3, m - 19)], 1.10)      # chin
+    t = img[..., :3].astype(float); lit = t + (np.array((255., 236, 205)) - t) * np.clip((k - 1) * 2, 0, 1)[..., None]; dark = t * np.clip(k[..., None] * np.array((1., .97, .98)), 0, 1)
+    img[..., :3] = np.where((on & (k > 1))[..., None], lit, np.where((on & (k < 1))[..., None], dark, t))
 def eyes(b, fr, put):
     st, g, f = b.st, b.g, of(b); e = st['eyes']; col = hx(e.get('c', '#4a7c34')); D = (30, 20, 26); big = scale(b) >= 1.12; bc = hx(e.get('brow') or '#7c7e8a'); mad = max(g('angry'), e.get('mad', 0), .45 if st.get('portrait') else 0); sad = g('angry') < 0
     if st.get('portrait'): bc = mix(bc, D, .3)

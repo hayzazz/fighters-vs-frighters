@@ -288,6 +288,7 @@ class Body:
         def face(img, mat, grp, dep, fr, ink, eyes=True):
             def put(x, y, c):
                 if 0 <= y < img.shape[0] and 0 <= x < img.shape[1] and grp[y, x] in fg: img[y, x, :3] = c
+            if st.get('portrait'): faces.sculpt(b, img, mat, grp, fr, ink)
             if faces.of(b): faces.nose(b, fr, put)
             if eyes and faces.tall(b): faces.eyes(b, fr, put)
             elif st.get('eyes') is not None and eyes: b.eyes(img, grp, fr, put)

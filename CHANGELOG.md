@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.127**
+  - Faces beside the health bar: slightly bigger eyes, and light and shadow on brow, nose, cheekbones, lip and chin (`sculpt` in `tools/r3d/faces.py`). Jackson has a narrower chin there and the whole of it is in the picture. The sprites in the game are unchanged.
+
 - **0.1.126**
   - New faces beside the health bar: narrow eyes under heavier brows, the same size on the head as in the game, nine shades of every colour instead of three, and strands in hair and fur (`portrait` in `tools/r3d/faces.py` and `fx3d.py`). The sprites in the game are unchanged.
 
