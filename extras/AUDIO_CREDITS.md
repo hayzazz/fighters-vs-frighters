@@ -1,12 +1,16 @@
 # Fighters vs Frighters audio
 
-## Sources and tools
+The two effects packs contain uncompressed mono 24 kHz PCM WAV files, 16 bits per sample. Sound generated the source recordings, including a separate wordless Ultimate cry for each Fighter. The three existing wolf howl cues were retained and decoded to PCM. The game varies timing, pitch and layers across related actions. Music and the live synthesis fallback are separate from these recordings.
+
+The shipped packs are the current effects masters for distribution. The historical synthesis tools below produce the previous effects and should only be used in a scratch copy. The full-resolution Sound sources are archived separately from the game.
+
+## Historical production notes
 
 All shipped music and effects were made offline for this game. They use original note sequences, instrument models, generated room responses, seeded noise and wordless vocal synthesis. The existing project supplies effect timing, vowel gestures and fallback synthesis. No imported samples, performances, third-party compositions or Sound trial clips are in these packs.
 
 The offline tools were Python 3.13 (PSF licence), NumPy 2.5 (BSD-3-Clause), Node.js 26 (MIT) and Blender 5.3's Python module (GPL-3.0-or-later) with Audaspace (Apache-2.0) for encoding and readback. No production tool binaries ship with the game. Playback uses Web Audio.
 
-## Rebuilding from the project root
+## Rebuilding the previous edition
 
 Use Python with NumPy and bpy installed and Node.js on the path. Run in this order.
 
@@ -17,7 +21,7 @@ Use Python with NumPy and bpy installed and Node.js on the path. Run in this ord
 5. `python tests/audio_levels.py` independently decodes the shipped audio, checks measurements and simulates 20 simultaneous effects.
 6. `python tools/release.py`, then `node desktop/copygame.js` and `node tests/audio.cjs` check distribution and simulated playback. The last check uses mock Web Audio nodes. Also test in real browsers and the desktop client.
 
-## Delivery and measurements
+## Previous delivery and measurements
 
 The packs use mono 24 kHz audio. Base effects use 16-bit FLAC or 64 kb/s MP3. The revised effects use 96 kb/s MP3. Music uses 48 kb/s MP3 for Gloomy Grave and 40 kb/s elsewhere. Uncompressed renders stay out of the release. Only the current music pack is requested. Effects are decoded in advance and each name has two or three takes.
 

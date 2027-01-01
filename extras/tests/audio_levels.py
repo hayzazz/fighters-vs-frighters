@@ -12,7 +12,7 @@ import aud
 
 def decode(folder, encoded):
     raw = base64.b64decode(encoded, validate=True)
-    file = folder / ('take.flac' if raw.startswith(b'fLaC') else 'take.mp3')
+    file = folder / ('take.wav' if raw.startswith(b'RIFF') else 'take.flac' if raw.startswith(b'fLaC') else 'take.mp3')
     file.write_bytes(raw)
     sound = aud.Sound(str(file)).cache()
     rate, channels = sound.specs
@@ -28,7 +28,7 @@ def levels(y):
 def check():
     files = list(Path('sounds').glob('*.js'))
     size = sum(p.stat().st_size for p in files)
-    assert size < 25_000_000
+    assert size < 48_000_000  # uncompressed effects plus the original score
     stats, tracks, samples = [], [], {}
     with TemporaryDirectory() as temp:
         for path in sorted(files):
@@ -51,6 +51,7 @@ def check():
             for name, takes in data.items():
                 assert 2 <= len(takes) <= 3 and len(set(takes)) == len(takes), name
                 for take in takes:
+                    assert base64.b64decode(take)[:4] == b"RIFF", name
                     y = decode(Path(temp), take)
                     peak, rms = levels(y)
                     onset = np.flatnonzero(abs(y) >= .001)[0]/24

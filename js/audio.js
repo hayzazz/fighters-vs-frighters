@@ -418,7 +418,7 @@
     labThrow: () => { noise(.17, { type: 'bandpass', f: 480, slide: 1900, q: 1.1, vol: .34, attack: .04 }); },
     labHit: () => { noise(.03, { type: 'highpass', f: 3200, vol: .4 }); noise(.1, { f: 1500, slide: 300, vol: .38 }); tone(190, .09, { type: 'triangle', slide: -90, vol: .26 }); },
     fuse: () => { crackle(.36, .7, 4200, { q: .5, attack: .02 }); noise(.36, { type: 'bandpass', f: 1800, slide: 5200, q: 1.4, vol: .16, attack: .06 }); for (let k = 0; k < 6; k++) tone(300 + 90 * k, .05, { t: at(.03 + k * .05), slide: 120, vol: .08 }); },
-    cough: () => { voice([[0, .11, 190, 130, 'y', 'a', .9], [.2, .16, 180, 104, 'a', 'y']], { size: 1.05, breath: 3, growl: 33, rattle: .6, vol: .4, send: .1 }); noise(.1, { type: 'bandpass', f: 1500, q: 1, vol: .16 }); },
+    cough: () => SFX.gas(),
     gas: () => { noise(.7, { type: 'bandpass', f: 2600, slide: 900, q: .8, vol: .24, attack: .03 }); for (let k = 0; k < 7; k++) tone(180 + 50 * ((k * 5) % 7), .08, { t: at(.04 + k * .07), slide: 150, vol: .1 }); },
     iceburst: () => { noise(.08, { type: 'highpass', f: 4600, vol: .4 }); ring([1960, 2620, 3520, 4700], .7, .05, { type: 'sine', send: .3 }); noise(.5, { type: 'bandpass', f: 5200, slide: 1500, q: 1, vol: .18, attack: .01 }); },
     giggle: () => voice([0, .13, .26, .4, .56, .7].map((d, i) => [d, .09, 250 + 26 * (i % 2) + 14 * i, 210 + 12 * i, i % 2 ? 'i' : 'e', 'i']), { size: 1.12, breath: .9, growl: 36, rattle: .3, vol: .42, send: .25 }),
@@ -507,7 +507,7 @@
     "fang": "nip",
     "deepKick": "thump",
     "bookThud": "thump",
-    "dragonWin": "cryJragon",
+    "dragonWin": "fireball",
     "mummyCall": "moan",
     "wolfCommand": "whistle",
     "skyStrike": "strike",
@@ -521,6 +521,7 @@
   // how loud each one plays, measured so that they all sit at the right level above the music
   const LEVEL = { onFlesh: 2.1, onBone: 1.9, onMetal: 1.7, onStone: 2.5, onWood: 2.4, onSlime: 1.9, onCloth: 2.1, onGhost: 2.1, onScale: 3.1, heft: .8, blunt: 3, slap: 3.7, staffHit: 3.6, maul: 2.2, woodSwing: 2.4, katana: 2, wetClaw: 2.5, coldClaw: 2.4, ghostBlade: 2.2, click: 1.6, grabReach: 2.2, grabHold: 1.6, throwBody: 1.4, clownlaugh: 1.1, clownmad: 1.1, jingle: 2.4, boxhop: 2.2, boing: 1.3, dolllaugh: 1, clack: 2.6, sayTux: 1.1, clip: 2.5, smack: 2.4, clink: 3, shatter: 1.7, clank: 2.6, labThrow: 2.6, labHit: 2.6, fuse: 1.5, cough: 1.5, gas: 2.5, iceburst: 1.8, giggle: 1.1, hoe: 2.4, hoeBig: 1.3, till: 2.6, snap: 2, snapBig: 1.5, lashHit: 2.3, ropeWhirl: 2.8, whistle: 2.1, neigh: 1.6, hoof: 1.3, poof: 1.8, cryJasper: .75, rapier: 2.3, rapierBig: 1.8, pierce: 3.1, anchorThrow: 1.2, anchorHit: 1.8, anchorWake: 1.2, anchorLand: 1.3, ropePull: 3.6, anchorGrab: 3.6, anchorSwing: 1.1, lash: 2.6, volt: 1.5, voltBig: 1.1, voltHit: 2.5, joltcast: 2.1, joltHit: 1.45, joltstrike: 1.2, pistol: 1.8, flintlock: 2.4, scythe: 2, scytheWhirl: 2.6, reaperCall: .7, shriek: 2.6, sayReaper: 1.6, sayJack: 1.6, sayFrank: 1.3, sayShin: 1.4, squelch: 1.2, skitter: 4, caw: .5, cryJacques: .62, tornado: 2, gustHit: 2.1, nature: 2.6, spiritGuard: 1.9, stoneHum: 2.8, hammerHit: 2.1, shroud: 2.4, guard: 1.9, guardSoft: 1.9, crit: 1.35, goldblade: 1.6, goldcut: 1.7, kickwhirl: 2.2, lightbeam: 2, holybolt: 1.7, blowdart: 2, dartHit: 2.2, wolfhowl: .75, ricochet: 3.4, gong: 1.7, tick: 7, ko: 1.25, sayHulk: 1.3, sayPharaoh: 2.7, sayOldman: 2.5, sayCount: 2.4, sayDreamer: 2, drake: .95, sayDrake: 1, sayGod: 1.1, firebeam: 1.3, firehum: .9, boltcharge: 1.7, cryJohn: 1.2, cryJane: .8, cryJones: 1.8, cryJaggy: .8, cryJerome: 1.9, cryJuno: 1.7, cryJragon: .7, cryJracula: 1.5, groan: 1.5, moan: .8, rattle: 2.6, snarl: .75, hiss: 1.3, cackle: 1.2, wail: .45, gurgle: 1.5, choke: 1,
     falling: .75, creak: 5, heart: 1.1, bones: 1.8, scream: 1.4, tear: 1.6, growl: .8, talon: 2.1, cloak: 2, squeak: 2.4, batswarm: 1.9, grasp: .85, snatch: 2.1, nip: 3.1, gulp: 1.25, kunai: 3, kunaiBig: 1.6, nick: 3.4, starThrow: 3.2, starHit: 3.2, kunaiThrow: 2.2, kunaiLand: 4, kunaiGrab: 4.5, blink: 2.5, jutsu: 2.2, smoke: 1.7, dashcut: 1.6, book: 2.5, bookBig: 1.9, soulcall: 1.3, chant: .85, heaven: 1.55, thump: 3.1, holyhit: 3.2, slash: 1.27, slashBig: 1.38, flurry: 3.05, dive: 1.27, impale: 3.15, unsheathe: 1.62, rusty: 1.75, claw: 1.33, clawBig: 1.44, energySword: 1.62, thrust: 1.39, slide: 1.7, palm: 1.19, charge: 2.54, axe: 1.76, axeBig: 1.74, staff: 2.56, staffBig: 2.24, rifleSwing: 3.85, fist: 2.72, wrap: 2.29, tentacle: 2.62, giant: 1.58, ghost: 1.09, bite: 2.89, bark: 2.23, hit: 4.91, cut: 3.12, rake: 2.39, chop: 2.44, crack: 6.52, thunk: 6.87, pock: 4.07, fizz: 2.92, burn: 2.52, rifle: 2.72, machinegun: 4.02, lever: 2.69, crossbow: 4.02, bow: 4.36, bolt: 2.12, lob: 2.17, grenade: 1.76, rockHit: 6.24, whip: 0.95, grab: 1.62, fireSmall: 2.51, fireball: 1.73, flames: 1.23, pillar: 2.3, boom: 1.54, zap: 1.4, electricDash: 1.64, strike: 1.29, thunder: 2.85, hurl: 1.42, quake: 1.01, blizzard: 1.18, frost: 1.64, tide: 2.9, slam: 2.5, cast: 1.27, soul: 1.47, spit: 3.47, sunCharge: 1.55, sunbeam: 1.77, summon: 1.45, howl: 0.96, roar: 1.52, raise: 1.75, holy: 1.13, spirit: 0.99, special: 2, jump: 4.57, leap: 4.34, pounce: 3.57, swoop: 1.67, suck: 5.45, bat: 1.37, hurt: 3.99, fall: 5.18, die: 4.48, bossdie: 3.33, ready: 0.82, reward: 0.76, pick: 1.09, heal: 1.07, pickup: 1.26, empty: 9.83, stage: 1.62, wave: 3.21, boss: 4.5, over: 1.33, win: 0.55 };
+  for (const name of Object.keys(SFX)) if (name.startsWith('cry')) TUNED.add(name);
   const UNDER = new Set(['onFlesh', 'onBone', 'onMetal', 'onStone', 'onWood', 'onSlime', 'onCloth', 'onGhost', 'onScale', 'heavyHit', 'heft']);      // these only add to another sound: the first to go when much is happening
   const last = {}; let busy = [];
   function play(n, p, v) {      // p = pitch (1 = as written, lower = bigger), v = loudness
@@ -531,7 +532,7 @@
   }
 
   // ---- THE VOICES OF THE FIGHTERS: the shout of the Ultimate (cryJohn, cryJane ...) and nothing else.
-  function shout(id, pitch) { const n = 'cry' + id[0].toUpperCase() + id.slice(1); if (!SFX[n]) return; last[n] = -9; play(n, pitch); }
+  function shout(id, pitch) { const n = 'cry' + id[0].toUpperCase() + id.slice(1); if (!SFX[n]) return; last[n] = -9; play(n, pitch, 1.12); }
 
   // ------------------------------------------------------------------ music
   const SC = { min: [0, 2, 3, 5, 7, 8, 10], phr: [0, 1, 4, 5, 7, 8, 10], dor: [0, 2, 3, 5, 7, 9, 10], dim: [0, 1, 3, 4, 6, 7, 9, 10], chrom: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11] };
