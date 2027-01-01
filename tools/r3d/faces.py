@@ -6,6 +6,7 @@ FACES says who has one and what is different about it; everybody else keeps the 
     brow   how many pixels thick the brows are
     bare   a little skin under the lower lip, in the middle of a full beard, and a mouth 1 pixel wider"""
 import math
+import cv2
 import numpy as np
 from core import *
 FACES = dict(john=dict(head='strong', mouth=1, bare=True), jane=dict(mouth=8), jones=dict(head='long', mouth=2), jaggy=dict(head='strong', mouth=-9), jerome=dict(mouth=8), juno=dict(head='small', lift=8), jackson=dict(head='strong', mouth=5),
@@ -56,21 +57,22 @@ def sculpt(b, img, mat, grp, fr, ink):
             if ay != by: inside ^= ((ay > Y) != (by > Y)) & (X < (bx - ax) * (Y - ay) / (by - ay) + ax)
         k[inside] = v
     e, n, m = -13 + lift, -23 + lift, -37 + f.get('mouth', 0)
-    for z in (-1, 1):
-        area([(z * 66, e + 2), (z * 40, e - 12), (z * 20, m + 1), (z * 22, m - 12), (z * 7, m - 21), (z * 16, m - 34), (z * 52, m - 26), (z * 72, m - 8)], .80)      # the hollow of the cheek, running down the jaw into the chin
-        area([(z * 56, e - 4), (z * 38, e - 8), (z * 22, n - 5), (z * 30, e - 7), (z * 46, e - 2)], 1.12)      # the light on the cheekbone above it
-        area([(z * 38, e + 9), (z * 8, e + 6), (z * 8, e - 5), (z * 36, e - 7)], .82)      # the eye lies under the brow
+    for z in (-1, 1): area([(z * 38, e + 9), (z * 8, e + 6), (z * 8, e - 5), (z * 36, e - 7)], .84)      # the eye lies under the brow
     area([(-9, e + 4), (-1, e + 2), (-1, n - 1), (-11, n - 4)], .72)      # the side of the nose
     area([(0, e + 5), (6, e + 4), (7, n + 1), (1, n)], 1.16)      # its bridge
     area([(-11, n - 4), (10, n - 4), (4, n - 10), (-6, n - 10)], .68)      # the shadow under it
     area([(-9, m - 6), (11, m - 6), (7, m - 11), (-5, m - 11)], .78)      # under the lower lip
     area([(-5, m - 13), (8, m - 13), (6, m - 19), (-3, m - 19)], 1.10)      # chin
-    low = k == .80      # the shade of a cheek does not stop above the chin: it follows the jaw down to the edge of the face, drawing in towards the chin
-    mid = fr(b.surf(0, m))[0]
-    for y in range(1, H):
-        up = low[y - 1]; side = np.arange(W) + .5 < mid
-        low[y] |= on[y] & (up | (np.roll(up, 1) & side) | (np.roll(up, -1) & ~side))
-    k[low & (k == 1)] = .80
+    # the cheeks: round like the face itself. A shade that follows the outline, wider on our side, gone again towards the eye; a soft hollow and a soft light on the cheekbone
+    face = np.isin(grp, b.face_groups).astype(np.uint8); d = cv2.distanceTransform(face, cv2.DIST_L2, 5)
+    eye = fr(b.surf(-23, e)); mid = fr(b.surf(4, n))[0]; low = np.clip((Y - eye[1] - 1) / 6, 0, 1); wide = np.where(X < mid, 5.5, 3.5)
+    edge = np.clip((wide - d + .5) / wide, 0, 1) * low
+    def blob(yaw, pit, rx, ry, turn):
+        x, y = fr(b.surf(yaw, pit))[:2]; c, q = math.cos(turn), math.sin(turn); u = (X - x) * c + (Y - y) * q; v = (Y - y) * c - (X - x) * q
+        return np.clip(1 - (u / rx) ** 2 - (v / ry) ** 2, 0, 1)
+    soft = 1 - .24 * edge - .10 * blob(-36, (n + m) / 2, 6.0, 2.8, .6) + .10 * blob(-30, n + 2, 4.5, 2.6, .35)
+    soft = 1 + np.rint((soft - 1) / .07) * .07      # (in clean steps, as pixel art is shaded)
+    k = np.where(k == 1, soft, np.minimum(k, soft))
     t = img[..., :3].astype(float); lit = t + (np.array((255., 236, 205)) - t) * np.clip((k - 1) * 2, 0, 1)[..., None]; dark = t * np.clip(k[..., None] * np.array((1., .97, .98)), 0, 1)
     img[..., :3] = np.where((on & (k > 1))[..., None], lit, np.where((on & (k < 1))[..., None], dark, t))
 def eyes(b, fr, put):

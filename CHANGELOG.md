@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.129**
+  - Faces beside the health bar: the cheek shading follows the round outline of the face, with a soft hollow and light on the cheekbone, instead of straight-edged patches that made the faces look triangular.
+
 - **0.1.128**
   - Faces beside the health bar: the shade of the cheeks runs down the jaw to the chin instead of stopping above it.
 
