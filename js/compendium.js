@@ -1,39 +1,27 @@
 /* FIGHTERS VS FRIGHTERS - what is written in the Compendium (the book in the main menu). Only text: the book itself is drawn in js/game.js.
-   fighters: desc = one or two sentences about him, notes = what is special about playing him. His attacks come from js/guide.js (without the ones in the air and out of a dash), the numbers from the save file.
+   fighters: desc = one or two sentences about him. His Special attacks, his Ultimate and what only he can do (trait) come from js/guide.js, his skill tree from js/skills.js, the numbers from the save file.
    frighters: name, desc = one sentence, attacks = [name, what it does], with 'rage' behind it if it only comes below half health. The four minions of a stage share one page, so keep every text short; the boss has the page next to it. */
 window.LORE = {
   ui: {
     title: 'Compendium', contents: 'Contents', intro: 'Everything that is known about those who fight the night, and about those who come out of it.',
     fighters: 'Fighters', fightersSub: 'Who they are and how they fight', frighters: 'Frighters', frightersSub: 'What is waiting out there',
     exit: 'Exit to main menu', prev: 'Previous page', next: 'Next page', unknown: '???', lockedFighter: 'This Fighter has not joined you yet.', lockedLast: 'This Fighter only joins those who have won with everybody else.', lockedFrighter: 'Not seen yet.',
-    played: 'Campaigns played', won: 'Campaigns completed', favourites: 'Favourite perks', noFavourites: 'No perks chosen yet', times: 'x', attacks: 'Attacks and abilities', notes: 'Good to know', killed: 'Killed', rage: 'Below half health', road: 'The Road', roadSub: 'Minibosses', first: 'First stage', middle: 'Middle stage', last: 'Last stage',
+    played: 'Campaigns played', won: 'Campaigns completed', favourites: 'Favourite perks', noFavourites: 'No perks chosen yet', times: 'x', attacks: 'Special attacks and Ultimate', trait: 'Unique', tree: 'Skill tree', killed: 'Killed', rage: 'Below half health', road: 'The Road', roadSub: 'Minibosses', first: 'First stage', middle: 'Middle stage', last: 'Last stage',
     kinds: { melee: 'Melee', range: 'Ranged', smelee: 'Special melee', srange: 'Special ranged', ult: 'Ultimate' }
   },
   fighters: {
-    john: { desc: 'A skilled swordsman and professional monster slayer. Strong at melee combat with long reach.',
-      notes: ['His special attacks cost no energy during his Ultimate.', 'Jump attack has combo potential if timed right.'] },
-    jane: { desc: 'An expert marksman, and well-known demon hunter. Excels at ranged combat.',
-      notes: ['Bullets are not affected by gravity and will travel the whole screen distance.', 'Her Golden Gun needs no bullets.'] },
-    jones: { desc: 'A sorcerer of the elements, with spells that give him unmatched flexibility.',
-      notes: ['Very Energy dependent, spend wisely.', 'His Ultimate is not one spell but six. Choose with a direction or a button.'] },
-    jaggy: { desc: 'Brought up by wolves and never left the pack. A savage melee specialist.',
-      notes: ['Fast, but more fragile.', 'Starts every fight with a wolf at his side.'] },
-    jracula: { desc: 'An ancient count who has joined the Fighters for his own entertainment. The closer he is to death, the more dangerous he becomes.',
-      notes: ['Pays for many of his attacks with his own health.', 'Slow on his feet until he starts to bleed.'] },
-    jasper: { desc: 'A mad scientist trying to stop the chaos of his own creations. Likes to fight from a distance.',
-      notes: ['He is all about randomness and chaos.', 'His ultimate is surprisingly accurate against boss Frighters.'] },
-    jackson: { desc: 'A farmer on a mission to save his ranch. Has been trained in close and medium range combat.',
-      notes: ['Focus on combo-ing his melee and ranged attacks.', 'His Special attacks are free while he rides.'] },
-    juno: { desc: 'Nobody has ever seen her arrive. By the time anybody notices, she is already behind them.',
-      notes: ['Has an innate double jump.', 'The quickest hands of all with high combo potential.'] },
-    jacques: { desc: 'An old captain whose ship was cursed, and remains burdened by its anchor.',
-      notes: ['Quick with the rapier, slow on his feet.', 'He has to wait for his anchor to come back before he can throw it again.'] },
-    jragon: { desc: 'A demon who grew bored of the Inferno and decided to kill Frighters instead. He brings the infernal flames with him.',
-      notes: ['The most health of all, but the slowest to turn a fight around on foot.', 'Fire stacks: the more a Frighter burns, the longer every new flame lasts.'] },
-    jerome: { desc: 'An exorcist with a very heavy book and a very short temper. Heaven answers when he calls.',
-      notes: ['The angels he summons cannot be killed.', 'One of the few who can heal himself in the middle of a fight.'] },
-    jupiter: { desc: 'The king of the gods himself, joining the fight against evil at last.',
-      notes: ['Stronger than all the other Fighters.', 'Everything that his lightning touches is paralysed for a moment.'] }
+    john: { desc: 'A skilled swordsman and professional monster slayer. Strong at melee combat with long reach.' },
+    jane: { desc: 'An expert marksman, and well-known demon hunter. Excels at ranged combat.' },
+    jones: { desc: 'A sorcerer of the elements, with spells that give him unmatched flexibility.' },
+    jaggy: { desc: 'Brought up by wolves and never left the pack. A savage melee specialist.' },
+    jracula: { desc: 'An ancient count who has joined the Fighters for his own entertainment. The closer he is to death, the more dangerous he becomes.' },
+    jasper: { desc: 'A mad scientist trying to stop the chaos of his own creations. Likes to fight from a distance.' },
+    jackson: { desc: 'A farmer on a mission to save his ranch. Has been trained in close and medium range combat.' },
+    juno: { desc: 'Nobody has ever seen her arrive. By the time anybody notices, she is already behind them.' },
+    jacques: { desc: 'An old captain whose ship was cursed, and remains burdened by its anchor.' },
+    jragon: { desc: 'A demon who grew bored of the Inferno and decided to kill Frighters instead. He brings the infernal flames with him.' },
+    jerome: { desc: 'An exorcist with a very heavy book and a very short temper. Heaven answers when he calls.' },
+    jupiter: { desc: 'The king of the gods himself, joining the fight against evil at last.' }
   },
   frighters: {
     // ---- Gloomy Grave

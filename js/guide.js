@@ -17,7 +17,7 @@
         ['melee', 'Sword slash', 'Three sword slashes with long reach.'],
         ['range', 'Crossbow', `Shoots a bolt with medium range. He carries ${P.john.ammo} bolts, ammo bags replenish ${P.john.ammoBag}.`],
         ['smelee', 'Whirlwind slash', 'Spins with his sword three times.' + en('john', 'smelee')],
-        ['srange', 'Golden slice', 'One great cut that sends flying blades across the screen.' + en('john', 'srange')],
+        ['srange', 'Sword boomerang', 'Throws his sword. It spins through everybody ahead and back to him. Until then he has only his fists and his crossbow.' + en('john', 'srange')],
         ['air', 'Air slash', 'Upwards: throws enemies into the air. Downwards: strikes enemies down.'],
         ['dash', 'Lunge', 'A thrust straight through the line.'],
         ['ult', 'Sword Flurry', `For ${s(P.john.special.duration)} every swing sends out ${P.john.special.flurryCount} flying blades.`]
@@ -143,6 +143,23 @@
         ['', 'Living storm', `Every dash paralyses for ${s(P.jupiter.dash.stun)}.`]
       ] }
   };
+
+  // what only this Fighter can do, in a sentence or two: the Compendium shows it above his skill tree
+  const TRAITS = {
+    john: 'Hitting on the way up in a jump throws Frighters into the air, where he can keep striking them. Hitting on the way down ends it.',
+    jane: 'Her bullets do not drop like a bolt does: they cross the whole screen.',
+    jones: `His Ultimate is six spells in one. Hold the button and press a direction or another button: Fireball, Blizzard, Earthquake, Spell Sword, Arcane Laser or Nature Shield.`,
+    jaggy: 'Starts every campaign with a wolf at his side. His ranged button sends the wolf at the closest Frighter.',
+    jerome: `His holy bolts mark a Frighter. Killing a marked one with the book heals him by ${pc(P.jerome.mark.heal)}.`,
+    juno: 'Has an innate double jump, and a combo of six blows instead of three.',
+    jragon: `Fire stacks: his flames burn for ${F.dps} damage a second each, and the more a Frighter burns, the longer every new flame lasts.`,
+    jracula: 'Bloodthirst: the less health he has left, the faster and the stronger he gets. Claws and bats cost him health.',
+    jacques: 'Fights with a rapier and an anchor on a rope. The anchor hurts on the way out and back, and he cannot throw it again before it has returned.',
+    jasper: 'Never knows what he throws next: random lab equipment, and a flask whose colour decides between explosion, fire, poison, cold and shock.',
+    jackson: 'Blows of his hoe and lashes of his lasso follow each other in any order, in one combo.',
+    jupiter: `Paralyses with everything: the last blow of his combo, his lightning bolt, his beam, and every dash for ${s(P.jupiter.dash.stun)}.`
+  };
+  for (const id in TRAITS) window.GUIDE[id].trait = TRAITS[id];
 
   /* THE TUTORIAL (startLesson in js/game.js): what the instructor says, one step after the other. do = what has to be done, n = how often, dummy: the straw dummy stands there, any = there is nothing to do but to read.
      {move} {jump} {dash} {melee} {range} {block} {ult} {smelee} {srange} {grab} become the player's own buttons, [melee] [smelee] ... the name of that move of his Fighter, {name} his name, {drop} what he picks up besides hearts. */

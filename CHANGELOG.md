@@ -1,5 +1,11 @@
 # Changelog
 
+- **0.1.118**
+  - John's Special ranged attack is the Sword Boomerang (`swordthrow`, `updSword`), in place of the Golden slice. He throws his sword, it spins as far as a crossbow bolt flies, through everybody, and back to wherever he is. It hits once on the way out and once on the way back, 2.2 x a sword slash each time (Versus: 1.1). 30 energy, as before.
+  - While the sword is out he is drawn without it (`john_free`), with an empty scabbard. He punches in a combo of three for 35% of what the sword does (`fists` in `js/balance.js`), also in the air and out of a dash, and can use his crossbow. No Special attacks until it is back. His Ultimate calls it back at once. Skills that belong to the sword (Shockwave, Falling Star, Golden Sword, Riposte) do not work with fists.
+  - During his Ultimate the flying sword is gold (blue in his other look) and sends out flying blades all round.
+  - Compendium, right-hand page of every Fighter: only the two Special attacks, the Ultimate, what only he can do (`trait` in `js/guide.js`) and his skill tree. The tree shows icons; the mouse, the keys or a controller bring up the whole skill (`bookTree`, `bookTip`). The left page is as it was.
+
 - **0.1.117**
   - Faces of the Fighters hold still: the head always sits on whole pixels (`hc` in `tools/r3d/cast.py`), and eyes, nose and mouth are counted from one point (`spot` in `tools/r3d/faces.py`). Before, one eye could slip a pixel against the other while standing or walking. The same goes for glasses, masks and glowing eyes.
   - John, in both looks: his mouth sits 2 pixels higher in the beard and is 1 pixel wider, with a little skin right under it (`bare` in `FACES`).

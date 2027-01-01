@@ -263,6 +263,8 @@ RAM = [        # dash attack: the storm itself, one fist first
     K(F_, fn=(-29, 3, -10, -54), ff=(27, 0, 10), px=14, py=-13, lean=31, twist=44, hip=20, hn=(-23, 50, -25), hf=(46, 45, 5), lag=15, lift=4, sway=-4, mouth=.9, hx=1, zf=1.5), K(F_, fn=(-18, 0, -10, -28), ff=(22, 0, 10), px=10, py=-10, lean=19, twist=26, hf=(31, 43, 11), hn=(-10, 44, -24), lag=7, mouth=.3, zf=.6), K(F_, fn=(-9, 0, -10), ff=(10, 0, 10), px=3, py=-4, lean=7, twist=6, hf=(20, 41, 17), hn=(10, 37, -21), lag=2)]
 def rest_u(): return dict(fn=(-6, 0, -10), ff=(6, 0, 10), hn=(6, 33, -24), hf=(17, 37, 21), lean=2, twist=4, py=-1.4, nochest=1)
 SETU = dict(melee=JAB, melee2=HOOKJ, melee3=HAMMER, jmelee=AIRFIST, range=BOLT, jrange=BOLT, smelee=CALLJ, srange=BEAM, special=WRATH, dashatk=RAM)
+BARE = dict(melee=JAB, melee2=HOOKJ, melee3=HAMMER, jmelee=AIRFIST, dashatk=RAM)      # John while his sword is on its way: two straight fists and both together
+def bare(anim, i): p = at(BARE[anim], i); p.update(ph=i * .8, weapon=None, two=False, th={'melee': -1}.get(anim, 1), zf=0, zn=0); return carry(p)
 def jupiter(st, anim, i, n, get_):
     T = SETU.get(anim)
     if not T: return get_(st, anim, i, n)

@@ -21,7 +21,7 @@ const STYLE = {
   jupiter: { near: 70, keep: 290, shoot: .7,  rush: .45, leap: .12, sm: (d, dz) => d < 104 && dz < 38, sr: (d, dz) => d > 60 && dz < 14, ult: () => true }
 };
 // how far away each Special attack is still dangerous: [distance, depth]. (Not in the list: what comes as a shot or as a cloud is judged further down)
-const FAR = { whirl: [112, 62], goldcut: [330, 30], tornado: [330, 52], polekick: [104, 52], firespin: [122, 66], burst: [124, 62], ravage: [400, 200], drain: [235, 40], beam: [900, 24], holybeam: [900, 24], joltbeam: [900, 24], strike: [116, 52], anchorswing: [140, 56], bang: [122, 54], lashes: [140, 56], lasso: [330, 34] }, LINE = { goldcut: 1, tornado: 1, beam: 1, holybeam: 1, drain: 1, joltbeam: 1, anchorswing: 1, lasso: 1 };
+const FAR = { whirl: [112, 62], swordthrow: [560, 28], tornado: [330, 52], polekick: [104, 52], firespin: [122, 66], burst: [124, 62], ravage: [400, 200], drain: [235, 40], beam: [900, 24], holybeam: [900, 24], joltbeam: [900, 24], strike: [116, 52], anchorswing: [140, 56], bang: [122, 54], lashes: [140, 56], lasso: [330, 34] }, LINE = { swordthrow: 1, tornado: 1, beam: 1, holybeam: 1, drain: 1, joltbeam: 1, anchorswing: 1, lasso: 1 };
 const y0 = s => s.y < 6;
 const make = L => ({ L, t: 0, mem: [], plan: null, planT: 0, seen: new WeakMap(), roll: 0, wait: 0, seq: null, side: chance(.5) ? 1 : -1, sway: 0, swayT: 0, tap: 0, lost: null, guard: 0, fall: null, over: 0 });
 function see(b, v) {      // remembers what the other one did and looks at what he did `react` seconds ago

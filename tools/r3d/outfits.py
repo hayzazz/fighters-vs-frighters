@@ -207,7 +207,7 @@ def hunterkit(b):
     q0, q1 = p + H @ V(-1, -10, -11.6), p + H @ V(.5, 1, -11.0); s.group(.6); s.cone(m('leather'), q0, q1, 3.0, 3.6); s.group(); s.cone(m('silver'), q1 - V(0, .6, 0), q1 + V(0, .6, 0), 3.9)
     for a, z in ((-1.4, 0), (1.2, 1.0), (.2, -1.6)): x = q1 + V(a, 0, z); s.group(); s.cone(m('fletch'), x, x + V(0, 5.2, 0), 1.5, 1.2)
     a, e = p + H @ V(2, 2, 10.6), p + H @ V(-19 - lag * .3, -21, 13.5); s.group(); s.cone(m('leather'), a, e, 2.0, 1.5); s.cone(m('silver'), e, e + norm(e - a) * 2.4, 1.9, .8); s.group(); s.cone(m('silver'), a, a + norm(a - e) * 1.8, 2.5)
-    if w not in ('sword',): g = a + norm(a - e) * 2; u = norm(a - e); s.group(); s.cone(m('grip'), g, g + u * 9, 1.5); s.ell(m('gold'), g + u * 10, (2.1, 2.1, 2.1)); s.group(); x = norm(np.cross(u, V(0, 0, 1))); s.cone(m('gold'), g + u - x * 5, g + u + x * 5, 1.4)
+    if w not in ('sword',) and not b.st.get('free') and not b.p.get('flown'): g = a + norm(a - e) * 2; u = norm(a - e); s.group(); s.cone(m('grip'), g, g + u * 9, 1.5); s.ell(m('gold'), g + u * 10, (2.1, 2.1, 2.1)); s.group(); x = norm(np.cross(u, V(0, 0, 1))); s.cone(m('gold'), g + u - x * 5, g + u + x * 5, 1.4)
 def trenchcoat(b):
     """Jones: army greatcoat, red scarf, leather webbing with vials that still glow, a scroll case on his back"""
     s, m, tl, T, H, p = b.s, b.m, b.tl, b.T, b.H, b.pel; lag, sw = b.g('lag'), b.g('sway'); b.sheet('top', tl, T, 19, 10.2, 7.4, 46, 11, 1.8); _coatfront(b, 'top', 26, 12.6, 2.6, 3.6, 'brass')

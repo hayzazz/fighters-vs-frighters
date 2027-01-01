@@ -3,7 +3,7 @@ import json, os, subprocess, sys
 from multiprocessing import Pool
 import numpy as np
 from PIL import Image
-HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); HEROES = ('john', 'jane', 'jones', 'jaggy', 'jerome', 'juno', 'jragon', 'jracula', 'jracula_mad', 'jracula_wild', 'john_gold', 'jane_gold', 'jane_gold_v', 'jacques_free', 'jacques_free_v', 'jacques', 'jupiter', 'jasper', 'jackson', 'jackson_ride', 'jasper_v', 'jackson_v', 'jackson_ride_v') + tuple(n for n in ('jacques_v', 'jupiter_v', 'john_gold_v', 'john_v', 'jane_v', 'jones_v', 'jaggy_v', 'jerome_v', 'juno_v', 'jragon_v', 'jracula_v', 'jracula_mad_v', 'jracula_wild_v'))
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.dirname(HERE)); HEROES = ('john', 'jane', 'jones', 'jaggy', 'jerome', 'juno', 'jragon', 'jracula', 'jracula_mad', 'jracula_wild', 'john_gold', 'jane_gold', 'jane_gold_v', 'jacques_free', 'jacques_free_v', 'john_free', 'john_free_v', 'jacques', 'jupiter', 'jasper', 'jackson', 'jackson_ride', 'jasper_v', 'jackson_v', 'jackson_ride_v') + tuple(n for n in ('jacques_v', 'jupiter_v', 'john_gold_v', 'john_v', 'jane_v', 'jones_v', 'jaggy_v', 'jerome_v', 'juno_v', 'jragon_v', 'jracula_v', 'jracula_mad_v', 'jracula_wild_v'))
 if not os.path.exists(os.path.join(HERE, 'sdf.so')): subprocess.check_call(['g++', '-O3', '-march=native', '-ffast-math', *(() if sys.platform == 'darwin' else ('-fopenmp',)), '-shared', '-fPIC', os.path.join(HERE, 'sdf.cpp'), '-o', os.path.join(HERE, 'sdf.so')])
 os.environ.setdefault('OMP_NUM_THREADS', '1')
 import styles as Y, moves, cast, attacks, sheets, skins
@@ -25,6 +25,7 @@ def style_for(name, anim, i):
         q = style_for('jane' + name[9:], anim, i); blue = name.endswith('_v')
         return dict(q, golden=1, trailc=((20, 92, 232), (74, 184, 255), (226, 248, 255)) if blue else GOLDEN['trailc'], c=dict(q['c'], blaze=('#0c3aa8', '#1470ee', '#38b0ff', '#8cdcff', '#f0fcff') if blue else ('#c07c14', '#efb42c', '#ffdc5c', '#fff2a8', '#ffffff'), stock_=('#0a2c80', '#0f50bc', '#1c7ce6', '#4cb0fa', '#9cdcff') if blue else ('#84500c', '#b8781a', '#e0a430', '#f6cc5c', '#ffeaa0')))
     if name.startswith('jacques_free'): return dict(style_for('jacques' + name[12:], anim, i), free=1)
+    if name.startswith('john_free'): return dict(style_for('john' + name[9:], anim, i), free=1, weapon=None)      # while his sword is on its way: bare hands
     if name.startswith('john_gold'): return dict(style_for('john' + name[9:], anim, i), **GOLDEN)
     if name.endswith('_v'): return skins.style(name, anim, i)
     if name == 'jones': return Y.JONES_SW if anim.endswith('_sw') else Y.JONES
@@ -100,9 +101,10 @@ def one(a):
             K_ = st.get('k', 1); A = [(-42, 44), (-28, 2), (54, 0), (74, 44)]; bz = lambda t: sum(np.array(q, float) * w for q, w in zip(A, ((1 - t) ** 3, 3 * t * (1 - t) ** 2, 3 * t * t * (1 - t), t ** 3))); C = np.array((16, 54.)); g_ = lambda q: (ax + q[0] * K_, ay - q[1] * K_); poly = [[(tuple(g_(C + (bz(t) - C) * .60)), tuple(g_(bz(t)))) for t in np.linspace(.03, 1, 14)]]
     if anim in ('slam', 'special') and i >= n - 1 or name == 'zombie_boss' and anim == 'swing' and i > 3: poly = None      # (he only takes the weapon back up)
     ax_ = name == 'jragon' and anim in ('melee', 'melee2')      # only his last blow burns: the first two leave a trail of plain steel
+    if st.get('free') and name == 'john': poly = None      # no blade, no light behind it
     if poly and p.get('bits') and i > 0 and not ax_: b.s.under.append(lambda size, fr, q=1: bits(size, poly, name, i, q))
     if poly: (b.s.over if name == 'baron' or p.get('wtrail') and i <= 4 or name == 'jaggy' and anim in ('melee', 'melee_ww') and i == 3 else b.s.under).append(lambda size, fr, q=1: draw_trail(size, poly, dict(st, trailc=((116, 128, 148), (186, 198, 214), (246, 250, 255))) if ax_ else st, q))
-    f_ = rush(name, anim, i, b, ax, ay, st)
+    f_ = None if st.get('free') else rush(name, anim, i, b, ax, ay, st)
     if f_: b.s.under.append(f_)
     if name == 'jragon' and anim == 'melee3' and 1 <= i <= n - 2 and b.segs: b.s.over.append(axefire([(ax + q[0], ay - q[1]) for q in (b.s.pt(v) for v in b.segs[0])], i, seq((0, .45, .75, .95, 1, 1, 1.15, 1, .9, .7, .45, .2), min(11, i))))
     if name == 'jragon' and anim == 'djatk' and b.segs: b.s.over.append(axefire([(ax + q[0], ay - q[1]) for q in (b.s.pt(v) for v in b.segs[0])], i, (.3, .55, 1.1, 1.1, .8, .4)[int(min(5, i))]))
@@ -204,7 +206,7 @@ def claw_arc(st, anim, i, n, ax, ay, steps=14):
         for q in range(steps + 1): t = q / steps; c = s0 + (s1 - s0) * t; r = r0 + (r1 - r0) * t; a = p0 + d * t; u = np.array((np.cos(a), -np.sin(a))); pts.append((tuple(c + u * (r - 9 * k)), tuple(c + u * (r + 15 * k))))
         out.append(pts)
     return out or None
-OWNHIT = dict(bloat=dict(swing=[-10, 46, 0, 80]), magma=dict(swing=[-10, 66, 0, 56]), stump=dict(swing=[-10, 56, 0, 86]), lantern=dict(swing=[-10, 52, 0, 92]), monkey=dict(swing=[-6, 50, 0, 60]), baron=dict(swing=[-14, 126, 0, 170]), armour=dict(swing=[-14, 92, 0, 124]), spectre=dict(swing=[-6, 84, 0, 130]), clown=dict(swing=[-10, 62, 0, 96]), doll=dict(swing=[-10, 80, 0, 130]), angel_spear_v=dict(swing=[4, 111, 22, 44]), jacques=dict(melee=[-6, 98, 0, 88], melee2=[-6, 102, 0, 88], melee3=[-8, 98, 0, 104], melee4=[-8, 114, 0, 88], jmelee=[-2, 86, 0, 94]), jupiter=dict(melee=[-10, 74, 0, 90], melee2=[-10, 80, 0, 90], melee3=[-12, 88, 0, 90], jmelee=[-4, 80, 0, 96]), jasper=dict(melee=[-10, 68, 0, 92], melee2=[-10, 68, 0, 90], melee3=[-10, 74, 0, 114], jmelee=[-4, 68, 0, 114]), jackson=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 119]), jackson_ride=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 134]))      # Jacques and Jupiter: read off the finished pictures (tip of the rapier, light round the fists)
+OWNHIT = dict(john_free=dict(melee=[-10, 66, 0, 90], melee2=[-10, 72, 0, 90], melee3=[-12, 80, 0, 90], jmelee=[-4, 72, 0, 96], dashatk=[-14, 70, 0, 88], djatk=[-14, 54, 0, 88]), bloat=dict(swing=[-10, 46, 0, 80]), magma=dict(swing=[-10, 66, 0, 56]), stump=dict(swing=[-10, 56, 0, 86]), lantern=dict(swing=[-10, 52, 0, 92]), monkey=dict(swing=[-6, 50, 0, 60]), baron=dict(swing=[-14, 126, 0, 170]), armour=dict(swing=[-14, 92, 0, 124]), spectre=dict(swing=[-6, 84, 0, 130]), clown=dict(swing=[-10, 62, 0, 96]), doll=dict(swing=[-10, 80, 0, 130]), angel_spear_v=dict(swing=[4, 111, 22, 44]), jacques=dict(melee=[-6, 98, 0, 88], melee2=[-6, 102, 0, 88], melee3=[-8, 98, 0, 104], melee4=[-8, 114, 0, 88], jmelee=[-2, 86, 0, 94]), jupiter=dict(melee=[-10, 74, 0, 90], melee2=[-10, 80, 0, 90], melee3=[-12, 88, 0, 90], jmelee=[-4, 80, 0, 96]), jasper=dict(melee=[-10, 68, 0, 92], melee2=[-10, 68, 0, 90], melee3=[-10, 74, 0, 114], jmelee=[-4, 68, 0, 114]), jackson=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 119]), jackson_ride=dict(melee=[-8, 90, 0, 102], melee2=[-8, 90, 0, 94], melee3=[-8, 94, 0, 96], melee4=[-8, 98, 0, 144], jmelee=[-2, 90, 0, 134]))      # Jacques and Jupiter: read off the finished pictures (tip of the rapier, light round the fists)
 def boxes(name, rows):
     """hit boxes measured on the 3D model, in screen px relative to the feet: body = [width, height] without hats, horns, wings, weapons; hit[anim] = [x0, x1, y0, y1] swept by the attack"""
     import creatures
@@ -342,7 +344,10 @@ def crop_all(ims, ax, ay):
     bs = [im.getchannel('A').point(lambda v: 255 if v > 0 else 0).getbbox() for im in ims]; bs = [b for b in bs if b]; x0 = min(b[0] for b in bs) - 3; y0 = min(b[1] for b in bs) - 3; x1 = max(b[2] for b in bs) + 3; y1 = max(b[3] for b in bs) + 3
     assert x0 >= 0 and y0 >= 0 and x1 <= ims[0].width and y1 <= ims[0].height, ('frame canvas too small', x0, y0, x1, y1); h = max(ax - x0, x1 - ax); h += h % 2; return ax - h, y0, ax + h, y1 + (y1 - y0) % 2
 BASE = lambda T, n: n if n in T else (n[:-2] if n.endswith('_v') else n).replace('_gold', '').replace('_free', '')
-def rowsof(T, n): return [r for r in T[BASE(T, n)]['rows'] if not (n.startswith('jacques_free') and r[0].startswith(('range', 'jrange', 'smelee', 'srange')))]
+FREE = dict(melee=('melee', 6, 16, False), melee2=('melee2', 6, 16, False), melee3=('melee3', 8, 14, False))
+def rowsof(T, n):
+    if n.startswith('john_free'): return [FREE.get(r[0], r) for r in T['john']['rows'] if r[0] not in ('special', 'combo', 'jup', 'srange')]
+    return [r for r in T[BASE(T, n)]['rows'] if not (n.startswith('jacques_free') and r[0].startswith(('range', 'jrange', 'smelee', 'srange')))]
 def dense(name, a, n, fps, loop): return 0 if a in ('icons',) else n if loop else n - 1      # how many pictures lie between the others: one after each (a row that repeats: after the last one too)
 HALVES = False      # True = also the pictures half way between two others (v66 to v69: twice as many, twice the size, and too smooth for pixel art)
 def sheet(name, rows, pool):

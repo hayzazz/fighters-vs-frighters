@@ -398,6 +398,7 @@ def pose_for(st, anim, i, n):
     if st['id'] == 'juno': return juno.pose(st, anim, i, n, get_)
     if st['id'] == 'pirate_gunner' and anim in ('shoot', 'reload'): import portcast; return portcast.crew(st, anim, i, n, get_)
     if st['id'] in ('jacques', 'jupiter'): return getattr(newcast, st['id'])(st, anim, i, n, get_)
+    if st['id'] == 'john' and st.get('free') and anim in newcast.BARE: return newcast.bare(anim, i)
     if st['id'] in ('jasper', 'jackson'): import newcast2; return getattr(newcast2, st['id'])(st, anim, i, n, get_)
     if st['id'] == 'jracula': return jracula.pose(st, anim, i, n, get_)
     if st['id'] == 'jerome' and jerome.table(anim): return jerome.pose(st, anim, i, n, rest(st))

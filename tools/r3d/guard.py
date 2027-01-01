@@ -74,15 +74,14 @@ def getup(st, i):
         if p.get(q): p[q] = int(p[q] > .5)
     return p
 # ------------------------------------------------------------------------------------------------ JOHN, Special ranged: the blade turns to gold over his shoulder, then one cut with everything he has
-GOLDCUT = [
-    K(fn=(-8, 0, -10), ff=(8, 0, 10), px=-2, py=-8, lean=8, twist=-14, hf=(18, 38, 16), hn=(16, 36, -15), sd=(.10, .99, .1), angry=1, nod=2),
-    K(fn=(-11, 0, -10), ff=(7, 0, 10), px=-6, py=-7, lean=-6, twist=-34, hip=-12, hf=(-6, 80, 23), hn=(23, 44, -13), sd=(-.40, .90, .15), lag=-3, angry=1, mouth=.2, hyy=-1),
-    K(fn=(-13, 0, -10), ff=(8, 3, 10, 10), px=-9, py=-9, lean=-13, twist=-46, hip=-18, hf=(-16, 78, 24), hn=(26, 46, -10), sd=(-.90, .43, .1), lag=-5, angry=1, mouth=.5, hyy=-1),
-    K(fn=(-14, 0, -10, -8), ff=(15, 9, 10, 16), px=-5, py=-7, lean=-10, twist=-42, hip=-16, hf=(-14, 80, 24), hn=(27, 47, -10), sd=(-.88, .47, .1), lag=-2, angry=1, mouth=.8),
-    K(fn=(-24, 0, -10, -34), ff=(32, 0, 10), px=16, py=-16, lean=27, twist=30, hip=16, hf=(43, 38, 8), hn=(-14, 40, -21), sd=(1, .04, 0), lag=20, lift=12, sway=-5, angry=1, mouth=1, hx=2, trail=1),
-    K(fn=(-24, 0, -10, -38), ff=(33, 0, 10), px=17, py=-18, lean=31, twist=42, hip=20, hf=(39, 31, 3), hn=(-16, 40, -21), sd=(.96, -.16, -.2), lag=20, lift=8, sway=-6, angry=1, mouth=1, hx=2, trail=1),
-    K(fn=(-22, 0, -10, -30), ff=(31, 0, 10), px=15, py=-16, lean=28, twist=40, hip=18, hf=(37, 31, 3), hn=(-15, 39, -21), sd=(.96, -.16, -.2), lag=11, lift=3, sway=-2, angry=1, mouth=.5, hx=1),
-    K(fn=(-9, 0, -9), ff=(14, 0, 9), px=6, py=-7, lean=12, twist=14, hf=(23, 36, 13), hn=(2, 35, -18), sd=(.86, .48, .1), lag=3, angry=1)]
+HURLS = [      # Special ranged: the sword goes back over his shoulder and leaves his hand, flat and spinning; he looks after it with an empty hand
+    K(fn=(-8, 0, -10), ff=(8, 0, 10), px=-2, py=-7, lean=7, twist=-12, hf=(18, 40, 17), hn=(12, 37, -18), sd=(.20, .97, .1), angry=1, nod=2),
+    K(fn=(-11, 0, -10), ff=(7, 0, 10), px=-6, py=-7, lean=-6, twist=-34, hip=-12, hf=(-10, 72, 25), hn=(25, 46, -14), sd=(-.55, .82, .15), lag=-3, angry=1, mouth=.2, hyy=-1),
+    K(fn=(-13, 0, -10), ff=(9, 4, 10, 12), px=-9, py=-8, lean=-12, twist=-46, hip=-18, hf=(-19, 70, 26), hn=(29, 48, -12), sd=(-.93, .36, .1), lag=-5, angry=1, mouth=.5, hyy=-1),
+    K(fn=(-22, 0, -10, -30), ff=(28, 0, 10), px=12, py=-13, lean=22, twist=26, hip=14, hf=(44, 46, 8), hn=(-14, 42, -22), lag=18, lift=10, sway=-4, angry=1, mouth=1, hx=2, sd=(1, .04, 0)),
+    K(fn=(-23, 0, -10, -36), ff=(30, 0, 10), px=14, py=-15, lean=27, twist=38, hip=18, hf=(45, 38, 4), hn=(-16, 42, -22), lag=17, lift=8, sway=-5, angry=1, mouth=.8, hx=2, sd=(1, 0, 0)),
+    K(fn=(-21, 0, -10, -28), ff=(28, 0, 10), px=13, py=-13, lean=23, twist=34, hip=15, hf=(41, 38, 6), hn=(-14, 41, -22), lag=10, lift=3, sway=-2, angry=1, mouth=.4, hx=1, sd=(1, 0, 0)),
+    K(fn=(-9, 0, -9), ff=(14, 0, 9), px=6, py=-6, lean=11, twist=14, hf=(25, 41, 15), hn=(2, 38, -20), lag=3, angry=1, sd=(1, 0, 0))]
 # ------------------------------------------------------------------------------------------------ JANE, Special melee: the rifle goes into the ground, she goes round it, boots first
 POLE = [
     K(fn=(-7, 0, -8), ff=(9, 0, 8), px=-1, py=-2, lean=-6, twist=-6, two=1, club=1, hf=(30, 53, 9), sd=(.04, -1, 0), angry=1, nod=-4, noclear=1),
@@ -214,7 +213,7 @@ def who(st):
     if i == 'juno' and not st.get('weapon'): return 'juno_nk'
     if i == 'jracula' and st.get('mood') == 2: return 'jracula_wild'
     return i
-ROWS = dict(gale=dict(jones=GALE), srange=dict(john=GOLDCUT, jones=BEAM, jaggy=RAVAGE, jaggy_ww=RAVAGE, jerome=SUMMON, juno=PIPE), smelee=dict(jracula=BURST, jones=QUAKEFIST))
+ROWS = dict(gale=dict(jones=GALE), srange=dict(john=HURLS, jones=BEAM, jaggy=RAVAGE, jaggy_ww=RAVAGE, jerome=SUMMON, juno=PIPE), smelee=dict(jracula=BURST, jones=QUAKEFIST))
 def get(st, anim, i, n, rest):
     base = anim.replace('_ww', '').replace('_sw', '').replace('_nk', '').replace('_gd', '')
     if base == 'win': return won(st, i, rest)
@@ -227,6 +226,7 @@ def get(st, anim, i, n, rest):
     else: p.update(key(ROWS[base][s], i))
     p.setdefault('weapon', st.get('weapon')); p['two'] = bool(p.get('two', 0)) and bool(p['weapon']); p['ph'] = i * .8
     if s == 'jerome' and base == 'srange' and .5 < i < 7.5: p.update(weapon=None, dropped='book', drop=(*p['fl'], 0, 1, 0), nochest=1)      # the book hangs in the air in front of him
+    if s == 'john' and base == 'srange' and i > 2.5: p.update(weapon=None, flown=1)      # (it has left his hand)
     if s == 'juno' and base == 'srange':
         p['nochest'] = 1; p['weapon'] = None
         p['pipe'] = int(1.5 < i < 4.6)

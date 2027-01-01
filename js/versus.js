@@ -46,7 +46,7 @@ B.versus = {
     john: {
       power: 0.791, maxHp: 168, ammo: 5, reload: 3,
       melee: { damage: 11 }, range: { damage: 9 },
-      smelee: { damageMult: 0.9 }, srange: { damageMult: 1.3, energy: 30 }, special: { duration: 6, flurryCount: 3, bladeDmg: 0.45 }
+      smelee: { damageMult: 0.9 }, srange: { damageMult: 1.1, energy: 30 }, special: { duration: 6, flurryCount: 3, bladeDmg: 0.45 }
     },
     jane: {
       power: 1.256, maxHp: 132, ammo: 12, reload: 1.3,
