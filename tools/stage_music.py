@@ -21,8 +21,8 @@ parts = {
                 '4.1.0..1 3.1..04. 5.42.1.. 0..1..3. 4.6.7..8 7.4..12. 3.20.1.. 4..1.0..'),
     'village': (38, .93, 20, 'koto', 'in', '01030401',
                 '4...1.0. -..14... 5.7...4. 31..0... 4.5..74. -..51... 0...4.31 1..0....'),
-    'harbour': (38, .68, 32, 'free', 'minor', '05640340',
-                '0.2.4..4 5.43.2.0 6.53.1.3 4..2.1.. 0.2.47.6 5.3..5.4 31.2.4.1 0...-.04'),
+    'harbour': (38, .68, 32, 'free', 'minor', '05160431',
+                '0...-14. 3..1..-. 1...56.. 4..1-0.. 7...-81. 6..3.1.. 3.41..-. 1...0...'),
     'inferno': (34, .46, 40, 'brass', 'phrygian', '06140314',
                 '0.001.43 6.36.10. 1.115.43 41.04... 0.004.76 3.53.41. 15.31.01 4.41.10.'),
     'heaven': (33, .62, 32, 'choir', 'harmonic', '05341054',
@@ -34,7 +34,7 @@ parts = {
     'castle': (38, .81, 24, 'organ', 'harmonic', '05346014',
                '4.62.4.7 5.20.1.2 3..57.8. 6.41.2.. 6.81.3.6 7.42.0.. 13.5.3.1 4..6.4..'),
     'carnival': (45, .52, 48, 'steam', 'harmonic', '04103540',
-                 '24.721 6.42.1 135.86 74.2.. 35.831 52.042 641.36 0..104'),
+                 '0247.4 6.46.4 1358.5 7.42.. 3578.7 5.20.2 6468.6 7..420'),
     'tutorial': (43, .59, 32, 'marimba', 'major', '03140340',
                  '024.5.42 3.5.7... 1.3.5.31 4..21... 024.7.98 7.5.3... 41.23.1. 0...-.12'),
 }
@@ -134,6 +134,21 @@ def render(name, boss):
         if bars == 20 and bar >= 16: i += 4
         base = int(progression[i])
         line = lines[i]
+        if name == 'harbour':
+            # Swelling surf and a bending, dissonant answer below the waterline.
+            t = times(beat*7)
+            swell = sin(pi*t/t[-1])**3
+            mix(pos, swell*(band(t,230,160)+.18*band(t,1700,920)), .106)
+            if bar%2 == 0:
+                phase = 2*pi*freq(0)*(t+.032*sin(1.8*t))
+                mix(pos, swell*(sin(phase)+.48*sin(phase*1.506)+.21*sin(phase*2.11)), .34)
+                mix(pos+2, g.bell(t,freq(15 if i==2 else 11))*swell, .39)
+        if name == 'carnival':
+            # Alternating bass and wheezing off-beat reeds.
+            play(pos,'brass',base-7,beat*.74,.52)
+            for off in (1,2):
+                for k in (2,4,7):
+                    play(pos+off,'steam',base+k,beat*.32,.19)
         # The middle passage answers in a lower register before the final reprise.
         bridge = turn == 1 and bars >= 24
         full = boss or bar >= bars-8
@@ -156,6 +171,14 @@ def render(name, boss):
             if kind in ('comb','drop','bubble','koto'):
                 length += 1.18
             play(at, kind, note, length, .5 if kind != 'choir' else .8)
+            if name == 'harbour':
+                play(at+1.55,kind,note, length,.21)
+                play(at+3.1,kind,note-7,length,.13)
+            if name == 'carnival':
+                t = times(length)
+                f = freq(note)
+                mix(at,g.bell(t,f)*np.minimum(1,(length-t)*40),.21)
+                mix(at,sin(2*pi*f*1.009*t+.09*sin(36*t))*sin(pi*t/length)**2,.14)
             if name in ('cavern','village','swamp'):
                 play(at+.75, kind, note, length, .16)
                 play(at+1.5, kind, note, length, .063)

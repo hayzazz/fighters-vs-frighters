@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.122**
+  - Revised weapon swings, impacts, explosions, Fighter voices and creature calls. Jacques now uses the Kraken perk silently and the Possessed Doll entrance no longer starts the menu music.
+  - Haunted Harbour and Creepy Carnival have new stage and boss arrangements.
+
 - **0.1.121**
   - New music throughout the game, including a new music-box melody for the menu and map and a new steam-organ waltz for Creepy Carnival. Each boss gets a faster arrangement of the stage theme.
   - All Fighters, Frighters, boss voices, menu cues and rewards use offline sound effects. The previously silent step and breath cues now play.

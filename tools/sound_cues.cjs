@@ -4,7 +4,7 @@ const fs = require('node:fs'), vm = require('node:vm');
 const source = fs.readFileSync('js/audio.js','utf8');
 const start = source.indexOf('  const crackle =');
 const voices = source.indexOf('  function voice(');
-const end = source.indexOf('  const TUNED =');
+const end = source.indexOf('  const alternatives =');
 const fx = source.indexOf('  const SFX =');
 if (!(start > 0 && start < voices && voices < fx && fx < end)) throw Error('Check audio layout');
 const render = vm.runInNewContext(`(function () {
