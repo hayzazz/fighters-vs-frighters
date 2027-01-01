@@ -92,17 +92,17 @@ setInterval(() => {
     statusLine.textContent = playing + (fresh.recordedMusic ? ' • playing' : ' • original while loading');
 }, 250);
 heading('John');
-row('Three sword hits', () => [[0,'slash'],[95,'cut'],[95,'onFlesh'],[285,'slash',1.14],[375,'cut'],[375,'onFlesh'],[595,'heft'],[595,'slashBig'],[740,'cut'],[740,'heavyHit'],[740,'onFlesh']]);
+row('Three sword hits', () => [[0,'bladeAir'],[95,'cut'],[95,'onFlesh'],[285,'bladeAir',1.14],[375,'cut'],[375,'onFlesh'],[595,'heft'],[595,'bladeWide'],[740,'cut'],[740,'heavyHit'],[740,'onFlesh']]);
 row('Crossbow', () => [[0,'crossbow'],[255,'thunk'],[255,'onFlesh']]);
 function flight(p) {
   return modern => [
-    ...modern ? [[0,'swordThrow',p]] : [[0,'slashBig',1.1],[0,'throwBody',1.3,.6]],
-    ...[180,360,540,720,900].map(t => modern ? [t,'swordSpin',p,.55] : [t,'slash',1.35,.35]),
+    ...modern ? [[0,'swordThrow',p]] : [[0,'bladeWide',1.1],[0,'throwBody',1.3,.6]],
+    ...[180,360,540,720,900].map(t => modern ? [t,'swordSpin',p,.55] : [t,'bladeAir',1.35,.35]),
     modern ? [1040,'swordCatch',p,.8] : [1040,'clink',.9,.8]
   ];
 }
 row('Sword Boomerang', flight(1)); row('Boomerang during Ultimate', flight(1.3));
-row('Sword Flurry', () => [[0,'cryJohn'],[0,'special'],[0,'unsheathe'],[690,'slash'],[745,'flurry'],[845,'flurry'],[935,'flurry'],[1020,'cut']]);
+row('Sword Flurry', () => [[0,'cryJohn'],[0,'special'],[0,'unsheathe'],[690,'bladeAir'],[745,'flurry'],[845,'flurry'],[935,'flurry'],[1020,'cut']]);
 heading('Zombies');
 row('Groan', 'groan'); row('Punch', () => [[0,'fist'],[175,'blunt'],[175,'hurt',1,.4]]);
 row('Defeat', () => [[0,'groan',.55,.8],[0,'die'],[320,'fall']]);

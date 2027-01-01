@@ -8,3 +8,6 @@ extras/desktop/game/
 extras/desktop/build/
 .DS_Store
 Thumbs.db
+
+# Local source recordings and listening copies
+/extras/audio/masters/

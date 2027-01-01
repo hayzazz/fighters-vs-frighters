@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.123**
+  - New uncompressed recordings for hit materials, weapon impacts, John’s sword and crossbow, and his Ultimate battle cry.
+
 - **0.1.122**
   - Revised weapon swings, impacts, explosions, Fighter voices and creature calls. Jacques now uses the Kraken perk silently and the Possessed Doll entrance no longer starts the menu music.
   - Haunted Harbour and Creepy Carnival have new stage and boss arrangements.
