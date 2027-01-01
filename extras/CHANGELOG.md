@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.127**
+  - Replaced Jaggy’s and the Alpha Wolf’s layered howls with real wolf recordings.
+  - Added a full sound review page with GIFs, per-take feedback and JSON export.
+
 - **0.1.126**
   - Updated fighter Ultimate cries, boss dialogue and creature calls. Added werewolf howls and a Japanese performance for the Shinigami.
   - Reworked the instruments on the original menu and map melody.

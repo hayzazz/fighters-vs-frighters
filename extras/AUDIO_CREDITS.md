@@ -1,5 +1,9 @@
 # Fighters vs Frighters audio
 
+## Version 0.1.127
+
+Jaggy and the Alpha Wolf use four excerpts of [Wolf howls](https://commons.wikimedia.org/wiki/File:Wolf_howls.ogg) by the U.S. Fish and Wildlife Service, public domain. The public copy is Ogg Vorbis. Excerpts were filtered, slowed, trimmed and faded, then stored as uncompressed 24 kHz PCM WAVs.
+
 ## Version 0.1.126
 
 Sound supplied the recorded performances used for the Ultimate cries and new boss voices. The Shinigami speaks Japanese. The Swamp Witch keeps her existing spoken line and has a new cackle. The howls layer the original game howl with a growl. The live menu and map score uses the original notes and timing with new music-box tones, bowed strings, bells and stereo room reflections.
