@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.119**
+  - John's flying sword lies flat and spins like a frisbee, seen a little from above (_swordfly in 	ools/r3d/fx3d.py).
+  - John cannot start his Ultimate until the sword is back (before: it called the sword back at once).
+  - Compendium: a line "Unique" only for Jones, Jaggy, Jerome, Juno, Jracula and Jupiter.
+
 - **0.1.118**
   - John's Special ranged attack is the Sword Boomerang (`swordthrow`, `updSword`), in place of the Golden slice. He throws his sword, it spins as far as a crossbow bolt flies, through everybody, and back to wherever he is. It hits once on the way out and once on the way back, 2.2 x a sword slash each time (Versus: 1.1). 30 energy, as before.
   - While the sword is out he is drawn without it (`john_free`), with an empty scabbard. He punches in a combo of three for 35% of what the sword does (`fists` in `js/balance.js`), also in the air and out of a dash, and can use his crossbow. No Special attacks until it is back. His Ultimate calls it back at once. Skills that belong to the sword (Shockwave, Falling Star, Golden Sword, Riposte) do not work with fists.
