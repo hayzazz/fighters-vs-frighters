@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.139**
+  - Sinister Sector: a Crawler that is hit in the middle of its jump falls to the ground (`crawlFall`) instead of hanging in the air. It has eight eyes and a mane of small green tendrils.
+  - The Infested Soldier's arm and the Cosmic Commander's long tendrils are one picture with their owners now (`infestedlash`, `comstretch`), no longer pieces laid next to each other.
+  - The Alien Worm stays exactly where it came out of the ground, also when it is hit or dies (`pinWorms`). The broken ground is a picture of its own (`wormhole`) that never moves or turns.
+
 - **0.1.138**
   - Sinister Sector now has 29 recorded effects and two original music loops. Listen for the same radar call during the waves and the Cosmic Commander fight. The Worm's emergence and the Commander's armour break still use the original live effects.
   - Louder, layered howls for the Werewolf and his pack.

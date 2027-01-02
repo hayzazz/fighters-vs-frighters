@@ -83,7 +83,7 @@ def skitter(a, i, n):
     if a == 'drained': return dict(B, h=10 + S_(2 * u), pitch=-6, jaw=.8, head=-8 + 4 * S_(2 * u), tail=3 * S_(u), tailup=-4)
     t = fall(i, n); q = min(1, t * 1.7); return dict(B, h=17, roll=178 * q, y=16 * S_(q / 2) - 5 * q, x=-7 * t, curl=q, jaw=1 - .5 * t, head=14 * q, tail=8 * (1 - t), tailup=4 - 8 * q)
 def draw_skitter(p, a, i):
-    m, c2 = 'chitin', 'chitin2'; p = dict(p); R = TR(p['x'], p['h'] + p['y'], 0) @ RX(p['roll']) @ RZ(p['pitch']); feet = []; dead = p['curl']
+    m, c2 = 'chitin', 'chitin2'; p = dict(p, wv=i / dict((r[0], r[1]) for r in ROWS['skitter'])[a]); R = TR(p['x'], p['h'] + p['y'], 0) @ RX(p['roll']) @ RZ(p['pitch']); feet = []; dead = p['curl']
     hips = [(13, 0, 5.5), (1, 0, 6.5), (-11, 0, 5.5)]
     for sd in (-1, 1):
         for k, (hx, hy, hz) in enumerate(hips):
@@ -101,12 +101,14 @@ def draw_skitter(p, a, i):
         b = flesh(m, lambda: (ball(m, (10, 2, 0), (11, 8, 8.4)), ball(m, (-5, 1.5, 0), (13, 8.5, 8.6)), tube(m, T, [7, 5.2, 3.6, 2.2, .9]), tube(m, [(16, 3, 0), (22 + p['neck'], 5, 0)], [6.4, 5])), vox=.8, smooth=3)
         paint(b, 'belly', lambda x, y, z: y < -2.6 - .1 * np.abs(x)); paint(b, c2, lambda x, y, z: (np.abs(np.mod(x + .5 * np.abs(z), 6.4) - 3.2) < .75) & (y > -2) & (y < 6))
         for k, x in enumerate((14, 7.5, 1, -5.5, -12)): h = (9.2, 10, 10.2, 9.8, 8.2)[k]; spike(c2, (x, h - 1.8, 0), (-.75, 1, 0), (7, 9, 10, 8.5, 6.5)[k], 2.5, bow=(-3, 0, 0))
+        for k, (x, y, z) in enumerate(((11, 8.4, 4.4), (4.5, 9.2, 5), (-2, 9.2, 5), (-8.5, 8.4, 4.4))):      # little tendrils that never keep still
+            for sd in (-1, 1): worm('sprout', (x, y - 1.2, z * sd), (-.5, 1, .55 * sd), (17 - 1.2 * k) * (1 - .6 * max(0, min(1, p['curl']))), 1.7, 2.8, p['wv'] + k * .21 + (.4 if sd > 0 else 0), 9, .45)
         for k, q in enumerate(T[1:4]): spike(c2, (q[0] + 2, q[1] + (3.6, 2.2, 1.2)[k], q[2]), (-.8, 1, 0), (5, 4, 3)[k], 1.7)
         ball('claw', T[-1], 1.0); spike('claw', T[-1], (-1, .5, 0), 7, 1.7, bow=(0, 2, 0))
         with at(TR(23 + p['neck'], 6, 0) @ RZ(p['head'] - .6 * p['pitch'])):
             j = p['jaw']; e = flesh(m, lambda: (ball(m, (0, 1.5, 0), (8, 6.4, 7.4)), tube(m, [(0, 1, 0), (9, .3, 0), (16.5, -.6, 0)], [6, 4.6, 2.7]), [tube(m, [(-3, 5, 4.5 * z), (4, 5.6, 4.6 * z), (9, 3.4, 2.8 * z)], [1.6, 2, 1]) for z in (-1, 1)]), vox=.65, smooth=2)
             paint(e, c2, lambda x, y, z: (y > 4.6) & (np.abs(z) < 2.2))
-            for z in (-1, 1): spike(c2, (-4, 5, 4.2 * z), (-1, .75, .3 * z), 12, 2.4, bow=(0, 3, 0)); spike(c2, (-3, 0, 6 * z), (-1, .1, .55 * z), 8, 1.9); ball('eyeg*', (4.8, 2.6, 4.9 * z), (2.6, 1.5, 1.2), rz=-16); ball('pupil', (5.6, 2.5, 5.9 * z), (.6, 1.3, .5))
+            for z in (-1, 1): spike(c2, (-4, 5, 4.2 * z), (-1, .75, .3 * z), 12, 2.4, bow=(0, 3, 0)); spike(c2, (-3, 0, 6 * z), (-1, .1, .55 * z), 8, 1.9); ball('eyeg*', (4.4, 2.4, 5.3 * z), (2.4, 1.7, 1.2), rz=-16); ball('pupil', (5.2, 2.3, 6.3 * z), (.6, 1.3, .5)); [ball('eyeg*', q, s) for q, s in (((8.6, 3.6, 3.7 * z), 1.45), ((3.2, 6.2, 4.3 * z), 1.5), ((-.8, 4.4, 6.3 * z), 1.35))]
             with at(TR(-1, -2.4, 0) @ RZ(-6 - 30 * j)):
                 flesh(m, lambda: tube(m, [(0, -.6, 0), (8, -1.4, 0), (14.5, -1.2, 0)], [3.8, 2.8, 1.7]), vox=.6, smooth=2); tube('jawin', [(2, 1, 0), (11, .2, 0)], [2.6, 1.3])
                 for x in (5.5, 8.5, 11.5, 14): [spike('tooth', (x, .2, (3.1 - .14 * x) * z), (.15, 1, 0), 3, .85, n=3) for z in (-1, 1)]
@@ -119,7 +121,6 @@ def infested(a, i, n):
     u = i / n; B = dict(open=14, lean=7, bend=8, nod=2, turn=20, py=-3, fn=(5, 0, 0, 0), ff=(-6, 0, 0, 1), hn=(8, -28, 4), hf=(14, -24, 3), grip=.4, wave=u, swell=0)
     if a == 'stand': return dict(B, py=-3 + .6 * S_(u), bend=8 + 1.5 * S_(u), nod=2 + 2 * S_(u + .2), tilt=5 + 4 * S_(u), hn=(8, -28 + S_(u), 4))
     if a == 'walk': return dict(B, lean=11, py=-3 - 1.2 * C_(2 * u), twist=-8 * C_(u), fn=step(u, 12, 5), ff=step(u + .5, 9, 2), hn=(7 - 8 * C_(u), -28, 4), hf=(14 + 5 * C_(u), -23, 3), tilt=6 + 5 * S_(u))
-    if a == 'lash': return keys([dict(twist=-16, lean=2, hn=(-8, -16, 8), swell=.35), dict(twist=-34, lean=-6, px=-3, hn=(-17, -6, 9), en=(-1, .2, .5), swell=.7, jaw=.5), dict(twist=-38, lean=-7, px=-4, hn=(-19, -4, 9), swell=1, jaw=.8), dict(twist=20, lean=14, px=5, fn=(13, 0, 0, 0), hn=(36, -5, -3), en=(0, -1, .3), swell=1.15, jaw=1), dict(twist=24, lean=15, px=6), dict(twist=24, lean=15, px=6, swell=1.05), dict(twist=20, lean=13, px=5, swell=1), dict(twist=6, lean=10, px=2, hn=(22, -16, 3), swell=.6, jaw=.5, fn=(8, 0, 0, 0)), dict(twist=0, lean=7, px=0, hn=(10, -27, 4), swell=.2, jaw=0, en=(-1, -.3, .35))], i, B)
     if a == 'hurt': k = (1, .8, .5, .2)[int(i)]; return dict(B, lean=7 - 24 * k, bend=8 - 10 * k, nod=2 - 14 * k, px=-5 * k, hn=(8 + 8 * k, -28 + 16 * k, 4 + 8 * k), hf=(14 + 6 * k, -24 + 16 * k, 3 + 8 * k), jaw=k, tilt=10 * k)
     if a == 'drained': return dict(B, lean=-8 + 2 * S_(u), bend=-8, nod=-20 + 4 * S_(u * 2), py=-6, px=-2, hn=(5, -30 + S_(2 * u), 6), hf=(5, -30, 7), jaw=.9, tilt=6 * S_(u))
     t = fall(i, n); q = min(1, t * 2.6); return dict(B, rot=87 * max(0, t - .1) / .9, ry=-17 * t - 8 * max(0, t - .4), rx=4 * t, py=-3 - 7 * q * (1 - t * .6), lean=7 - 14 * t, bend=8 - 10 * t, nod=2 - 10 * q + 8 * t, fn=(5 + 4 * S_(t / 2), 5 * S_(t / 2), 8 * t, 3), ff=(-6 + 8 * t, 8 * S_(t / 2), 8 * t, 3), hn=(8 + 14 * q - 24 * t, -28 + 20 * q + 8 * t, 4 + 14 * t), hf=(14 - 14 * t, -24 + 24 * q, 3 + 15 * t), jaw=q, grip=.2)
@@ -154,7 +155,8 @@ def draw_infested(r, p, a, i):
         with whole():
             o = cam(flesh('camo', lambda: tube('camo', [s, s.lerp(e, .5), e, e.lerp(w, .3)], [5.4, 4.8, 4.3, 4.6])), F, 7 + sd); rip(o, F, ('goo', 9, 1, 0, 4, 3.4))
         [spike(g, s + V(-1, 3, sd * 2), (.25 * q - .3, 1, .55 * sd), 11 - 3 * abs(q), 2.3, bow=(-3, 0, 0)) for q in (-1, 0, 1)]; [spike(g, e, ((e - s).normalized() * .3 + (e - s.lerp(w, .5)).normalized() * 1.2 + V(0, .25 * q, 0)), 9 - 2 * abs(q), 2.1) for q in (-1, 0, 1)]
-        if big:
+        if big and p.get('far'): longarm(g, e, w, p)
+        elif big:
             b = lambda: (tube(g, [e.lerp(w, .1), e.lerp(w, .6), w, w + (w - e).normalized() * 5 * big], [4.4 + .6 * big, 4 + 2.8 * big, 3 + 4.4 * big, 2.4 + 3.6 * big]), ball(g, e.lerp(w, .5) + V(0, 2.4 * big, 0), 2 + 2.4 * big)); flesh(g, b, smooth=2)
             for q in range(5): az = q * 72 + 360 * w_; worm(g, tuple(h @ V(-3, 2.5 * cos(az), 2.5 * sin(az))), (h.to_3x3() @ V(1, .7 * cos(az), .7 * sin(az))), 7 + 9 * big, 1.9, 2.4, w_ + q * .2, 7)
         else:
@@ -183,22 +185,36 @@ def cut(o, keep):
     """throws away the faces whose middle does not pass"""
     b = bmesh.new(); b.from_mesh(o.data); bmesh.ops.delete(b, geom=[f for f in b.faces if not keep(f.calc_center_median())], context='FACES'); b.to_mesh(o.data); b.free(); s = o.modifiers.new('t', 'SOLIDIFY'); s.thickness = .9; s.offset = 1; return o
 
-# ------------------------------------------------------------------------------------------------ the limb he throws: lies along x, its root at (0, 0), and grows out of his hand
-def symblimb(a, i, n):
-    L = (.16, .46, .84, 1, 1, .8, .48, .2)[int(i)]; return dict(L=L, w=(.1, .5, 1, .55, .25, .5, .7, .6)[int(i)], o=(.1, .5, 1, 1, .1, .1, .1, .1)[int(i)], i=i)
-def draw_symblimb(p, a, i):
-    L, g = p['L'] * 205, 'goo'; n = 22; P = []
-    for strand in range(4):
+# his blow: the arm swells, and then it is the limb. far = how far from him its claws are (picture px)
+def infestedlash(a, i, n):
+    B = infested('stand', 0, 6); hit = dict(twist=22, lean=14, px=5, fn=(13, 0, 0, 0), hn=(34, -6, -2), en=(0, -1, .3), swell=1, jaw=1)
+    return keys([dict(twist=-16, lean=2, hn=(-8, -16, 8), swell=.35, far=0, whip=0), dict(twist=-34, lean=-6, px=-3, hn=(-17, -6, 9), en=(-1, .2, .5), swell=.7, jaw=.5), dict(twist=-38, lean=-7, px=-4, hn=(-19, -4, 9), swell=1, jaw=.8),
+        dict(hit, far=92, whip=.1), dict(far=156, whip=.5), dict(far=234, whip=1), dict(far=270, whip=.55), dict(far=274, whip=.25), dict(far=234, whip=.5), dict(far=162, whip=.7, twist=18, lean=13), dict(far=98, whip=.5, twist=14, lean=12, px=4),
+        dict(far=0, twist=6, lean=10, px=2, hn=(22, -16, 3), swell=.6, jaw=.5, fn=(8, 0, 0, 0)), dict(twist=0, lean=7, px=0, hn=(10, -27, 4), swell=.2, jaw=0, en=(-1, -.3, .35), fn=(5, 0, 0, 0))], i, dict(B, wave=i / 13, i=i))
+def draw_infestedlash(r, p, a, i): return draw_infested(r, p, a, i)
+ALONG, TOWARDS = V(cos(38), 0, -sin(38)), V(sin(38), 0, cos(38))      # along the picture, and towards whoever looks at it (view(): yaw 38)
+def spline(Q, per=8):
+    """a smooth way through all points of Q"""
+    Q = [V(*q) for q in Q]; E = [Q[0] * 2 - Q[1], *Q, Q[-1] * 2 - Q[-2]]; out = []
+    for k in range(1, len(E) - 2):
+        a, b, c, d = E[k - 1:k + 3]
+        for j in range(per): t = j / per; out.append(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
+    return out + [Q[-1]]
+def longarm(g, e, w, p):
+    """from the elbow on his arm is the limb: four strands wound round each other that grow out of it, and five claws at the end"""
+    f = (w - e).normalized(); T = ALONG * (p['far'] - 34) + V(0, 58, 0); D_ = max(1, (T - w).length); c1, c2 = w + f * min(24, D_ * .35), T - ALONG * min(60, D_ * .4); n = 34; C = [e.lerp(w, .1), e.lerp(w, .5)]; k_ = p['whip']
+    for k in range(n + 1): t = k / n; q = w * (1 - t) ** 3 + c1 * 3 * t * (1 - t) ** 2 + c2 * 3 * t * t * (1 - t) + T * t ** 3; C.append(q + V(0, 6 * k_ * math.sin(t * math.tau * 1.25 + p['i']) * t * (1 - t * .7), 0))
+    m = len(C) - 1; S = []
+    for s in range(4):
         q = []
-        for k in range(n + 1): t = k / n; az = math.tau * (t * 2.1 + strand / 4 + .1 * p['i']); r = (4.4 - 1.6 * t) * (1.0 + .7 * p['w'] * math.sin(t * 9 + strand)); y = p['w'] * 7 * math.sin(t * math.tau * 1.3 + p['i']) * t * (1 - t * .6); q.append(V(L * t, y + r * math.cos(az), r * math.sin(az)))
-        P.append(q)
-    with whole(): flesh(g, lambda: [tube(g, q, [5.6 - 2.6 * k / n for k in range(n + 1)], n=12) for q in P], vox=1.0, smooth=2)
-    for k in range(3, n, 3): q = P[k % 4][k]; s = 1 if k % 2 else -1; worm(g, q, (.5, s, .4), 6 + 7 * p['w'], 1.5, 2, k * .17 + .12 * p['i'], 7)
-    e = sum((q[-1] for q in P), V(0, 0, 0)) / 4; s = .55 + .45 * p['L']
-    with at(TR(e) @ Matrix.Scale(s, 4)):
-        ball(g, (2, 0, 0), (9, 8, 8)); o = 14 + 46 * p['o']
-        for k in range(5): az = k * 72 + 36; d = V(cos(o), sin(o) * cos(az), sin(o) * sin(az)); a_ = V(4, 4.5 * cos(az), 4.5 * sin(az)); m_ = a_ + d * 11; tube(g, [a_, m_, m_ + V(12, -7 * cos(az) * (.3 + p['o'] * .4), -7 * sin(az) * (.3 + p['o'] * .4))], [3.9, 3.0, .4])
-    return {}
+        for k, c in enumerate(C): t = k / m; d = (C[min(m, k + 1)] - C[max(0, k - 1)]).normalized(); F = frame(d, V(0, 1, 0), c); az = 360 * (t * (.7 + 1.5 * p['far'] / 274) + s / 4 + .1 * p['i']); r_ = (2.2 + 2.6 * min(1, t * 5) - 1.4 * t) * (1 + .5 * k_ * math.sin(t * 9 + s)); q.append(F @ V(0, r_ * cos(az), r_ * sin(az)))
+        S.append(q)
+    with whole(): flesh(g, lambda: [tube(g, q, [5.4 - 2.2 * k / m for k in range(m + 1)], n=12, soft=False) for q in S] + [ball(g, e.lerp(w, .55) + V(0, 2, 0), 6)], vox=1.0, smooth=2)
+    for k in range(5, m - 2, 4): d = (C[k + 1] - C[k - 1]).normalized(); u = 1 if k % 8 == 1 else -1; worm(g, C[k] + V(0, 4 * u, 0), d * .5 + V(0, u, 0) + TOWARDS * .4, 7 + 5 * k_, 1.6, 2, k * .17 + .12 * p['i'], 7)
+    s = .62 + .38 * p['far'] / 274; d = (C[-1] - C[-3]).normalized()
+    with at(frame(d, V(0, 1, 0), C[-1]) @ Matrix.Scale(s, 4)):
+        o = 16 + 40 * (p['i'] in (4, 5, 6))
+        with whole(): flesh(g, lambda: [ball(g, (1, 0, 0), (9, 7.6, 7.6))] + [tube(g, [(3, 4.2 * cos(z), 4.2 * sin(z)), (3 + 11 * cos(o), (4.2 + 11 * sin(o)) * cos(z), (4.2 + 11 * sin(o)) * sin(z)), (15 + 11 * cos(o), (2 + 6 * sin(o)) * cos(z), (2 + 6 * sin(o)) * sin(z))], [3.9, 3.0, .7]) for z in (36, 108, 180, 252, 324)], vox=.8, smooth=1)
 
 # ------------------------------------------------------------------------------------------------ the Alien Worm
 def sandworm(a, i, n):
@@ -244,12 +260,22 @@ def draw_sandworm(p, a, i):
             for ring, (N_, rad, x, le, w, lean) in enumerate(((16, rr + .6, 9.5, 10, 2.2, .62), (12, rr * .80, 3.5, 7.5, 1.7, .9), (8, rr * .55, -2, 5, 1.3, 1.1))):
                 for k in range(N_): t = 360 * (k + .5 * ring) / N_; c = (x, rad * cos(t), rad * sin(t)); spike('tooth', c, (1, -lean * cos(t) * (1.25 - .55 * op), -lean * sin(t) * (1.25 - .55 * op)), le, w, bow=(0, -2.6 * cos(t), -2.6 * sin(t)))
             for t, y_ in ((38, 1), (-38, 1), (74, 1), (-74, 1)): ball('eyeg*', (-3, 21.6 * cos(t), 21.6 * sin(t)), (2.0, 1.4, 1.4)) if 0 else None
-    rnd = random.Random(7)
-    if 1:      # the burst ground round him
-        for k in range(26): t = 360 * k / 26 + rnd.uniform(-5, 5); q = rnd.uniform(20, 27); r_ = rnd.uniform(3, 7.5); clod(rnd, 'dirt' if k % 3 else 'dirt2', (q * cos(t), rnd.uniform(-2.5, .6), q * .92 * sin(t)), r_)
+    rnd = random.Random(9)
+    if 1:
         if p['spray']:
             for k in range(22): t, v, z = rnd.uniform(0, 360), rnd.uniform(.3, 1), rnd.uniform(1.2, 3.4); q = 20 + 24 * v * p['spray']; clod(rnd, 'dirt' if k % 2 else 'dirt2', (q * cos(t), 46 * v * p['spray'] * abs(math.sin(k * 1.7)), q * sin(t) * .8), z)
     return {}
+# the burst ground round him: what is behind him (back) and what is in front of him (front)
+def wormhole(a, i, n): return {}
+def draw_wormhole(p, a, i):
+    import random; rnd = random.Random(7)
+    if a == 'back': lathe_y('hole', [(23, .3), (.1, .2)])
+    for k in range(30):
+        t = 360 * k / 30 + rnd.uniform(-5, 5); q = rnd.uniform(20, 27); r_ = rnd.uniform(3.4, 7.5); h = rnd.uniform(-2.5, .6); c = V(q * cos(t), h, q * .92 * sin(t))
+        if (c.dot(TOWARDS) > 0) == (a == 'front'): clod(rnd, 'dirt' if k % 3 else 'dirt2', tuple(c), r_)
+        else: [rnd.random() for _ in range(14)]
+    return {}
+def lathe_y(m, prof, n=36): k = len(prof); return I.mesh(m, [(r * cos(360 * j / n), y, r * sin(360 * j / n)) for r, y in prof for j in range(n)], [(i * n + j, i * n + (j + 1) % n, (i + 1) * n + (j + 1) % n, (i + 1) * n + j) for i in range(k - 1) for j in range(n)])
 def clod(rnd, m, c, r):
     """a lump of earth with flat sides"""
     V_, F_ = [(0, 1, 0), (.9, .45, .3), (.1, .5, .95), (-.85, .4, .35), (-.5, .55, -.8), (.55, .4, -.85), (1, -.35, -.3), (.55, -.4, .85), (-.6, -.4, .8), (-1, -.3, -.3), (0, -.4, -1), (0, -.9, 0)], [(0, 2, 1), (0, 3, 2), (0, 4, 3), (0, 5, 4), (0, 1, 5), (1, 7, 6), (1, 2, 7), (2, 8, 7), (2, 3, 8), (3, 9, 8), (3, 4, 9), (4, 10, 9), (4, 5, 10), (5, 6, 10), (5, 1, 6), (11, 6, 7), (11, 7, 8), (11, 8, 9), (11, 9, 10), (11, 10, 6)]
@@ -289,7 +315,6 @@ def commander(a, i, n):
     if a == 'talk_b': return dict(CM, jaw=.35 + .65 * abs(S_(u)), nod=1 - 6 * S_(u), hn=(24, -26 + 4 * S_(u), 14), hf=(28, -22 + 4 * S_(u + .3), 12), grip=.1, wave=u)
     if a == 'swing_b': return keys([dict(twist=-20, lean=8, hn=(-10, 6, 16), en=(-.5, .5, .8), jaw=.8, wave=.0), dict(twist=-38, lean=0, px=-6, hn=(-22, 26, 17), grip=.05, wave=.1), dict(twist=-40, lean=0, hn=(-24, 30, 17), wave=.2), dict(twist=10, lean=26, px=10, fn=(30, 0, 0, 2), hn=(62, -8, 6), jaw=1, wave=.3), dict(twist=34, lean=34, px=15, hn=(44, -46, -6), hf=(-16, 8, 16), ef=(-.5, .5, .8), wave=.4), dict(twist=36, lean=34, hn=(24, -56, -8), hf=(-28, 4, 18), wave=.5), dict(twist=34, lean=28, hf=(-32, 6, 18), wave=.6), dict(twist=-14, lean=28, px=20, hn=(4, -46, 12), hf=(62, -8, 4), reach=.45, wave=.7), dict(twist=-32, lean=34, px=23, hf=(46, -44, -4), reach=.5, wave=.8), dict(twist=-32, lean=34, hf=(28, -52, -6), reach=.3, wave=.9), dict(twist=-14, lean=26, px=10, hf=(26, -42, 4), hn=(14, -42, 9), reach=.1, wave=1, jaw=.7), dict(twist=0, lean=18, px=2, fn=(15, 0, 0, 2), hn=(20, -38, 9), hf=(26, -32, 8), en=(-1, -.3, .35), ef=(-1, -.3, .35), reach=0, wave=1.05, jaw=.6)], i, CM)
     if a == 'lash': return keys([dict(reach=-.3, lean=14, wave=0), dict(reach=-.7, lean=6, hn=(4, -30, 16), hf=(8, -28, 16), wave=.1), dict(reach=-.9, lean=2, jaw=.9, wave=.16), dict(reach=.6, lean=17, px=8, fn=(28, 0, 0, 2), hn=(-6, -34, 20), hf=(-2, -32, 18), jaw=1, wave=.2), dict(reach=1, lean=19, px=11, wave=.26), dict(reach=1, wave=.36), dict(reach=.85, wave=.46), dict(reach=.5, lean=18, px=7, wave=.6), dict(reach=.2, lean=18, px=3, fn=(18, 0, 0, 2), hn=(14, -38, 11), hf=(20, -32, 10), wave=.8), dict(reach=0, lean=18, px=0, fn=(15, 0, 0, 2), wave=.95, jaw=.6)], i, CM)
-    if a == 'stretch': return keys([dict(reach=-.5, lean=10, wave=0), dict(reach=-.9, lean=2, hn=(10, -22, 20), hf=(14, -20, 18), grip=.05, jaw=.9, wave=.08), dict(reach=-1, lean=-2, wave=.16), dict(reach=-1, lean=-2, wave=.24, jaw=1), dict(reach=1, lean=18, bend=10, px=10, fn=(30, 0, 0, 2), hn=(-4, -36, 20), hf=(0, -34, 18), wave=.3), dict(reach=1.1, lean=19, px=12, wave=.4), dict(reach=1.1, wave=.5), dict(reach=1, lean=18, wave=.6), dict(reach=.5, lean=18, bend=16, px=5, wave=.8), dict(reach=0, lean=18, bend=20, px=0, fn=(15, 0, 0, 2), hn=(20, -38, 9), hf=(26, -32, 8), grip=.22, jaw=.6, wave=.95)], i, CM)
     t = fall(i, n); q = min(1, t * 2.4); return dict(CM, rot=86 * max(0, t - .12) / .88, ry=-27 * t - 13 * max(0, t - .4), rx=6 * t, py=-9 - 16 * q * (1 - t) + 6 * t, lean=18 - 26 * t, bend=20 - 22 * t, nod=1 - 14 * q + 12 * t, fn=(15 + 4 * S_(t / 2), 9 * S_(t / 2), 8 * t, 4), ff=(-15 + 16 * t, 13 * S_(t / 2), 8 * t, 4), hn=(20 + 14 * q - 10 * t, -38 + 34 * q - 24 * t, 9 + 24 * t), hf=(26 - 26 * t, -32 + 44 * q - 8 * t, 8 + 24 * t), jaw=1 - .3 * t, grip=.1 + .3 * t, tl=1 - t, wave=.5 * t)
 def rifle():
     """along x, the grip at (0, 0), the muzzle at x = 62"""
@@ -315,7 +340,8 @@ def draw_commander(r, p, a, i):
     if mad > .05:      # what was hidden in his back. reach: -1 = drawn back, 0 = waving round him, 1 = thrown forward
         rc = p['reach']; U = r.C @ RZ(p['lean'] + p['bend']) if L > .98 else r.C
         IDLE = ([(0, 0), (-15, 10), (-29, 32), (-25, 60), (-2, 74), (25, 66)], [(0, 0), (-18, 6), (-38, 24), (-45, 52), (-30, 74), (-6, 78)], [(0, 0), (-18, 0), (-38, 8), (-54, 27), (-52, 50), (-34, 60)]); BACK = ([(0, 0), (-15, 10), (-30, 26), (-47, 44), (-66, 58), (-88, 64)], [(0, 0), (-18, 5), (-38, 13), (-58, 25), (-78, 34), (-100, 36)], [(0, 0), (-18, 0), (-38, 1), (-58, 6), (-78, 10), (-98, 8)]); FWD = ([(0, 0), (-9, -7), (26, -17), (70, -14), (114, -20), (158, -25)], [(0, 0), (-9, -5), (26, -13), (70, -19), (114, -15), (160, -20)], [(0, 0), (-8, -1), (26, -5), (70, -2), (114, -8), (156, -13)])
-        for k, (y, z) in enumerate(((16, 7), (17, -7), (8, 9), (10, -9), (-2, 7), (0, -8))):
+        if p.get('far'): longtendrils(U, p)
+        for k, (y, z) in enumerate(() if p.get('far') else ((16, 7), (17, -7), (8, 9), (10, -9), (-2, 7), (0, -8))):
             j = k // 2; s = U @ V(-9, y, z); g_ = (.2 + .8 * mad) * (1 - .07 * (k % 2)); P = []; sd = 1 if z > 0 else -1
             for q in range(6):
                 t = q / 5; A_ = V(*IDLE[j][q], sd * (6 + 9 * j) * t) * g_; wv = 9 * t * L; A_ += V(wv * .7 * math.cos(math.tau * (w_ + k * .19 - .5 * t)), wv * math.sin(math.tau * (w_ + k * .19 - .5 * t)), 0)
@@ -387,20 +413,25 @@ def draw_commander(r, p, a, i):
         c = p['cube']; A_ = r.C @ V(18, 8, 0); B_ = V(p['px'] + 4, 196, 0)
         with at(TR(A_.lerp(B_, c * c * (3 - 2 * c)) + V(1, 0, -1) * 34 * math.sin(math.pi * c)) @ RZ(8)): cube(5 + 2 * c, 45 + 200 * c)
     return out
-# one tendril for the long blow: a piece that can be laid end to end (row arm) and the end of it (row tip)
-def tendril(a, i, n): return dict(u=i / n)
-def draw_tendril(p, a, i):
-    u = p['u']; L = 90; n = 30
-    for s in range(3):
-        P = []
-        for k in range(-3, n + 4):
-            t = k / n; az = math.tau * (t + s / 3 + u)
-            tp = 1 if a == 'arm' else max(.05, 1 - max(0, t) ** 1.6); P.append(V(L * t, 6.5 * tp * math.cos(az), 6.5 * tp * math.sin(az)))
-        with whole(): tube('goo' if s else 'goo2', P, [(5.4 * (1 if a == 'arm' else max(.06, 1 - max(0, k / n) ** 1.8))) for k in range(-3, n + 4)], soft=False, n=12)
-    for k in range(0, 6 if a == 'arm' else 4): t = ((k + .5) / 6 - 0 * u) % 1; az = math.tau * (k * .5) ; h = 1 if a == 'arm' else 1 - t ** 1.6; spike('goo2', (L * t, 9 * h * math.cos(az), 3), (.6, math.cos(az), .2), 9 * h, 2.6)
-    if a == 'tip': spike('claw', (L * .9, 0, 0), (1, 0, 0), 22, 3.6)
-    return {}
-
+# the long blow. far = how far along the street his tendrils are (picture px; 0 = they are not on their way)
+def comstretch(a, i, n):
+    go = dict(reach=1, lean=18, bend=10, px=10, fn=(30, 0, 0, 2), hn=(-4, -36, 20), hf=(0, -34, 18)); F = (180, 350, 570, 712, 730, 730, 730, 692, 566, 400, 260, 170)
+    K_ = [dict(reach=-.5, lean=10, far=0), dict(reach=-.9, lean=2, hn=(10, -22, 20), hf=(14, -20, 18), grip=.05, jaw=.9), dict(reach=-1, lean=-2), dict(reach=-1, lean=-3, jaw=1), *[dict(go if k == 0 else dict(px=12, lean=19) if k == 1 else {}, far=f) for k, f in enumerate(F)],
+        dict(far=0, reach=.45, lean=18, bend=16, px=5), dict(reach=0, lean=18, bend=20, px=0, fn=(15, 0, 0, 2), hn=(20, -38, 9), hf=(26, -32, 8), grip=.22, jaw=.6)]
+    return dict(keys(K_, i, CM), wave=i * .09)
+def draw_comstretch(r, p, a, i): return draw_commander(r, p, a, i)
+def longtendrils(U, p):
+    """all six, from his back to their tips: round his sides, down to the street, and along it wound round each other"""
+    L, w_ = p['far'], p['wave']; ROOT = ((16, 7), (17, -7), (8, 9), (10, -9), (-2, 7), (0, -8)); sm = lambda t: (lambda t: t * t * (3 - 2 * t))(max(0, min(1, t))); X0 = 62
+    for k, (y, z) in enumerate(ROOT):
+        sd = 1 if z > 0 else -1; j = k // 2; s = U @ V(-9, y, z); end = L - (6, 20, 40, 12, 54, 30)[k]; N = max(6, int((end - X0) / 14)); Q = []
+        for q in range(N + 1):
+            d = X0 + (end - X0) * q / N; tip = sm((end - d) / 130); az = 360 * (d / 210 + k / 6 + w_ * 1.3); rr = 5 + 8 * tip; Q.append(ALONG * d + V(0, 31 + 62 * (1 - sm((d - X0 + 20) / 230)) + 4 * math.sin(d * .021 + w_ * 9) + rr * cos(az), 0) + TOWARDS * (10 * (1 - sm((d - X0) / 160)) + rr * sin(az)))
+        A = [s, s + V(-10, 1 - 2 * j, sd * 9), s + V(6, -9 + 2 * j, sd * (20 + 2 * j)), s.lerp(Q[0], .72) + V(0, 0, sd * 9)]; P = spline(A + Q, 4); n = len(P) - 1; D_ = [0]; [D_.append(D_[-1] + (P[q + 1] - P[q]).length) for q in range(n)]; R = [max(.5, 5.6 * sm(.12 + (D_[-1] - d) / 120)) for d in D_]
+        tube('goo' if k % 3 else 'goo2', P, R, soft=False, n=12); spike('claw', P[-2], P[-1] - P[-3], 15, 2.2); last = 40 + 9 * k
+        for q in range(2, n - 2):
+            if D_[q] < last: continue
+            last = D_[q] + 62; d = (P[q + 1] - P[q - 1]).normalized(); o = (V(0, 1 if q % 2 else -1, 0) + TOWARDS * .35).normalized(); spike('goo2', P[q] + o * (R[q] - 1.5), o + d * .9, 9, 2.3)
 # the shot of the Commander's rifle
 def cosmicbolt(a, i, n): return dict(i=i, u=i / n)
 def draw_cosmicbolt(p, a, i):
@@ -410,6 +441,7 @@ def draw_cosmicbolt(p, a, i):
 
 # ------------------------------------------------------------------------------------------------ one picture
 RIG = dict(grey=dict(leg=(24, 25), hip=4.4, torso=31, chest=.5, sw=9.5, arm=(23, 24), neck=5.5), infested=dict(leg=(21, 21), hip=5.4, torso=29, chest=.5, sw=12.5, arm=(18, 18), neck=5), commander=dict(leg=(37, 37), hip=8, torso=48, chest=.5, sw=18, arm=(35, 35), neck=9, ank=5))
+RIG['infestedlash'] = RIG['infested']; RIG['comstretch'] = RIG['commander']
 TRAIL = dict(grey=dict(swing=(2, 4, WHITE)), skitter=dict(swing=(2, 3, GREEN)), commander=dict(swing=(3, 5, VIOLET, 'gun'), swing_b=[(3, 4, BLACK, 'tip'), (7, 8, BLACK, 'tipf')]))
 HERE_ = globals()
 def build(name, a, i, n):
@@ -439,6 +471,6 @@ if __name__ == '__main__':
             if last != name:
                 for o in list(bpy.context.scene.collection.objects): bpy.data.objects.remove(o)
                 setup(tmp, *(pr[1] if pr else CAN[name]), SS); last = name
-            clear(); STACK.append(STACK[-1] @ view(*(pr[2] if pr else (0, 0) if a == 'wall' or name in ('symblimb', 'tendril', 'cosmicbolt') else ()))); t = [] if pr else None; HERE_['draw_' + name](i) if pr else build(name, a, i, n); t = t if pr else trails(name, a, i, n); shoot(os.path.join(OUT, '%s_%s_%d.npz' % (name, a, i)), tmp, dict(trail=np.array(json.dumps(t)))); print('ALIEN', j)
+            clear(); STACK.append(STACK[-1] @ view(*(pr[2] if pr else (0, 0) if a == 'wall' or name == 'cosmicbolt' else ()))); t = [] if pr else None; HERE_['draw_' + name](i) if pr else build(name, a, i, n); t = t if pr else trails(name, a, i, n); shoot(os.path.join(OUT, '%s_%s_%d.npz' % (name, a, i)), tmp, dict(trail=np.array(json.dumps(t)))); print('ALIEN', j)
         except Exception as e: import traceback; print('FAILED', j, repr(e)); traceback.print_exc(limit=-4)
     import shutil; shutil.rmtree(tmp, ignore_errors=True)
