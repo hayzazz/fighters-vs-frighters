@@ -19,7 +19,8 @@ Fighters (the player's characters). Frighters (all enemies); one that is no boss
 
 - Cartoon pixel art, flat palettes, a dark outline 1 px wide. Keep this style.
 - Natural anatomy: joints bend the way they do on a person, both hands on a two-handed weapon.
-- Hands, weapons and effects never cover a face. Nothing clips through anything: weapons, capes, hair, shields.
+- The blur of a swinging arm or weapon: if the arm nearer to us strikes, it lies in front of head and body, never behind them; if the far arm strikes, behind him. It is see-through.
+- Hands, weapons and effects never cover a face (only the see-through blur may pass over it). Nothing clips through anything: weapons, capes, hair, shields.
 - An object keeps its size and look in all frames and in flight (the Baron's shield, for example).
 - Letters are slightly pixelated and must stay easy to read (`extras/tools/font/make.py`).
 - Backgrounds: no glowing eyes in the Fright Forest and the Creepy Cavern.
@@ -46,6 +47,8 @@ Sprites are drawn by Python from 3D models: `extras/tools/r3d/*.py` -> `extras/a
     python3 extras/tools/r3d/stages.py 3                                 a background, by its number
     python3 extras/tools/view/stage.py 12 /tmp/a.png
     python3 extras/tools/promo/capsules.py                               Steam pictures, into extras/promo/
+
+To remake a character as a Blender model, read `extras/REMAKE_GUIDE.md` first: the steps, the rules the owner approved, the commands.
 
 This needs `sh extras/tools/setup.sh` once (Python packages and a C++ compiler). It works on Linux and macOS. On Windows, tell the owner to start a Cloud session for work on pictures: it is Linux.
 

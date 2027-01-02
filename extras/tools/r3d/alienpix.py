@@ -45,19 +45,30 @@ def pixels(D, outline=True):
     col = np.where(ink[..., None], np.where(glow[..., None], ramps[mat, 0] * .62, ramps[mat, 0] * .40), col); img[..., :3] = np.clip(col, 0, 255); img[..., 3] = solid * 255; img[~solid] = 0
     if outline: o = solid.copy(); o[1:] |= solid[:-1]; o[:-1] |= solid[1:]; o[:, 1:] |= solid[:, :-1]; o[:, :-1] |= solid[:, 1:]; img[o & ~solid] = (*OUT, 255)
     return img, solid
-def arcs(size, D, ax, ay):
-    """the light a claw leaves behind it: bands of see-through colour along the way of its tip, always behind the body"""
+def blur(im, D, ax, ay, rear=None):
+    """the picture with its swing blurs. RULE: the arm nearer to us strikes -> the blur is in front of head and body, and only the striking arm and its weapon are in front of it. The far arm: behind him. rear = what else of the far blur may be seen (bosspix: in front of wings and capes)"""
+    W, H = im.size; u = arcs(im.size, D, ax, ay, 'rear'); back = np.array(u); u.alpha_composite(im)
+    if rear is not None: back[..., 3] = np.where(rear, back[..., 3], 0); u.alpha_composite(Image.fromarray(back, 'RGBA'))
+    f = np.array(arcs(im.size, D, ax, ay, 'front'))
+    if not f[..., 3].any(): return u
+    z = D['z']; k = z.shape[0] // H; z = 900 - z[:H * k, :W * k].reshape(H, k, W, k).min((1, 3)); Y, X = np.mgrid[:H, :W]; P = np.stack([X + .5 - ax, ay - Y - .5, z], -1).astype(float); own = np.zeros((H, W), bool)
+    for tr in json.loads(str(D['trail'])):
+        for x0, y0, z0, x1, y1, z1, rad in tr.get('limb', []): a, d = np.array((x0, y0, z0)), np.array((x1 - x0, y1 - y0, z1 - z0)); t = np.clip((P - a) @ d / max(1e-6, d @ d), 0, 1); own |= np.linalg.norm(P - a - t[..., None] * d, axis=-1) < rad
+    f[..., 3] = np.where(own & (z > -1e4), 0, f[..., 3]); u.alpha_composite(Image.fromarray(f, 'RGBA')); return u
+def arcs(size, D, ax, ay, part=None):
+    """the light a claw leaves behind it: bands of see-through colour along the way of its tip. part: 'front' or 'rear', None = all"""
     im = Image.new('RGBA', size, (0, 0, 0, 0)); d = ImageDraw.Draw(im)
     for tr in json.loads(str(D['trail'])) if 'trail' in D else []:
         A, B = np.array(tr['a']), np.array(tr['b']); n = len(A); f = lambda p: (p[0] + ax, ay - p[1])
         for i in range(n - 1):
-            t = (i + 1) / n
+            t = (i + 1) / n; side = tr.get('side', 'far'); front = side == 'near' or side == 'turn' and tr['z'][i] + tr['z'][i + 1] > 0
+            if part and front != (part == 'front'): continue
             for lo, c in ((0, tr['c'][0]), (.45, tr['c'][1]), (.74, tr['c'][2])):
                 if t < lo * .8: continue
                 q = lambda j: B[j] + (A[j] - B[j]) * (1 - (1 - lo) * (.35 + .65 * (j + .5) / n)) ; poly = [f(A[i]), f(A[i + 1]), f(q(i + 1)), f(q(i))]; d.polygon(poly, fill=(*c, int(60 + 110 * t)))
     return im
 def picture(name, row, i):
-    D = np.load(os.path.join(DIR, '%s_%s_%d.npz' % (name, row, i)), allow_pickle=False); img, _ = pixels(D, name not in ('dirt',)); W, H, ax, ay = CAN[name]; im = Image.fromarray(img, 'RGBA'); u = arcs(im.size, D, ax, ay); u.alpha_composite(im); return u
+    D = np.load(os.path.join(DIR, '%s_%s_%d.npz' % (name, row, i)), allow_pickle=False); img, _ = pixels(D, name not in ('dirt',)); W, H, ax, ay = CAN[name]; im = Image.fromarray(img, 'RGBA'); return blur(im, D, ax, ay)
 def sheet(name):
     rows = ROWS[name]; W, H, ax, ay = CAN[name]; P = [[picture(name, r[0], i) for i in range(r[1])] for r in rows]; bb = [f.getbbox() for q in P for f in q if f.getbbox()]; x0, y0, x1, y1 = min(b[0] for b in bb), min(b[1] for b in bb), max(b[2] for b in bb), max(b[3] for b in bb)
     if min(x0, y0) == 0 or x1 == W or y1 == H: print('  %s touches the edge of its canvas' % name, (x0, y0, x1, y1), (W, H))

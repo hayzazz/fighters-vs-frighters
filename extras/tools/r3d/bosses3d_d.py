@@ -61,7 +61,7 @@ def reaper(r, p, a):
         if sd < 0 and not two:
             with at(frame(W, V(-1, 0, 0), S.translation)): scythe_()
         if sd > 0 and two:
-            q3 = frame(W, V(-W.y, W.x, 0), S.translation); r.tip['sc'] = (q3 @ V(52, -58, 0), q3 @ V(80, -20, 0)); r.mark['scythe'] = S.translation
+            q3 = frame(W, V(-W.y, W.x, 0), S.translation); r.tip['sc'] = (q3 @ V(52, -58, 0), q3 @ V(80, -20, 0)); r.tip['ss'] = (q3 @ V(52, -58, 0), q3 @ V(68, -2, 0)); r.mark['scythe'] = S.translation
             with at(frame(W, V(-W.y, W.x, 0), S.translation)): scythe_()
     with at(r.H @ TR(1, 10, 0) @ sc(1.1)):
         j = p['jaw']; h = flesh('bone', lambda: (ball('bone', (-1, 5.4, 0), (10.6, 10, 9.2)), ball('bone', (5, -1.4, 0), (5.8, 6.4, 6.6)), [ball('bone', (6.4, -.8, 5.4 * z), (3, 2, 2.6)) for z in (-1, 1)], [tube('bone', [(10.4, 4.8, 1.6 * z), (9.8, 5.8, 4.6 * z), (6, 5.4, 7.8 * z)], [1.5, 1.7, 1.2]) for z in (-1, 1)]), vox=.7, smooth=2); paint(h, 'socket', lambda x, y, z: (np.hypot((y - 1.6) / 3.0, (np.abs(z) - 4) / 3.0) < 1) & (x > 2) | (np.abs(z) < 1.5 + .25 * (-1 - y)) & (y < -.6) & (y > -4) & (x > 6)); eyes('red*', 9.4, 1.6, 4, (1.5, 1.7, 2.3), 10, 'white*'); [box('tooth', (10, -7.2, 1.7 * q), (.8, 1.6, .75), bev=.2) for q in (-2, -1, 0, 1, 2)]

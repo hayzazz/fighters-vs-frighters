@@ -30,9 +30,10 @@ def lid():
       dict(open=10, lean=10, bend=14, nod=-10, turn=20, px=-2, py=-7, fn=(25, 0, 0, 4), ff=(-19, 0, 0, 3), hn=(44, -22, 4), hf=(50, -20, -2), grip=.85, jaw=1, coffin=1))
 def zombie_boss(r, p, a):
     if p.get('cof'):
-        hx, hy, rz, ry, op, hz = (*p['cof'], 0)[:6]; M = TR(hx, hy, hz) @ RZ(rz) @ RY(ry) @ TR(0, 24, 0); Q = [M @ V(-13, -17, 13), M @ V(17.5, -24, -3)]
-        for sd, q in ((1, Q[0]), (-1, Q[1])):
-            if sd < 0 or not p.get('one'): s = r.arm[sd][0]; el, w = K.ik(s, q + (s - q).normalized() * 9, 31, 31, V(-.5, -.5, .9 * sd)); r.arm[sd] = (s, el, w)
+        hx, hy, rz, ry, op, hz = (*p['cof'], 0)[:6]; club = p.get('club'); M = TR(hx, hy, hz) @ RZ(rz) @ RY(ry) @ TR(0, 50 if club else 24, 0); N = M.to_3x3(); r.press = {}
+        # he presses it between his palms: the near hand lies flat on the lid, the far one on the bottom. club = held by the narrow end
+        for sd, q in ((1, V(0, -60, 18) if club else V(-19, -20, 18.5)), (-1, V(0, -58, -15) if club else V(-6, -24, -15))):
+            if sd < 0 or not p.get('one'): s = r.arm[sd][0]; el, w = K.ik(s, M @ q, 31, 31, V(-.3, -.9, .7 * sd) if club else V(-.5, -.5, .9 * sd)); r.arm[sd] = (s, el, w); r.press[sd] = ((N @ V(*((0, 1, 0) if club else (1, .12, 0)))).normalized(), N @ V(0, 0, sd))
         with at(M): coffin(op)
         r.tip['cof'] = (M @ V(0, 50, 0), M @ V(0, 0, 0))
     elif p['coffin'] < 0: pass      # it falls off him on its own (oldcoffin)
@@ -54,7 +55,7 @@ def zombie_boss(r, p, a):
         s, e, w = r.arm[sd]; arm('zskin', r, sd, (11, 10.5, 8, 9.4, 6)); flesh('zcoat', lambda: tube('zcoat', [s, s.lerp(e, .45), e, e.lerp(w, .3)], [13, 12.6, 10.4, 10.2]), smooth=3)
         d = (w - e).normalized(); F = frame(d, V(0, 1, 0), e.lerp(w, .3))
         with at(F): [spike('zcoat', (-1, 9 * cos(q), 9 * sin(q)), (1, .12 * cos(q), .12 * sin(q)), 9 + 3 * sin(q * 5), 3.4) for q in range(0, 360, 45)]
-        F_ = paw(r, sd, 'zskin', 15, 4.8, 3.0, 7.2, p['grip'], 'bone2', 3.4)
+        F_ = paw(r, sd, 'zskin', 15, 4.8, 3.0, 7.2, .03 if sd in getattr(r, 'press', {}) else p['grip'], 'bone2', 3.4)
         if sd > 0 and p.get('bone'):
             with at(F_ @ TR(13, -5, 0) @ RX(90)): tube('bone', [(0, -17, 0), (0, 17, 0)], 2.7); [ball('bone', (x, y, 0), 3.7) for x in (-2.7, 2.7) for y in (-19, 19)]; r.mark['bone'] = F_ @ V(13, -5, 0)
         torus('iron', w - d * 3, 1, .1); M = frame(d, V(0, 1, 0), w - d * 4)
@@ -231,15 +232,19 @@ def floor_(low=-1.5):
         w[u, 1] = low + .04 * np.maximum(-30, w[u, 1] - low); b = np.linalg.inv(M); o.data.vertices.foreach_set('co', (w @ b[:3, :3].T + b[:3, 3]).ravel()); o.data.update()
 # what leaves a streak of light: row -> first and last picture, the colours, which point (a name in r.tip, set by the model)
 STEEL = ((110, 120, 150), (176, 188, 212), (246, 248, 255)); BONE = ((120, 104, 90), (196, 182, 156), (255, 246, 226)); BLOOD = ((92, 16, 30), (176, 40, 52), (255, 168, 150)); SEAC = ((20, 70, 64), (60, 150, 130), (190, 255, 226)); EMB = ((110, 40, 16), (226, 110, 30), (255, 216, 130)); GOLDC = ((120, 80, 20), (226, 170, 50), (255, 244, 180))
-TRAIL = dict(zombie_boss=dict(swing=(3, 3, STEEL, 'cof')), werewolf_boss=dict(swing=(3, 4, BONE, 'n'), leap=(4, 4, BONE, 'n')), vampire_boss=dict(swing=(3, 4, BONE, 'n')), frank=dict(swing=(7, 8, STEEL, 'n'), swing_h=(7, 8, STEEL, 'f')), jack=dict(swing=(3, 4, EMB, 'n')), shinigami=dict(swing=(6, 7, BLOOD, 'wn'), flurry=[(6, 7, BLOOD, 'wn'), (2, 3, BLOOD, 'wf')], whirl=[(0, 11, BLOOD, 'wn'), (0, 11, BLOOD, 'wf')]), abyss_boss=dict(swing=(3, 4, SEAC, 'n')), dragon_boss=dict(swing=(5, 6, BONE, 'n')), p_scythe=dict(spin=(0, 7, BLOOD, 'x')), p_cleaver=dict(rot=(0, 7, BLOOD, 'x')), gargoyle=dict(swoop=(2, 4, BONE, 'n')), reaper=dict(swing=(6, 7, BLOOD, 'sc'), whirl=(0, 11, BLOOD, 'sc')), murderer=dict(swing=(6, 7, BLOOD, 'wn'), swing2=(6, 7, BLOOD, 'wf'), swing3=[(6, 7, BLOOD, 'wn'), (6, 7, BLOOD, 'wf')], whirl=[(0, 11, BLOOD, 'wn'), (0, 11, BLOOD, 'wf')]), lurker=dict(swing=(6, 7, SEAC, 'n')), baron=dict(swing=(6, 7, STEEL, 'ws'), swing_n=(6, 7, STEEL, 'ws'), gold=(6, 7, GOLDC, 'ws'), gold_n=(6, 7, GOLDC, 'ws')), doll=dict(swing=(6, 7, SEAC, 'n')), god=dict(swing=(3, 4, BLOOD, 'n'), swing2=(3, 4, BLOOD, 'f')))
+TRAIL = dict(zombie_boss=dict(swing=(3, 3, STEEL, 'cof')), werewolf_boss=dict(swing=(3, 4, BONE, 'n'), leap=(4, 4, BONE, 'n')), vampire_boss=dict(swing=(3, 4, BONE, 'n')), frank=dict(swing=(7, 8, STEEL, 'n'), swing_h=(7, 8, STEEL, 'f')), jack=dict(swing=(3, 4, EMB, 'n')), shinigami=dict(swing=(6, 7, BLOOD, 'wn'), flurry=[(6, 7, BLOOD, 'wn'), (2, 3, BLOOD, 'wf')], whirl=[(0, 11, BLOOD, 'wn'), (0, 11, BLOOD, 'wf')]), abyss_boss=dict(swing=(3, 4, SEAC, 'n')), dragon_boss=dict(swing=(5, 6, BONE, 'n')), p_scythe=dict(spin=(0, 7, BLOOD, 'x')), p_cleaver=dict(rot=(0, 7, BLOOD, 'x')), gargoyle=dict(swoop=(2, 4, BONE, 'n')), reaper=dict(swing=(6, 7, BLOOD, 'ss'), whirl=(0, 11, BLOOD, 'sc')), murderer=dict(swing=(6, 7, BLOOD, 'wn'), swing2=(6, 7, BLOOD, 'wf'), swing3=[(6, 7, BLOOD, 'wn'), (6, 7, BLOOD, 'wf')], whirl=[(0, 11, BLOOD, 'wn'), (0, 11, BLOOD, 'wf')]), lurker=dict(swing=(6, 7, SEAC, 'n')), baron=dict(swing=(6, 7, STEEL, 'ws'), swing_n=(6, 7, STEEL, 'ws'), gold=(6, 7, GOLDC, 'ws'), gold_n=(6, 7, GOLDC, 'ws')), doll=dict(swing=(6, 7, SEAC, 'n')), god=dict(swing=(3, 4, BLOOD, 'n'), swing2=(3, 4, BLOOD, 'f')))
+THICK = dict(god=1.9, dragon_boss=1.5, frank=1.5, abyss_boss=1.4, lurker=1.4, werewolf_boss=1.2)      # how much thicker his striking arm is than a normal one (a near blur never lies on it)
+NEAR = ('n', 'wn', 'ws', 'cof', 'sc', 'ss')      # points on the arm that is nearer to us, or held in both hands
 def trails(name, a, i, n):
+    """the way of a claw or a blade during this picture. side: 'near' = the arm nearer to us strikes, its blur lies in FRONT of head and body. 'far' = behind him. 'turn' = he spins: in front or behind, wherever the blade is (z > 0 = in front)"""
     T = TRAIL.get(name, {}).get(a); out = []
     for first, last, col, who in (T if isinstance(T, list) else [T]) if T else []:
         if not first <= i <= last: continue
-        A, B = [], []; K.DRY[0] = True
+        A, B, Z = [], [], []; K.DRY[0] = True
         for k in range(13):
-            r = posed(name, a, i - 1.0 + 1.0 * k / 12, n); M = STACK[-1] @ r.root; p, q = r.tip[who]; A.append(tuple(M @ Vector(p))[:2]); B.append(tuple(M @ Vector(q))[:2])
-        K.DRY[0] = False; out.append(dict(a=A, b=B, c=col))
+            r = posed(name, a, i - 1.0 + 1.0 * k / 12, n); M = STACK[-1] @ r.root; p, q = (Vector(c) for c in r.tip[who]); A.append(tuple(M @ p)[:2]); B.append(tuple(M @ q)[:2]); c = r.C.translation; Z.append(round((M @ p).z - (M @ V(c.x, p.y, c.z)).z, 1))
+        K.DRY[0] = False; g = THICK.get(name, 1); L = [M @ Vector(c) for c in r.arm[1 if who in NEAR else -1]] if r.arm else []; limb = [[*x, *y, 17 * g] for x, y in zip(L, L[1:])] + [[*(M @ q), *(M @ p), 30 if who == 'cof' else 14 * g]] + ([[*L[-1], *(M @ q), 14 * g]] if L else [])
+        out.append(dict(a=A, b=B, c=col, z=Z, side='far' if name.startswith('p_') else 'turn' if a == 'whirl' else 'near' if who in NEAR else 'far', limb=limb))
     return out
 if __name__ == '__main__':
     sys.modules['bosses3d'] = sys.modules['__main__']
@@ -256,7 +261,9 @@ if __name__ == '__main__':
             clear(); STACK.append(STACK[-1] @ view())
             if i is None: build(name, a); shoot(os.path.join(OUT, '%s_%s.npz' % (name, a)), tmp, {})
             else:
-                n = dict((q[0], q[1]) for q in ROWS[name])[a]; r = posed(name, a, i, n); M = STACK[-1] @ r.root; mk = {k: [round(c, 1) for c in tuple(M @ Vector(v))[:2]] for k, v in r.mark.items()}; t = trails(name, a, i, n); shoot(os.path.join(OUT, '%s_%s_%d.npz' % (name, a, i)), tmp, dict(trail=np.array(json.dumps(t)), mark=np.array(json.dumps(mk))))
+                n = dict((q[0], q[1]) for q in ROWS[name])[a]; r = posed(name, a, i, n); M = STACK[-1] @ r.root; mk = {k: [round(c, 1) for c in tuple(M @ Vector(v))[:2]] for k, v in r.mark.items()}; t = trails(name, a, i, n); f = os.path.join(OUT, '%s_%s_%d.npz' % (name, a, i)); x = dict(trail=np.array(json.dumps(t)), mark=np.array(json.dumps(mk)))
+                if os.environ.get('TRAILS'): D = np.load(f, allow_pickle=False); np.savez_compressed(f, **{**{k: D[k] for k in D.files}, **x})      # only the blurs again, without a new render
+                else: shoot(f, tmp, x)
             print('BOSS', j)
         except Exception as e: import traceback; print('FAILED', j, repr(e)); traceback.print_exc(limit=-4)
     import shutil; shutil.rmtree(tmp, ignore_errors=True)

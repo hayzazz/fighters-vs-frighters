@@ -32,7 +32,7 @@ def handup(d, sd):
 def paw(r, sd, m, L=10, w=2.8, rad=1.6, palm=4.2, grip=.35, nail=None, nl=4, n=4, up=None, spread=1.0):
     """a hand like a real one: a flat palm, knuckles in a bow, fingers of four lengths with three joints, the thumb on the inner side; it lies across the fingers when the hand is a fist. grip 0 = stretched out, 1 = a fist. nail = the colour of its claws.
     -> its frame: x = along the forearm, y = the back of the hand"""
-    s_, e_, w_ = r.arm[sd]; d_ = (w_ - e_).normalized(); up = up if up is not None else r.p.get('un' if sd > 0 else 'uf'); F = frame(d_, V(*up) if up is not None else handup(d_, sd), w_); g = max(0, min(1, grip)); z = -sd; W = w * (n - 1) / 2; pl = palm * 1.5; f = []
+    s_, e_, w_ = r.arm[sd]; hd = getattr(r, 'press', {}).get(sd); d_ = hd[0] if hd else (w_ - e_).normalized(); up = hd[1] if hd else up if up is not None else r.p.get('un' if sd > 0 else 'uf'); F = frame(d_, V(*up) if up is not None else handup(d_, sd), w_); g = max(0, min(1, grip)); z = -sd; W = w * (n - 1) / 2; pl = palm * 1.5; f = []
     for k in range(n):      # 0 = the forefinger
         u = k / max(1, n - 1); l = L * (.93, 1, .95, .78)[min(3, round(u * 3))]; c = (.5 - u) * 2; q = V(pl + palm * (.12 - .22 * (u - .38) ** 2 * 3), palm * .05, c * W * z); az = c * 13 * spread * (1 - g) * z; P = [q]; an = 4
         for ln, bend in ((.45, 6 + 74 * g), (.31, 12 + 84 * g), (.24, 8 + 46 * g)): an -= bend; P.append(P[-1] + V(cos(an) * cos(az), sin(an), cos(an) * sin(az)) * l * ln)

@@ -1,5 +1,11 @@
 # Changelog
 
+- **0.1.141**
+  - Blurs of a swinging arm or weapon: if a boss strikes with the arm nearer to us, the blur is in front of his head and body now, no longer behind them. All bosses with such a blow, the Cosmic Commander too, and the Grey Alien and the Crawler, who are drawn by the same program. With the far arm it stays behind, in a spin it changes sides.
+  - The Grave Giant holds his coffin between his flat hands; they no longer go through it. In his slam it does not cover his face.
+  - Fixed: the game could crash in the Sinister Sector when an Infested Soldier was thrown or stunned while he stretched out his long arm (`lookE`).
+  - `extras/REMAKE_GUIDE.md`: how to remake other characters in the same way.
+
 - **0.1.140**
   - All 13 stage bosses and the four monsters of the Road (Gargoyle, Death, the Masked Murderer, the Swamp Lurker) are new: modelled in Blender and turned into pixels like the Cosmic Commander, who stays as he is. Every move has as many pictures as before.
   - What they throw and drop is made from the same models as what they hold: the Baron's shield, Death's scythe, the Murderer's cleaver, the Shinigami's swords, the Giant's coffin, Jack's arm, the Gargoyle's rock. The Count's coffin in his entrance is taller, because he is.

@@ -450,6 +450,9 @@ def build(name, a, i, n):
         r = Rig(p, **RIG[name])
         with at(r.root): return HERE_['draw_' + name](r, dict(Rig.D, **p), a, i), r
     return HERE_['draw_' + name](p, a, i), None
+def shoot_(f, tmp, x):
+    if os.environ.get('TRAILS'): D = np.load(f, allow_pickle=False); np.savez_compressed(f, **{**{k: D[k] for k in D.files}, **x})      # only the blurs again, without a new render
+    else: shoot(f, tmp, x)
 def trails(name, a, i, n):
     T = TRAIL.get(name, {}).get(a); out = []
     if not T: return out
@@ -459,7 +462,7 @@ def trails(name, a, i, n):
         A, B = [], []; K.DRY[0] = True
         for k in range(13):
             o, r = build(name, a, i - 1.15 + 1.15 * k / 12, n); M = STACK[-1] @ (r.root if r else Matrix.Identity(4)); t = o[who[0] if who else 'tip']; A.append(tuple(M @ Vector(t[0]))[:2]); B.append(tuple(M @ Vector(t[1]))[:2])
-        K.DRY[0] = False; out.append(dict(a=A, b=B, c=col))
+        K.DRY[0] = False; w = who[0] if who else 'tip'; L = [M @ Vector(c) for c in r.arm[-1 if w == 'tipf' else 1]] if r else [M @ Vector(c) for c in t]; out.append(dict(a=A, b=B, c=col, side='far' if w == 'tipf' else 'near', limb=[[*x, *y, 13] for x, y in zip(L, L[1:])] + [[*(M @ Vector(t[1])), *(M @ Vector(t[0])), 12]]))      # side: see trails() in bosses3d.py
     return out
 if __name__ == '__main__':
     OUT, SS, JOBS = sys.argv[sys.argv.index('--') + 1], int(sys.argv[sys.argv.index('--') + 2]), sys.argv[sys.argv.index('--') + 3:]; I.COL = {**COL, **PCOL}
@@ -471,6 +474,6 @@ if __name__ == '__main__':
             if last != name:
                 for o in list(bpy.context.scene.collection.objects): bpy.data.objects.remove(o)
                 setup(tmp, *(pr[1] if pr else CAN[name]), SS); last = name
-            clear(); STACK.append(STACK[-1] @ view(*(pr[2] if pr else (0, 0) if a == 'wall' or name == 'cosmicbolt' else ()))); t = [] if pr else None; HERE_['draw_' + name](i) if pr else build(name, a, i, n); t = t if pr else trails(name, a, i, n); shoot(os.path.join(OUT, '%s_%s_%d.npz' % (name, a, i)), tmp, dict(trail=np.array(json.dumps(t)))); print('ALIEN', j)
+            clear(); STACK.append(STACK[-1] @ view(*(pr[2] if pr else (0, 0) if a == 'wall' or name == 'cosmicbolt' else ()))); t = [] if pr else None; HERE_['draw_' + name](i) if pr else build(name, a, i, n); t = t if pr else trails(name, a, i, n); shoot_(os.path.join(OUT, '%s_%s_%d.npz' % (name, a, i)), tmp, dict(trail=np.array(json.dumps(t)))); print('ALIEN', j)
         except Exception as e: import traceback; print('FAILED', j, repr(e)); traceback.print_exc(limit=-4)
     import shutil; shutil.rmtree(tmp, ignore_errors=True)

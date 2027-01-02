@@ -50,10 +50,9 @@ def frame(n, a, i):
     D = load(n, '%s_%d' % (a, i)); W, H, ax, ay = CAN[n]; im = Image.fromarray(A.pixels(D)[0], 'RGBA')
     if (n, a) == ('gargoyle', 'stone'):      # he turns to stone: the colours go out of him
         k = [0, 0, .25, .5, .75, .95, 1][i]; f = np.array(im).astype(float); g = f[..., :3] @ [.34, .42, .24]; g = np.round((g * 1.12 + 14) / 14) * 14; s = np.stack([g * .96, g, g * 1.06], -1); f[..., :3] = np.clip(f[..., :3] * (1 - k) + s * k, 0, 255); im = Image.fromarray(f.astype(np.uint8), 'RGBA')
-    u = A.arcs(im.size, D, ax, ay)
-    if u.getbbox():      # the streak is behind his body, but in front of wings, cape and halo
-        z = D['z']; k = z.shape[0] // H; z = z[:H * k, :W * k].reshape(H, k, W, k).min((1, 3)); q = np.pad(z, 1, mode='edge'); z = np.min([q[1 + y:1 + y + H, 1 + x:1 + x + W] for y in (-1, 0, 1) for x in (-1, 0, 1)], 0); f = np.array(u); f[..., 3] = np.where((z > 918) & (z < 1e5), f[..., 3], 0); u.alpha_composite(im); u.alpha_composite(Image.fromarray(f, 'RGBA')); return u
-    u.alpha_composite(im); return u
+    if 'trail' not in D or str(D['trail']) == '[]': return im
+    z = D['z']; k = z.shape[0] // H; z = z[:H * k, :W * k].reshape(H, k, W, k).min((1, 3)); q = np.pad(z, 1, mode='edge'); z = np.min([q[1 + y:1 + y + H, 1 + x:1 + x + W] for y in (-1, 0, 1) for x in (-1, 0, 1)], 0)
+    return A.blur(im, D, ax, ay, (z > 918) & (z < 1e5))
 def jobs_of(words):
     J = []
     for w in words:
