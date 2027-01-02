@@ -1,0 +1,6 @@
+"""The scenery of the Sinister Sector: how many pictures, the canvas (width, height, foot), the way it is looked at (yaw, pitch); and its colours."""
+PROPS = dict(ship=(1, (270, 150, 135, 136), (0, 7)), smoke=(8, (80, 124, 30, 118), (0, 0)), hangar=(1, (260, 130, 130, 118), (-24, 7)), tower=(2, (110, 200, 55, 190), (28, 5)), radar=(8, (100, 100, 50, 92), (0, 6)), jet=(1, (190, 80, 95, 66), (24, 8)),
+             ufo=(6, (90, 46, 45, 24), (0, 12)), post=(1, (50, 140, 20, 130), (0, 0)), board=(4, (110, 70, 55, 35), (0, 0)), flood=(2, (70, 190, 30, 182), (18, 4)), rock=(6, (60, 44, 30, 32), (20, 24)), wreck=(4, (80, 56, 40, 42), (20, 20)), scrub=(4, (60, 50, 30, 42), (0, 10)))
+PCOL = dict(hull='#7a8698', hull2='#525c70', hull3='#3a4254', hole='#14101c', glassd='#2c5c64', lamp='#8cffd8', lampd='#2e4a50', fire='#ff8a3c', purple='#b060ff', smokea='#3c3c4c', smokeb='#565468', smokec='#6e4a48',
+            wall='#5c6470', wall2='#464c58', roof='#6c7480', dark='#1c202c', window='#ffdc84', red='#ff4038', conc='#8a8c90', jet='#4c5666', jet2='#39414f', post='#7c8490', wood='#6e5238', signw='#e8e4d8', signr='#c23a34', signy='#e4b83c', rust='#8c5c40',
+            stone='#7a6a60', stone2='#5e524c', scrub='#6c6a3c', scrub2='#4c5030', soil='#6a5444', soil2='#52423a', white='#fff6d8')

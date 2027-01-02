@@ -1491,7 +1491,7 @@ function joltBeamDraw(a) {
 // ---- thrown into the air by John's rising slash (minions only): up, down, flat on his back for a moment
 function launch(e, v) {
   if (e.rival) { const q = e.q; if (q.hp > 0 && !(q.act && q.act.type === 'block') && (q.state !== 'down' || q.jug)) vsDown(q, P.face, 90, { vy: VB.juggle.launch, kx: 40, jug: true }); return; }
-  if (e.dead) { e.vy = Math.max(e.vy || 0, 330); return; } if (e.boss || e.isBat || e.flyer) return; if (e.state === 'latch') for (const q of players) if (q.latch === e) as(q, () => detach(e)); if (e.state === 'slam' || e.held) return;
+  if (e.dead) { e.vy = Math.max(e.vy || 0, 330); return; } if (e.boss || e.isBat || e.flyer || e.d.rooted) return; if (e.state === 'latch') for (const q of players) if (q.latch === e) as(q, () => detach(e)); if (e.state === 'slam' || e.held) return;
   e.lau = true; e.vy = v; e.y = Math.max(e.y, 2); e.kx = P.face * 26; e.state = 'recover'; e.rt = .3; e.cur = null; e.ds = null; e.aim = null; e.stun = 0; e.fell = 0; e.moving = false; for (let k = 0; k < 6; k++) addFx('glint', e.x, e.z + 2, e.y + 20, { dur: rnd(.2, .4), vx: rnd(-90, 90), vy: rnd(80, 260) });
 }
 function spike(e) {      // hit from above while he is up there
@@ -1699,7 +1699,7 @@ function canUse(e, a) {
 const hitsPlayer = (x0, x1, y0, y1, z, dz) => P.state !== 'down' && P.inv <= 0 && x1 > P.x - P.w * .4 && x0 < P.x + P.w * .4 && Math.abs(P.z - z) < dz && P.y < y1 && P.y + P.h > y0;   // does this box (screen px, y = height above the floor) touch the player's body?
 function detach(e) { if (P.latch === e) P.latch = null; if (e.state === 'latch') { e.state = 'recover'; e.rt = .8; e.y = 0; e.x = P.x + P.face * 46; } }
 // the sound of each enemy's own blow: [sound, pitch, volume]
-const BLOWS = { bloat: ['fist', .7], stump: ['wrap', .7], lantern: ['coldClaw', .95], brute: ['giant', 1.2], magma: ['bite', .7], monkey: ['claw', 1.4], zombie: ['fist'], zombieRunner: ['fist', 1.25], zombieBoss: ['giant', 1.25], mummy: ['wrap'], mummyGrabber: ['wrap', .9], skeleton: ['rusty'], werewolf: ['clawBig', 1.1], werewolfBoss: ['clawBig', .78], thrall: ['fist', .85], vampire: ['claw', 1.05], vampireBoss: ['claw', .8],
+const BLOWS = { grey: ['greyClaw'], skitter: ['crawlBite'], cosmicCommander: ['rifleButt'], bloat: ['fist', .7], stump: ['wrap', .7], lantern: ['coldClaw', .95], brute: ['giant', 1.2], magma: ['bite', .7], monkey: ['claw', 1.4], zombie: ['fist'], zombieRunner: ['fist', 1.25], zombieBoss: ['giant', 1.25], mummy: ['wrap'], mummyGrabber: ['wrap', .9], skeleton: ['rusty'], werewolf: ['clawBig', 1.1], werewolfBoss: ['clawBig', .78], thrall: ['fist', .85], vampire: ['claw', 1.05], vampireBoss: ['claw', .8],
   mutant: ['tentacle', 1.1], stalker: ['slash', .85], abyssBoss: ['tentacle', .65], dragonBoss: ['clawBig', .68], corruptedGod: ['giant'], reaperBoss: ['scythe', .9], pirate: ['rusty', .85], farmer: ['wrap', .8], jackBoss: ['slashBig', .84], fallenAngel: ['slash', 1.1], fallenAngelSpear: ['thrust', 1.05], frankBoss: ['giant', 1.05], yureiChild: ['coldClaw', 1.2], onryo: ['coldClaw', .8], jorogumo: ['thrust', .8], shinigami: ['katana', .9], lurker: ['wetClaw', .7], lurkling: ['wetClaw', 1.25], toad: ['bite', .8], spectre: ['ghostBlade'], armour: ['axeBig', .8], baron: ['slashBig', .9], clown: ['clawBig', 1.2], doll: ['woodSwing', .75] };
 const blow = e => AU.sfx(...(BLOWS[e.type] || ['fist']));
 function fireAbility(e) {
@@ -1760,11 +1760,11 @@ function skyStrike(x, z, big) { AU.sfx('strike', big ? .8 : 1); cam.shake = Math
 function enterPhase2(e) {
   const q = e.d.phase2; e.p2 = true; e.p2t = q.first; e.alt = false; e.q2 = q; G.stopReady = 0; hitStop('bossDeath'); AU.sfx('boss'); cam.shake = Math.max(cam.shake, 12);
   for (let k = 0; k < 3; k++) addFx('ring', e.x, e.z, 30, { dur: .7, col: q.aura, r: 240 + k * 120, delay: k * .12 });
-  setBanner(e.d.title, 'Enraged', 1.8); if (e.d.big) startMon(e, 'dollturn', { windup: 0, time: e.d.big.dollturn }); if (q.howlSpawn) for (const ab of e.ab) if (ab.a.type === 'howl') ab.cd = Math.min(ab.cd, 3);   // the pack arrives soon after
+  setBanner(e.d.title, 'Enraged', 1.8); if (e.d.big) startMon(e, 'dollturn', { windup: 0, time: e.d.big.dollturn }); if (q.breakout) startMon(e, 'breakout', { windup: 0, time: q.breakout }); if (q.howlSpawn) for (const ab of e.ab) if (ab.a.type === 'howl') ab.cd = Math.min(ab.cd, 3);   // the pack arrives soon after
 }
 const busyP2 = () => P.state === 'down' || G.state === 'dying';
 function startP2(e) {
-  const N = e.d.phase2, A = N.alt; if (e.alt && A.kind === 'host' && enemies.filter(m => m.d.heavenly && !m.dead).length >= A.max) e.alt = false;      // enough of them are still about
+  if (e.empC) { e.p2t = .15; return; } const N = e.d.phase2, A = N.alt; if (e.alt && A.kind === 'host' && enemies.filter(m => m.d.heavenly && !m.dead).length >= A.max) e.alt = false;      // enough of them are still about
   if (N.kind === 'brood' && broodLeft() > N.most) { e.p2t = 1; return; } if (e.type === 'witch' && !e.alt && hazards.some(h => h.kind === 'acid')) e.alt = true; if (e.type === 'baron' && e.alt && e.bare) e.alt = false;      // (never two strips of acid, never two shields)
   const q = e.q2 = e.alt ? A : N; e.alt = !!A && !e.alt; e.p2t = N.every; e.moving = false; e.face = P.x > e.x ? 1 : -1;
   if (q.kind === 'leap') { e.state = 'p2leap'; e.pl = { t: 0, x0: e.x, z0: e.z, tx: e.x, tz: e.z, hit: false }; aimLeap(e); AU.sfx('suck'); }
@@ -2211,13 +2211,13 @@ function updEnemy(e, dt) {
     e.kx = (e.kx || 0) * Math.pow(e.down ? .0006 : .25, dt); return;
   }
   if (e.spawnT > 0) { e.spawnT -= dt; if (e.fall && e.spawnT <= 0) { AU.sfx('holyhit', .55, .7); cam.shake = Math.max(cam.shake, 4); addFx('ring', e.x, e.z, 4, { dur: .45, col: '255,70,60', r: 74 }); for (let k = 0; k < 6; k++) addFx('cinder', e.x + rnd(-14, 14), e.z + 1, rnd(4, 40), { dur: rnd(.3, .6), vx: rnd(-90, 90), vy: rnd(40, 150) }); } return; }
-  if (e.held) { if (players.some(q => q.act && (q.act.prey === e || q.act.preys && q.act.preys.includes(e)))) return; letGo(e); } if (e.sink) { e.y = Math.max(0, e.y - 320 * dt); if (e.y <= 0) e.sink = false; }      // in Jracula's grip: updDrain moves it
+  if (e.held) { if (players.some(q => q.act && (q.act.prey === e || q.act.preys && q.act.preys.includes(e)))) return; letGo(e); } if (e.sink) { e.y = Math.max(0, e.y - (e.sinkV || 320) * dt); if (e.y <= 0) { e.sink = false; if (e.sinkV) { e.sinkV = 0; AU.sfx('crawlLand', 1.1, .7); addFx('dust', e.x, e.z + 2, 0, { dur: .35, scale: .5, face: e.face }); } } }      // in Jracula's grip: updDrain moves it
   if (e.frogT > 0) { updFrogE(e, dt); return; } if ((e.lau || e.fell > 0) && updLaunched(e, dt)) return; if (e.dazeT > 0) e.dazeT -= dt; if (e.wgtT > 0) e.wgtT -= dt; if (e.shockT > 0 && (e.shockT -= dt) <= 0 && e.shBy) stormEnd(e); if (e.bound) { e.stun = Math.max(e.stun || 0, .3); if (!e.held) e.x = clamp(e.x, cam.x + 24, cam.x + W - 24); if (e.y > 0 && !e.lau) e.y = Math.max(0, e.y - 300 * dt); }
   if (e.limb) { updArm(e, dt); return; } if (e.type === 'dragonBoss') drakeFx(e, dt);
-  if (e.boss && updPhase2(e, dt)) return;
+  if (e.d.emp) updCube(e, dt); if (e.boss && updPhase2(e, dt)) return;
   if (e.flyer) return updFlyer(e, dt); if (e.d.loose) return updHand(e, dt);
   if (e.d.dummy) { updDummy(e, dt); return; }
-  const d = e.d; if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.002, dt); if (Math.abs(e.kx) < 8) e.kx = 0; }
+  const d = e.d; if (d.rooted) e.kx = 0; if (e.kx) { e.x += e.kx * dt; e.kx *= Math.pow(0.002, dt); if (Math.abs(e.kx) < 8) e.kx = 0; }
   for (const ab of e.ab) ab.cd -= dt; e.swCd -= dt;
   if (e.stun > 0) { e.stun -= dt; e.moving = false; return; }
   if (d.mind && !e.risen && updMind(e, dt)) return;
@@ -2234,7 +2234,7 @@ function updEnemy(e, dt) {
       if (d.smash) e.hb = SP[d.sprite].hit.swing2;      // his long arm decides how close he has to come
       for (const ab of e.ab) if (ab.cd <= 0 && !MONS[ab.a.type] && canUse(e, ab.a)) { ab.cd = rr(ab.a.interval) * (e.p2 && d.phase2.haste || 1); e.cur = ab; e.state = 'wind'; e.wt = 0; e.windup = ab.a.windup * DF().windup; e.moving = false; if (ab.a.type === 'smite' || ab.a.type === 'hurl') godWind(e, ab.a); if (ab.a.type === 'scythe') { e.windup = ab.a.windup * Math.max(1, DF().windup); aimScythe(e); AU.sfx('reaperCall'); } if (ab.a.type === 'reach') { e.windup = ab.a.windup * Math.max(1, DF().windup); AU.sfx('creak', 1.2); } if (ab.a.type === 'charge') { e.windup = ab.a.windup * Math.max(1, DF().windup); AU.sfx('growl', .8); } return; }
       if (Math.abs(dx) > 6) e.face = dx > 0 ? 1 : -1;
-      if (d.swing && (!d.veil && !d.mad || e.rage) && e.swCd <= 0 && P.state !== 'down' && Math.abs(dx) < e.hb[1] * .82 + P.w * .3 && Math.abs(P.z - e.z) < 20) { e.state = 'swing'; noiseOf(e, e.boss ? .6 : .3, .7); if (d.smash) { const ad = Math.abs(dx); e.arm = ad < 92 ? 'swing' : ad > 132 ? 'swing2' : e.arm === 'swing' ? 'swing2' : 'swing'; e.hb = SP[d.sprite].hit[e.arm]; } e.swT = 0; e.swDone = false; e.swSfx = false; e.moving = false; break; }
+      if (d.swing && !(e.p2 && d.phase2.claws) && (!d.veil && !d.mad || e.rage) && e.swCd <= 0 && P.state !== 'down' && Math.abs(dx) < e.hb[1] * .82 + P.w * .3 && Math.abs(P.z - e.z) < 20) { e.state = 'swing'; noiseOf(e, e.boss ? .6 : .3, .7); if (d.smash) { const ad = Math.abs(dx); e.arm = ad < 92 ? 'swing' : ad > 132 ? 'swing2' : e.arm === 'swing' ? 'swing2' : 'swing'; e.hb = SP[d.sprite].hit[e.arm]; } e.swT = 0; e.swDone = false; e.swSfx = false; e.moving = false; break; }
       if (d.hop) { updHop(e, dt); break; }      // (the toad: first its tongue and its teeth, and if neither reaches anybody it hops)
       let tx = P.x + e.offx; const tz = P.z; if (d.swing) { const stop = e.hb[1] * (d.hold || .55); tx = Math.abs(dx) > stop ? P.x - sgn(dx) * (stop - 4) + e.offx * .4 : e.x; } else if (d.stop) tx = Math.abs(dx) > d.stop ? P.x - sgn(dx) * (d.stop - 4) + e.offx : e.x;   // swingers stop at arm's length instead of walking into the player
       if (!e.inView) { e.offT = (e.offT || 0) + dt; tx = clamp(e.x, cam.x + 70, cam.x + W - 70); if (e.offT > 5) e.x = clamp(e.x, cam.x + 40, cam.x + W - 40); }   // walk into view first, never retreat off-screen
@@ -2245,7 +2245,7 @@ function updEnemy(e, dt) {
       }
       e.zT += dt; const mx = tx - e.x, mz = e.zT < e.zDelay ? 0 : tz - e.z; e.moving = false;
       if (Math.abs(mx) > 5 || Math.abs(mz) > 5) {
-        const spd = d.speed * (e.rage ? (d.veil || d.mad).speed : 1) * slowF(e); e.x += sgn(mx) * Math.min(1, Math.abs(mx) / 12) * spd * dt; e.z = clamp(e.z + sgn(mz) * Math.min(1, Math.abs(mz) / 12) * spd * .7 * (e.zT < e.zDelay + 2 ? e.zSpd : 1) * dt, ZMIN, ZMAX); e.moving = true;
+        const spd = d.speed * (e.p2 && d.phase2.walk || 1) * (e.rage ? (d.veil || d.mad).speed : 1) * slowF(e); e.x += sgn(mx) * Math.min(1, Math.abs(mx) / 12) * spd * dt; e.z = clamp(e.z + sgn(mz) * Math.min(1, Math.abs(mz) / 12) * spd * .7 * (e.zT < e.zDelay + 2 ? e.zSpd : 1) * dt, ZMIN, ZMAX); e.moving = true;
       }
       break;
     }
@@ -2370,7 +2370,7 @@ function critFx(e) {      // Deadly Precision: everything red, bigger and louder
   for (let k = 0; k < 16; k++) addFx('gore', e.x + rnd(-6, 6), e.z + 2, y + rnd(-8, 8), { dur: rnd(.3, .6), vx: rnd(-230, 230), vy: rnd(-20, 260), s: rnd(0, 1) < .4 ? 4 : 3 });
 }
 // what the Frighters are made of, for the sound under every blow (on... in js/audio.js). Whoever is not here is flesh
-const MADE = {}; for (const [m, l] of Object.entries({ Bone: 'skeleton skeletonArcher reaperBoss', Metal: 'armour baron tesla', Stone: 'gargoyle magma brute', Wood: 'doll jackbox stump', Slime: 'slimeL slimeM slimeS mutant horror octopus abyssBoss toad lurker lurkling', Cloth: 'mummy mummyGrabber pharaoh pharaohBoss stalker farmer jackBoss', Ghost: 'lantern choir ghost spectre onryo yureiChild', Scale: 'dragonBoss gspider jorogumo' })) for (const k of l.split(' ')) MADE[k] = m;
+const MADE = {}; for (const [m, l] of Object.entries({ Bone: 'skeleton skeletonArcher reaperBoss', Metal: 'armour baron tesla cosmicCommander', Stone: 'gargoyle magma brute', Wood: 'doll jackbox stump', Slime: 'infested sandworm slimeL slimeM slimeS mutant horror octopus abyssBoss toad lurker lurkling', Cloth: 'mummy mummyGrabber pharaoh pharaohBoss stalker farmer jackBoss', Ghost: 'lantern choir ghost spectre onryo yureiChild', Scale: 'dragonBoss gspider jorogumo skitter' })) for (const k of l.split(' ')) MADE[k] = m;
 // A blade makes one contact sound on armour. Its swing already played on attack.
 const bladeHits = new Set(['cut', 'skillCut', 'nick', 'pierce', 'hookPierce', 'bladeStab', 'till', 'chop', 'starHit']);
 function impactSound(material, o, big) {
@@ -2384,7 +2384,7 @@ function impactSound(material, o, big) {
 function landOn(m, o, big) { if (!(o.mel || o.charge || o.direct)) return; AU.sfx('on' + (m && m !== 'flesh' ? m : 'Flesh'), big ? .8 : 1, o.mel ? 1 : .7); if (o.mel && o.fin) AU.sfx('heavyHit', big ? .85 : 1, o.fin); }
 function hurtEnemy(e, dmg, o) {
   if (e.rival) { o = o || {}; const hit = hurtRival(e, dmg * skillK(e, o) * (rows() && (o.charge || o.direct || o.mel) ? inARow() : 1), o); if (hit) skillHit(e, o, dmg); if (hit && P.id === 'jerome') bookHit(e, o); return hit; } if (e.limb) return limbHit(e, dmg, o || {});
-  if (e.dead || e.spawnT > 0 || e.air || e.cut) return false; o = o || {}; if (e.hard) { if (!o.quiet && !((e.tink || 0) > G.clock)) { e.tink = G.clock + .12; AU.sfx(bladeHits.has(o.snd) ? 'onMetal' : 'clink', .7); addFx('spark', e.x - sgn(e.x - P.x) * 20, e.z + 2, e.h * .5, { dur: .2 }); } return false; } if (e.d.mind && mindGuard(e, o)) return false; const firm = glowing(e) && o.mel && !o.pet; if (firm) o = Object.assign({}, o, { noKb: true });
+  if (e.dead || e.spawnT > 0 || e.air || e.cut) return false; o = o || {}; if (e.hard) { if (!o.quiet && !((e.tink || 0) > G.clock)) { e.tink = G.clock + .12; AU.sfx(bladeHits.has(o.snd) ? 'onMetal' : 'clink', .7); addFx('spark', e.x - sgn(e.x - P.x) * 20, e.z + 2, e.h * .5, { dur: .2 }); } return false; } if (e.d.mind && mindGuard(e, o)) return false; const firm = glowing(e) && o.mel && !o.pet || e.d.rooted; if (firm) o = Object.assign({}, o, { noKb: true });
   const low = e.big && lowHit(e, o), T = o.limb || e, ty = low ? 62 : T.y + T.h * .8, sy = low ? 46 : T.y + T.h * .55; if (e.big) { if (o.limb || low) { dmg *= e.big.limb; if (!o.col) o = Object.assign({}, o, { col: '#b9b4c4' }); } if (!o.limb && !o.quiet) e.bodyT = G.clock; }      // (an arm or a leg of the Doll counts for half)
   dmg *= dealtK() * farK(e);   // Demon Wings, Berserker's Blindness, the Mechanical Eye
   if (unseen()) dmg *= P.c.special.damageMult;   // Juno out of sight
@@ -2654,7 +2654,7 @@ function burnDraw(e, front) {      // see-through flames behind and in front of 
   drawSpr('burning', row, frameAt('burning', row, t), x, y, false, { scale: sc, alpha: (front ? .62 : .82) * out });
 }
 // the noises the monsters make: [sound, pitch]. Now and then when they attack (never two at once), and mostly when they fall
-const NOISE = { bloat: ['gurgle', .8], stump: ['creak', .8], priestess: ['wail', 1.3], tesla: ['groan', .85], beast: ['growl', 1.2], lantern: ['wail', 1.2], brute: ['gurgle', .65], magma: ['hiss', .6], choir: ['wail', 1.5], leech: ['gurgle', 1.4], butler: ['cackle', .75], monkey: ['giggle', 1.5], scarabs: ['skitter', 1.2], clown: ['clownlaugh', 1], jester: ['giggle', .9], jackbox: ['clownmad', 1.35], doll: ['dolllaugh', 1], zombie: ['groan', 1], zombieThrower: ['groan', 1.12], zombieRunner: ['groan', 1.3], zombieBoss: ['giantCall', 1], mummy: ['mummyCall', 1], mummyGrabber: ['moan', .86], pharaoh: ['moan', 1.16], pharaohBoss: ['tombCall', 1], skeleton: ['rattle', 1], skeletonArcher: ['rattle', 1.15], werewolf: ['snarl', 1], werewolfBoss: ['wolfSnarl', 1], thrall: ['choke', 1], vampire: ['hiss', 1], vampireBoss: ['fangCall', 1],
+const NOISE = { grey: ['greyCall', 1], skitter: ['crawlCall', 1], infested: ['soldierCall', 1], sandworm: ['wormCall', 1], cosmicCommander: ['commanderCall', 1], bloat: ['gurgle', .8], stump: ['creak', .8], priestess: ['wail', 1.3], tesla: ['groan', .85], beast: ['growl', 1.2], lantern: ['wail', 1.2], brute: ['gurgle', .65], magma: ['hiss', .6], choir: ['wail', 1.5], leech: ['gurgle', 1.4], butler: ['cackle', .75], monkey: ['giggle', 1.5], scarabs: ['skitter', 1.2], clown: ['clownlaugh', 1], jester: ['giggle', .9], jackbox: ['clownmad', 1.35], doll: ['dolllaugh', 1], zombie: ['groan', 1], zombieThrower: ['groan', 1.12], zombieRunner: ['groan', 1.3], zombieBoss: ['giantCall', 1], mummy: ['mummyCall', 1], mummyGrabber: ['moan', .86], pharaoh: ['moan', 1.16], pharaohBoss: ['tombCall', 1], skeleton: ['rattle', 1], skeletonArcher: ['rattle', 1.15], werewolf: ['snarl', 1], werewolfBoss: ['wolfSnarl', 1], thrall: ['choke', 1], vampire: ['hiss', 1], vampireBoss: ['fangCall', 1],
   mutant: ['gurgle', 1], ghost: ['wail', 1], stalker: ['choke', .8], abyssBoss: ['deepCall', 1], hellhound: ['bark', .64], imp: ['cackle', 1.15], tridentDemon: ['cackle', .72], dragonBoss: ['drakeCall', 1], corruptedGod: ['drakeCall', 1], fallenAngel: ['wail', .8], fallenAngelSpear: ['wail', .7], pirate: ['avast', 1], pirateGunner: ['avast', 1.14], horror: ['shriek', .9], reaperBoss: ['shadeCall', 1], gargoyle: ['gargoyleCall', 1], lurker: ['lurkerCall', 1], lurkling: ['gurgle', 1.5], octopus: ['gurgle', 1.7], toad: ['ribbit', .7], gspider: ['hiss', 1.3], moth: ['shriek', 1.5], witch: ['witchlaugh', .9], spectre: ['wail', 1.1], armour: ['clank', .6], baron: ['giantCall', 1], murderer: ['giantCall', 1], jackBoss: ['harvestCall', 1], farmer: ['choke', .62], crow: ['caw', 1.38], fallenAngelArcher: ['wail', .9], frankBoss: ['giantCall', 1], slimeL: ['gurgle', 1.3], slimeM: ['gurgle', 1.6], slimeS: ['gurgle', 2], yureiChild: ['choke', 1.89], onryo: ['wail', .7], jorogumo: ['hiss', 1.15], shinigami: ['shadeCall', 1] };
 let noiseT = 0;
 function noiseOf(e, chance, v) { const q = NOISE[e.type]; if (!q || G.clock < noiseT && G.clock > noiseT - 5 || Math.random() > chance) return; noiseT = G.clock + 1.1; AU.sfx(q[0], q[1], v); }
@@ -2729,6 +2729,7 @@ const SAY = {
   stranger: { t: ['I cannot offer much,', 'but I hope this helps', 'your next fight.'], at: [14, 104], shape: 'say', size: 22, dur: 4.2, cps: 22, voice: 'sayPilgrim', ink: '#4a2e1c' },
   dealer: { t: ['This potion will give you', 'extraordinary health,', 'care to try it?'], at: [16, 118], shape: 'say', size: 22, dur: 4.4, cps: 22, voice: 'sayDealer', ink: '#3a1460' },
   witch: { t: ['DOUBLE, DOUBLE', 'TOIL AND TROUBLE.', 'I CAN\u2019T WAIT TO', 'WATCH YOU STRUGGLE.'], at: [40, 104], shape: 'say', size: 23, dur: 5.9, cps: 11, voice: 'sayWitch', ink: '#4a1670' },
+  cosmicCommander: { gen: gibber, at: [34, 128], shape: 'cosmic', size: 27, dur: 3.6, cps: 11, voice: 'sayCommander', ink: '#f0c8ff' },
   baron: { t: ['ARE YOU HERE TO', 'END MY TORTURE?'], at: [32, 134], shape: 'say', size: 27, dur: 3.6, cps: 11, voice: 'sayBaron', ink: '#1c3a6a' },
   tux: { t: ['It\u2019s not me', 'I swear!'], at: [18, 84], shape: 'yell', size: 26, dur: 2.1, cps: 22, voice: 'sayTux', ink: '#3a1420' },
   fallen: { t: ['Please\u2026 take this\u2026', 'it is the only way\u2026'], at: [16, 82], shape: 'say', size: 22, dur: 4.4, cps: 11, voice: 'sayPilgrim', ink: '#2a4a7a' },
@@ -2737,30 +2738,34 @@ const SAY = {
 // the Dreamer's letters: eyes, hooks, feelers and drowned stars, 7 x 9 dots each
 const RUNES = ['001110001000101001001101110110010010100010001110000010000110000', '100000110000010100010001110000010000101010100100110010010110110', '000100000101000001000111111100010000111110100100110010000110000', '011111010000011011101101010110100101010000100111101000000011110', '000100000111000101010100100100010001001001010101000111000001000', '111000000010000000100011110010001011000110011100000001000000011', '100010010001000111000000100000111000101010100100100010010110001', '011011010010011000001010001000101000001000001010001000101000001', '000011000010010101000100101010111101001000010100100010010000110', '101010110101011010101011111000010000010000010011001000010011110', '000000001111001000010101100110101011000101011100100000100111100', '000100010010010101010001110011111110011100010101010010010001000', '001000000100100010001111110100100010010010001010000110001110000', '010001010101010100010001010000010000001000011111010000010100010', '111100000010000001011011110110010001001010010100100010010001110', '001010001000101001001011111010010010001000001010001000101001001'];
 const RUNE_W = 24;
+// the Commander's letters: plates, angles and star charts, nothing round. And what he says: three lines, drawn anew every time
+const GLYPHS = ['111110010001001000111100000111111110000001111000100100010011111', '000100000101000100010111111100010000001000011111000010000001000', '100000111000111010101100100110000011111111000000000111000011100', '001110000101000011100000100000010001111111100000111101111010101', '111111100000010000010000010000010000010000010000010000001111111', '111011110101011110111000100000010000001000111011110101011110111', '000100000010000011100011011011000110110110001110000010000001000', '100000010000001011110101001010100101011110100000010000001111111', '101010100000001111111100000110111011010101101110110000011111111', '000000100000100000100111111100100000100000111111100000100000001', '010001011101110100010010001001111100100010010001011101110100010', '111110010000001011100101010010101111010001101111110000001111100', '000100000111000101010100100100010001001001010101000111000001000', '111111110000001001000101110010010010011101000100100000011111111', '110001111000110010100000100000101001100011110001100000001111111', '001000000100001110111101010110111011000001111011100001000000100'];
+function gibber() { const L = []; for (let i = 0; i < 3; i++) { let s = '', n = rnd(9, 13) | 0, w = 0; while (s.length < n) { const gap = w > 1 && s.length < n - 2 && Math.random() < .3; w = gap ? 0 : w + 1; s += gap ? ' ' : (Math.random() * 16 | 0).toString(16); } L.push(s); } return L; }
 function say(key, e) {      // draws the bubble once, on a canvas of its own in dots of 3 pixels; e = who is speaking
-  const q = SAY[key], C = fnt(q.size), al = q.shape === 'alien', D = 3; ctx.save(); ctx.font = C; const tw = Math.max(...q.t.map(l => al ? l.length * RUNE_W : ctx.measureText(l).width)); ctx.restore();
+  const q = SAY[key].gen ? Object.assign({}, SAY[key], { t: SAY[key].gen() }) : SAY[key], C = fnt(q.size), cos = q.shape === 'cosmic', al = q.shape === 'alien' || cos, D = 3; ctx.save(); ctx.font = C; const tw = Math.max(...q.t.map(l => al ? l.length * RUNE_W : ctx.measureText(l).width)); ctx.restore();
   const lh = al ? 38 : Math.round(q.size * 1.22), yell = q.shape === 'yell', padX = yell ? 40 : 24, padY = yell ? 30 : 17, w = tw + padX * 2, h = lh * q.t.length + padY * 2 - (al ? 8 : 0), mx = e.x - cam.x + e.face * q.at[0], my = e.z - (e.y || 0) - q.at[1], x = clamp(mx + e.face * 34 - (e.face < 0 ? w : 0), 14, W - 14 - w), y = clamp(my - h - 6, 62, 400), M = 12, x0 = Math.min(x, mx) - M, y0 = y - M, cw = Math.ceil((Math.max(x + w, mx) + M - x0) / D), ch = Math.ceil((Math.max(y + h, my) + M - y0) / D);
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = cw; c.height = ch; g.fillStyle = '#fff'; g.save(); g.scale(1 / D, 1 / D); g.translate(-x0, -y0); const cx = x + w / 2, cy = y + h / 2; g.beginPath();
   if (yell) { const n = 26; for (let i = 0; i <= n * 2; i++) { const a = i / n * Math.PI, o = i % 2 ? 1 : .84 + .05 * Math.sin(i * 7.3), k = i % 2 ? 1 + .10 * Math.sin(i * 3.1) : 1, sq = v => Math.sign(v) * Math.pow(Math.abs(v), .56), X = cx + sq(Math.cos(a)) * w / 2 * Math.min(1.02, o * k), Y = cy + sq(Math.sin(a)) * h / 2 * Math.min(1.06, o * k); if (i) g.lineTo(X, Y); else g.moveTo(X, Y); } }
+  else if (cos) { const k = 22; for (const [i, [X, Y]] of [[x + k, y], [x + w * .36, y], [x + w * .36 + 8, y - 8], [x + w * .64 - 8, y - 8], [x + w * .64, y], [x + w - k, y], [x + w, y + k], [x + w, y + h - k], [x + w - k, y + h], [x + k, y + h], [x, y + h - k], [x, y + k]].entries()) if (i) g.lineTo(X, Y); else g.moveTo(X, Y); }
   else if (al) { for (let i = 0; i <= 90; i++) { const a = i / 90 * Math.PI * 2, k = 1 + .035 * Math.sin(a * 9) + .025 * Math.sin(a * 5 + 1), sq = v => Math.sign(v) * Math.pow(Math.abs(v), .62), X = cx + sq(Math.cos(a)) * w / 2 * k, Y = cy + sq(Math.sin(a)) * h / 2 * k; if (i) g.lineTo(X, Y); else g.moveTo(X, Y); } }
   else { const r = Math.min(26, h / 2); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); }
-  g.fill(); const bx = clamp(mx + e.face * 74, x + 46, x + w - 46), by = y + h - (yell ? 22 : 8), tx = mx + e.face * 12, ty = Math.max(my - 3, y + h + 14); g.beginPath(); g.moveTo(bx - 17, by); if (al) g.quadraticCurveTo(bx - 4, ty - 6, tx, ty); else g.lineTo(tx, ty); if (al) g.quadraticCurveTo(bx + 20, ty - 14, bx + 17, by); else g.lineTo(bx + 17, by); g.fill(); g.restore();
-  const I = g.getImageData(0, 0, cw, ch), on = new Uint8Array(cw * ch), A = I.data; for (let i = 0; i < on.length; i++) on[i] = A[i * 4 + 3] > 120 ? 1 : 0; const at = (X, Y) => X < 0 || Y < 0 || X >= cw || Y >= ch ? 0 : on[Y * cw + X], pal = al ? [[8, 40, 44], [4, 18, 24], [70, 220, 180]] : [[255, 250, 236], [226, 212, 190], [28, 16, 24]];
+  g.fill(); const bx = clamp(mx + e.face * 74, x + 46, x + w - 46), by = y + h - (yell ? 22 : 8), tx = mx + e.face * 12, ty = Math.max(my - 3, y + h + 14); g.beginPath(); g.moveTo(bx - 17, by); if (al && !cos) g.quadraticCurveTo(bx - 4, ty - 6, tx, ty); else g.lineTo(tx, ty); if (al && !cos) g.quadraticCurveTo(bx + 20, ty - 14, bx + 17, by); else g.lineTo(bx + 17, by); g.fill(); g.restore();
+  const I = g.getImageData(0, 0, cw, ch), on = new Uint8Array(cw * ch), A = I.data; for (let i = 0; i < on.length; i++) on[i] = A[i * 4 + 3] > 120 ? 1 : 0; const at = (X, Y) => X < 0 || Y < 0 || X >= cw || Y >= ch ? 0 : on[Y * cw + X], pal = cos ? [[38, 14, 62], [22, 8, 40], [196, 100, 255]] : al ? [[8, 40, 44], [4, 18, 24], [70, 220, 180]] : [[255, 250, 236], [226, 212, 190], [28, 16, 24]];
   for (let Y = 0; Y < ch; Y++) for (let X = 0; X < cw; X++) { const i = (Y * cw + X) * 4, o = at(X, Y), ed = !o && (at(X - 1, Y) || at(X + 1, Y) || at(X, Y - 1) || at(X, Y + 1)), p = o ? at(X, Y + 1) && at(X + 1, Y) && at(X, Y + 2) ? pal[0] : pal[1] : pal[2]; A[i] = p[0]; A[i + 1] = p[1]; A[i + 2] = p[2]; A[i + 3] = o ? al ? 236 : 255 : ed ? 255 : 0; }
   g.putImageData(I, 0, 0); G.say = { q, c, x0: Math.round(x0), y0: Math.round(y0), cw: cw * D, ch: ch * D, tx, ty, cx, top: y + padY, lh, t: 0, font: C, key }; AU.sfx(q.voice);
 }
 function drawSay() {
   const s = G.say; if (!s) return; const q = s.q, yell = q.shape === 'yell', a = clamp((q.dur - s.t) / .18, 0, 1), u = Math.min(1, s.t / (yell ? .13 : .2)), k = u < 1 ? .3 + .8 * u : 1 + .1 * Math.max(0, 1 - (s.t - .2) / .08) * (s.t < .28 ? 1 : 0); ctx.save(); ctx.globalAlpha = a; ctx.translate(s.tx, s.ty); ctx.scale(k, k); ctx.translate(-s.tx, -s.ty);
   if (yell && s.t < .7) ctx.translate(Math.round(rnd(-3, 3) * (1 - s.t / .7)), Math.round(rnd(-3, 3) * (1 - s.t / .7))); ctx.imageSmoothingEnabled = false; ctx.globalAlpha = a * .3; ctx.filter = 'none'; ctx.globalAlpha = a; ctx.drawImage(s.c, s.x0, s.y0, s.cw, s.ch); let n = Math.floor(s.t * q.cps) + 1;      // the letters come one after the other, as he says them
-  q.t.forEach((l, i) => { const y = s.top + s.lh * i; if (n <= 0) return; if (q.shape === 'alien') { let x = s.cx - l.length * RUNE_W / 2; for (let j = 0; j < l.length && n > 0; j++, n--, x += RUNE_W) if (l[j] !== ' ') rune(x, y, (parseInt(l[j], 16) + (Math.sin(i * 5 + j * 3 + Math.floor(s.t * 5) * 1.7) > .82 ? 5 : 0)) % 16, i * 3 + j, q.ink); return; }
+  q.t.forEach((l, i) => { const y = s.top + s.lh * i; if (n <= 0) return; if (q.shape === 'alien' || q.shape === 'cosmic') { let x = s.cx - l.length * RUNE_W / 2; for (let j = 0; j < l.length && n > 0; j++, n--, x += RUNE_W) if (l[j] !== ' ') rune(x, y, (parseInt(l[j], 16) + (Math.sin(i * 5 + j * 3 + Math.floor(s.t * 5) * 1.7) > .82 ? 5 : 0)) % 16, i * 3 + j, q.ink, q.shape === 'cosmic'); return; }
     ctx.font = s.font; ctx.textAlign = 'left'; const w = ctx.measureText(l).width; ctx.fillStyle = q.ink; ctx.fillText(l.slice(0, n), s.cx - w / 2, y + s.lh * .8); n -= l.length; }); ctx.restore();
 }
-function rune(x, y, k, i, col) { const D = 3, r = RUNES[k], w = Math.round(2 * Math.sin(G.clock * 5 + i)); for (const [o, c] of [[2, 'rgba(70,255,200,.16)'], [0, col]]) { ctx.fillStyle = c; for (let q = 0; q < 63; q++) if (r[q] === '1') ctx.fillRect(Math.round(x) + q % 7 * D - o, Math.round(y) + w + Math.floor(q / 7) * D - o, D + o * 2, D + o * 2); } }
+function rune(x, y, k, i, col, cos) { const D = 3, r = (cos ? GLYPHS : RUNES)[k], w = cos ? 0 : Math.round(2 * Math.sin(G.clock * 5 + i)); for (const [o, c] of [[2, cos ? 'rgba(200,90,255,.2)' : 'rgba(70,255,200,.16)'], [0, col]]) { ctx.fillStyle = c; for (let q = 0; q < 63; q++) if (r[q] === '1') ctx.fillRect(Math.round(x) + q % 7 * D - o, Math.round(y) + w + Math.floor(q / 7) * D - o, D + o * 2, D + o * 2); } }
 const updSay = dt => { if (G.say && (G.say.t += dt) >= G.say.q.dur) G.say = null; }, speaks = (t, a, key) => t >= a && t < a + SAY[key].dur;
 // ------------------------------------------------------------------ the bosses' entrances
 // After the third wave the fighter walks to his mark, everything goes quiet, and the boss arrives in his own way. SC = the scene that is playing: t runs from the moment the fighter stands still (negative = still walking)
 let SC = null;
-const ENTER = { zombieBoss: { end: 7.4, f: enterHulk }, pharaohBoss: { end: 8.3, f: enterPharaoh }, werewolfBoss: { end: 12.2, f: enterWolf }, vampireBoss: { end: 8.7, f: enterCount }, reaperBoss: { end: 8.3, f: enterReaper }, abyssBoss: { end: 9.2, f: enterDreamer }, dragonBoss: { end: 9.2, f: enterDrake }, jackBoss: { end: 9.1, f: enterJack }, shinigami: { end: 9.2, f: enterPortal }, gargoyle: { end: 5.6, f: enterGargoyle }, murderer: { end: 10.6, f: enterMurderer }, lurker: { end: 7.9, f: enterLurker }, witch: { end: 12.9, f: enterWitch }, baron: { end: 9.2, f: enterBaron }, doll: { end: 9.7, f: enterDoll }, frankBoss: { end: 10.2, f: enterFrank }, corruptedGod: { end: 8.9, f: enterGod } };
+const ENTER = { cosmicCommander: { end: 8.7, f: enterCommander }, zombieBoss: { end: 7.4, f: enterHulk }, pharaohBoss: { end: 8.3, f: enterPharaoh }, werewolfBoss: { end: 12.2, f: enterWolf }, vampireBoss: { end: 8.7, f: enterCount }, reaperBoss: { end: 8.3, f: enterReaper }, abyssBoss: { end: 9.2, f: enterDreamer }, dragonBoss: { end: 9.2, f: enterDrake }, jackBoss: { end: 9.1, f: enterJack }, shinigami: { end: 9.2, f: enterPortal }, gargoyle: { end: 5.6, f: enterGargoyle }, murderer: { end: 10.6, f: enterMurderer }, lurker: { end: 7.9, f: enterLurker }, witch: { end: 12.9, f: enterWitch }, baron: { end: 9.2, f: enterBaron }, doll: { end: 9.7, f: enterDoll }, frankBoss: { end: 10.2, f: enterFrank }, corruptedGod: { end: 8.9, f: enterGod } };
 const lastStage = () => G.depth === LEVELS - 1;
 function beginEntrance() {
   const type = bossKind(), E = ENTER[type]; if (!E) return startBossFight();
@@ -2968,7 +2973,9 @@ function updSpawner(dt) {
   if (R.spawnT <= 0 && R.spawned < R.quota) {
     const r = Math.random(), L = Math.random() < .5;
     const type = R.bag && R.bag.length ? nextUp() : r < st.rareChance ? pick(st.rares) : r < st.rareChance + st.uncommonChance ? pick(st.uncommon) : pick(st.minions);
-    spawnEnemy(type, L ? cam.x - 50 : cam.x + W + 50, rnd(ZMIN, ZMAX), {}); R.spawned++; R.spawnT = st.spawnInterval * rnd(.85, 1.15);
+    spawnEnemy(type, L ? cam.x - 50 : cam.x + W + 50, rnd(ZMIN, ZMAX), {}); R.spawned++; let n = 1;
+    for (const g = B.enemies[type].group || 1; n < g && R.spawned < R.quota && R.bag; n++) { const i = R.bag.indexOf(type); if (i < 0) break; R.bag.splice(i, 1); const l = n % 2 ? !L : L; spawnEnemy(type, l ? cam.x - 50 - 46 * n : cam.x + W + 50 + 46 * n, rnd(ZMIN, ZMAX), {}); R.spawned++; }      // (some come in a small group, from both sides)
+    R.spawnT = st.spawnInterval * n * rnd(.85, 1.15);
   }
 }
 // ------------------------------------------------------------------ v11: perks (see balance.js `perks` / `perkNums`)
@@ -3939,7 +3946,7 @@ function helperItems(push) {
 }
 
 // ------------------------------------------------------------ THE SHINIGAMI, THE GARGOYLE, THE MASKED MURDERER (v69). Whatever they do has state 'mon' and e.mo = { k: what, a: its numbers from balance.js, t: seconds in it, p2 }
-const MONK = { shinigami: 1, gargoyle: 1, murderer: 1, lurker: 1, witch: 1, baron: 1, doll: 1 }, WF = () => Math.max(1, DF().windup), RED = '255,44,60';
+const MONK = { shinigami: 1, gargoyle: 1, murderer: 1, lurker: 1, witch: 1, baron: 1, doll: 1, cosmicCommander: 1 }, WF = () => Math.max(1, DF().windup), RED = '255,44,60';
 function startMon(e, k, a, p2) { e.state = 'mon'; e.cur = null; e.moving = false; e.face = P.x > e.x ? 1 : -1; e.mo = { k, a, t: 0, p2: !!p2, w: (a.windup || 0) * WF(), hits: new Map(), n: 0, hum: 0, x0: e.x, z0: e.z, y0: e.y }; const q = MONS[k]; if (q.start) q.start(e, e.mo, a); }
 function endMon(e, rt) { e.state = 'recover'; e.cur = null; e.mo = null; e.air = false; e.hard = false; e.rt = rt; e.swCd = Math.max(e.swCd, .5); }
 const lineUp = (e, dt, v) => { e.face = P.x > e.x ? 1 : -1; e.z = clamp(e.z + clamp(P.z - e.z, -v * dt, v * dt), ZMIN, ZMAX); };
@@ -4014,7 +4021,8 @@ function gargoyleMove(e, dt) {
 // what the three of them decide, once a frame while they are free. true = something has begun
 function monThink(e) {
   if (P.state === 'down' || G.state === 'dying' || !e.inView) return false; const dx = Math.abs(P.x - e.x), dz = Math.abs(P.z - e.z);
-  for (const ab of e.ab.slice().sort((a, b) => a.cd - b.cd)) if (ab.cd <= 0 && MONS[ab.a.type] && (ab.a.type === 'cleaver' ? dx > 130 && dx < ab.a.reach + 40 : ab.a.type === 'whirl' ? dx < 380 : ab.a.type === 'gas' ? dx < ab.a.reach - 40 : ab.a.type === 'bash' ? dx > 120 : ab.a.type === 'potion' ? dx > 70 : ab.a.type === 'lunge' ? dx > 100 && dx < ab.a.reach + 60 : ab.a.type === 'rock' ? e.gb && dx > 60 : true)) { ab.cd = rr(ab.a.interval) * (e.p2 && e.d.phase2.haste || 1); startMon(e, ab.a.type, ab.a); return true; }
+  for (const ab of e.ab.slice().sort((a, b) => a.cd - b.cd)) if (ab.cd <= 0 && MONS[ab.a.type] && (ab.a.type === 'cleaver' ? dx > 130 && dx < ab.a.reach + 40 : ab.a.type === 'whirl' ? dx < 380 : ab.a.type === 'gas' ? dx < ab.a.reach - 40 : ab.a.type === 'bash' ? dx > 120 : ab.a.type === 'potion' ? dx > 70 : ab.a.type === 'lunge' ? dx > 100 && dx < ab.a.reach + 60 : ab.a.type === 'rock' ? e.gb && dx > 60 : ab.a.type === 'rifle' ? !e.p2 && dx > 120 : ab.a.type === 'tendrils' ? e.p2 && dx < ab.a.reach && dz < 30 : true)) { ab.cd = rr(ab.a.interval) * (e.p2 && e.d.phase2.haste || 1); startMon(e, ab.a.type, ab.a); return true; }
+  const cl = e.p2 && e.d.phase2.claws; if (cl && e.swCd <= 0 && dx < cl.near && dz < 22) { startMon(e, 'claws', cl); return true; }
   if (e.d.combo && e.swCd <= 0 && dx < e.d.combo.near && dz < 22) { startMon(e, 'combo', e.d.combo); return true; } return false;
 }
 function updCleaver(s, dt) {
@@ -4032,10 +4040,12 @@ function drawMonFloor() {      // where it is going to hurt
   drawMindFloor();
   for (const e of enemies) {
     if (e.dead || e.state !== 'mon') continue; const m = e.mo, a = m.a, p = clamp(m.t / (m.w || 1), 0, 1), x = e.x - cam.x; if (m.k === 'whirl') warnRing(x, e.z, a.radius, a.depth, p, RED); if (m.k === 'flurry' && m.t < m.w && m.t > .35 * WF()) reapLane(x + e.face * 30, e.face > 0 ? W + 20 : -20, e.z, a.depth, clamp((m.t - .35) / (m.w - .35), 0, 1), e.face);
+    if (m.k === 'stretch' && m.t < m.w) reapLane(x + e.face * 40, x + e.face * a.reach, e.z, a.depth, p, e.face); if (m.k === 'tendrils' && m.t < m.w) reapLane(x + e.face * 30, x + e.face * a.reach, e.z, a.depth, p, e.face); if (m.k === 'rifle' && m.t < m.w) reapLane(x + e.face * 54, e.face > 0 ? W + 20 : -20, e.z, 11, p, e.face);
     if (m.k === 'lunge' && m.t < m.w) reapLane(x + e.face * 34, x + e.face * (a.reach + 96), e.z, a.depth, p, e.face);
     if (m.k === 'cleaver' && m.t < m.w) reapLane(x + e.face * 40, x + e.face * (a.reach + 70), e.z, a.depth, p, e.face); if (m.k === 'swoop' && m.t < m.w + m.D) warnRing(m.tx - cam.x, m.tz, 58, 24, clamp(m.t / (m.w + m.D), 0, 1), '255,150,70'); if (m.k === 'rock' && m.t < m.w && m.t > m.w * .3) warnRing(m.tx - cam.x, m.tz, a.radius, a.radius * .42, .3 * p, '255,150,70');
     if (m.k === 'blink' && m.gone) warnRing((m.back ? e.x : m.tx) - cam.x, m.back ? e.z : m.tz, a.radius, a.depth, m.back ? 1 : clamp((m.t - m.w) / a.wait, 0, 1), RED);
   }
+  for (const e of enemies) if (e.empC && !e.dead) for (const q of players) if (!q.out && q.hp > 0) warnRing(q.x - cam.x, q.z, 40, 15, clamp(1 - e.empT / (e.d.emp.charge * WF()), 0, 1), COSMIC);      // now dash
   for (const s of eshots) if (s.kind === 'boulder') warnRing(s.tx - cam.x, s.tz, s.r, s.r * .42, clamp(.3 + .7 * s.t / s.T, 0, 1), '255,150,70');
 }
 function drawSwordHaz(h, x, z) {      // the shadow of a sword, the sword, and the sword standing in the ground
@@ -4046,7 +4056,7 @@ function monItems(items) {      // two red lights in the empty air: here he is g
 }
 function redFumes(x, y, h, n, al, col) { const t = G.clock; for (let i = 0; i < n; i++) { const u = (t * (.24 + i % 4 * .05) + i * .377) % 1, X = x + Math.sin(i * 2.4 + t * .8) * (h * .26 + h * .14 * u), Y = y - 4 - u * h * 1.05, r = h * (.05 + .07 * u); ctx.fillStyle = `rgba(${col || (i % 3 ? '170,14,28' : '230,50,54')},${al * Math.sin(u * Math.PI)})`; ctx.beginPath(); ctx.arc(Math.round(X), Math.round(Y), r, 0, 7); ctx.fill(); } }
 function monFrame(e) {
-  if (e.type === 'doll') return dollFrame(e);
+  if (e.type === 'doll') return dollFrame(e); if (e.type === 'cosmicCommander') return commanderFrame(e);
   const sp = SP[e.d.sprite].anims, A = (a, f) => [a, clamp(Math.floor(f), 0, sp[a].frames - 1)], L = a => [a, frameAt(e.d.sprite, a, e.mo ? e.mo.t : e.at)], m = e.mo;
   if (e.state === 'mon') {
     const a = m.a, p = m.w ? m.t / m.w : 1, u = m.t - m.w; if (e.type === 'witch' || e.type === 'baron') return swampFrame(e, A, L, m); switch (m.k) {
@@ -4078,6 +4088,7 @@ function enterMurderer(s, dt, at) {      // she runs for her life, and he does n
 }
 function monSceneItems(items, s, x, z) {
   if (s.portal > 0) { const f = frameAt('bloodportal', 'open', s.t), sc = PX * s.portal; items.push({ z: -1, f: () => { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, z, 230 * s.portal, 74 * s.portal, '220,24,34', .5); ctx.restore(); drawSpr('bloodportal', 'open', f, x, z, false, { scale: sc }); } }); items.push({ z: z + 3, f: () => drawSpr('bloodportal', 'rim', f, x, z, false, { scale: sc }) }); }
+  if (s.tele > .01) items.push({ z: z - 1, f: () => teleDraw(x, z, s.tele, s.t) });
   if (s.mire > 0) items.push({ z: -1, f: () => puddle(x, z, s.mire, 150) });
   if (s.tux) tuxItems(s, items);
   if (s.npc) { const n = s.npc; items.push({ z: n.z, f: () => { shadow(n.x, n.z, 17); drawSpr('woman', 'run', frameAt('woman', 'run', n.t), n.x - cam.x, n.z, true); } }); }
@@ -4089,6 +4100,65 @@ MONS.lunge = { start(e) { AU.sfx('growl', .7); }, upd(e, m, a, dt) {      // ben
     const lo = Math.min(x0, e.x) - (f < 0 ? 92 : 0), hi = Math.max(x0, e.x) + (f > 0 ? 92 : 0); eachUp(() => { if (m.hits.has(P) || !hitsPlayer(lo, hi, 0, 100, e.z, a.depth)) return; m.hits.set(P, 1); AU.sfx('clawBig', .7); monHurt(e, a, e.x - f * 30); }); if (e.x < cam.x + 60 || e.x > cam.x + W - 60) m.go = a.reach; return; }
   if (!m.dn) { m.dn = u; AU.sfx('squelch', .6); cam.shake = Math.max(cam.shake, 6); wetBits(e.x + f * 40, e.z, 12); } if (u > m.dn + .22) endMon(e, .8);
 } };
+// ------------------------------------------------------------ THE COSMIC COMMANDER
+MONS.rifle = { start() { AU.sfx('rifleCharge'); }, upd(e, m, a, dt) {      // three shots along the lane that shows
+  if (m.t < m.w) { if (m.t < m.w - a.lock) lineUp(e, dt, 150); return; } const f = e.face;
+  if (m.n < a.count && m.t >= m.w + m.n * a.gap) { m.n++; m.shot = m.t; AU.sfx('rifleShot', rnd(.97, 1.04)); cam.shake = Math.max(cam.shake, 3); const x = e.x + f * 56, y = 92; eshots.push({ kind: 'cosmic', x, z: e.z, y, vx: f * a.speed, vz: 0, vy: -46 / .2, g: 0, dmg: a.dmg * S().dmgMult, owner: e, life: 4, t: 0, wide: 14 }); for (let k = 0; k < 7; k++) addFx('boonmote', x, e.z + 2, y, { dur: rnd(.15, .35), vx: f * rnd(40, 260), vy: rnd(-90, 90), col: COSMIC }); }
+  if (m.t > m.w + a.count * a.gap + .4) endMon(e, .3);
+} };
+MONS.breakout = { start(e, m) { e.hard = true; m.h = 0; AU.sfx('commanderBreak'); }, upd(e, m, a, dt) {      // the rifle falls, the helmet bursts, and what was underneath comes out
+  const u = m.t / a.time; if (u > .25 && u < .8) { cam.shake = Math.max(cam.shake, 4); if (Math.random() < dt * 40) { const w = rnd(0, 6.28), d = rnd(50, 120); addFx('boonmote', e.x + Math.cos(w) * d, e.z + 2, 96 + Math.sin(w) * d, { dur: .35, vx: -Math.cos(w) * d * 2.6, vy: -Math.sin(w) * d * 2.6, col: COSMIC }); } }
+  if (u > .36 && !m.on) { m.on = true; AU.sfx('shatter', .8); cam.shake = Math.max(cam.shake, 12); G.flash = Math.max(G.flash || 0, .1); shards(e.x + e.face * 10, e.z, 142, ['#3c3a56', '#9a5ae0', '#e0c0ff'], 16, 230); for (let k = 0; k < 3; k++) addFx('ring', e.x, e.z, 120, { dur: .7, col: COSMIC, r: 200 + k * 130, delay: k * .1 }); }
+  if (u > .62 && !m.lg) { m.lg = true; AU.sfx('commanderCall', .9, 1.2); } if (m.t >= a.time) { e.swCd = .3; e.empT = e.d.emp.every; endMon(e, .05); }
+} };
+MONS.claws = { start(e, m, a) { m.T = [m.w, m.w + a.gap * WF()]; noiseOf(e, .35, .7); }, upd(e, m, a, dt) {      // one hand, then the other together with the tendrils
+  const T = m.T, i = m.n; if (i > 1) { if (m.t > T[1] + .5) { endMon(e, .2); e.swCd = a.rest; } return; } if (m.t < T[i]) { if (m.t < T[i] - .14) { e.face = P.x > e.x ? 1 : -1; if (Math.abs(P.x - e.x) > 62) e.x += e.face * 130 * dt; e.z = clamp(e.z + clamp(P.z - e.z, -60 * dt, 60 * dt), ZMIN, ZMAX); } return; }
+  const f = e.face, x0 = e.x - f * 12, x1 = e.x + f * a.reach[i]; if (!m.sfx) { m.sfx = true; AU.sfx('commanderClaw', i ? .9 : 1.05); if (i) AU.sfx('tendrilLash', 1.2, .6); } if (!m.hit && strike(e, () => { if (!hitsPlayer(Math.min(x0, x1), Math.max(x0, x1), 0, 120, e.z, 25)) return false; monHurt(e, a); return true; })) m.hit = true; if (m.t > T[i] + .14) { m.n++; m.sfx = m.hit = false; }
+} };
+MONS.tendrils = { start() { AU.sfx('tendrilWind', 1.2, .8); }, upd(e, m, a, dt) {      // all of them at once, as far as they reach by themselves
+  if (m.t < m.w) { if (m.t < m.w - .2) lineUp(e, dt, 70); return; } const u = m.t - m.w, f = e.face; if (!m.on) { m.on = true; AU.sfx('tendrilLash'); cam.shake = Math.max(cam.shake, 5); }
+  if (u < .3) { const x0 = e.x - f * 10, x1 = e.x + f * a.reach * Math.min(1, .5 + u * 6); eachUp(() => { if (m.hits.has(P) || !hitsPlayer(Math.min(x0, x1), Math.max(x0, x1), 0, 110, e.z, a.depth)) return; m.hits.set(P, 1); monHurt(e, a); }); } if (u > .62) endMon(e, .35);
+} };
+// half health: the lane shows, and the tendrils go down it, nearly the whole street. Out of the lane, or over them with a jump. m.L = how long they are at this moment
+MONS.stretch = { start(e, m) { m.L = 0; AU.sfx('tendrilWind'); }, upd(e, m, a, dt) {
+  if (m.t < m.w) { if (m.t < m.w - a.lock) lineUp(e, dt, 190); return; } const u = m.t - m.w, f = e.face; if (!m.on) { m.on = true; AU.sfx('tendrilStretch'); cam.shake = Math.max(cam.shake, 10); } m.L = a.reach * (u < .18 ? ease(u / .18) : u < .42 ? 1 : 1 - ease((u - .42) / .3));
+  if (u < .46) { const x0 = e.x, x1 = e.x + f * m.L; eachUp(() => { if (m.hits.has(P) || !hitsPlayer(Math.min(x0, x1), Math.max(x0, x1), 0, a.height, e.z, a.depth)) return; m.hits.set(P, 1); monHurt(e, a, P.x - f * 30); }); if (Math.random() < dt * 40) addFx('dust', e.x + f * rnd(120, Math.max(130, m.L)), e.z + rnd(0, 6), 0, { dur: .4, scale: .5, face: f }); } if (u > .78) endMon(e, .6);
+} };
+function updCube(e, dt) {      // the cube over his head: it glows for a second, and then it goes off. It never starts to glow while the long tendrils are out, and the tendrils never start while it glows
+  const q = e.d.emp; if (!e.p2 || e.dead || e.state === 'mon' && e.mo.k === 'breakout') return; if (e.empT == null) e.empT = q.every; const C = q.charge * WF(); if (!e.empC && e.empT <= C + .02 && e.state === 'mon' && e.mo.k === 'stretch') return; e.empT -= dt;
+  if (!e.empC && e.empT <= C) { e.empC = true; AU.sfx('cubeCharge'); } if (e.empT > 0) return; e.empC = false; e.empT = q.every; AU.sfx('cubePulse'); cam.shake = Math.max(cam.shake, 7); G.flash = Math.max(G.flash || 0, .05); addFx('empwave', e.x, e.z, e.y + CUBEY, { dur: .8 });
+  eachUp(() => { if (P.act && P.act.type === 'dash' || P.leap) { addText(P.x, P.z, 96, 'DODGED', '#d9a6ff', 14); return; } afflict({ numb: q.numb }); });
+}
+const CUBEY = 184;
+function commanderFrame(e) {
+  const F = SP.commander.anims, A = (a, f) => [a, clamp(Math.floor(f), 0, F[a].frames - 1)], L = a => [a, frameAt('commander', a, e.at)], m = e.mo;
+  if (e.state === 'mon') {
+    const p = m.w ? m.t / m.w : 1, u = m.t - m.w; switch (m.k) {
+      case 'breakout': return A('break', m.t / m.a.time * 14); case 'rifle': return p < 1 ? A('shoot', p * 3) : m.n < m.a.count || m.t - m.shot < .2 ? A('shoot', m.t - m.shot < .07 ? 3 : 4) : A('shoot', 5 + (m.t - m.shot - .2) / .12);
+      case 'claws': { const T = m.T; return m.t < T[0] ? A('swing_b', m.t / T[0] * 3) : m.t < T[0] + .16 ? A('swing_b', 3 + (m.t - T[0]) / .08) : m.t < T[1] ? A('swing_b', 5 + (m.t - T[0] - .16) / (T[1] - T[0] - .16) * 2) : A('swing_b', 7 + (m.t - T[1]) / .1); }
+      case 'tendrils': return p < 1 ? A('lash', p * 3) : A('lash', 3 + u / .085); case 'stretch': return p < 1 ? A('stretch', p * 4) : u < .5 ? A('stretch', 4 + Math.min(2, u / .06)) : A('stretch', 7 + (u - .5) / .1);
+    }
+  }
+  if (e.state === 'swing') { const s = e.sw, u = e.swT - s.windup; return A('swing', u < 0 ? e.swT / s.windup * 3 : 3 + u / .08); }
+  return L((e.moving ? 'walk' : 'stand') + (e.p2 ? '_b' : ''));
+}
+function commanderDraw(e, o) {      // the long tendrils, and the cube that hangs in the air over him
+  const x = e.x - cam.x, y = e.z - e.y, f = e.face, m = e.state === 'mon' ? e.mo : null;
+  if (!e.dead && m && m.k === 'stretch' && m.L > 150) for (const [k, h, d] of [[0, 40, -5], [1, 16, 6], [2, 29, 0]]) { const X0 = 104 + k * 7, L = m.L - 18 - k * 26; for (let s = X0, q = 0; s < L; s += 84, q++) { const H0 = v => h + d + (62 - h) * clamp(1 - (v - X0) / 190, 0, 1) + 3 * Math.sin(v * .02 + k * 2 + G.clock * 22), y0 = H0(s), y1 = H0(s + 84); drawSpr('tendril', 'arm', (q + k * 2 + Math.floor(G.clock * 14)) % 6, x + f * s, y - y0, f < 0, { rot: Math.atan2(y0 - y1, 84) * f }); if (s + 84 >= L) drawSpr('tendril', 'tip', (k * 2 + Math.floor(G.clock * 14)) % 6, x + f * (s + 84), y - y1, f < 0); } }
+  if (!e.p2 || m && m.k === 'breakout') return; const t = e.dc || 0, h = e.dead ? Math.max(8, CUBEY - 420 * t * t) : CUBEY + 4 * Math.sin(G.clock * 2.4), X = x + (e.dead ? 0 : f * 4), Y = y - h, c = e.empC ? clamp(1 - e.empT / (e.d.emp.charge * WF()), 0, 1) : 0, al = e.dead ? o.alpha : 1;
+  if (!e.dead) glow(X, Y, 20 + 44 * c, COSMIC, .24 + .5 * c); drawSpr('empcube', 'fx', e.dead ? 0 : loopFx('empcube', G.clock * (1 + 2 * c)), X + (c ? Math.round(Math.sin(G.clock * 70) * 2 * c) : 0), Y, false, { scale: PX * (1.25 + .25 * c), alpha: al }); if (c) { pxRing(X, Y, 14 + 92 * (1 - c), 14 + 92 * (1 - c), 3, '236,170,255', .35 + .6 * c); for (let k = 0; k < 8; k++) { const v = (G.clock * 2.2 + k / 8) % 1, a = k * 2.4, r = 86 * (1 - v); ctx.fillStyle = `rgba(226,150,255,${v})`; ctx.fillRect(Math.round(X + Math.cos(a) * r) - 2, Math.round(Y + Math.sin(a) * r) - 2, 4, 4); } }
+}
+function enterCommander(s, dt, at) {      // a column of light out of the sky, and he is put together inside it. What he says nobody can read
+  const t = s.t, A = 1.3, D = 2.7, T = 3.4; s.dark = .5 * ease(t / .8) * (1 - ease((t - 7.4) / .8)); s.tele = ease((t - .25) / .7) * (1 - ease((t - D) / .55)); if (at(.2)) AU.sfx('teleport'); if (t > .6 && t < D) cam.shake = Math.max(cam.shake, 2);
+  if (s.tele > .2 && Math.random() < dt * 46 * s.tele) addFx('boonmote', s.x + rnd(-44, 44), s.z + rnd(-8, 10), rnd(0, 30), { dur: rnd(.5, 1), vx: 0, vy: rnd(120, 300), col: COSMIC }); if (at(A)) { sceneBoss(0, ['stand', 0]); s.b.fade = 0; } const b = s.b; if (!b) return;
+  const u = clamp((t - A) / (D - A), 0, 1); b.fade = u < 1 ? (Math.floor(t * 22) % 3 ? u : u * .35) : null; b.veil = u < 1 ? `rgba(226,140,255,${1 - .7 * u})` : t < D + .35 ? `rgba(226,140,255,${.3 * (1 - (t - D) / .35)})` : null;
+  if (at(D)) { AU.sfx('teleportIn'); cam.shake = Math.max(cam.shake, 10); G.flash = Math.max(G.flash || 0, .08); for (let k = 0; k < 3; k++) addFx('ring', s.x, s.z, 6 + k * 50, { dur: .5, col: COSMIC, r: 150 + k * 60, delay: k * .05 }); }
+  b.cut = speaks(t, T, 'cosmicCommander') ? loopCut(b, 'talk') : t > T + 4 && t < T + 4.5 ? ['shoot', Math.min(2, Math.floor((t - T - 4) * 8))] : loopCut(b, 'stand'); if (at(T)) say('cosmicCommander', b); if (at(T + 4)) { AU.sfx('rifleCharge', 1.1); announce(COSMIC); }
+}
+function teleDraw(x, z, k, t) {      // the column itself, in bands of light that run upwards, and the ring on the ground under it
+  const w = 54 * k, top = -10; ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, z, 150 * k, 44 * k, COSMIC, .5); for (const [q, a] of [[1, .10], [.68, .14], [.34, .22]]) { ctx.fillStyle = `rgba(${COSMIC},${a})`; ctx.fillRect(Math.round(x - w * q), top, Math.round(w * 2 * q), z - top); }
+  for (let y = 0; y < z; y += 18) { const u = (y + t * 420) % 18, v = .5 + .5 * Math.sin(y * .09 + t * 11); ctx.fillStyle = `rgba(240,190,255,${.16 * v})`; ctx.fillRect(Math.round(x - w * (.5 + .4 * v)), Math.round(z - y - u), Math.round(w * (1 + .8 * v)), 4); } ctx.restore(); for (let i = 0; i < 3; i++) { const u = (t * 1.4 + i / 3) % 1; pxRing(x, z - 190 * u, 62 * k, 17 * k, 3, '236,170,255', .8 * (1 - u) * k); }
+}
 // half health: he calls, four puddles open round him, and his brood climbs out. Not while most of the last ones are still about
 const broodLeft = () => enemies.filter(m => m.type === 'lurkling' && !m.dead).length;
 MONS.brood = { start(e) { AU.sfx('roar', .75); AU.sfx('shriek', .55, .8); }, upd(e, m, a, dt) {
@@ -4381,6 +4451,7 @@ function drawSwampFloor() {      // where the two new bosses are going to hurt
 }
 function swampShotDraw(s) {      // true = drawn
   const x = s.x - cam.x, y = s.z - s.y; if (s.kind === 'wpot') { shadow(s.x, s.z, 9); glow(x, y, 22, '190,110,255', .22); drawSpr('flasks', s.fl, Math.floor(s.t * 13) % 8, x, y, s.vx < 0); return true; }
+  if (s.kind === 'cosmic') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, s.z, 62, 13, COSMIC, .32); lightPool(x, y, 52, 30, COSMIC, .32); ctx.restore(); flySpr('cosmicbolt', 'fly', frameAt('cosmicbolt', 'fly', s.t), x, y, s); return true; }
   if (s.kind === 'goldslash') { if (s.t < 0) return true; ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, s.z, 60, 16, '255,196,60', .34); lightPool(x, y, 56, 56, '255,196,60', .26); ctx.restore(); drawSpr('slash', 'fx', Math.min(2, 1 + Math.floor(s.t * 6) % 2), x, s.z - s.y + 4, s.vx < 0, { scale: PX * (1.25 - s.k * .16), tint: 'rgba(255,208,80,.55)' }); return true; }
   if (s.kind === 'dust') { const al = clamp(s.life / .3, 0, 1); for (let k = 0; k < 26; k++) { const a = k * 2.4 + s.t * (k % 2 ? 5 : -4), r = 5 + (k * 7 % 27); ctx.fillStyle = `rgba(${['236,206,138', '196,154,88', '255,238,190'][k % 3]},${al * (.5 + .4 * (k % 2))})`; const q = 2 + k % 3; ctx.fillRect(Math.round(x + Math.cos(a) * r * 1.2 - sgn(s.vx) * (k % 5) * 5), Math.round(y + Math.sin(a) * r), q, q); } glow(x, y, 32, '220,180,100', .2 * al); return true; }
   if (s.kind === 'bshield') { shadow(s.x, s.z, 18); glow(x, y, 34, s.home ? '255,214,110' : '170,196,255', .24); for (let k = 2; k > 0; k--) drawSpr('shieldfly', 'fly', Math.floor(s.t * 26 - k) % 8 & 7, x - s.vx * .02 * k, y + s.vy * .02 * k, false, { alpha: .3 - k * .08 }); drawSpr('shieldfly', 'fly', Math.floor(s.t * 26) % 8, x, y, false); return true; }
@@ -4573,7 +4644,7 @@ function updEshots(dt) {
       const q = !duo() ? P : s.tg && !s.tg.out ? s.tg : s.tg = someUp(); if (s.t < s.home) { const w = Math.atan2(q.z - s.z, q.x - s.x), c = Math.atan2(s.vz, s.vx), d = Math.atan2(Math.sin(w - c), Math.cos(w - c)), n = c + clamp(d, -s.turn * dt, s.turn * dt); s.vx = Math.cos(n) * s.sp; s.vz = Math.sin(n) * s.sp; s.y += (Math.max(30, q.y + 38) - s.y) * Math.min(1, 3 * dt); }
       if (Math.random() < 20 * dt) addFx('mote', s.x, s.z, s.y + rnd(-6, 6), { dur: .35 });
     }
-    if (s.kind === 'godbolt') { s.y = s.y0 + (36 - s.y0) * Math.min(1, s.t / .16); }
+    if (s.kind === 'cosmic' && s.t > .2) s.vy = 0; if (s.kind === 'godbolt') { s.y = s.y0 + (36 - s.y0) * Math.min(1, s.t / .16); }
     s.x += s.vx * dt; s.z += s.vz * dt; s.y += s.vy * dt; s.vy -= s.g * dt; s.life -= dt; s.t += dt;
     if (s.g > 0 && s.y <= 0) { s.life = 0; if (s.kind === 'rock') AU.sfx('rockHit'); if (s.kind === 'bigbone') { AU.sfx('bones'); AU.sfx('rockHit'); cam.shake = Math.max(cam.shake, 5); addFx('dropbone', s.x, s.z, 0, { dur: .8, vx: s.vx * .3, face: sgn(s.vx) }); for (let k = 0; k < 4; k++) addFx('dust', s.x + rnd(-24, 24), s.z + 3, 0, { dur: rnd(.4, .7), scale: rnd(.4, .7), face: k % 2 ? 1 : -1 }); } addFx('spark', s.x, s.z, 4, { dur: .15, scale: .5 }); continue; }
     if (s.risen) { as(s.by || P, () => risenShot(s)); if (s.x < cam.x - 160 || s.x > cam.x + W + 160) s.life = 0; continue; }
@@ -4632,7 +4703,7 @@ function updDogs(dt) {
 function rollDrops(e) {
   const D = G0.drops, xs = clamp(e.x, cam.x + 30, cam.x + W - 30); let off = 0;
   if (Math.random() < D.heartChance * DF().hearts) { drops.push({ kind: 'heart', x: xs, z: e.z, t: 0, life: D.lifetime }); off = 18; }
-  if (Math.random() < D.ammoChance) drops.push({ kind: P.c.ammoDrop || 'ammo', x: xs + off, z: e.z, t: 0, life: D.lifetime });
+  if (Math.random() < D.ammoChance) drops.push({ kind: (P.c || players[0].c).ammoDrop || 'ammo', x: xs + off, z: e.z, t: 0, life: D.lifetime });
 }
 function updDrops(dt) {
   for (const d of drops) d.t += dt; if (G.state !== 'dying') eachUp(grabDrops); drops = drops.filter(d => d.t < d.life);
@@ -5268,8 +5339,77 @@ const MINDS = {
     if (m.st === 'gloat') { if (m.t > .6) { mindTo(e, 'flee'); e.face = m.dir = e.x < P.x ? -1 : 1; } return true; }
     if (m.st === 'flee') { m.free = true; e.moving = true; e.x += m.dir * q.run * slowF(e) * dt; e.face = m.dir; if (e.x < cam.x - 44 || e.x > cam.x + W + 44) { const w = m.loot.who; addText(clamp(e.x, cam.x + 50, cam.x + W - 50), e.z, 70, 'Got away', '#ff8a7a', 14); AU.sfx('giggle', 1.3, .7); if (w) as(w, () => { P.emptyT = .4; }); e.dead = true; e.deadT = 99; } return true; }
     if (m.cd <= 0 && e.inView && upright() && ad < 46 && Math.abs(P.z - e.z) < 18) { m.w = q.windup * WF(); m.sfx = false; e.face = dx > 0 ? 1 : -1; return mindTo(e, 'snatch'); } return false;
+  },
+  // Crawler: up the edge of the screen, along the top of it, and down on somebody. m.h = how high its middle is on the wall, m.side = which wall (-1 left). Once it is on the ground it stays there
+  skitter(e, m, dt) {
+    if (m.gone) return false; const q = e.d.climb, v = q.speed * slowF(e), dx = P.x - e.x, edge = m.side < 0 ? cam.x + 20 : cam.x + W - 20, top = e.z - 3 - e.h, off = () => { m.gone = true; m.free = false; m.st = ''; };
+    if (crawling(m) && Math.abs(e.y - m.y) > 9) { off(); if (e.y > 0) { e.sink = true; e.sinkV = 640; } return false; }      // (something has taken it off the wall)
+    if (m.st === '') { if (Math.random() > q.share) { off(); return false; } m.side = e.x < cam.x + W / 2 ? -1 : 1; m.free = true; m.off = rnd(-70, 70); return mindTo(e, 'come'); }
+    if (m.st === 'come') { const d = edge - e.x; if (Math.abs(d) > 1) { e.face = d > 0 ? 1 : -1; e.moving = true; } e.x += clamp(d, -v * dt, v * dt); if (Math.abs(d) <= 1) { e.inView = true; m.h = 18; m.y = e.y = 0; m.hum = 0; mindTo(e, 'climb'); e.face = m.side; } return true; }
+    if (crawling(m) && (m.hum -= dt) <= 0) { m.hum = .21; AU.sfx('crawlClimb', rnd(.9, 1.15), .5); }
+    if (m.st === 'climb') {
+      e.x = edge; e.face = m.side; m.h += v * dt; m.y = e.y = Math.max(0, Math.min(top, m.h - 18)); if (m.h > 130 && upright() && Math.abs(dx) < 105) { m.wall = true; return crawlDrop(e, m, q); } if (m.h >= e.z - 30) { mindTo(e, 'ceil'); m.wall = false; } return true;
+    }
+    if (m.st === 'ceil') {
+      const tx = clamp(P.x + (upright() ? m.off * Math.max(0, 1 - m.t / 2.5) : 200 * Math.sin(m.t + m.off)), cam.x + 34, cam.x + W - 34), d = tx - e.x; if (Math.abs(d) > 5) e.face = d > 0 ? 1 : -1; if (m.t > .2) e.x = clamp(e.x + clamp(d, -v * dt, v * dt), cam.x + 20, cam.x + W - 20); e.z = clamp(e.z + clamp(P.z - e.z, -60 * dt, 60 * dt), ZMIN, ZMAX); m.y = e.y = e.z - 3 - e.h;
+      if (m.t > .35 && (upright() && Math.abs(dx) < q.near || m.t > q.max)) return crawlDrop(e, m, q); return true;
+    }
+    if (m.st === 'hang') {
+      if (m.wall) e.x = edge; if (m.t < m.w - .16) { m.tx = clamp(P.x, e.x - 150, e.x + 150); m.tx = clamp(m.tx, cam.x + 30, cam.x + W - 30); m.tz = P.z; } if (!m.wall) m.y = e.y = e.z - 3 - e.h;
+      if (m.t >= m.w) { mindTo(e, 'drop'); m.x0 = e.x; m.z0 = e.z; m.y0 = e.y; e.face = m.tx > e.x ? 1 : -1; AU.sfx('crawlDrop', rnd(.94, 1.08)); } return true;
+    }
+    if (m.st === 'drop') {
+      const u = Math.min(1, m.t / q.fall); e.x = m.x0 + (m.tx - m.x0) * u; e.z = clamp(m.z0 + (m.tz - m.z0) * u, ZMIN, ZMAX); e.y = m.y0 * (1 - u * u);
+      if (!m.on && u > .6 && strike(e, () => { if (!hitsPlayer(e.x - 30, e.x + 30, e.y, e.y + e.h, e.z, 20)) return false; hurtPlayer(q.dmg * S().dmgMult, e.x, e); return true; })) { m.on = true; AU.sfx('crawlBite', .9); }
+      if (u >= 1) { e.y = 0; mindTo(e, 'land'); AU.sfx('crawlLand', rnd(.94, 1.08)); for (const s of [-1, 1]) addFx('dust', e.x + s * 16, e.z + 2, 0, { dur: .35, scale: .45, face: s }); } return true;
+    }
+    if (m.st === 'land') { if (m.t > .34) { off(); e.swCd = .25; } return true; } off(); return false;
+  },
+  // Infested Soldier: keeps his distance, and his arm does not
+  infested(e, m, dt) {
+    const q = e.d.limb, dx = P.x - e.x, ad = Math.abs(dx); if (m.st === 'lash') {
+      if (m.t < m.w - q.lock) { if (ad > 6) e.face = dx > 0 ? 1 : -1; e.z = clamp(e.z + clamp(P.z - e.z, -55 * dt, 55 * dt), ZMIN, ZMAX); } const u = m.t - m.w; if (u < 0) return true;
+      if (!m.sfx) { m.sfx = true; AU.sfx('limbStretch', rnd(.95, 1.06)); } if (!m.on && u > .04 && u < .38 && mindHits(e, e.x, e.x + e.face * (38 + LIMBL[Math.min(7, Math.floor(u / .07))]), 86, q.depth, q.dmg)) { m.on = true; AU.sfx('limbHit'); }
+      if (u > .68) { m.cd = rr(q.every); mindTo(e, ''); } return true;
+    }
+    if (m.cd <= 0 && e.inView && upright() && ad < q.range && Math.abs(P.z - e.z) < 24) { m.w = q.windup * WF(); m.sfx = false; e.face = dx > 0 ? 1 : -1; AU.sfx('limbWind', rnd(.95, 1.06), .8); return mindTo(e, 'lash'); } return false;
+  },
+  // Alien Worm: cracks in the ground that nobody can hit. They stop next to somebody, and then there is a mouth
+  sandworm(e, m, dt) {
+    const q = e.d.burrow, dx = P.x - e.x, ad = Math.abs(dx), dz = P.z - e.z, f = e.face;
+    if (m.st === '') { mindTo(e, 'dig'); m.hum = 0; m.lx = e.x; m.sd = Math.random() < .5 ? -1 : 1; }
+    if (m.st === 'dig') {
+      e.air = true; e.y = 0; let tx = P.x + m.sd * q.gap; if (tx < cam.x + 46 || tx > cam.x + W - 46) { m.sd = -m.sd; tx = P.x + m.sd * q.gap; } const gx = tx - e.x; if (Math.abs(gx) > 8) e.face = gx > 0 ? 1 : -1; mindWalk(e, tx, P.z, e.d.speed, dt);
+      if (e.inView && (m.hum -= dt) <= 0) { m.hum = .34; AU.sfx('wormDig', rnd(.9, 1.1), .7); } if (Math.abs(e.x - m.lx) > 46) { m.lx = e.x; addFx('crackhit', e.x - e.face * 24, e.z + 1, 0, { cold: true, dur: 1.5, k: .42 }); if (Math.random() < .5) cam.shake = Math.max(cam.shake, 2); }
+      if (e.inView && m.t > .8 && (upright() && Math.abs(gx) < 16 && Math.abs(dz) < 14 || m.t > 9)) { mindTo(e, 'still'); m.w = q.pause * WF(); AU.sfx('wormRumble'); } return true;
+    }
+    if (m.st === 'still') { e.air = true; if (Math.random() < dt * 30) fx.push({ kind: 'debris', x: e.x + rnd(-24, 24), z: e.z + rnd(-4, 6), y: 0, vy: rnd(80, 200), t: 0, delay: 0, dur: .45, rot: rnd(0, 6), sc: rnd(.4, .8) }); if (m.t >= m.w) { e.air = false; if (ad > 6) e.face = dx > 0 ? 1 : -1; mindTo(e, 'wrise'); m.n = 0; AU.sfx('wormRise'); cam.shake = Math.max(cam.shake, 6); addFx('crackhit', e.x, e.z + 1, 0, { cold: true, dur: 4.4, k: .8 }); bits(e.x, e.z, 8, 16, DIRT, 190); } return true; }
+    if (m.st === 'wrise') { if (m.t > .42) { m.cd = 0; mindTo(e, 'wup'); m.up = 0; } return true; }
+    if (m.st === 'bite') {
+      const u = m.t - m.w; if (u < 0 && u < -.18 && ad > 6) e.face = dx > 0 ? 1 : -1; if (u >= 0 && !m.sfx) { m.sfx = true; AU.sfx('wormBite', rnd(.95, 1.06)); } if (!m.on && u > .04 && u < .24 && mindHits(e, e.x - f * 12, e.x + f * q.reach, 96, q.depth, q.dmg)) m.on = true; if (u > .1 && !m.hitG) { m.hitG = true; cam.shake = Math.max(cam.shake, 5); addFx('dust', e.x + f * 62, e.z + 3, 0, { dur: .4, scale: .7, face: f }); }
+      if (u > .6) { m.n++; m.cd = .55; mindTo(e, 'wup'); } return true;
+    }
+    if (m.st === 'wup') {
+      m.up += dt; if (ad > 6) e.face = dx > 0 ? 1 : -1; if (m.cd <= 0 && m.n < q.bites && upright() && ad < q.reach + 8 && Math.abs(dz) < q.depth) { m.w = q.windup * WF(); m.sfx = m.hitG = false; AU.sfx('wormCall', rnd(.94, 1.06), .8); return mindTo(e, 'bite'); }
+      if (m.up > (m.n >= q.bites ? 1.1 : q.out)) { mindTo(e, 'wsink'); AU.sfx('wormSink'); bits(e.x, e.z, 6, 10, DIRT, 140); } return true;
+    }
+    if (m.st === 'wsink') { if (m.t > .45) { e.air = true; mindTo(e, ''); } return true; } return mindTo(e, '');
   }
 };
+// ------------------------------------------------------------ THE SINISTER SECTOR
+const DIRT = ['#7a5c3e', '#9a7850', '#4e3a28'], LIMBL = [50, 115, 195, 232, 236, 195, 122, 60], COSMIC = '200,90,255', crawling = m => !!m && (m.st === 'climb' || m.st === 'ceil' || m.st === 'hang');
+const offFloor = e => e.d.mind === 'skitter' && !e.dead && !e.risen && !e.held && !e.lau && !(e.fell > 0) && !e.sink && e.state === 'move' && crawling(e.mn);
+function crawlDrop(e, m, q) { mindTo(e, 'hang'); m.w = q.windup * WF(); m.tx = clamp(P.x, e.x - 150, e.x + 150); m.tz = P.z; AU.sfx('crawlCall', rnd(.94, 1.1), .8); return true; }
+function crawlDraw(e, o) {      // on the wall it is drawn lying on its side, on the ceiling upside down
+  const m = e.mn, hang = m.st === 'hang', n = 'skitter', jit = hang ? Math.round(Math.sin(G.clock * 60)) * 2 : 0, fr = frameAt(n, 'wall', hang ? e.at * .35 : e.at), HP_ = Math.PI / 2; if (!(m.st === 'climb' || m.wall)) shadow(e.x, e.z, 14 + (hang ? 6 : 0));
+  if (m.st === 'climb' || hang && m.wall) { drawSpr(n, 'wall', fr, (m.side < 0 ? 0 : W) + jit, e.z - m.h, m.side < 0, Object.assign({}, o, { rot: m.side < 0 ? HP_ : -HP_ })); return; }
+  const u = m.st === 'ceil' ? clamp(m.t / .2, 0, 1) : 1, s = m.side; if (u < 1) { drawSpr(n, 'wall', fr, (s < 0 ? 0 : W) + (e.x - cam.x - (s < 0 ? 0 : W)) * u, 2 + 28 * (1 - u), s < 0, Object.assign({}, o, { rot: (s < 0 ? 1 : -1) * HP_ * (1 + u) })); return; }
+  drawSpr(n, 'wall', fr, e.x - cam.x + jit, 2, e.face > 0, Object.assign({}, o, { rot: Math.PI }));
+}
+function wormTrack(e) { const m = e.mn, s = m && m.st === 'still', x = e.x - cam.x + (s ? Math.round(Math.sin(G.clock * 70)) * 2 : 0); drawSpr('wormtrack', 'dig', s ? Math.floor(G.clock * 20) % 6 : frameAt('wormtrack', 'dig', e.at), x, e.z + 2, e.face < 0, { scale: PX * (s ? 1.25 : 1) }); }
+function sectorFloor(e, m, x, p) {      // where it is going to hurt
+  if (m.st === 'hang') warnRing(m.tx - cam.x, m.tz, 34, 14, p, '130,230,110'); if (m.st === 'drop') warnRing(m.tx - cam.x, m.tz, 34, 14, 1, '130,230,110'); if (m.st === 'lash' && m.t < m.w) reapLane(x + e.face * 30, x + e.face * e.d.limb.reach, e.z, e.d.limb.depth, p, e.face); if (m.st === 'still') warnRing(x, e.z, 44, 18, p, '214,170,90');
+}
 function updMind(e, dt) {      // true = dealt with
   const k = e.d.mind; if (e.state !== 'move' && !(e.state === 'latch' && k === 'leech')) return false; const m = mindOf(e); m.t += dt; if (m.cd > 0) m.cd -= dt; if (!MINDS[k](e, m, dt)) return false;
   if (!e.inView && e.x > cam.x + 30 && e.x < cam.x + W - 30) e.inView = true; if (e.inView && !m.free && e.state !== 'latch') e.x = clamp(e.x, cam.x + 24, cam.x + W - 24); return true;
@@ -5289,10 +5429,11 @@ function mindBlow(e, o) {      // somebody has hit him: what becomes of what he 
   if (k === 'stump') { if (m.st === 'sleep') { m.up = true; m.cd = .6; mindTo(e, ''); AU.sfx('creak', 1); } else if (m.st === 'grasp' && !m.on) { m.cd = 1.5; mindTo(e, ''); } }
   if (k === 'priestess' && m.st) { m.cd = 2.2; mindTo(e, ''); } if (k === 'choir' && m.st) { m.cd = 3; mindTo(e, ''); addText(e.x, e.z, e.h + 14, '...', '#ffd0d0', 14); }
   if (k === 'beast' && (m.st === 'low' || m.st === 'kick' && m.t < m.w)) { m.cd = Math.max(m.cd, .9); mindTo(e, ''); } if (k === 'butler' && m.st && m.t < m.w || k === 'monkey' && m.st === 'snatch' || k === 'brute' && m.st === 'swing' && m.t < m.w) { m.cd = Math.max(m.cd, .7); mindTo(e, ''); }
-  if (k === 'leech' && m.st === 'rise') { m.cd = .8; mindTo(e, 'up'); } return false;
+  if (k === 'leech' && m.st === 'rise') { m.cd = .8; mindTo(e, 'up'); } if (k === 'sandworm') return true;      // (he is far too big to be put off)
+  if (k === 'infested' && m.st === 'lash' && m.t < m.w) { m.cd = .7; mindTo(e, ''); } if (k === 'skitter' && crawling(m)) { m.gone = true; m.free = false; m.st = ''; e.sink = true; e.sinkV = 640; e.x = clamp(e.x, cam.x + 26, cam.x + W - 26); AU.sfx('crawlDrop', 1.3, .7); } return false;
 }
 function mindDead(e) {      // in killEnemy
-  const m = e.mn; if (e.d.burst) { e.bst = { t: 0, w: e.d.burst.fuse }; e.kx *= .4; AU.sfx('fuse', .6, .5); } if (e.d.mind === 'leech') { e.air = false; } if (e.d.mind === 'lantern' && !e.bare) dropLantern(e);
+  const m = e.mn; if (e.d.burst) { e.bst = { t: 0, w: e.d.burst.fuse }; e.kx *= .4; AU.sfx('fuse', .6, .5); } if (e.d.mind === 'leech' || e.d.rooted) { e.air = false; } if (e.d.rooted) { e.kx = 0; e.vy = 0; } if (e.d.mind === 'lantern' && !e.bare) dropLantern(e);
   if (m && m.loot) { const l = m.loot; m.loot = null; const w = l.who; if (w && w.hp > 0) as(w, () => { if (l.k === 'ammo') P.ammo = Math.min(P.ammoMax, P.ammo + l.n); else gain(l.n, true); addText(P.x, P.z, 92, '+' + Math.round(l.n) + (l.k === 'ammo' ? ' ammo' : ' energy'), l.k === 'ammo' ? '#ffd24a' : '#8fd0ff'); }); AU.sfx('pickup'); drops.push({ kind: 'heart', x: clamp(e.x, cam.x + 30, cam.x + W - 30), z: e.z, t: 0, life: G0.drops.lifetime }); }
 }
 function corpseBurst(e, dt) {      // the Bloated Corpse has been killed: he swells, and then he is all over the street
@@ -5331,6 +5472,7 @@ function mindFrame(e) {
   const m = e.mn, k = e.d.mind; if (!m || e.state !== 'move' && !(e.state === 'latch' && k === 'leech') && !(e.state === 'recover' && k === 'leech')) return null; const n = e.d.sprite, F = SP[n].anims, L = a => [a, frameAt(n, a, e.at)], A = (a, f) => [a, clamp(Math.floor(f), 0, F[a].frames - 1)], p = m.w ? m.t / m.w : 1, u = m.t - (m.w || 0), wind = (a, r) => A(a, p < 1 ? p * 3 : 3 + u / (r || .12));
   switch (m.st) {
     case 'sleep': return A('sleep', 0); case 'wake': return A('wake', m.t / .1); case 'grasp': return wind('grasp', .19); case 'mend': return L('cast'); case 'charge': return L('charge'); case 'zap': return A('zap', m.t * 11); case 'low': return A('low', p * 4); case 'ram': return L('charge'); case 'kick': return wind('kick', .13);
+    case 'bite': return wind('swing', .1); case 'lash': return wind('lash', .115); case 'wrise': return A('rise', m.t / .07); case 'wup': return L('stand'); case 'wsink': return A('sink', m.t / .075); case 'come': if (k === 'skitter') return L('walk'); break; case 'drop': return A('pounce', m.t < .1 ? 1 : 3); case 'land': return A('pounce', 4);
     case 'swing': return wind('swing', .1); case 'tired': return L('tired'); case 'sing': return L('sing'); case 'throw': return wind('throw', .14); case 'lob': return wind('lob', .14); case 'snatch': return wind('swing', .1); case 'gloat': return A('gloat', m.t * 10); case 'flee': return L('flee');
   }
   if (k === 'brute' && m.blk > 0) return A('block', (.28 - m.blk) * 18); if (k === 'leech') return e.state === 'latch' ? L('latch') : m.st === 'rise' ? A('dive', 4.99 - Math.min(1, m.t / .4) * 5) : m.st === 'leap' ? A('leap', m.t < .12 ? 0 : e.vy > -60 ? 1 : 2) : m.st === 'dive' ? A('dive', m.t * 10) : m.st === 'up' || e.state === 'recover' ? L('stand') : L('swim'); return null;
@@ -5338,7 +5480,7 @@ function mindFrame(e) {
 function drawMindFloor() {      // where it is going to hurt
   for (const e of enemies) {
     if (e.bst && !e.bst.done) { const q = e.d.burst; warnRing(e.x - cam.x, e.z, q.radius, q.depth, clamp(e.bst.t / e.bst.w, 0, 1), '190,220,70'); } const m = e.mn; if (!m || e.dead || e.state !== 'move') continue; const x = e.x - cam.x, p = clamp(m.t / (m.w || 1), 0, 1);
-    if (m.st === 'charge') warnRing(x, e.z, e.d.zap.radius, e.d.zap.depth, p, SPARKY); if (m.st === 'low') reapLane(x + e.face * 26, x + e.face * (e.d.ram.reach + 46), e.z, e.d.ram.depth, p, e.face); if (m.st === 'grasp' && m.t < m.w) warnRing(m.tx - cam.x, m.tz, e.d.grasp.r, e.d.grasp.r * .42, p, '190,140,80');
+    sectorFloor(e, m, x, p); if (m.st === 'charge') warnRing(x, e.z, e.d.zap.radius, e.d.zap.depth, p, SPARKY); if (m.st === 'low') reapLane(x + e.face * 26, x + e.face * (e.d.ram.reach + 46), e.z, e.d.ram.depth, p, e.face); if (m.st === 'grasp' && m.t < m.w) warnRing(m.tx - cam.x, m.tz, e.d.grasp.r, e.d.grasp.r * .42, p, '190,140,80');
     if (m.st === 'zap' && m.t < .3) { const q = e.d.zap, s = Math.floor(G.clock * 20); for (let k = 0; k < 9; k++) { const a = k / 9 * 6.283 + (s % 5) * .17; boltLine(x, e.z, x + Math.cos(a) * q.radius, e.z + Math.sin(a) * q.depth, s + k * 7, 2.2, false, .9); } }
     if (e.d.light && !e.bare) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, e.z, e.d.light.radius, 74, '255,170,70', .22 + .03 * Math.sin(G.clock * 7)); ctx.restore(); }
   }
@@ -5348,7 +5490,7 @@ function mindDraw(e) {      // over the Frighter himself: shields, sparks, the t
   const x = e.x - cam.x, y = e.z - e.y, m = e.mn;
   if (warded(e)) { const w = e.ward, r = Math.max(e.w, e.h) * .62, cy = y - e.h * .5, al = clamp((w.end - G.clock) / .4, 0, 1) * (.45 + .4 * w.hp / w.max); pxRing(x, cy, r * .82, r, 3, '255,110,110', al); ctx.fillStyle = `rgba(255,70,80,${.13 * al})`; ctx.beginPath(); ctx.ellipse(x, cy, r * .82, r, 0, 0, 7); ctx.fill(); }
   if (e.quick > G.clock) { const q = (G.clock * 1.6 + (e.offx || 0) * .1) % 1; ctx.fillStyle = `rgba(255,190,90,${.8 * (1 - q)})`; for (const s of [-1, 1]) ctx.fillRect(Math.round(x + s * e.w * .4), Math.round(y - 8 - q * e.h * .8), 3, 7); }
-  if (!m || e.state !== 'move') return; if (glowing(e)) { glow(x, y - 54, 66, SPARKY, .22 + .12 * Math.sin(G.clock * 30)); shockDraw(x, y, e.h * .7, e.w * 1.3); }
+  if (!m || e.state !== 'move') return; if (m.st === 'lash' && m.t >= m.w && m.t < m.w + .56) drawSpr('symblimb', 'lash', Math.floor((m.t - m.w) / .07), x + e.face * 38, y - 57, e.face < 0); if (glowing(e)) { glow(x, y - 54, 66, SPARKY, .22 + .12 * Math.sin(G.clock * 30)); shockDraw(x, y, e.h * .7, e.w * 1.3); }
   if (m.st === 'mend' && m.to && !m.to.dead) { const o = m.to, x0 = x + e.face * 26, y0 = y - 66, x1 = o.x - cam.x, y1 = o.z - o.y - o.h * .55, n = Math.max(6, Math.round(Math.hypot(x1 - x0, y1 - y0) / 13)); for (let k = 0; k < n; k++) { const u = (k / n + G.clock * .7) % 1, h = Math.sin(u * Math.PI), s = k % 3 ? 4 : 6; ctx.fillStyle = k % 2 ? '#e0304a' : '#8a1028'; ctx.fillRect(Math.round(x0 + (x1 - x0) * u - s / 2), Math.round(y0 + (y1 - y0) * u - 22 * h + 3 * Math.sin(u * 20 + G.clock * 9)), s, s); } glow(x1, y1, 34, '255,60,80', .22); }
 }
 function enemyFrame(e) { const q = enemyFrame0(e); return e.bare && !e.dead && SP[e.d.sprite].anims[q[0] + '_n'] ? [q[0] + '_n', q[1]] : q; }      // (the Baron while his shield is out on its own)
@@ -5415,14 +5557,15 @@ function enemyDraw(e) {
   if (e.limb) { dollArmDraw(e); return; }
   if (e.spawnT > 0) { if (e.wet) drawWetClimb(e); else if (e.climb) drawClimb(e); else if (e.fall) drawFall(e); return; }
   if (e.frogT > 0 && !e.dead) { frogDraw(e.x, e.z, e.y, e.face, e.at + (e.offx || 0)); if (e.hp < e.maxHp) { ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(e.x - cam.x - 15, e.z - e.y - 42, 30, 5); ctx.fillStyle = '#b8283a'; ctx.fillRect(e.x - cam.x - 14, e.z - e.y - 41, 28 * e.hp / e.maxHp, 3); } return; }
-  if (e.state === 'mon' && e.air && !e.dead) return; if (e.type === 'murderer' && !e.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(e.x - cam.x, e.z - 70, 74, 92, '190,12,26', .22 * (e.fade == null ? 1 : e.fade)); ctx.restore(); redFumes(e.x - cam.x, e.z - e.y, 158, 26, .42); }      // (gone: the Murderer between two places) (the red smoke that always hangs about him)
+  if (e.d.rooted && e.air && !e.dead) { wormTrack(e); return; } if (e.state === 'mon' && e.air && !e.dead) return; if (e.type === 'murderer' && !e.dead) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(e.x - cam.x, e.z - 70, 74, 92, '190,12,26', .22 * (e.fade == null ? 1 : e.fade)); ctx.restore(); redFumes(e.x - cam.x, e.z - e.y, 158, 26, .42); }      // (gone: the Murderer between two places) (the red smoke that always hangs about him)
   if (e.flyer) { const q = clamp(1 - e.y / 260, .35, 1); ctx.fillStyle = `rgba(0,0,0,${.2 + .3 * q})`; ctx.beginPath(); ctx.ellipse(e.x - cam.x, e.z, e.w * .5 * (.55 + .45 * q), e.w * .15 * (.55 + .45 * q), 0, 0, 7); ctx.fill(); }   // shows where it is on the floor; grows as it swoops
   if (e.state === 'slam' && e.sl && e.sl.t >= e.sl.a.riseTime) drawSlamMarker(e);
-  const [an, fi] = enemyFrame(e); if (!e.air && !e.flyer) { if (e.dead) { const q = clamp((e.dc || 0) / .3, 0, 1), a = clamp((deadLife(e) - e.deadT) / .45, 0, 1); ctx.save(); ctx.globalAlpha = a; shadow(e.x - e.face * 28 * q * e.sf, e.z, (20 + 20 * q) * e.sf); ctx.restore(); } else shadow(e.x, e.z, 20 * e.sf); }
+  const [an, fi] = enemyFrame(e), up_ = offFloor(e); if (!e.air && !e.flyer && !up_) { if (e.dead) { const q = clamp((e.dc || 0) / .3, 0, 1), a = clamp((deadLife(e) - e.deadT) / .45, 0, 1); ctx.save(); ctx.globalAlpha = a; shadow(e.x - e.face * 28 * q * e.sf, e.z, (20 + 20 * q) * e.sf); ctx.restore(); } else shadow(e.x, e.z, 20 * e.sf); }
   const o = { flash: e.flash > 0, tint: e.iceT > 0 || e.frzT > 0 ? 'rgba(120,200,255,.46)' : e.slowT > 0 || e.wgtT > 0 ? 'rgba(88,88,104,.6)' : slowF() < 1 ? 'rgba(110,185,255,.42)' : (e.pois || e.tox) && !e.dead ? `rgba(110,190,50,${e.tox ? .2 + .03 * e.tox.n : .34})` : e.dazeT > 0 && e.stun > 0 ? 'rgba(255,248,214,.34)' : null }; if (e.d.spriteScale) o.scale = PX * e.d.spriteScale;   // the Stage 6 boss is Jragon's sheet drawn larger
   if (e.d.alpha) { o.alpha = e.d.alpha * (.9 + .1 * Math.sin(e.at * 5)); glow(e.x - cam.x, e.z - e.y - e.h * .5, 44, '150,235,230', .16); }
   if (e.dead) { const L = deadLife(e); o.alpha = (o.alpha || 1) * clamp((L - e.deadT) / .45, 0, 1); }
   if (e.state === 'p2bat') { ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(e.x - cam.x, e.z, 26, 8, 0, 0, 7); ctx.fill(); const f = frameAt('bat_boss', 'fly', e.at), bx = e.x - cam.x, by = e.z - e.y - 50; drawAura(e, 'bat_boss', 'fly', f, bx, by, {}); drawSpr('bat_boss', 'fly', f, bx, by, e.face < 0); return; }
+  if (up_ && !(e.stun > 0 && e.y < 2)) { crawlDraw(e, o); return; }
   if (e.veil) o.tint = e.veil; if (e.fade != null) o.alpha = (o.alpha || 1) * e.fade;
   if (e.held && !e.dead && !e.hooked) { if (e.sip > 0) o.tint = `rgba(226,214,232,${.1 + .5 * clamp(1 - e.hp / e.maxHp, 0, 1)})`; else { o.tint = `rgba(200,30,70,${.22 + .1 * Math.sin(G.clock * 20)})`; glow(e.x - cam.x, e.z - e.y - e.h * .5, 52, '220,30,70', .3); } }
   const hot = !e.dead && e.fires && e.fires.length > 0; if (hot) withHue(firePal(e.fireBy), () => burnDraw(e, false));
@@ -5431,7 +5574,7 @@ function enemyDraw(e) {
   const lean = e.lz && e.lz.lean; if (lean) { ctx.save(); const cx = e.x - cam.x, cy = e.z - e.y - e.h * .55; ctx.translate(cx, cy); ctx.rotate(-lean); ctx.translate(-cx, -cy); }
   if (e.p2 && !e.dead) drawAura(e, lookE(e), an, fi, e.x - cam.x, e.z - e.y, o); else if (e.d.rim && !e.dead) rimLight(e, an, fi, e.x - cam.x, e.z - e.y, o, ...e.d.rim);
   drawSpr(lookE(e), an, fi, e.x - cam.x, e.z - e.y - (e.d.sprite === 'bat' ? e.dead ? 4 : e.h / 2 : 0) + (an === 'death' && SINK[e.d.sprite] ? sinkAt(SINK[e.d.sprite], fi) : 0), e.face < 0, o);
-  if (lean) ctx.restore(); if (e.lz && !e.dead && e.lz.st === 'charge') drawMaw(e);
+  if (e.d.emp) commanderDraw(e, o); if (lean) ctx.restore(); if (e.lz && !e.dead && e.lz.st === 'charge') drawMaw(e);
   if (e.type === 'dragonBoss' && !e.dead && an === 'range' && fi > 1 && fi < 6) { const M = mouthOf(e)[1], k = fi === 5 ? .9 : clamp((e.wt / e.windup - .38) / .5, 0, 1); lightSpr('fireorb', loopFx('fireorb', G.clock), M[0] - cam.x, M[1], .15 + .6 * k, .3); }      // the ball he is about to spit
   if (hot) withHue(firePal(e.fireBy), () => burnDraw(e, true));
   if (!e.dead && (e.iceT > 0 || e.frzT > 0 || slowF() < 1)) for (let k = 0; k < 3; k++) { const q = (G.clock * .35 + k / 3 + (e.offx || 0) * .07) % 1; ctx.fillStyle = `rgba(206,234,255,${.20 * Math.sin(q * Math.PI)})`; ctx.beginPath(); ctx.ellipse(e.x - cam.x + (k - 1) * 13 * (e.sf || 1) + Math.sin(q * 6 + k) * 5, e.z - 2 - q * 9, (17 + 9 * q) * (e.sf || 1), 5 + 3 * q, 0, 0, 7); ctx.fill(); }      // cold mist round its feet
@@ -5481,7 +5624,7 @@ function kunaiDraw() {
   glow(x, k.z - 16, 24 + 3 * Math.sin(k.t * 5), '255,70,84', .28); drawSpr(P.skin ? 'saiground' : 'kunaiground', 'stand', 0, x, k.z, k.dir < 0, { rot: k.t < .3 ? Math.sin(k.t * 60) * .16 * (1 - k.t / .3) : 0 });      // it quivers as it lands
 }
 function eshotDraw(s) {
-  if ((!s.risen || ['dust', 'tongue', 'ink'].includes(s.kind)) && swampShotDraw(s)) return;
+  if ((!s.risen || ['dust', 'tongue', 'ink', 'cosmic'].includes(s.kind)) && swampShotDraw(s)) return;
   if (s.kind === 'scythe') { scytheDraw(s); return; } if (s.kind === 'cleaver') { shadow(s.x, s.z, 16); glow(s.x - cam.x, s.z - s.y, 46, '255,40,50', .32); drawSpr('cleaverfly', 'rot', Math.floor(s.t * 24) % 8, s.x - cam.x, s.z - s.y, s.dir < 0); return; } if (s.kind === 'boulder') { shadow(s.x, s.z, 15); drawSpr('boulder', 'rot', Math.floor(s.t * 14) % 8, s.x - cam.x, s.z - s.y, s.vx < 0); return; } const x = s.x - cam.x, y = s.z - s.y; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(x, s.z, 9, 3, 0, 0, 7); ctx.fill();
   if (s.kind === 'jackbomb') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; lightPool(x, y, 58, 50, '255,130,30', .34); lightPool(x, s.z, 40, 11, '255,130,30', .25); ctx.restore(); drawSpr('jackbomb', 'rot', frameAt('jackbomb', 'rot', s.t), x, y, s.vx < 0); return; }
   if (s.kind === 'lead') { glow(x, y, 15, s.risen ? '158,96,255' : '255,190,90', .3); drawSpr('leadball', 'fx', Math.floor(s.t * 20) % 2, x, y, s.vx < 0, { rot: Math.atan2(s.vz || 0, Math.abs(s.vx) + .01) * sgn(s.vx), tint: s.risen ? 'rgba(158,96,255,.55)' : undefined }); return; }
@@ -6076,7 +6219,7 @@ function init() {
   fitCanvas(); addEventListener('resize', fitCanvas); if (window.ResizeObserver) new ResizeObserver(fitCanvas).observe(cv);
   requestAnimationFrame(loop);
 }
-window.GAME_VERSION = '0.1.136';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
+window.GAME_VERSION = '0.1.137';      // the last number goes up by one with every version (CHANGELOG.md); it stands in the corner of the main menu and on every note (js/notes.js)
 window.NB = { runSnap, setPaused, bookGo, bookStep, BOOK, addPerk(i, id) { givePerk(players[i], id); }, setSkills(i, ids) { as(players[i], () => { P.sk = new Set(ids); skillsChanged(); }); }, skillOffers(i) { return as(players[i], skillOffers); }, toMenu, PV, trySpecial, poison, shock, flaskBurst, daze, launch, guarding, riseUp, startBlock, spiritBlock, dreamStare, costOf, walk, updBodies, NET, netStep, netBegin, netRestore, netSnap, netTick, exact: EXACT, showMoves, startTest, setTestFighter, tryCode, updPad, startVersus, get VSM() { return VSM; }, updVersus, godWind, SAY, say, get SP() { return SP; }, get players() { return players; }, by(i, fn) { return as(players[i], fn); }, startDuo(ids, mode) { CP.on = true; if (mode) CP.mode = mode; beginRun(ids); }, CP, seek, afterReward, revive, get device() { return device; }, beginEntrance, startBossFight, get SC() { return SC; }, set round(v) { round = v; }, finish, startRound, get R() { return R; }, get hazards() { return hazards; }, startP2, darkness, rainF, runs2, mouthOf, enemyFrame, swarmLeft, hitStop, pickDiff, S, hurtPlayer, hurtEnemy, knockDown, fireAbility, openReward, perkOffers, get embers() { return embers; }, quake, spawnEnemy, startCombo, explode, aoeHit, get aoes() { return aoes; }, get vbats() { return vbats; }, get motes() { return motes; }, thirst, setDev(v) { G.dev = v; }, MEETS, chooseMon, stoneForm, startMon, minionsHere, startMeet, meetPick, rollMeet, givePerk, updHelper, gotoStage(i, d) { G.meet = null; $('meet').classList.add('hidden'); stageIdx = i; G.depth = d != null ? d : i === FIRST ? 0 : LAST.includes(i) ? LEVELS - 1 : clamp(G.depth || 1, 1, LEVELS - 2); closeMap(); resetStage(); }, openMap, choosePlace, nextPlaces, MAPS, get bgT() { return bgT; }, set bgT(v) { bgT = v; }, syncDogs, showScreen, castSpell, ignite, startLesson, endLesson, LMARKS, lookOf, press, get shots() { return shots; }, get fx() { return fx; }, dogBiting() { return dogs.some(d => d.biteT != null && d.biteT < .2); }, get drops() { return drops; }, get dogs() { return dogs; }, get allies() { return allies; }, get angels() { return angels; }, get phantoms() { return phantoms; }, doCommand, startRun, update, render, pickReward, get G() { return G; }, get P() { return P; }, get enemies() { return enemies; }, get stats() { return stats; }, get stageIdx() { return stageIdx; }, set stageIdx(v) { stageIdx = v; }, SKINS, pickSkin, SAVE, showLocks, showUnlocks, UN, hueOf, artOf, craze, cmdTarget, recalc, get round() { return round; }, get cam() { return cam; }, get eshots() { return eshots; }, killEnemy };
 // ---- THE START: a picture and a bar while the pictures and letters are on their way. A browser lets nothing be heard before a key is pressed or the screen is touched, so there it waits for that; the desktop version goes on by itself
 const DESK = window.FOF_DESKTOP, FIRSTL = ['camp', 'effects', 'map', ...HEROES], REST = () => ['road', ...LOOKS.slice(1), ...HEROES.filter(wears).flatMap(id => artOf(id, 1)), ...new Set(B.stages.flatMap((s, i) => stageArt(i)))];      // (the other looks are fetched when somebody asks for them)

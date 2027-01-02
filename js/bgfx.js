@@ -151,7 +151,9 @@ const FX = [      // the weather of the stages: sky (behind everything) / mid (j
     front(c, cam, t) { motes(c, cam, t, 24, 99, '#a8b0cc', 18, 50, .6, .4, 3); } },
   { sky(c, cam, t) { stars(c, cam, t, 20, 70, 21, '#ffe0f0'); },      // the carnival: fireflies between the tents, and old scraps of coloured paper that the wind still finds
     mid(c, cam, t) { floaters(c, cam, t, { n: 18, seed: 161, y0: 130, y1: 294, f: .5, core: '#fff2c0', col: '#ff9a40', wx: 40, wy: 16, blink: 1.2, vx: 6, halo: true }); },
-    front(c, cam, t) { for (const [i, col, k] of [[0, '#c8404a', 1], [1, '#e0b850', 2], [2, '#5a8ab8', 3]]) floaters(c, cam, t, { n: 6, seed: 170 + i, y0: 60, y1: 530, f: 1.1, core: col, col, wx: 24 + 6 * k, wy: 14, vx: 46 + 9 * k, vy: 12 }); } }
+    front(c, cam, t) { for (const [i, col, k] of [[0, '#c8404a', 1], [1, '#e0b850', 2], [2, '#5a8ab8', 3]]) floaters(c, cam, t, { n: 6, seed: 170 + i, y0: 60, y1: 530, f: 1.1, core: col, col, wx: 24 + 6 * k, wy: 14, vx: 46 + 9 * k, vy: 12 }); } },
+  { sky(c, cam, t) { stars(c, cam, t, 60, 150, 23, '#e2e8ff'); },      // the sector: a clear sky full of stars, and dust that the wind carries over the road
+    front(c, cam, t) { motes(c, cam, t, 26, 103, '#a8937a', 6, 20, 1, .4, 60); } }
 ];
 function redStrike(t) { return window.BGFX.calm ? { i: 0, u: -1 } : strike(t); }
 function fx(ctx, stage, layer, cam, t) { const s = FX[stage]; if (on() && s && s[layer]) { ctx.save(); s[layer](ctx, cam, t); ctx.restore(); } }

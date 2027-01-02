@@ -2,15 +2,16 @@
 one file per fighter, per enemy and per stage, and one for the effects, so the game only ever holds what the current stage needs.
     python3 extras/tools/pack.py"""
 import json, os, sys
+from multiprocessing import Pool
 from PIL import Image
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import sheets
 
-ORDER = (1, 2, 3, 4, 9, 5, 10, 6, 7, 8, 11, 12, 13, 14, 15)      # which scenery (tools/r3d/stages.py: stage1 ... stage10) is which stage of the game
+ORDER = (1, 2, 3, 4, 9, 5, 10, 6, 7, 8, 11, 12, 13, 14, 16, 15)      # which scenery (tools/r3d/stages.py: stage1 ... stage10) is which stage of the game
 SPR = os.path.join(os.path.dirname(os.path.dirname(sheets.ART)), 'sprites')
 SMALL = ('bat', 'dog', 'wolf', 'frog', 'frankhand')      # little creatures that turn up everywhere travel with the effects
 WITH = {'labgear': 'jasper', 'flasks_v': 'jasper_v', 'jackson_ride': 'jackson', 'jackson_ride_v': 'jackson_v', 'jacques_free': 'jacques', 'john_free': 'john', 'john_free_v': 'john_v', 'swordfly': 'john', 'swordfly_v': 'john_v', 'swordgold': 'john_gold', 'swordgold_v': 'john_gold_v', 'jacques_free_v': 'jacques_v', 'anchorfly': 'jacques', 'anchorfly_v': 'jacques_v', 'joltbolt': 'jupiter', 'joltstrike': 'jupiter', 'joltbeam': 'jupiter', 'joltburst': 'jupiter', 'joltbolt_v': 'jupiter_v', 'joltstrike_v': 'jupiter_v', 'joltbeam_v': 'jupiter_v', 'joltburst_v': 'jupiter_v', 'shuriken': 'juno', 'kunai': 'juno', 'kunaiground': 'juno', 'redpoof': 'juno', 'angel': 'jerome', 'angel_spear': 'jerome', 'holybolt': 'jerome', 'tornado': 'jones', 'sigil': 'jerome', 'sanctum': 'jerome', 'vbat': 'jracula', 'vbat_v': 'jracula_v', 'dynamite': 'jane_v', 'wolf_v': 'jaggy_v', 'lavawave': 'jragon', 'sai': 'juno_v', 'saiground': 'juno_v', 'angel_v': 'angel_bow_v', 'angel_spear_v': 'angel_bow_v', 'angelarrow': 'angel_bow_v'}
-BOSS = {'cutlery': 'butler', 'crockery': 'butler', 'winepool': 'butler', 'rootgrab': 'stump', 'firetrail': 'magma', 'jackbite': 'jackbox', 'jknife': 'jester', 'doll2': 'doll', 'dollarm': 'doll', 'showman': 'doll', 'shieldfly': 'baron', 'inkball': 'octopus', 'twigarm': 'jack', 'twigseg': 'jack', 'leadball': 'pirate_gunner', 'slime_m': 'slime_l', 'slime_s': 'slime_l', 'oldcoffin': 'zombie_boss', 'bigbone': 'zombie_boss', 'gust': 'werewolf_boss', 'ankhfall': 'pharaoh_boss', 'oldman': 'werewolf_boss', 'halfwolf': 'werewolf_boss', 'blackcoffin': 'vampire_boss', 'torrent': 'abyss_boss', 'tidewave': 'abyss_boss', 'meteor': 'dragon_boss'}      # and what a boss brings with him travels in his      # things only one fighter ever uses travel in his file
+BOSS = {'symblimb': 'infested', 'wormtrack': 'sandworm', 'tendril': 'commander', 'cosmicbolt': 'commander', 'cutlery': 'butler', 'crockery': 'butler', 'winepool': 'butler', 'rootgrab': 'stump', 'firetrail': 'magma', 'jackbite': 'jackbox', 'jknife': 'jester', 'doll2': 'doll', 'dollarm': 'doll', 'showman': 'doll', 'shieldfly': 'baron', 'inkball': 'octopus', 'twigarm': 'jack', 'twigseg': 'jack', 'leadball': 'pirate_gunner', 'slime_m': 'slime_l', 'slime_s': 'slime_l', 'oldcoffin': 'zombie_boss', 'bigbone': 'zombie_boss', 'gust': 'werewolf_boss', 'ankhfall': 'pharaoh_boss', 'oldman': 'werewolf_boss', 'halfwolf': 'werewolf_boss', 'blackcoffin': 'vampire_boss', 'torrent': 'abyss_boss', 'tidewave': 'abyss_boss', 'meteor': 'dragon_boss'}      # and what a boss brings with him travels in his      # things only one fighter ever uses travel in his file
 
 
 GROUP = lambda n: None if n == 'shine_b' else ('jasper_v' if n.endswith('_v') else 'jasper') if n.startswith('jflask_') else WITH.get(n) or {'_g': 'jragon_v', '_r': 'jerome_v', '_b': 'john_gold_v', '_p': 'juno_v'}.get(n[-2:])      # effects in the colours of a second look travel with it (the blue light belongs to two of them, John and Jane, so it stays with the effects)
@@ -57,17 +58,22 @@ def pack(name, cuts):
     return ['sprites/%s.webp' % name, W, H], {k: [*pos[i], ims[i].width, ims[i].height, ox, oy] for k, (i, ox, oy) in rect.items()}
 
 
+def job(t):      # one file: cut, pack, describe
+    g, members = t; cuts, spr = [], {}; num = lambda v: round(v, 2) if isinstance(v, float) else v
+    for folder, n in members:
+        m, fr = sheets.load(folder, n); spr[n] = dict(a=g, w=m['w'], h=m['h'], ax=num(m['ax']), ay=num(m['ay']), res=m['res'], **{k: m[k] for k in ('sf', 'body', 'hit', 'hands', 'eyes', 'weapon', 'mouth') if m.get(k)}, anims={a: dict(frames=c, fps=fps, loop=bool(lp), f=[]) for a, c, fps, lp in m['rows']})
+        cuts += [((n, a, i), im) for a, ims in fr.items() for i, im in enumerate(ims)]
+    at, rect = pack(g, cuts)
+    for (n, a, i), r in rect.items(): spr[n]['anims'][a]['f'] += r
+    return g, at, spr
+
+
 def main():
     os.makedirs(SPR, exist_ok=True); [os.remove(os.path.join(SPR, f)) for f in os.listdir(SPR)]
     groups = [(n, [('fighters', n)] + [(f, k) for f in ('fighters', 'enemies', 'effects') for k in names(f) if GROUP(k) == n]) for n in names('fighters') if not GROUP(n)] + [(n, [('enemies', n)] + [(f, k) for k, g in BOSS.items() if g == n for f in ('enemies', 'effects') if k in names(f)]) for n in names('enemies') if n not in SMALL and n not in BOSS and not GROUP(n)] + [('effects', [('effects', n) for n in names('effects') if not GROUP(n) and n not in BOSS] + [('enemies', n) for n in names('enemies') if n in SMALL])] + [(g, [(g, n) for n in names(g)]) for g in ('map', 'road', 'camp')]
-    atlas, spr, props = {}, {}, {}; num = lambda v: round(v, 2) if isinstance(v, float) else v
-    for g, members in groups:
-        cuts = []
-        for folder, n in members:
-            m, fr = sheets.load(folder, n); spr[n] = dict(a=g, w=m['w'], h=m['h'], ax=num(m['ax']), ay=num(m['ay']), res=m['res'], **{k: m[k] for k in ('sf', 'body', 'hit', 'hands', 'eyes', 'weapon', 'mouth') if m.get(k)}, anims={a: dict(frames=c, fps=fps, loop=bool(lp), f=[]) for a, c, fps, lp in m['rows']})
-            cuts += [((n, a, i), im) for a, ims in fr.items() for i, im in enumerate(ims)]
-        atlas[g], rect = pack(g, cuts)
-        for (n, a, i), r in rect.items(): spr[n]['anims'][a]['f'] += r
+    atlas, spr, props = {}, {}, {}
+    with Pool(min(6, os.cpu_count() or 1)) as pool:
+        for g, at, s in pool.imap(job, groups): atlas[g] = at; spr.update(s)
     d = os.path.join(sheets.ART, 'stages')
     for slot, s in enumerate(ORDER, 1):      # s = the number the scenery was drawn under
         P = json.load(open(os.path.join(d, 'props_%d.json' % s))); g = 'stage%d' % slot; op = lambda n: Image.open(os.path.join(d, n + '.png')).convert('RGBA'); cuts = [((k, 0), op('bg_%s_%d' % (k, s))) for k in ('far', 'back', 'mid', 'ground')]

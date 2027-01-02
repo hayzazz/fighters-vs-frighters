@@ -10,7 +10,7 @@ def small(yaw=24, pitch=9, S=1.0): return bgcore.Scene(S * K[0], yaw, max(pitch,
 for m in (props3d, props4, props5): m.scene = small
 A = props5
 ZK = .74; SW, SH, AX, AY = 144, 146, 72, 116      # one place: size, and the middle of its ground
-LAND = dict(grave=('#3f5138', '#4a3a34'), desert=('#a8743c', '#8a5a34'), forest=('#2f5236', '#3a3426'), cave=('#4e3f66', '#3a2f50'), lab=('#4a5a5c', '#3a484c'), farm=('#6a4a34', '#54603a'), village=('#4a6048', '#5c5246'), port=('#5a686a', '#4a565a'), hell=('#4a2428', '#341a20'), heaven=('#8a8c98', '#74767f'), swamp=('#2c4630', '#4a3a28'), castle=('#4a5068', '#383d52'), carnival=('#5e4a3c', '#6a5a34'))
+LAND = dict(grave=('#3f5138', '#4a3a34'), desert=('#a8743c', '#8a5a34'), forest=('#2f5236', '#3a3426'), cave=('#4e3f66', '#3a2f50'), lab=('#4a5a5c', '#3a484c'), farm=('#6a4a34', '#54603a'), village=('#4a6048', '#5c5246'), port=('#5a686a', '#4a565a'), hell=('#4a2428', '#341a20'), heaven=('#8a8c98', '#74767f'), swamp=('#2c4630', '#4a3a28'), castle=('#4a5068', '#383d52'), carnival=('#5e4a3c', '#6a5a34'), sector=('#7a6248', '#5c4a3a'))
 IDS = list(LAND)
 def hx(c): return np.array([int(c[i:i + 2], 16) for i in (1, 3, 5)], float)
 def ground(k, seed):
@@ -43,7 +43,11 @@ def keep():
     s.group(); props3d.box(s, m('st'), -40, 0, -16, 40, 50, 16, .4); s.tex.append(({s.g}, B)); [(s.group(), props3d.box(s, m('st'), x, 50, -17, x + 6, 56, -11, .3)) for x in range(-38, 38, 11)]
     for x, z, h, r in ((-42, -12, 84, 12), (42, -12, 74, 12), (-16, 12, 112, 13), (22, 14, 98, 11)): s.group(1); s.cone(m('st2'), V(x, 0, z), V(x, h, z), r, r * .94); s.tex.append(({s.g}, B)); s.group(); s.cone(m('roof'), V(x, h, z), V(x, h + r * 2.6, z), r * 1.35, .5); s.group(); s.box(m('lit' if x != 42 else 'dark'), V(x, h - 16, z - r), (2.4, 4.4, 1), rd=.2)
     s.group(); s.ell(m('dark'), V(0, 12, -16), (10, 17, 2)); s.group(); s.cone(m('st2'), V(-16, 140, 12), V(-16, 162, 12), .9); s.group(); s.tri(m('flag'), V(-16, 161, 12), V(-16, 150, 12), V(6, 154, 12), .6); return s, m
+def s16(n, k, i=0):
+    """a moving piece of the Sinister Sector, made small"""
+    import json; d = os.path.join(sheets.ART, 'stages'); p = next(q for q in json.load(open(os.path.join(d, 'props_16.json'))) if q['s'].endswith('_' + n)); c = p.get('cols') or p['n']; w, h = p['w'], p['h']; im = Image.open(os.path.join(d, p['s'] + '.png')).convert('RGBA').crop((i % c * w, i // c * h, (i % c + 1) * w, (i // c + 1) * h)); b = im.getbbox(); c = im.crop(b); im = Image.new('RGBA', (c.width + 12, c.height + 12)); im.paste(c, (6, 6)); im = shrink(im, k); return im, im.width // 2, im.height - 3
 PLACES = dict(
+    sector=lambda: [(s16('ship', .42), 14, -8), (s16('tower', .36), -52, -4), (s16('radar', .42), 54, 6), (s16('sign1', .36), -16, 17), (s16('sign4', .4), 22, 18)],
     grave=lambda: [(at(.42, A.dead_tree, 3), -42, -12), (at(.62, A.mausoleum), 8, -9), (at(.6, A.tomb, 'cross', 2), 52, 2), (at(.6, A.tomb, 'round', 4), -22, 10), (at(.6, A.tomb, 'round', 7), 34, 14), (at(.6, A.lantern), 12, 15)],
     desert=lambda: [(at(.62, A.pyramid, 92, 104, 1), 10, -8), (at(.5, A.glyph_obelisk), -48, 4), (at(.55, A.cactus, 2), 56, 8), (at(.5, A.jackal), -16, 14), (at(.5, A.urn), 28, 16)],
     forest=lambda: [(at(.62, A.pine, 2), -50, -8), (at(.42, A.big_tree, 1, 24, 230), -14, -10), (at(.42, A.big_tree, 2, 22, 210), 26, -13), (at(.6, A.pine, 5), 54, 2), (at(.7, A.mushroom, 3), -30, 14), (at(.6, A.log, 1), 20, 14), (at(.8, A.fern, 2), 48, 16)],

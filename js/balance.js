@@ -313,7 +313,7 @@ window.BALANCE = {
       { id: 'mirror',    name: 'Mirror Charm', desc: 'A silver mirror floats before your face: half of all projectiles that hit you from the front fly back instead, at triple damage.' },
       { id: 'magicskin', name: 'Magic Skin', desc: 'A ghostly shield soaks up 25 damage. It grows back after 8 seconds without being hit.' },
       { id: 'decoy',     name: 'Substitution Decoy', desc: 'When you dash, your little straw man grows and takes your place: Frighters go for it for 2 seconds. Ready again 6 seconds later.' },
-      { id: 'emp',       name: 'EMP Apparatus', desc: 'A black cube hovers over your head. Every Special attack and Ultimate sends out a wave that stuns all Frighters: 1 second for every 100 energy spent.' },
+      { id: 'emp',       name: 'EMP Cube', boss: 'cosmicCommander', desc: 'A black cube hovers over your head. Every Special attack and Ultimate sends out a wave that stuns all Frighters: 1 second for every 100 energy spent.' },
       // the monsters on the road give these
       { id: 'stoneform',  name: 'Stone Form', road: true, desc: 'Tap Block twice: you turn to stone for 2 seconds. Nothing can hurt you, and you get 10% of your health back. Ready again after 15 seconds.' },
       { id: 'deathtouch', name: 'Death\u2019s Touch', road: true, desc: 'Every 5th hit you land on a Frighter minion kills it at once.' },
@@ -421,6 +421,9 @@ window.BALANCE = {
     { id: 'carnival', name: 'Creepy Carnival', sub: 'The show was never over.', tune: { hp: 1, boss: 1, dmg: 0.86, crowd: 1 }, spawnInterval: 1.0,
       minions: ['clown'], uncommon: ['jester'], rares: ['monkey', 'jackbox'], boss: 'doll',
       waves: [{ clown: 76, jester: 24 }, { clown: 50, jester: 30, monkey: 20 }, { clown: 24, jester: 34, monkey: 14, jackbox: 28 }] },
+    { id: 'sector', name: 'Sinister Sector', sub: 'You were never here.', tune: { hp: 1, boss: 1, dmg: 0.93, crowd: 1 }, spawnInterval: 1.0,
+      minions: ['grey'], uncommon: ['skitter'], rares: ['infested', 'sandworm'], boss: 'cosmicCommander',
+      waves: [{ grey: 70, skitter: 30 }, { grey: 46, skitter: 32, infested: 22 }, { grey: 34, skitter: 32, infested: 24, sandworm: 10 }] },
     // The Road by day: only for the tutorial (startLesson in js/game.js). Always the last one in this list
     { id: 'lesson', name: 'The Road by day', sub: '', road: true, tune: { hp: 1, boss: 1, dmg: 1, crowd: 1 }, spawnInterval: 1, uncommonChance: 0, rareChance: 0, minions: ['strawman'], uncommon: [], rares: [] }
   ],
@@ -629,6 +632,23 @@ window.BALANCE = {
                      speed: 66, dmg: 0, ai: 'chase', swing: { windup: 0.6, recover: 0.5, dmg: 18, cooldown: 1.0 },
                      abilities: [ { type: 'gas', interval: [3.6, 5.2], windup: 0.8, reach: 480, speed: 640, depth: 30, time: 1.15, dmg: 8, dot: 3, dotT: 4 } ] },
     dollArm:       { sprite: 'dollarm', limb: true, speed: 0, dmg: 0, ai: 'chase' },
+    /* THE SINISTER SECTOR. climb: this `share` of the Crawlers goes up the edge of the screen and along the top of it at `speed`, and lets go when somebody is less than `near` px away (or after `max` s). windup = how long the ring shows where it is going to land.
+       group = how many of them come at once */
+    grey:          { sprite: 'grey',           speed: 60,  dmg: 0, hpMult: 1.0, ai: 'chase', swing: { windup: 0.52, recover: 0.42, dmg: 14, cooldown: 1.0 } },
+    skitter:       { sprite: 'skitter',        speed: 132, dmg: 0, hpMult: 0.62, ai: 'chase', mind: 'skitter', group: 3, climb: { share: 0.78, speed: 210, near: 46, max: 7, windup: 0.5, fall: 0.42, dmg: 9 }, swing: { windup: 0.34, recover: 0.3, dmg: 7, cooldown: 0.9 } },
+    // limb: his arm shoots out `reach` px along the lane that shows
+    infested:      { sprite: 'infested',       speed: 50,  dmg: 0, hpMult: 1.25, ai: 'ranged', keepDist: 190, mind: 'infested', risenAs: 'grey', limb: { range: 258, reach: 270, windup: 0.8, lock: 0.25, depth: 17, dmg: 15, every: [1.5, 2.5] } },
+    // burrow: nobody can hurt him under the ground. pause = how long the cracks stand still before he comes up, out = how long he stays up, bites = how often he strikes meanwhile
+    sandworm:      { sprite: 'sandworm',       speed: 138, dmg: 0, hpMult: 2.1, ai: 'chase', mind: 'sandworm', risenAs: 'grey', solo: true, noGrab: true, rooted: true, burrow: { gap: 56, pause: 0.6, windup: 0.5, reach: 92, depth: 24, dmg: 21, out: 3.4, bites: 2 } },
+    /* emp: in phase 2 the cube goes off every `every` s, after it has glowed for `charge` s, and whoever is not dashing at that moment cannot move for `numb` s. It never glows while the long tendrils are out.
+       claws, tendrils: what he does in phase 2 instead of hitting with the rifle and shooting. walk = how much faster he walks then */
+    cosmicCommander: { sprite: 'commander', boss: true, title: 'THE COSMIC COMMANDER', rim: ['180,90,255', 0.12, 4],
+                     phase2: { at: 0.5, aura: '190,80,255', walk: 1.6, breakout: 2.3, kind: 'stretch', every: 5.5, first: 2.0, windup: 1.05, lock: 0.3, reach: 730, height: 46, depth: 21, dmg: 28,      // all his tendrils along the whole street
+                               claws: { near: 108, windup: 0.44, gap: 0.38, reach: [94, 112], dmg: 14, rest: 0.75 } },
+                     emp: { every: 5, charge: 1, numb: 0.5 },
+                     speed: 60, dmg: 0, ai: 'chase', swing: { windup: 0.6, recover: 0.55, dmg: 20, cooldown: 1.1 },
+                     abilities: [ { type: 'rifle', interval: [2.6, 3.8], windup: 0.8, lock: 0.24, count: 3, gap: 0.17, speed: 660, dmg: 10 },
+                                  { type: 'tendrils', interval: [3.2, 4.6], windup: 0.6, reach: 178, depth: 30, dmg: 20 } ] },
     horror:        { sprite: 'horror',         flyer: true, speed: 175, dmg: 13, hpMult: 0.8, ai: 'flyer', slap: { near: 62, low: 74, windup: 0.5, time: 0.42, reach: 84, down: 78, depth: 20 } },      // does not dive: it comes close (near px beside him, low px off the ground), hangs still for `windup` s and slaps
 
     abyssBoss:     { sprite: 'abyss_boss', boss: true, title: 'THE DROWNED DREAMER',

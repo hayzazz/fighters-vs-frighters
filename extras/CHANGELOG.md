@@ -1,5 +1,13 @@
 # Changelog
 
+- **0.1.137**
+  - **New middle stage: Sinister Sector.** A dirt road along the fence of a secret airfield at night, with a crashed spaceship far away. Grey Aliens, Crawlers that climb the edge and the top of the screen and drop on the Fighter, Infested Soldiers with an arm that shoots out as a black limb, and the Alien Worm that digs under the road. All of them are modelled in Blender.
+  - **New boss: The Cosmic Commander.** He is teleported in and speaks a language of his own, different every time. First a laser rifle; below half health tendrils, claws, a long attack along the street and the EMP Cube, which paralyses for half a second every 5 seconds unless the Fighter dashes at that moment.
+  - EMP Apparatus is called EMP Cube now, comes only from the Cosmic Commander and is no Neutral perk any more. What it does is the same.
+  - Generated sounds and music for the stage until recordings are there. `extras/SOUND_SPEC_SINISTER_SECTOR.md` tells Codex what to record.
+  - A Bloated Corpse that burst while the Frighters were blinded could stop the game. Fixed.
+  - `extras/tools/pack.py` works on several files at once.
+
 - **0.1.136**
   - All 167 icons of perks, stat upgrades and skills are new: each is a 3D model rendered in Blender (`extras/tools/r3d/icons3d.py`) and turned into pixel art with the colour ramps, inner lines and 1 px outline of all other sprites (`iconpix.py`). They are 64 x 64 pixels instead of 48, the same size in the game. The colours of the frames mean what they did before.
 
