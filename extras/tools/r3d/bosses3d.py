@@ -7,11 +7,16 @@ from bosskit import *
 import bmesh
 from alienrows import COL as aliens_col
 from bossrows import CAN, COL, HEAD, ROWS
+from fighterrows import FCAN, FCOL, FHEAD, FBODY, FROWS, FTRAIL, BASE
+CAN, COL, HEAD = {**CAN, **FCAN}, {**COL, **FCOL}, {**HEAD, **FHEAD}
 BOSS = {}
 def boss(name, rig, stand, show):
     def f(fn): BOSS[name] = (rig, dict(stand=stand, show=dict(stand, **show)), fn); return fn
     return f
 sc = lambda k: Matrix.Scale(k, 4)
+def broad(r, name):
+    """the Fighters: chest and hips as deep and as broad as on the older sprites, with everything that is worn on them"""
+    if name in FBODY: x, z = FBODY[name]; M = Matrix.Diagonal((x, 1, z, 1)); r.C, r.T, r.pel = r.C @ M, r.T @ M, r.pel @ M
 
 # ------------------------------------------------------------------------------------------------ the Grave Giant
 def coffin(op=0):
@@ -204,12 +209,27 @@ def vampire_boss(r, p, a):
 
 # ------------------------------------------------------------------------------------------------ all of them
 def build(name, a):
-    rig, poses, fn = BOSS[name]; p = dict(Rig.D, **poses[a]); r = Rig(poses[a], **rig); r.H = r.H @ sc(HEAD[name])
+    rig, poses, fn = BOSS[name]; p = dict(Rig.D, **poses[a]); r = Rig(poses[a], **rig); r.H = r.H @ sc(HEAD[name]); broad(r, name)
     with at(r.root): fn(r, p, a)
     return r
+HPOSE = {}
+def hero(name, a, i, n):
+    """a Fighter in a picture of a move"""
+    import heroes3d as H
+    rig, poses, fn = BOSS[BASE(name)]
+    if name not in HPOSE: HPOSE[name] = json.load(open(os.path.join(OUT, name + '.json')))
+    if a == 'stand':      # the look the owner approved, and he breathes
+        b = math.sin(2 * math.pi * i / n); c = math.sin(2 * math.pi * (i - .8) / n); s = poses['stand']; q = dict(s, py=s.get('py', 0) + .55 * b, bend=s.get('bend', 0) - 1.0 * b, hn=(s['hn'][0], s['hn'][1] + .5 * c, s['hn'][2]), hf=(s['hf'][0], s['hf'][1] + .7 * c, s['hf'][2]), back=s.get('back', 5) + .8 * c, bare=int('_free' in name)); r = Rig(q, **rig)
+    else: J = HPOSE[name]['%s %d' % (a, max(0, round(i * 12)))]; r, q = H.joints(J, rig, a, dict(Rig.D, **poses['stand'])); r.J = J
+    r.H = r.H @ sc(HEAD[name]); broad(r, BASE(name)); r.rig = rig; r.row, r.i = a, i
+    if name.endswith('_free') and a in ('melee', 'melee2', 'melee3', 'jmelee', 'dashatk', 'djatk', 'getup', 'block'): q['grip'] = 1
+    with at(r.root): fn(r, dict(Rig.D, **{**poses['stand'], **q}), a)
+    if not K.DRY[0] and a in ('stand', 'walk', 'melee', 'melee2', 'melee3', 'range', 'special', 'combo', 'dashatk', 'hurt', 'block', 'getup', 'srange', 'win', 'grab', 'ghit', 'throw') or a == 'fall' and i >= 3: floor_(-1.0)
+    return r
 def posed(name, a, i, n):
+    if name in FROWS: return hero(name, a, i, n)
     from bossanim import ANIM
-    rig, poses, fn = BOSS[name]; q = ANIM[name](a, i, n, dict(Rig.D, **poses['stand'])); r = Rig(q, **rig); r.H = r.H @ sc(HEAD.get(name, 1)); r.rig = rig; r.row, r.i = a, i
+    rig, poses, fn = BOSS[name]; q = ANIM[name](a, i, n, dict(Rig.D, **poses['stand'])); r = Rig(q, **rig); r.H = r.H @ sc(HEAD.get(name, 1)); broad(r, name); r.rig = rig; r.row, r.i = a, i
     if q.get('spin'): r.root = r.root @ TR(q['px'], 0, 0) @ RY(q['spin']) @ TR(-q['px'], 0, 0)
     if q.get('sink'): r.root = TR(0, -q['sink'], 0) @ r.root
     with at(r.root): fn(r, dict(Rig.D, **{**poses['stand'], **q}), a)
@@ -227,6 +247,7 @@ def floor_(low=-1.5):
     Vw = STACK[-1]; J = Vw.inverted(); bpy.context.view_layer.update()
     for o in list(bpy.context.scene.collection.objects):
         if o.type != 'MESH' or not o.data.vertices: continue
+        if o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('.')[0] in ('blade', 'bsteel'): continue      # a blade stays as long as it is
         M = np.array(J @ o.matrix_world); c = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', c); w = c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; u = w[:, 1] < low
         if not u.any(): continue
         w[u, 1] = low + .04 * np.maximum(-30, w[u, 1] - low); b = np.linalg.inv(M); o.data.vertices.foreach_set('co', (w @ b[:3, :3].T + b[:3, 3]).ravel()); o.data.update()
@@ -235,20 +256,38 @@ STEEL = ((110, 120, 150), (176, 188, 212), (246, 248, 255)); BONE = ((120, 104, 
 TRAIL = dict(zombie_boss=dict(swing=(3, 3, STEEL, 'cof')), werewolf_boss=dict(swing=(3, 4, BONE, 'n'), leap=(4, 4, BONE, 'n')), vampire_boss=dict(swing=(3, 4, BONE, 'n')), frank=dict(swing=(7, 8, STEEL, 'n'), swing_h=(7, 8, STEEL, 'f')), jack=dict(swing=(3, 4, EMB, 'n')), shinigami=dict(swing=(6, 7, BLOOD, 'wn'), flurry=[(6, 7, BLOOD, 'wn'), (2, 3, BLOOD, 'wf')], whirl=[(0, 11, BLOOD, 'wn'), (0, 11, BLOOD, 'wf')]), abyss_boss=dict(swing=(3, 4, SEAC, 'n')), dragon_boss=dict(swing=(5, 6, BONE, 'n')), p_scythe=dict(spin=(0, 7, BLOOD, 'x')), p_cleaver=dict(rot=(0, 7, BLOOD, 'x')), gargoyle=dict(swoop=(2, 4, BONE, 'n')), reaper=dict(swing=(6, 7, BLOOD, 'ss'), whirl=(0, 11, BLOOD, 'sc')), murderer=dict(swing=(6, 7, BLOOD, 'wn'), swing2=(6, 7, BLOOD, 'wf'), swing3=[(6, 7, BLOOD, 'wn'), (6, 7, BLOOD, 'wf')], whirl=[(0, 11, BLOOD, 'wn'), (0, 11, BLOOD, 'wf')]), lurker=dict(swing=(6, 7, SEAC, 'n')), baron=dict(swing=(6, 7, STEEL, 'ws'), swing_n=(6, 7, STEEL, 'ws'), gold=(6, 7, GOLDC, 'ws'), gold_n=(6, 7, GOLDC, 'ws')), doll=dict(swing=(6, 7, SEAC, 'n')), god=dict(swing=(3, 4, BLOOD, 'n'), swing2=(3, 4, BLOOD, 'f')))
 THICK = dict(god=1.9, dragon_boss=1.5, frank=1.5, abyss_boss=1.4, lurker=1.4, werewolf_boss=1.2)      # how much thicker his striking arm is than a normal one (a near blur never lies on it)
 NEAR = ('n', 'wn', 'ws', 'cof', 'sc', 'ss')      # points on the arm that is nearer to us, or held in both hands
+def curve(P, per=3):
+    """the same way without its corners, in finer steps; both ends stay"""
+    P = np.array(P, float)
+    for _ in range(2): P[1:-1] = (P[:-2] + 2 * P[1:-1] + P[2:]) / 4
+    k = len(P); G = lambda i: P[min(k - 1, max(0, i))]; out = [.5 * (2 * G(i) + (G(i + 1) - G(i - 1)) * t + (2 * G(i - 1) - 5 * G(i) + 4 * G(i + 1) - G(i + 2)) * t * t + (3 * G(i) - G(i - 1) - 3 * G(i + 1) + G(i + 2)) * t ** 3) for i in range(k - 1) for t in (j / per for j in range(per))]
+    return [[round(float(c), 2) for c in q] for q in out + [P[-1]]]
 def trails(name, a, i, n):
     """the way of a claw or a blade during this picture. side: 'near' = the arm nearer to us strikes, its blur lies in FRONT of head and body. 'far' = behind him. 'turn' = he spins: in front or behind, wherever the blade is (z > 0 = in front)"""
     T = TRAIL.get(name, {}).get(a); out = []
+    if name in FROWS: T = FTRAIL.get(name, {}).get(a); T = [(*q, STEEL, 'sw') for q in (T if isinstance(T, list) else [T])] if T else None
     for first, last, col, who in (T if isinstance(T, list) else [T]) if T else []:
         if not first <= i <= last: continue
         A, B, Z = [], [], []; K.DRY[0] = True
         for k in range(13):
-            r = posed(name, a, i - 1.0 + 1.0 * k / 12, n); M = STACK[-1] @ r.root; p, q = (Vector(c) for c in r.tip[who]); A.append(tuple(M @ p)[:2]); B.append(tuple(M @ q)[:2]); c = r.C.translation; Z.append(round((M @ p).z - (M @ V(c.x, p.y, c.z)).z, 1))
-        K.DRY[0] = False; g = THICK.get(name, 1); L = [M @ Vector(c) for c in r.arm[1 if who in NEAR else -1]] if r.arm else []; limb = [[*x, *y, 17 * g] for x, y in zip(L, L[1:])] + [[*(M @ q), *(M @ p), 30 if who == 'cof' else 14 * g]] + ([[*L[-1], *(M @ q), 14 * g]] if L else [])
-        out.append(dict(a=A, b=B, c=col, z=Z, side='far' if name.startswith('p_') else 'turn' if a == 'whirl' else 'near' if who in NEAR else 'far', limb=limb))
+            r = posed(name, a, max(0, i - 1.0 + 1.0 * k / 12), n); M = STACK[-1] @ r.root; p, q = (Vector(c) for c in r.tip[who]); A.append(tuple(M @ p)[:2]); B.append(tuple(M @ q)[:2]); c = r.C.translation; Z.append(round((M @ p).z - (M @ V(c.x, p.y, c.z)).z, 1))
+        K.DRY[0] = False; near = who in NEAR or who == 'sw' and bool(r.J['two']); g = THICK.get(name, 1); L = [M @ Vector(c) for c in r.arm[1 if near else -1]] if r.arm else []; limb = [[*x, *y, 17 * g] for x, y in zip(L, L[1:])] + [[*(M @ q), *(M @ p), 30 if who == 'cof' else 14 * g]] + ([[*L[-1], *(M @ q), 14 * g]] if L else [])
+        fine = {}
+        if name in FROWS: A, B, Z = curve(A), curve(B), [q[0] for q in curve([(z,) for z in Z])]; fine = dict(fine=1)
+        out.append(dict(**fine, a=A, b=B, c=col, z=Z, side='far' if name.startswith('p_') else 'turn' if a in ('whirl', 'combo') else 'near' if near else 'far', limb=limb))
     return out
+def heromarks(r, M, far=True):
+    """what the step from render to pixels has to know: eyes, nose, mouth, hands, which part is the face, and where the far arm and leg are"""
+    k = {k: ([round(c, 2) for c in tuple(M @ Vector(v))[:2]] if k != 'jaw' else list(v)) for k, v in r.mark.items()}; k['face'] = getattr(r, 'face', 0); J = getattr(r, 'J', None)
+    k['far'] = [[*(M @ p), *(M @ q), R_] for p, q, R_ in ([(r.arm[-1][0], r.arm[-1][1], 8.5), (r.arm[-1][1], r.arm[-1][2] + (r.arm[-1][2] - r.arm[-1][1]) * .5, 8), (r.leg[-1][0], r.leg[-1][1], 8.5), (r.leg[-1][1], r.leg[-1][2], 8), (r.leg[-1][2], r.leg[-1][2] + V(10, -2, 0), 7.5)] if far and r.arm else [])]
+    if J:
+        u = (M.to_3x3() @ r.H.to_3x3() @ V(0, 1, 0)).normalized(); x = (M.to_3x3() @ r.H.to_3x3() @ V(1, 0, 0)).normalized(); k['eyes'] = [*k['en'], *k['ef']]; k['front'] = round(x.z, 2); k['blaze'], k['hit'], k['mad'] = J['blaze'], J['hit'], .45 * J['angry']
+        if J['shut'] or u.y < .86 or x.z < .30: [k.pop(q) for q in ('en', 'ef')]      # the face drawn by hand is for an upright head that looks our way; otherwise the one of the model stays
+        if J['two'] or abs(r.C.translation.z) < 0 or r.row == 'combo': k['far'] = []
+    return k
 if __name__ == '__main__':
     sys.modules['bosses3d'] = sys.modules['__main__']
-    import bosses3d_b, bosses3d_c, bosses3d_d, bosses3d_e
+    import bosses3d_b, bosses3d_c, bosses3d_d, bosses3d_e, heroes3d
     OUT, SS, JOBS = sys.argv[sys.argv.index('--') + 1], int(sys.argv[sys.argv.index('--') + 2]), sys.argv[sys.argv.index('--') + 3:]; I.COL = {**aliens_col, **COL}
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
     tmp = os.path.join(OUT, 'tmp_%d' % os.getpid()); os.makedirs(tmp, exist_ok=True); last = None
@@ -259,9 +298,9 @@ if __name__ == '__main__':
                 for o in list(bpy.context.scene.collection.objects): bpy.data.objects.remove(o)
                 setup(tmp, *CAN[name], SS); last = name
             clear(); STACK.append(STACK[-1] @ view())
-            if i is None: build(name, a); shoot(os.path.join(OUT, '%s_%s.npz' % (name, a)), tmp, {})
+            if i is None: r = build(name, a); M = STACK[-1] @ r.root; shoot(os.path.join(OUT, '%s_%s.npz' % (name, a)), tmp, dict(mark=np.array(json.dumps(heromarks(r, M, name in FCAN)))))
             else:
-                n = dict((q[0], q[1]) for q in ROWS[name])[a]; r = posed(name, a, i, n); M = STACK[-1] @ r.root; mk = {k: [round(c, 1) for c in tuple(M @ Vector(v))[:2]] for k, v in r.mark.items()}; t = trails(name, a, i, n); f = os.path.join(OUT, '%s_%s_%d.npz' % (name, a, i)); x = dict(trail=np.array(json.dumps(t)), mark=np.array(json.dumps(mk)))
+                n = dict((q[0], q[1]) for q in {**ROWS, **FROWS}[name])[a]; r = posed(name, a, i, n); M = STACK[-1] @ r.root; mk = {k: [round(c, 1) for c in tuple(M @ Vector(v))[:2]] for k, v in r.mark.items()} if name not in FROWS else heromarks(r, M); t = trails(name, a, i, n); f = os.path.join(OUT, '%s_%s_%d.npz' % (name, a, i)); x = dict(trail=np.array(json.dumps(t)), mark=np.array(json.dumps(mk)))
                 if os.environ.get('TRAILS'): D = np.load(f, allow_pickle=False); np.savez_compressed(f, **{**{k: D[k] for k in D.files}, **x})      # only the blurs again, without a new render
                 else: shoot(f, tmp, x)
             print('BOSS', j)

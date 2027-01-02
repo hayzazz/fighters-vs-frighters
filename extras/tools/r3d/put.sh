@@ -8,6 +8,7 @@ export POOL=${POOL:-3}; cp "$H"/*.py "$W/extras/tools/r3d/"; cd "$W/extras/tools
 for n in "$@"; do
   case $n in
     p_*) "$PY" bosspix.py --props "$n"; f=$("$PY" -c "import sys; from bossrows import PROPS; print(PROPS[sys.argv[1]])" "$n"); cp "$W/extras/art/effects/$f".* "$R/extras/art/effects/";;
+    john|john_gold|john_free) "$PY" bosspix.py --make "$n"; cp "$W/extras/art/fighters/$n".* "$R/extras/art/fighters/";;      # the Fighters that are done
     *) "$PY" bosspix.py --make "$n"; cp "$W/extras/art/enemies/$n".* "$R/extras/art/enemies/";;
   esac
 done

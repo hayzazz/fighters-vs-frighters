@@ -1,5 +1,10 @@
 # Changelog
 
+- **0.1.142**
+  - John is new: modelled in Blender, every move, also with the golden sword and with bare hands while his sword flies. The sword in flight looks like the one in his hand. Rows, number of pictures, speed, body box and reach are as before. His Variant, his face beside the health bar and the other eleven Fighters are still the older drawings.
+  - How: `heropose.py` works out the joints of the older figure for every picture, `heroes3d.py` puts the new model on them, `oldpix.py` turns the renders into pixels the way the older sprites were made. Models of all twelve Fighters are in `heroes3d.py`, approved as designs, only John has moves so far.
+  - `bosspix.py` gives its memory back after each picture and stops with an error when a worker dies; before, it could wait for ever.
+
 - **0.1.141**
   - Blurs of a swinging arm or weapon: if a boss strikes with the arm nearer to us, the blur is in front of his head and body now, no longer behind them. All bosses with such a blow, the Cosmic Commander too, and the Grey Alien and the Crawler, who are drawn by the same program. With the far arm it stays behind, in a spin it changes sides.
   - The Grave Giant holds his coffin between his flat hands; they no longer go through it. In his slam it does not cover his face.

@@ -962,8 +962,8 @@ def _swordfly(look):      # John's sword on its way: it lies flat in the air and
         import build3d, cast; st = build3d.style_for(look, 'stand', 0); gold = bool(st.get('golden')); t = -360 * i / n; T_ = st.get('trailc') or ((96, 120, 168), (176, 204, 240), (240, 248, 255)); S = 120; K_ = cast.humanoid(st, __import__('moves').get(st, 'stand', 0, 6)).s.S; q_ = K_ / 1.5; UP = 21; sq = math.sin(math.radians(UP))      # exactly as large as in his hand. UP = from how far above we look down on the disc
         class B_: pass
         def B(s, m):
-            b = B_(); b.s, b.m = s, m; q = rx(90 - UP) @ rz(t); cast.Body.blade(b, q @ V(0, -27, 0), q @ V(0, 1, 0), q @ V(1, 0, 0), st.get('blen', 63), 3.4, 'blaze' if gold else 'steel')
-        im = solid((S, S, S // 2, S // 2), st['c'], B, 0, 0, K_); X, Y = grid(S, S); x, y = X - S / 2, (S / 2 - Y) / sq; rr = np.hypot(x, y); A = np.zeros((S, S, 4), np.uint8)
+            b = B_(); b.s, b.m = s, m; q = rx(90 - UP) @ rz(t); cast.Body.blade(b, q @ V(0, -27, 0), q @ V(0, 1, 0), q @ V(1, 0, 0), st.get('blen', 63), 3.9 if new else 3.4, 'blaze' if gold else 'steel')
+        new = not look.endswith('_v'); im = solid((S, S, S // 2, S // 2), dict(st['c'], steel=('#4a5262', '#7c8698', '#d4dce8', '#e6ebf3', '#ffffff')) if new else st['c'], B, 0, 0, K_); X, Y = grid(S, S); x, y = X - S / 2, (S / 2 - Y) / sq; rr = np.hypot(x, y); A = np.zeros((S, S, 4), np.uint8)
         for hx, R, w, k0 in ((math.radians(t + 90), 62, 13, 1.), (math.radians(t + 270), 50, 8, .8)):
             lag = np.mod(np.arctan2(y, x) - hx, 2 * math.pi) / (2 * math.pi)
             for col, al, k, cut in ((T_[0], 110, 1.0, .40), (T_[1], 180, .62, .28), (T_[2], 235, .28, .17)): A[(rr < R * q_) & (rr > R * q_ - w * q_ ** .5 * k * np.clip(1 - lag / .42, 0, 1) ** .7) & (lag < cut * k0)] = (*[int(v) for v in col], al)

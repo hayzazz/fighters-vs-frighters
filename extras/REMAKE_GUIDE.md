@@ -90,3 +90,13 @@ Learned the hard way:
 - Do not run a browser test while Blender draws with all cores: memory runs out and the test page crashes. Write sheets one after another.
 - A weapon a hand holds is placed first, and the hand goes to it, not the other way round (see the Giant's coffin: `cof` and `r.press` in `bosses3d.py`).
 - A model that looks right in `stand` can still clip in a deep crouch or with an arm above the head: always look at those two.
+
+## Fighters
+
+John is done and shows the way for the others.
+
+1. Model in `heroes3d.py`, look approved by the owner.
+2. Rows of the old sheet (`extras/art/fighters/<name>.json`) into `FROWS`, blows that leave a blur into `FTRAIL` (`fighterrows.py`).
+3. `heropose.py` takes the joints out of the older poses; `joints()` and `wield()` in `heroes3d.py` put the model and the weapon on them. Hands that land on a face: `SHIFT`.
+4. Drafts with `FAST=1 POOL=6 see.sh --anim`, then once in full. At most 8 pictures at a time (about 0.5 GB each).
+5. Add the name in `put.sh`, run it, then the tests. Thrown weapons must look like the one in the hand (`fx3d.py`).

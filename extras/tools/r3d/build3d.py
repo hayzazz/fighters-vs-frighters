@@ -365,7 +365,7 @@ def sheet(name, rows, pool):
     if HALVES: put(ims[len(full):], R2, '_half', **(dict(hands=hands(name, rows, .5)) if hero else {}), **(dict(mouth=mouth(name, rows, .5)) if name == 'dragon_boss' else {})); return w, h
 if __name__ == '__main__':
     import time; T = table(); names = sys.argv[1:] or list(T)
-    from bossrows import INFO; new = [n for n in names if n in INFO]; names = [n for n in names if n not in INFO]      # the bosses come out of Blender now
+    from bossrows import INFO; from fighterrows import FROWS; new = [n for n in names if n in INFO or n in FROWS]; names = [n for n in names if n not in new]      # the bosses, and the Fighters that are done, come out of Blender now
     if new: print('made by bosspix.py, left alone:', *new)
     with Pool(2) as pool:
         for n in names: t = time.time(); print(n, sheet(n, rowsof(T, n), pool), round(time.time() - t, 1), 's', flush=True)

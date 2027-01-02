@@ -6,6 +6,7 @@ H=$(dirname "$(realpath "$0")"); R=$(dirname "$(dirname "$(dirname "$H")")"); W=
 mkdir -p "$W/extras/tools/r3d" "$W/extras/art"
 cp "$R"/extras/tools/*.py "$W/extras/tools/"; cp "$H"/*.py "$H"/*.json "$H"/*.cpp "$W/extras/tools/r3d/"
 [ -d "$W/extras/art/enemies" ] || cp -r "$R/extras/art/enemies" "$W/extras/art/"
+[ -d "$W/extras/art/fighters" ] || cp -r "$R/extras/art/fighters" "$W/extras/art/"
 [ -d "$W/extras/art/effects" ] || cp -r "$R/extras/art/effects" "$W/extras/art/"
 cd "$W/extras/tools/r3d" || exit 1
 [ -f sdf.so ] || g++ -O3 -shared -fPIC -o sdf.so sdf.cpp
