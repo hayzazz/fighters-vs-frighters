@@ -1,5 +1,11 @@
 # Changelog
 
+- **0.1.143**
+  - The other eleven Fighters are new as well: modelled in Blender like John, with every move and every form: Jane with the golden rifle, Jones with the sword of light, Jaggy and the Werewolf, both furies of Jracula, Jackson on his horse, Juno without her kunai, Jacques without his anchor. Rows, number of pictures and speed are as before.
+  - Coats open in front of a knee or a boot that comes up, so kicks and lunges are easy to read. Jragon's axe stays away from his face when he swings back, and lies on his back while he breathes fire on all fours.
+  - The thrown kunai (in flight and in the ground) and the anchor in flight are made from the same models as the ones in the hand (`p_kunai`, `p_kunaiground`, `p_anchor`).
+  - Still the older drawings: the Variants, the faces beside the health bar, Jerome's angels.
+
 - **0.1.142**
   - John is new: modelled in Blender, every move, also with the golden sword and with bare hands while his sword flies. The sword in flight looks like the one in his hand. Rows, number of pictures, speed, body box and reach are as before. His Variant, his face beside the health bar and the other eleven Fighters are still the older drawings.
   - How: `heropose.py` works out the joints of the older figure for every picture, `heroes3d.py` puts the new model on them, `oldpix.py` turns the renders into pixels the way the older sprites were made. Models of all twelve Fighters are in `heroes3d.py`, approved as designs, only John has moves so far.

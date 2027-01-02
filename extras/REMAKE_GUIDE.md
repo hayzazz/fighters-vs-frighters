@@ -93,10 +93,22 @@ Learned the hard way:
 
 ## Fighters
 
-John is done and shows the way for the others.
+All twelve are done (not their Variants). The steps, for the Variants or a new Fighter:
 
 1. Model in `heroes3d.py`, look approved by the owner.
 2. Rows of the old sheet (`extras/art/fighters/<name>.json`) into `FROWS`, blows that leave a blur into `FTRAIL` (`fighterrows.py`).
-3. `heropose.py` takes the joints out of the older poses; `joints()` and `wield()` in `heroes3d.py` put the model and the weapon on them. Hands that land on a face: `SHIFT`.
+3. `heropose.py` takes the joints out of the older poses; `joints()` in `heroes3d.py` puts the model on them, `wield()` (John) or `carry()` (the others, table `WEP`) the weapon. `legrings()` opens a coat in front of a raised knee; a broad blade is turned away from the face in `carry()`. Hands that land on a face: `SHIFT`.
 4. Drafts with `FAST=1 POOL=6 see.sh --anim`, then once in full. At most 8 pictures at a time (about 0.5 GB each).
 5. Add the name in `put.sh`, run it, then the tests. Thrown weapons must look like the one in the hand (`fx3d.py`).
+
+### The Fighter pipeline, exactly
+
+What the owner approved for the twelve Fighters, and what "the Fighter pipeline" means when the owner asks for it:
+
+- **Model:** Blender, many polygons, separate locks of hair, real folds and seams, one function per character in `heroes3d.py`. Proportions of the OLD sprites (large head, `HEAD`; broad chest), never thinner.
+- **Pixels:** `oldpix.py`, the method of all older sprites: three flat shades per colour, dark outer outline 1 px, softer inner lines, the same pixel size as now. Not the pixel step of the bosses.
+- **Face:** stamped pixel by pixel from the old sprite (`FFACE`), nose and eyes clear; a tilted or sleeping head keeps the face of the model.
+- **Moves:** the older poses, picture for picture (`heropose.py`), same rows, number of pictures and speed, so nothing in the game changes.
+- **Order:** 1. design only (stand and one action pose) beside the old sprite, the owner says yes; 2. drafts with `FAST=1`, every row compared with the old sheet; 3. full quality; 4. sheets, `pack.py`, tests, pictures in a real fight; 5. moving pictures for the owner.
+- **Look at in every draft:** face free of hands and weapons, boots and knees outside the coat, both hands on a two-handed weapon, the blur on the right side, nothing through anything, thrown things the same as in the hand.
+- **Speed:** render and make the sheets in two queues next to each other (6 Blender + 3 pixel workers), each with `timeout`; `--anim` in full quality does the pixel step twice, so use it only for drafts. About 50 pictures a minute.

@@ -43,7 +43,9 @@ def shell(m, rings, a0=0, a1=360, trim=None, lining=None, tw=1.5, hem=1.7, folds
     o.data.polygons.foreach_set('material_index', mi); return o
 def legrings(r, L, top, rz, back=0, wide=0, fat=1.0):
     """the rings of the lower half of a coat: it goes round both legs wherever they are"""
-    J = r.pel.inverted(); G = [[J @ q for q in r.leg[sd][:3]] for sd in (1, -1)]; out = []
+    J = r.pel.inverted(); G = [[J @ q for q in r.leg[sd][:3]] for sd in (1, -1)]; out = []; r.raised = False
+    if getattr(r, 'J', None) and getattr(r, 'name', 'john')[:4] != 'john':      # a knee that comes up steps out of the open front, and in a wide stance the coat ends above the knees
+        up = [q for q in G if q[1].y > -12.5 and q[1].x > 5 and r.row not in ('walk', 'run', 'walkfire')]; r.raised = bool(up); wide_ = abs(G[0][2].x - G[1][2].x); L = max(16.5, L - .42 * max(0, wide_ - 19)); G = [q for q in G if q not in up] or [[V(q[0].x, q[0].y, q[0].z), V(q[0].x - 1, -16, q[0].z), V(q[0].x - 3, -30, q[0].z)] for q in G]
     def at_(y):
         X = []
         for h, kn, an in G:
@@ -150,13 +152,13 @@ def zap(a, b, seed=0, r=1.1, jag=4, n=6):
 M4 = lambda M: Matrix([(*q, 0) for q in M] + [(0, 0, 0, 1)])
 OPEN = dict(stand=30, walk=22, jump=18, hurt=18, win=20, held=16, range=0, jrange=0, combo=0, flip=8, fall=8, dead=8, melee3=8, grab=6, ghit=6, throw=6)      # how far his chest turns to us in a move
 SHIFT = {('jump', 'near'): (3, -11, 0), ('throw', 'near'): (-3, -6, 0)}      # a hand that would lie on his face
-def joints(J, rig, a, base):
+def joints(J, rig, a, base, name='john'):
     """a skeleton that stands exactly like the older figure did (heropose.py). -> the bones and the values the model asks for"""
-    q = dict(base, J=J, two=0, jaw=min(1, J['mouth']), back=max(1, min(13, 5 + .55 * J['lag'])), grip=.55); r = Rig({}, **rig); r.p = q; O = OPEN.get(a, 13); B_ = rig['torso'] * .5; l = J['lean']
+    q = dict(base, J=J, two=0, jaw=min(1, J['mouth']), back=max(1, min(13, 5 + .55 * J['lag'])), grip=.55); r = Rig({}, **rig); r.p = q; O = 13 if a == 'combo' and name != 'john' else OPEN.get(a, 13); B_ = rig['torso'] * .5; l = J['lean']
     r.root = TR(*J['at']) @ M4(J['root']); P = TR(J['pel'][0], J['pel'][1] - 1.3, J['pel'][2]); r.pel = P @ RY(-.35 * O) @ M4(J['hips']); T = RY(-O) @ M4(J['chest']); r.T = P @ T @ RZ(.3 * l); r.C = r.T @ TR(0, B_, 0) @ RZ(-.55 * l); r.N = r.C @ TR(0, B_, 0)
     r.H = TR(r.N.translation) @ M4(J['head']) @ TR(0, rig['neck'], 0)
     for sd, L_, A_ in ((1, 'nleg', 'near'), (-1, 'fleg', 'far')):
-        h, k, an, t = J[L_]; h, k, an = V(*h), V(*k), V(*an) - V(0, 2, 0); H = r.pel @ V(0, 0, rig['hip'] * sd); z = V(0, 0, (1.2 if a != 'combo' else 0) * sd); kn, an = K.ik(H, an + z, *rig['leg'], k - (h + an) / 2 + V(2, 0, .6 * sd)); r.leg[sd] = (H, kn, an, t)
+        h, k, an, t = J[L_]; h, k, an = V(*h), V(*k), V(*an) - V(0, 2, 0); H = r.pel @ V(0, 0, rig['hip'] * sd); z = V(0, 0, (1.2 if (name, a) != ('john', 'combo') else 0) * sd); kn, an = K.ik(H, an + z, *rig['leg'], k - (h + an) / 2 + V(2, 0, .6 * sd)); r.leg[sd] = (H, kn, an, t)
         s, e, w = (V(*v) for v in J[A_]); w += V(*SHIFT.get((a, A_), (0, 0, 0))); S = r.C @ V(0, B_ * .78, rig['sw'] * sd); el, w = K.ik(S, w, *rig['arm'], e - (s + w) / 2 + V(-.5, -.5, .5 * sd)); r.arm[sd] = (S, el, w)
     return r, q
 def wield(r, p):
@@ -264,7 +266,7 @@ COMB = lambda th, ph, k=1.03: V(-.8 + 15.4 * k * cos(th), 3.4 + 14.8 * k * sin(t
 def legs3(r, m='trs', boot='fboot', sole='boot2', shaft=12, k=1.0, **q):
     for sd in (-1, 1): h, kn, an, _ = r.leg[sd]; creased(m, [h, h.lerp(kn, .5) + V(.8, 0, 0), kn, kn.lerp(an, .5) + V(-1, 0, 0), an], [6.2 * k, 5.8 * k, 4.9 * k, 4.5, 3.6], ((.30, .4), (.46, .5), (.54, .5))); boot3(r, sd, boot, sole, shaft, **q)
 def coatlow(r, m, dk, tr, bk, L=28.5, w=1.0, O=(16, 17, 19, 22, 25, 28), lin=None, amp=.07):
-    R = legrings(r, L, 5, 10.8 * w, 1, .8); R2 = [(x - t * bk * 2.2 - .8, y, z, rx, rz * .96) for (x, y, z, rx, rz), t in zip(R, (0, .03, .16, .36, .66, 1))]; lin = lin or dk
+    R = legrings(r, L, 5, 10.8 * w, 1, .8); O = (24, 34, 46, 54, 58, 60) if r.raised else O; R2 = [(x - t * bk * 2.2 - .8, y, z, rx, rz * .96) for (x, y, z, rx, rz), t in zip(R, (0, .03, .16, .36, .66, 1))]; lin = lin or dk
     with at(r.pel): shell(m, R2, [176, 168, 160, 152, 144, 138], [214] * 6, tr, lin, seed=3, folds=9, amp=amp); shell(m, R, [206] * 6, [360 - o for o in O], tr, lin, seed=5, folds=9, amp=amp); shell(m, R, list(O), [172, 166, 158, 150, 143, 138], tr, lin, seed=2, folds=9, amp=amp, sharp=.7)
 def coatup(r, m, dk, tr, w=1.0, A=(52, 44, 33, 25, 20, 18), lap=True, collar=1, lin=None, low=-13.4, lapm=None):
     rg = [(-.4, 13, 0, 5.8, 8 * w), (-.2, 10.4, 0, 7.6, 11.6 * w), (.2, 5, 0, 9.0, 12.6 * w), (.2, -2, 0, 8.8, 11.6 * w), (0, -9, 0, 8.4, 10.9 * w), (0, low, 0, 8.6, 11.2 * w)]; lin = lin or dk
@@ -340,6 +342,118 @@ def scarf3(r, m, y=11.4, R=6.6, tails=()):
         flesh(m, lambda: [torus(m, (-.2, y + 1.6 * q, 0), R - .6 * q, 2.0, rx=84 + 5 * q, ry=6 * q, sx=1.0) for q in (0, 1)], vox=.55, smooth=1)
         for T in tails: lock(m, T, 2.7, 1.1, c=(0, 0, 0), root=.7, tip=.75, grooves=2)
 
+# ------------------------------------------------------------------------------------------------ the moves of the others: what they hold
+class Kept:
+    """what is built in here keeps its shape where it dips through the floor (floor_)"""
+    def __enter__(self): self.o = set(bpy.context.scene.collection.objects)
+    def __exit__(self, *_):
+        for o in bpy.context.scene.collection.objects:
+            if o not in self.o: o['keep'] = 1
+# weapon: how far its middle lies before the far hand when both hold it, where the hands may go (near, far), and the two points on it that draw the blur
+WEP = dict(rifle=(-1.5, (0, -2, 2), (15, 13, 17, 11, 9), (48.5, 2.9), (20, 2.9)), club=(-4, (-5, -7, -3), (4, 6, 2), (48.5, 2.9), (20, 2.9)), wizstaff=(0, (-8, -7, -9), (1, 0, 2), (44, 0), (22, 0)), mysticsword=(0, (-8, -7, -6), (1, 0, 2), (62, 0), (22, 0)), hoe=(10, (-25, -23, -27, -21), (-10, -8, -12), (40, -7), (24, -5)), axe=(0, (-12, -10, -8), (2, 4, 6, 0), (40, -18), (23, -10)),
+           kunai=(0, (), (), (25, 0), (8, 0)), rapier=(0, (), (), (62, 0), (26, 0)), clipboard=(0, (), (), (26, 0), (8, 0)), book=(0, (), (), (22, 0), (6, 0)), pipe=(0, (), (), (20, 0), (8, 0)))
+class Carry:
+    """a move: what he holds, its frame M, its direction W, two = both hands on it. Without a move (the two first poses) what = None"""
+    J = None; X = {}; what = M = W = None; tw = False; shut = False
+def carry(r, p):
+    c = Carry(); J = c.J = p.get('J')
+    if not J: return c
+    c.X = J['x']; c.shut = bool(J['shut']); w = J['weapon']; rec = next((q for q in J['weap'] if q[0] == w), None)
+    if not w or not rec: return c
+    c.what, c.tw = w, bool(J['two']); W = V(*rec[2]).normalized(); gun = w == 'rifle' and r.row in ('range', 'jrange', 'walkfire', 'stand', 'walk', 'jump', 'hurt', 'fall', 'flip', 'djump'); off, xn, xf, t1, t0 = WEP['club' if w == 'rifle' and not gun else w]; yy = V(-W.y, W.x, 0) if abs(W.z) < .96 else V(0, 1, 0)
+    if c.tw:
+        h = V(*J['far'][2]); A = h + (h - V(*J['far'][1])).normalized() * 3.2 + W * off
+        if w == 'rifle' and r.row in ('walk', 'jump'): W = V(*p['W']).normalized(); yy = V(0, 1, 0); A = r.C @ V(*p['ga'])      # at her hip, as when she stands
+        if w == 'axe' and not K.DRY[0]:      # the broad blade never before his face: the axe swings round him until the face is free
+            S0 = STACK[-1].to_3x3(); W0 = W.copy(); fc = S0 @ (r.H @ V(7, 13, 0)); up = -1 if c.X.get('edge', 1) < 0 or r.row == 'melee2' else 1
+            for g in sorted(range(-96, 97, 6), key=lambda q: q if q >= 0 else 3.1 * -q):
+                W = (S0.inverted() @ RZ(g).to_3x3() @ S0 @ W0).normalized(); B = A.copy()
+                for _ in range(6):
+                    for sd, x_ in ((1, xn[0]), (-1, xf[0])):
+                        q = B + W * x_ - r.arm[sd][0]; l = q.length
+                        if l > 28: B = B - q * (1 - 28 / l)
+                F_ = frame(W, V(-W.y, W.x, 0), B); b_ = [S0 @ (F_ @ V(u * 1.12, -v * 1.12 * up, 0)) for u, v in ((13, 10), (18, 19), (25, 21), (36, 15), (25, 11), (27, 3), (24, -6), (24, -10))]
+                if all(math.hypot(q.x - fc.x, q.y - fc.y) > 12.5 for q in b_): break
+            else: W = W0
+            yy = V(-W.y, W.x, 0)
+        for _ in range(10):      # no farther away than both arms reach
+            for sd, x_ in ((1, xn[0]), (-1, xf[0])):
+                q = A + W * x_ - r.arm[sd][0]; l = q.length
+                if l > 28: A = A - q * (1 - 28 / l)
+        hold(r, 1, A, W, xn, W2, W2, 3.3, ((-.6, -.8, .6), (-.3, -1, .9), (-.9, -.2, .7), (-.2, -.4, 1))); hold(r, -1, A, W, xf, W2, W2, 3.3, ((-.4, -1, .3), (0, -1, .6), (-.6, -.6, .8), (0, -.3, 1))); c.M = frame(W, yy, A)
+    else:
+        s, e, h = r.arm[-1]; x = (h - s).normalized(); best = None
+        for g in (0, 15, -15, 30, -30, 45, -45, 60, -60):
+            el, w1 = K.ik(s, h, W2, W2, Matrix.Rotation(math.radians(g), 3, x) @ (e - (s + h) / 2)); q = max(0, abs((w1 - el).normalized().dot(W)) - .6) + .003 * abs(g)
+            if best is None or q < best[0]: best = (q, el, w1)
+        r.arm[-1] = (s, best[1], best[2]); f0 = (best[2] - best[1]).normalized(); d = f0.dot(W)
+        if abs(d) > .95: W = (f0 * math.copysign(.95, d) + (W - f0 * d).normalized() * .312).normalized()
+        f = (f0 - W * f0.dot(W)).normalized(); n = W.cross(f) * -1; c.M = frame(W, V(-W.y, W.x, 0) if abs(W.z) < .96 else V(0, 1, 0), best[2] + (f * 1.4 + n * .56) * 3.3 * 1.05)
+        if w == 'hoe' and r.row in ('melee4', 'jmelee', 'djatk', 'dashatk', 'getup', 'win'): c.M = c.M @ TR(10, 0, 0)      # he holds it lower down and reaches farther
+    if c.X.get('edge', 1) < 0 and w != 'clipboard' or r.row == 'melee2' and w == 'axe': c.M = c.M @ RX(180)      # the edge looks up
+    c.W = W; r.tip['sw'] = (c.M @ V(*t1, 0), c.M @ V(*t0, 0)); return c
+def grasp_(r, p, c, sd, m, k=1.0, grip=None, **kw):
+    """his hand in a move: round the weapon, round what he has grabbed, or free"""
+    if c.tw or c.what and sd < 0: return grab(r, sd, m, c.W, '', 1, k)
+    g = c.X.get('gn' if sd > 0 else 'gf'); return hand(r, sd, m, (.15 if c.X.get('pray') else .2 + .7 * g if g is not None else grip), k=k, **kw)
+def others(c, **fn):
+    """what lies on the ground, hangs on the back or sits in the other hand: name=(function, a turn of its own)"""
+    for q in c.J['weap'] if c.J else ():
+        if q[0] in fn and not (q[0] == c.what):
+            f, M = fn[q[0]]; W = V(*q[2])
+            with at(frame(W, V(-W.y, W.x, 0) if c.J['x']['dropped'] != q[0] and abs(W.z) < .9 else V(0, 0, 1), V(*q[1])) @ M), Kept(): f()
+def blaze3(c, R, d=V(0, 1, 0), seed=0, n=9, core=True):
+    """a fire: tongues round a bright heart"""
+    rnd = random.Random(seed); d = d.normalized()
+    with whole():
+        for q in range(n): u = V(rnd.uniform(-1, 1), rnd.uniform(-1, 1), rnd.uniform(-1, 1)).normalized(); o = c + u * R * .55; spike('flame*', o, (u * .5 + d).normalized(), R * rnd.uniform(1.1, 1.9), R * .42); spike('flameh*', o + V(0, 0, .8), (u * .4 + d).normalized(), R * rnd.uniform(.7, 1.1), R * .28)
+        if core: ball('flame*', c, R * .8); ball('flameh*', c + V(.1, .1, .5) * R, R * .55); ball('white*', c + V(.15, .15, .8) * R, R * .28)
+def grenade(): flesh('nade', lambda: ball('nade', (1, 0, 0), (4.4, 3.6, 3.6)), vox=.5, smooth=1); cyl('gunm', (4.4, 0), (7, 0), 1.5); tube('steel', [(6.6, 0, 0), (6.4, 2.6, .6), (2, 4.4, 1)], .7)
+def mystic():
+    """Jones' sword of light, along x"""
+    ridge('rune*', [(6, -3.0), (52, -2.8), (62, 0), (52, 2.8), (6, 3.0)], 1.3, 2.6); ridge('white*', [(8, -.8), (50, -.6), (56, 0), (50, .6), (8, .8)], 1.75, .6); tube('brass', [(6, -7.4, 0), (4.4, -4, 0), (4, 0, 0), (4.4, 4, 0), (6, 7.4, 0)], [1.1, 1.4, 1.9, 1.4, 1.1]); cyl('staffw', (-8, 0), (3.4, 0), 1.35); ball('brass', (-9, 0, 0), 2); ball('rune*', (4, 0, 1.7), 1.2)
+def spellbook(op=1):
+    if op < .3: box('page', (.4, 0, 0), (6.6, 8.6, 1.6), bev=.3); [box('jop', (0, 0, 2.1 * s), (7.4, 9.4, .7), bev=.4) for s in (-1, 1)]; box('rune*', (0, 0, 3), (2, 2, .3), rz=45, bev=.1); return
+    for s in (-1, 1):
+        with at(RY(-(90 - 62 * min(1, op)) * .6 * s)): box('jop', (7.4 * s, 0, -1.4), (7.6, 9.4, .6), bev=.4); box('page', (7 * s, 0, .1), (6.6, 8.6, 1.1), bev=.4); [box('sline', (7 * s, 5.6 - 2.8 * q, 1.4), (4.6, .45, .2), bev=0) for q in range(5)]
+def flute3(): cyl('staffw', (-7, 0), (30, 0), 1.35); [torus('brass', (x, 0, 0), 1.5, .5, ry=90) for x in (-6, 0, 28)]; [ball('black', (x, 1.1, .4), .6) for x in (8, 12, 16, 20, 24)]
+def toolbox(op):
+    with Kept():
+        for s in (-1, 1): box('board', (0, 7.4, 9.4 * s), (14, 7.4, 1), bev=.3); box('board', (13.4 * s, 7.4, 0), (1, 7.4, 9.4), bev=.3); [box('sclip', (13.6 * s, 7.4, 9.6 * z), (1.5, 7.8, 1.5), bev=.3) for z in (-1, 1)]
+        [box('staffw', (0, 5 + 5 * q, 10.5), (12, .35, .2), bev=0) for q in (0, 1)]; box('black2', (0, 9, 0), (13, 4, 9), bev=0)
+        with at(TR(0, 15, -9.6) @ RX(-105 * op)): box('board', (0, .6, 9.6), (14.4, 1, 10.4), bev=.3)
+        if op > .1:
+            for x, z, h, m in ((-9, 0, 20, 'srub*'), (-4, 5, 21, 'glassw'), (1, -2, 19, 'stie'), (6, 4, 20.5, 'sflu*'), (10, 0, 18.5, 'sclip')): cyl(m, (x, 10, z), (x + .6, h, z), 1.9); ball('linen', (x + .7, h, z), (1.7, 1, 1.7))
+def horse3(r, J):
+    """his horse. It stands on the ground by itself, so it is not turned with him"""
+    u, mode = J['x']['horse']; a = 2 * math.pi * u; sn = math.sin(a); bob, pit, nk = .6 * sn, 0, 2 * math.sin(a - .6); rs = {(1, 1): 21, (1, -1): 24, (-1, 1): -25, (-1, -1): -21}; HO = (1, 1)
+    if mode == 'run': bob, pit, nk = 3 * math.sin(a - .5), 5 * math.sin(a + .7), -10 + 8 * math.sin(a + 1.6)
+    if mode == 'jump': k = int(u); bob, pit, nk = 3, (14, 0, -12)[k], (-4, -8, 6)[k]
+    if mode == 'rear': bob, pit, nk = 6 * u, 24 * u, 8 * u
+    B = TR(-3, 35 + bob, 0) @ RZ(pit); st = 4 if mode in ('run', 'jump') else 0
+    def body():
+        for o, R_ in (((11, 1.6, 0), (14, 12.2, 10.2)), ((-4, .4, 0), (17, 11, 10.2)), ((-19, 2.6, 0), (12.6, 12.2, 10.4))): ball('horse', B @ V(*o), R_)
+        N = B @ TR(18, 6, 0) @ RZ(nk); tube('horse', [B @ V(13, 3, 0), N @ V(5, 9, 0), N @ V(11, 18, 0), N @ V(14.5, 27, 0)], [10.6, 8.6, 6.8, 5.6])
+    N = B @ TR(18, 6, 0) @ RZ(nk); Q = N @ TR(15.5, 28.5, 0) @ RZ(-38 - .3 * nk)
+    with at(r.root.inverted()):
+        for fr in (1, -1):
+            for z in (1, -1):
+                x = rs[(fr, z)]; f, y, fl = x, 0, 0
+                if mode == 'run': t = (u + {(1, 1): .5, (1, -1): .62, (-1, 1): 0, (-1, -1): .12}[(fr, z)]) % 1; q = (t - .42) / .58; f, y = (x + 17 - 34 * t / .42, 0) if t < .42 else (x - 17 * math.cos(math.pi * q), 12 * math.sin(math.pi * q)); fl = -38 * min(1, y / 9)
+                elif mode == 'jump': f, y, fl = (x + (10, 16, 6)[k], (16, 13, 3)[k], (-50, -30, 0)[k]) if fr > 0 else (x + (-6, -14, -2)[k], (0, 9, 14)[k], (-20, -60, -30)[k])
+                elif mode == 'rear' and fr > 0: f, y, fl = x + 10 * u - 3 * z, (26 + 5 * z) * u, -60 * u
+                ho = V(f, y + 2, 6.4 * z); pa = ho + RZ(fl) @ V(-1.2, 4.6, 0)
+                if fr > 0: s = B @ V(16, 1, 6 * z); kn, pa = K.ik(s, pa, 14.5, 14, V(1, .1, 0)); flesh('horse', lambda: (tube('horse', [s, s.lerp(kn, .5), kn], [7.2, 5.4, 3.6]), ball('horse', kn, 3.7), tube('horse', [kn, pa], [3.2, 2.5])), vox=.65, smooth=2)
+                else: h = B @ V(-19, 2, 6.2 * z); sf = h + V(6.5, -11.5, 0) + (pa - h) * .12; hk, pa = K.ik(sf, pa, 11.5, 14, V(-1, .15, 0)); flesh('horse', lambda: (ball('horse', h, (9.6, 11.2, 7)), tube('horse', [h, sf, hk], [8.6, 5.9, 3.3]), ball('horse', hk, 3.4), tube('horse', [hk, pa], [2.9, 2.4])), vox=.65, smooth=2)
+                with at(TR(ho) @ RZ(fl)): tube('linen', [(-1.2, 6.2, 0), (.2, 1.4, 0)], [2.8, 3.2]); tube('black2', [(.4, 1.4, 0), (1.0, -1.4, 0)], [3.4, 4.0])
+        flesh('horse', body, vox=.75, smooth=3)
+        with at(Q):
+            flesh('horse', lambda: (ball('horse', (0, 0, 0), (7.2, 6.3, 5.5)), tube('horse', [(1, -.4, 0), (8, -1.2, 0), (15.5, -2.4, 0)], [5.6, 4.4, 3.7]), ball('horse', (3, -4, 0), (5.3, 4, 3.9))), vox=.55, smooth=2); ball('muzz', (17, -2.8, 0), (3.6, 3.6, 3.6)); [ball('black', (19.6, -1.4, 1.8 * z), (.7, .7, .6)) for z in (-1, 1)]; tube('linen', [(1, 5.9, 0), (8, 3.6, 0), (14, 1.2, 0)], [1.0, 1.5, 1.0])
+            for z in (-1, 1): spike('horse', (-3, 4.4, 3 * z), (-.2, 1, .15 * z), 8, 2.4); ball('black*', (4.4, 1.6, 4.9 * z), (1.7, 1.8, .9)); ball('white*', (5, 2.3, 5.7 * z), .55)
+            torus('glove2', (11.5, -1.6, 0), 4.4, .8, ry=90); [tube('glove2', [(11.5, -1.4, 4.4 * z), (4, -.4, 5.5 * z), (-3.4, 3.8, 4.8 * z)], .75) for z in (-1, 1)]; [lock('hmane', [(-3, 5.4, z), (1, 7.4, z * 1.5), (5.4, 4.4, z * 1.8)], 1.9, 1.3, c=(0, 0, 0), tip=.1) for z in (-1.6, 0, 1.6)]
+        for q in range(9): t = q / 8; o = N @ V(4 + 9.4 * t - 5.4 * (1 - t * .5), 6 + 22.5 * t, 0); w_ = 1.5 * math.sin(a * (2 if mode == 'run' else 1) + q); lock('hmane', [o + V(1, .6, -.5), o + V(-3, .6, 2.6), o + V(-5 - st, -5 + st + w_, 5), o + V(-5.5 - 2 * st, -12 + 2 * st + w_, 5.4)], 3.4, 2.0, c=tuple(o + V(4, -4, 0)), grooves=2, tip=.05)
+        for q in range(5): z = q - 2; o = B @ V(-29.5, 7.4, z); w_ = 2 * math.sin(a * (2 if mode == 'run' else 1) + q * .5); lock('hmane', [o, o + V(-5, 1, z * .3), o + V(-8 - 1.6 * st, -10 + 1.6 * st + w_, z * .7), o + V(-9 - 3 * st, -22 + 4 * st + w_, z), o + V(-7 - 5 * st, -31 + 6 * st, z)], 3.4, 2.4, c=tuple(o + V(6, -8, 0)), grooves=2, tip=.05)
+        with at(B): shell('nred', [(-3.4, 12.2, 0, 10, 5.5), (-3.4, 8, 0, 12, 11), (-3.4, 0, 0, 12.6, 12.2), (-3.4, -5, 0, 12.8, 12.4)], 0, 360, 'kplaid2', 'nred', folds=1, amp=0); flesh('jpad', lambda: (ball('jpad', (-3, 12, 0), (9.4, 3.2, 7)), ball('jpad', (5.2, 15, 0), (2.4, 3.6, 3.2)), ball('jpad', (-11.6, 15, 0), (2.4, 3.8, 5.2))), vox=.6, smooth=2); tube('glove2', [(-4, 4, 11.8), (-2, -12, 13)], .9)
 # ------------------------------------------------------------------------------------------------ Jane
 def rifle3():
     """(0, 0) = the grip, along x"""
@@ -352,16 +466,22 @@ def flathat(m='nhat', band='nband'):
 @boss('jane', LADY, dict(STAND, ga=(6, -7, 6), W=(.95, .28, -.12)),
       dict(open=8, lean=5, bend=3, nod=4, turn=14, px=-1, py=-3, fn=(-13, 0, 0, 2), ff=(13, 0, 0, 2), ga=(10, 4.5, 7), W=(.995, .05, -.1), back=7))
 def jane(r, p, a):
-    Wd, G = two(r, p, (0,), (17, 19, 21, 15)); bk = p['back']; legs3(r, 'trs', k=.92); coatlow(r, 'navy', 'navy2', 'nsky', bk, w=.92)
+    c = carry(r, p); J = c.J; Wd, G = (c.W, c.M) if J else two(r, p, (0,), (17, 19, 21, 15)); bk = p['back']
+    if K.DRY[0]: return
+    legs3(r, 'trs', k=.92); coatlow(r, 'navy', 'navy2', 'nsky', bk, w=.92)
     flesh('linen', lambda: 0) if 0 else None; t = bulk('linen', r, 9.0, 6.5, 12.5, 0, .84, .6); paint(t, 'jvest', lambda x, y, z: y < 1.5 - .5 * np.abs(z), r.C)
     coatup(r, 'navy', 'navy2', 'nsky', .9); belt3(r, w=.92); pouch(r, 4.6, 10.2, -62, .9)
     with at(r.pel): [cyl('brass', (8.4 - .35 * abs(z), 7.8, z), (8.4 - .35 * abs(z), 4.4, z), .7) for z in (4.4, 6, 7.6)]
     scarf3(r, 'nred', 11.6, 5.8, ([(5, 11, .6), (8.6, 8, 1.2), (9.6, 3.6, 1.6)],))
-    for sd in (-1, 1): coatarm(r, sd, 'navy', 'navy2', 'nsky', k=.88); grab(r, sd, 'glove', Wd, 'jane ' + a, 1, .98)
-    with at(G): rifle3()
+    for sd in (-1, 1): coatarm(r, sd, 'navy', 'navy2', 'nsky', k=.88); grab(r, sd, 'glove', Wd, 'jane ' + a, 1, .98) if not J else grasp_(r, p, c, sd, 'glove', .98)
+    if c.what or not J:
+        with at(G), Kept(): rifle3()
+    others(c, rifle=(rifle3, TR(0, 0, 0)), gren=(grenade, TR(0, 0, 0)))
+    if c.X.get('flash') and c.what:
+        with at(G @ TR(49, 2.9, 0)): [spike('flame*', (0, 0, 0), d_, L_, 3.2) for d_, L_ in (((1, 0, 0), 19), ((.8, .5, 0), 11), ((.8, -.5, 0), 11), ((.1, 1, 0), 7), ((.1, -1, 0), 7))]; [spike('flameh*', (0, 0, 1.4), d_, L_, 2.4) for d_, L_ in (((1, 0, 0), 13), ((.8, .5, 0), 7), ((.8, -.5, 0), 7))]; ball('white*', (2, 0, 2.6), 2.4)
     M = headat(r, nk=4.5); j = p['jaw']
     with at(M):
-        head3(r, M, jaw='fem', j=j, iris='eyeja', brow='nbrow', by=.45, mouth=-30, nose=.6); scalp('nhair2')
+        head3(r, M, jaw='fem', j=j, iris='eyeja', brow='nbrow', by=.45, mouth=-30, nose=.6, shut=c.shut); scalp('nhair2')
         mop('nhair', lambda az: (15 + 6 * math.sin(az * .09 + 1)) if abs(az) < 46 else -8, 24, 4.6, 3, 14, skip=lambda az: abs(az) > 100, hat=True)
         for s in (-1, 1): lock('nhair', [EL(50, 34, 1.06, s), EL(60, 10, 1.07, s), (6.4, -6, 14.0 * s), (7.4, -13.5, 12.4 * s)], 2.6, 1.7, c=(-2, 3, 0), grooves=2)
         for q, (az, el) in enumerate(((84, 34), (100, 10), (118, 34), (140, 10), (160, 36), (180, 14), (200, 34), (230, 20))): lock('nhair', [EL(az, el + 14, 1.05), EL(az, el - 10, 1.06), (-13, -9, 6.5)], 3.8, 2, c=(-2, 3, 0), grooves=2, tip=.5)
@@ -375,28 +495,40 @@ def jane(r, p, a):
 @boss('jones', MEN, dict(STAND, W=(.05, 1, -.02), hf=(20, -15, 9), lit=0),
       dict(open=12, lean=9, bend=5, nod=-4, turn=20, px=2, py=-4.5, fn=(-15, 1, -22, 2), ff=(15, 0, 0, 2), hn=(-12, 7, 17), en=(-.5, -.8, .8), hf=(27, 2, 2), W=(.82, .56, 0), grip=.15, jaw=.6, lit=1, back=8))
 def jones(r, p, a):
+    c = carry(r, p); J = c.J; glow = J and (c.X.get('gl', 0) > .5 or c.X.get('stage'))
+    if K.DRY[0]: return
     legs3(r); coatlow(r, 'jop', 'jop2', 'brass', p['back']); t = bulk('jvest', r, 10.2, 6.9, 12.5, 0, .94, .6); paint(t, 'linen', lambda x, y, z: (y > 4 + .9 * np.abs(z)) & (x > 1), r.C)
     coatup(r, 'jop', 'jop2', 'brass'); belt3(r)
     with at(r.C): tube('glove2', [(-5, 11, -8), (4, 10, -7), (9.4, 2, -1), (9.4, -7, 6), (4, -14, 12)], 1.1)
-    for (x, z), c in (((8.6, 5.6), 'dspell*'), ((6.4, 8.8), 'sflu*'), ((3.6, 11), 'rune*')):
-        with at(r.pel): cyl(c, (x, 3.4, z), (x, -2.2, z), 1.6); cyl('jfur', (x, 4.6, z), (x, 3.2, z), 1.1)
+    for (x, z), c_ in (((8.6, 5.6), 'dspell*'), ((6.4, 8.8), 'sflu*'), ((3.6, 11), 'rune*')):
+        with at(r.pel): cyl(c_, (x, 3.4, z), (x, -2.2, z), 1.6); cyl('jfur', (x, 4.6, z), (x, 3.2, z), 1.1)
     with at(r.pel @ TR(-5.4, -.6, 11.6) @ RY(-96)): flesh('jpad', lambda: box('jpad', (0, 0, 0), (2.2, 4.6, 4.4), bev=1), vox=.5, smooth=2); box('glove2', (1.8, 2, 0), (1, 2.6, 4.7), bev=.6); ball('brass', (2.9, .2, 0), .9); cyl('page', (0, 5.6, -5), (0, 5.6, 5), 1.5)
     scarf3(r, 'scarf', 11.4, 6.6, ([(-5, 11, 5), (-13, 10, 9), (-20, 5 + p['back'] * .5, 11), (-25 - p['back'] * .4, p['back'], 12)], [(-5, 11, 4), (-12, 6, 10), (-17, 0, 12), (-20 - p['back'] * .6, -6 + p['back'] * .7, 13)]))
     for sd in (-1, 1):
         if sd < 0:
-            coatarm(r, sd, 'jop', 'jop2', 'brass', 'linen', None); S = grab(r, sd, 'sk', p['W'], 'jones ' + a, k=1.03)
-            with at(S): wizstaff()
+            coatarm(r, sd, 'jop', 'jop2', 'brass', 'linen', None)
+            if J: grasp_(r, p, c, sd, 'sk', 1.03); S = c.M
+            else: S = grab(r, sd, 'sk', p['W'] if not p.get('sword') else (.80, .58, .1), 'jones ' + a, k=1.03)
+            if c.what or not J:
+                with at(S), Kept():
+                    (mystic if c.what == 'mysticsword' or p.get('sword') else wizstaff)()
+                    if glow and c.what == 'wizstaff': [spike('rune*', (37 + 4 * cos(q), 4 * sin(q), 2), (cos(q), sin(q), .2), 8 if q % 80 else 11, 1.5) for q in range(0, 360, 40)]
         else:      # the storm gauntlet: plates, a glowing crack, a stone on the back of the hand
             s, e, w = r.arm[sd]; creased('jop', [s, s.lerp(e, .5), e, e.lerp(w, .2)], [5.9, 5.3, 4.8, 4.8], ((.4, .4), (.7, .6))); d = (w - e).normalized()
             for q in range(4): tube('gaunt', [e.lerp(w, .1 + .22 * q), e.lerp(w, .1 + .22 * q + .24)], [6.3 - .45 * q, 5.3 - .42 * q], n=28, round_=False)
             tube('brass', [e.lerp(w, .06), e.lerp(w, .12)], 6.6, n=28, round_=False); tube('brass', [e.lerp(w, .95), e.lerp(w, 1.02)], 4.9, n=28, round_=False); F = frame(d, V(.3, .2, 1), e.lerp(w, .52))
             with at(F): box('rune*', (0, 5.0, 0), (4.0, .6, .9), bev=.2); [box('rune*', (x, 4.9 - .1 * x, 0), (.6, .6, 2.6), bev=.2) for x in (-2.6, 2.6)]
-            H = hand(r, sd, 'gaunt', k=1.2)
-            with at(H): ball('rune*', (4.4, 3.4, 0), (1.9, 1.0, 1.9))
-            if p['lit']: c = H @ V(7, -3, 0); ball('rune*', c, 3.6); ball('white*', c + V(0, .5, 1.6), 2.4); [spike('rune*', c, (cos(q), sin(q), .3), 10, 1.3) for q in (20, 92, 140, 215, 300)]
+            H = grasp_(r, p, c, sd, 'gaunt', 1.2) if J else hand(r, sd, 'gaunt', k=1.2)
+            with at(H if not c.tw else frame((r.arm[1][2] - r.arm[1][1]), V(.3, .2, 1), r.arm[1][2])): ball('rune*', (4.4, 3.4, 0), (1.9, 1.0, 1.9))
+            if p['lit']: c_ = H @ V(7, -3, 0); ball('rune*', c_, 3.6); ball('white*', c_ + V(0, .5, 1.6), 2.4); [spike('rune*', c_, (cos(q), sin(q), .3), 10, 1.3) for q in (20, 92, 140, 215, 300)]
+    others(c, wizstaff=(wizstaff, TR(0, 0, 0)))
+    for q in (J['weap'] if J else ()):
+        if q[0] == 'book':
+            n = V(-.25, .72, .65).normalized(); x_ = V(.93, .1, .25)      # open, the pages turned up to his eyes
+            with at(frame(x_, n.cross(x_), V(*q[1]) + V(0, 1, 2)) if c.X.get('open', 0) >= .3 else frame(V(.70, .05, -.5), V(.1, .9, 0), V(*q[1]))): spellbook(c.X.get('open', 1))
     M = headat(r); j = p['jaw']
     with at(M):
-        head3(r, M, jaw='long', j=j, iris='eyejn', brow='gbrow', by=.9, mouth=-35, beard='jogrey', nose=1.2); fullbeard('jogrey', j, 6, 1.05, 1.7); scalp('jogrey2', False)
+        head3(r, M, jaw='long', j=j, iris='eyejn', brow='gbrow', by=.9, mouth=-35, beard='jogrey', nose=1.2, shut=c.shut); fullbeard('jogrey', j, 6, 1.05, 1.7); scalp('jogrey2', False)
         rnd = random.Random(6)
         for i, ph in enumerate(range(-96, 97, 16)): u = rnd.uniform(0, 5); lock('jogrey', [COMB(40, ph, 1.03), COMB(70, ph, 1.07), COMB(100, ph, 1.05), COMB(122, ph, 1.05), COMB(146 + u, ph, 1.04)], 3.4, 1.9, c=(-2, 3, 0), grooves=2, full=.2, root=.7, tip=.03, point=True)
         spikes('jogrey', ((-66, 14, -82, 1.56), (-46, 24, -56, 1.48), (-30, 4, -36, 1.54), (-10, 20, -14, 1.44), (8, 0, 6, 1.46), (28, 14, 30, 1.36), (-88, 10, -104, 1.42)), 4.6)
@@ -410,17 +542,21 @@ def jones(r, p, a):
 @boss('jracula', MEN, dict(STAND, hn=(-1, -26, 9), hf=(20, -17, 7), grip=.3, back=6),
       dict(open=14, lean=10, bend=7, nod=-5, turn=20, px=2, py=-5.5, fn=(-16, 1, -24, 2), ff=(16, 0, 0, 2), hn=(-14, 9, 18), en=(-.5, -.6, 1), hf=(28, 2, 4), grip=.08, jaw=.8, back=11))
 def jracula(r, p, a):
-    legs3(r, 'rcoat2', 'rcoat', 'black', buckled=0) if 0 else legs3(r, 'rcoat2', 'rcoat', 'black'); coatlow(r, 'rcoat', 'rcoat2', 'rred', p['back'], lin='rred', w=.97); t = bulk('rvest', r, 9.8, 6.8, 12.5, 0, .88, .6); paint(t, 'crav', lambda x, y, z: (y > 4 + .9 * np.abs(z)) & (x > 1), r.C)
+    c = carry(r, p); J = c.J; mood = (getattr(r, 'name', '').endswith('_mad') or 2 * getattr(r, 'name', '').endswith('_wild')) + 0; op = min(1.2, c.X.get('open', 0))
+    if K.DRY[0]: return
+    legs3(r, 'rcoat2', 'rcoat', 'black'); coatlow(r, 'rcoat', 'rcoat2', 'rred', p['back'] + 3 * op, lin='rred', w=.97 + .5 * op, O=(16, 17, 19, 22, 25, 28) if op < .2 else (20, 26, 34, 42, 48, 52)); t = bulk('rvest', r, 9.8, 6.8, 12.5, 0, .88, .6); paint(t, 'crav', lambda x, y, z: (y > 4 + .9 * np.abs(z)) & (x > 1), r.C)
     coatup(r, 'rcoat', 'rcoat2', 'rred', .97, collar=0); belt3(r, 'rcoat2', 'silver', .96)
     with at(r.C):
         shell('rcoat', [(-3.6, 25, 0, 12.6, 16.4), (-2.6, 19.5, 0, 9.8, 12.8), (-.8, 12.6, 0, 6.6, 8.8)], [66, 60, 50], [294, 300, 310], 'rred', 'rred', folds=1, amp=0, hem=0)      # the tall collar, red inside
         [ball('crav', (7.4 + .3 * q, 9.4 - 2.8 * q, 0), (1.8, 2.2, 3.5 - .6 * q)) for q in range(3)]; ball('gold', (9.2, 9.4, 0), (1, 2.4, 2.1)); ball('gem*', (10, 9.4, 0), (.8, 1.5, 1.3)); [ball('silver', (8.1, y, .2), .75) for y in (-1, -4.4, -7.8)]
-    for sd in (-1, 1): coatarm(r, sd, 'rcoat', 'rred2', 'rred', 'crav', None, .94); hand(r, sd, 'rpale', .04 if sd > 0 else None, nail='claw', nl=6.5, k=1.05)
+    for sd in (-1, 1): coatarm(r, sd, 'rcoat', 'rred2', 'rred', 'crav', None, .94); (grasp_(r, p, c, sd, 'rpale', 1.05, .25, nail='claw', nl=(6.5, 7.5, 9.5)[mood]) if J else hand(r, sd, 'rpale', .04 if sd > 0 else None, nail='claw', nl=6.5, k=1.05))
+    if c.X.get('tk', 0) > .5: c_ = r.arm[-1][2] + (r.arm[-1][2] - r.arm[-1][1]).normalized() * 11; ball('gem*', c_, 2.6); ball('white*', c_ + V(.3, .6, 1.8), 1.4); [spike('gem*', c_, (cos(q), sin(q), .2), 7.5, 1.1) for q in range(20, 380, 60)]
     M = headat(r, 'rpaled', 4.9); j = p['jaw']
     with at(M):
-        head3(r, M, sk='rpale', jaw='slim', j=j, iris='eyer', brow='kbrow', by=.8, lift=-1, mouth=-30, ears=False, nose=.95)
+        head3(r, M, sk='rpale', jaw='slim', j=j, iris='eyer', brow='kbrow', by=.8, lift=-1, mouth=-30, ears=False, nose=.95, shut=c.shut)
         with whole(): [flesh('rpale', lambda: (tube('rpale', [(-1, -5, 12.8 * z), (-2, -1, 14.4 * z), (-4.6, 5, 16.4 * z), (-7, 10.6, 18 * z)], [1.3, 2.4, 1.7, .4])), vox=.5, smooth=1) for z in (-1, 1)]
         scalp('rhair2', True, .98)
+        if mood: spikes('rhair', ((-70, 8, -84, 1.3 + .14 * mood), (-44, 18, -52, 1.26 + .16 * mood), (-16, -4, -20, 1.24 + .14 * mood), (12, 10, 18, 1.2 + .12 * mood), (-96, 20, -118, 1.3 + .14 * mood)), 4.4)      # the thirst has ruffled him
         pz = 6.2; rp = lambda x: V(x, TOP(x) * .955, pz)      # the parting on the near side; from there everything is combed over to the far side, a little to the near one
         for i, x in enumerate((9.5, 6, 2.5, -1, -4.5, -8, -11)): k = 1.05 + .03 * (i % 2); lock('rhair', [rp(x) + V(.5, 0, -.8), V(x + 1.6, TOP(x) + 2.8 - .12 * abs(x), 1.5), V(x + 1.8, TOP(x) * .97 + 1.4, -5.5), V(x * .95 + .8, 9.5, -12.6 * k), V(x * .85 - 1.5, 1.5, -14.4 * k), V(x * .8 - 3.5, -5, -13.2)], 3.4, 2.3, c=(-2, 3, 0), grooves=2, full=.15, root=.8, tip=.1)
         lock('rhair', [rp(10) + V(0, .4, 0), V(13.4, 14.8, 1.0), V(14.4, 11.4, -5.5), V(11.6, 6.6, -10.6), V(8.2, 2, -13.2)], 3.5, 2.1, c=(-2, 3, 0), grooves=2, root=.7, tip=.05)
@@ -432,6 +568,8 @@ def jracula(r, p, a):
 @boss('jasper', MEN, dict(STAND, hn=(4, -24, 9), hf=(20, -9, 7), bo=(4, 7, 0), nod=2),
       dict(open=20, lean=7, bend=6, nod=-4, turn=18, px=2, py=-4.5, fn=(-14, 1, -22, 2), ff=(15, 0, 0, 2), hn=(-13, 9, 17), en=(-.6, -.7, .9), hf=(24, -8, 6), jaw=.6, bo=(4, 7, 0), back=8))
 def jasper(r, p, a):
+    c = carry(r, p); J = c.J; X = c.X; lap = X.get('lap', 0) > .5 and not (J and r.row in ('getup', 'flip', 'djump', 'djatk'))
+    if K.DRY[0]: return
     legs3(r, 'strs', shaft=6); coatlow(r, 'scoat', 'scoat2', None, p['back'], 31); t = bulk('strs', r, 10, 6.9, 12.5, .8, .95, .6); paint(t, 'nsky', lambda x, y, z: (y > -1 + 1.3 * np.abs(z)) & (x > 1), r.C)
     coatup(r, 'scoat', 'scoat2', None, lapm='scoat', collar=0); belt3(r, 'glove2', 'brass', .9)
     with at(r.C):
@@ -441,18 +579,28 @@ def jasper(r, p, a):
     for sd in (-1, 1):
         s, e, w = r.arm[sd]; creased('scoat', [s, s.lerp(e, .5), e, e.lerp(w, .5), e.lerp(w, .9)], [5.9, 5.3, 4.9, 4.9, 5.0], ((.34, .4), (.48, .6), (.56, .6), (.7, .4))); tube('scoat2', [e.lerp(w, .8), e.lerp(w, .93)], [5.2, 5.5], n=28, round_=False); tube('srub', [e.lerp(w, .9), e.lerp(w, 1.05)], [4.4, 4.0], n=24)
         if sd < 0:
-            H = hand(r, sd, 'srub', .55, k=1.05)
-            with at(TR(H.translation + V(*p['bo'])) @ RY(52) @ RZ(-9) @ sc(1.08)): clipboard()
+            H = hand(r, sd, 'srub', .55, k=1.05) if not c.what or lap else grasp_(r, p, c, sd, 'srub', 1.05)
+            if lap and c.what or not J:
+                with at(TR(H.translation + V(*p['bo'])) @ RY(52) @ RZ(-9) @ sc(1.08)), Kept(): clipboard()
+            elif c.what:      # he holds its lower edge and strikes with it
+                with at(c.M @ RZ(-90) @ TR(0, 13, 0) @ RY(30) @ sc(1.08)), Kept(): clipboard()
         else:
-            up = a == 'show'; S = grab(r, sd, 'srub', (.5, .85, .1) if up else (.25, 1, .05), 'jasper ' + a, 1, 1.05)
-            with at(TR(S.translation) @ RZ(18 if up else -4) @ TR(0, 9 if up else 1.6, 0) @ sc(1.05)): beaker()
+            up = a == 'show'; full = not J or X['near'] == 'beaker' or X['near'] == 'flask' and not (c.tw or J['rot'] or X['dropped']); S = None if J and not full else grab(r, sd, 'srub', (.5, .85, .1) if up else (.25, 1, .05), 'jasper ' + a, 1, 1.05)
+            if full:
+                with at(TR(S.translation) @ RZ(18 if up else -4) @ TR(0, 9 if up else 1.6, 0) @ sc(1.05)), Kept(): beaker('gem*' if J and r.row == 'smelee' else 'sflu*')
+            else: hand(r, sd, 'srub', .9 if X.get('push') else .2 + .7 * X['gn'] if 'gn' in X else .4, k=1.05)
+    if X.get('box'):
+        with at(r.root.inverted() @ TR(*X['box'][:3][:2], -X['box'][2]) @ RY(14) @ sc(.9)): toolbox(X['box'][3])
+    others(c, clipboard=(lambda: clipboard(), RZ(-90) @ TR(0, 11, 0)))
     M = headat(r, nk=4.8); j = p['jaw']
     with at(M):
         head3(r, M, jaw='long', j=j, brow='gbrow', iris='eyejn', by=1.5, mouth=-35, nose=1.7, eyes_=False)
         LOCK[0] = True; [lock('shair', [(14.6, -7.0, .3 * s), (14.8, -8.2, 3.2 * s), (12.6, -9.2, 6.6 * s), (10.4, -7.6, 9.6 * s)], 2.3, 1.7, root=.8, tip=.2) for s in (-1, 1)]; LOCK[0] = False
         for z in (-1, 1):
-            with at(TR(S_at(23, -2, 1.0, z) + V(1.3, 0, 0)) @ RY(90 - 23 * z)): whole().__enter__(); cyl('lens*', (0, 0, -.5), (0, 0, .5), 5.1); tube('white*', [(-2.6, -1.6, .6), (1.6, 2.6, .6)], .8); tube('white*', [(-.4, -3.0, .6), (2.8, .2, .6)], .5); LOCK[0] = False; torus('iron', (0, 0, .3), 5.2, .75)
+            with at(TR(S_at(23, -2, 1.0, z) + V(1.3, -1.6 * X.get('gdrop', 0), 0)) @ RY(90 - 23 * z)): whole().__enter__(); cyl('lens*', (0, 0, -.5), (0, 0, .5), 5.1); tube('white*', [(-2.6, -1.6, .6), (1.6, 2.6, .6)], .8); tube('white*', [(-.4, -3.0, .6), (2.8, .2, .6)], .5); LOCK[0] = False; torus('iron', (0, 0, .3), 5.2, .75)
             tube('iron', [(10.4, .2, 10.2 * z), (4, .6, 13.6 * z), (-1, 0, 14.4 * z)], .6)
+        if X.get('gleam', 0) > .5:
+            with at(TR(S_at(23, -2, 1.0, -1) + V(3, 2.5, -2))), whole(): [spike('white*', (0, 0, 0), (.6 * cos(q), sin(q), -.7 * cos(q)), 2.5 + 2.6 * X['gleam'], 1.2) for q in range(0, 360, 90)]
         tube('iron', [(15.6, 0, -1.6), (16.2, .6, 0), (15.6, 0, 1.6)], .65); flesh('shair2', lambda: ball('shair2', (-5.4, 4.4, 0), (11.4, 12.6, 14.4)), vox=.7, smooth=2)
         rnd = random.Random(12)      # his hair stands out to all sides, high above the forehead
         for i, (az, el) in enumerate([(az, el) for el in (-12, 14, 40) for az in range(62 if el < 40 else 30, 181, 24)]):
@@ -463,7 +611,9 @@ def jasper(r, p, a):
 @boss('juno', LADY, dict(STAND, lean=4, py=-2, fn=(-7, 0, 0, 2.5), ff=(10, 0, 0, 2.5), hn=(1, -24, 10), hf=(21, -14, 6), W=(.82, .55, .05), fl=0),
       dict(open=6, lean=18, bend=6, nod=-8, turn=20, px=3, py=-7.5, fn=(-20, 3, -32, 2), ff=(18, 0, 0, 2), hn=(-17, -4, 15), hf=(27, -4, 4), ef=(-.2, .6, .9), W=(.97, .24, 0), fl=1, back=11))
 def juno(r, p, a):
-    k = p['fl']; legs3(r, 'uleg', 'umask', 'black', 10, .9, strap='ugl')
+    c = carry(r, p); J = c.J; X = c.X
+    if K.DRY[0]: return
+    k = max(0, min(1, (J['lag'] - 3) / 12)) if J else p['fl']; legs3(r, 'uleg', 'umask', 'black', 10, .9, strap='ugl')
     for sd in (-1, 1): h, kn, an, _ = r.leg[sd]; [torus('ugl', tuple(kn.lerp(an, q)), 4.9, .55, rx=90 + 14 * (-1) ** i) for i, q in enumerate((.2, .3, .4))]
     coatlow(r, 'ured', 'ured2', 'usil', p['back'], 26.5, .9, (34, 35, 37, 40, 43, 46))
     with at(r.pel): shell('ured', [(1, 6, 0, 8.6, 9), (2.2, -4, 0, 9.6, 10), (3.2 + 2 * k, -14, 0, 10.4, 11), (3.6 + 4 * k, -22, 0, 10.8, 11.4)], -22, 22, 'usil', 'ured2', folds=3, amp=.02)      # the cloth in front
@@ -477,12 +627,21 @@ def juno(r, p, a):
     for sd in (-1, 1):
         s, e, w = r.arm[sd]; creased('ured', [s, s.lerp(e, .5), e, e.lerp(w, .28)], [5.2, 4.7, 4.3, 4.5], ((.4, .4), (.7, .6))); tube('usil', [e.lerp(w, .22), e.lerp(w, .3)], 4.9, n=28, round_=False); tube('ugl', [e.lerp(w, .28), e.lerp(w, 1)], [4.2, 3.5], n=28); [tube('umask', [e.lerp(w, q), e.lerp(w, q + .05)], 4.3 - .5 * q, n=28, round_=False) for q in (.42, .56, .7, .84)]
         if sd < 0:
-            S = grab(r, sd, 'ugl', p['W'], 'juno ' + a, k=.98)
-            with at(S @ sc(1.15)): kunai_()
+            if J: grasp_(r, p, c, sd, 'ugl', .98, .5); S = c.M
+            elif p.get('nk'): hand(r, sd, 'ugl', .7, k=.98); S = None
+            else: S = grab(r, sd, 'ugl', p['W'], 'juno ' + a, k=.98)
+            if S is not None:
+                with at(S @ (TR(-4, 0, 0) if c.what == 'pipe' else sc(1.15))), Kept(): (flute3 if c.what == 'pipe' else kunai_)()
+        elif J: grasp_(r, p, c, sd, 'ugl', .98, .5)
         else: hand(r, sd, 'ugl', .7 if not k else .5, k=.98)
+    if X.get('nstar'):
+        with at(TR(r.arm[1][2] + (r.arm[1][2] - r.arm[1][1]).normalized() * 9 + V(0, 2, 1)) @ RY(14)), Kept(): shuriken()
+    others(c, kunai=(lambda: kunai_(), sc(1.15)))
     M = headat(r, 'umask', 4.5)
     with at(M):
-        h = head3(r, M, jaw='slim', iris='eyeu', brow='kbrow', by=.6, lift=-4, mouth=-29, nose=.5, slant=7); LOCK[0] = True
+        if X.get('pipe'):
+            with at(TR(15.6, -7.4, 0) @ RY(-8) @ RZ(-9)), Kept(): flute3()
+        h = head3(r, M, jaw='slim', iris='eyeu', brow='kbrow', by=.6, lift=-4, mouth=-29, nose=.5, slant=7, shut=c.shut); LOCK[0] = True
         flesh('umask', lambda: (ball('umask', (3.4, -8.0, 0), (12.3, 8.4, 12.7)), tube('umask', [(14.0, -1.6, 0), (15.5, -4.4, 0), (14.6, -7.4, 0)], [1.3, 2.0, 1.6]), tube('umask', [(14.2, -2.6, 0), (12.6, -4.6, 6.6), (5, -5.0, 11.8)], [1.3, 2.5, 2.3]), tube('umask', [(14.2, -2.6, 0), (12.6, -4.6, -6.6), (5, -5.0, -11.8)], [1.3, 2.5, 2.3]), ball('umask', (8.2, -11.6, 0), (4.6, 3.6, 5)), tube('umask', [(14.6, -4.4, 0), (14.2, -7, 0)], 1.3)), vox=.55, smooth=2); LOCK[0] = False
         scalp('uhair2'); mop('uhair', lambda az: (13.5 + 3 * math.cos(az * .23)) if abs(az) < 50 else -12, 15, 3.1, 5, 4, skip=lambda az: abs(az) > 120, crown=(-6, 0))
         for s in (-1, 1): lock('uhair', [EL(52, 40, 1.07, s), EL(60, 10, 1.08, s), (7, -7, 14.2 * s), (7.6, -16, 13 * s), (7.0, -21, 12 * s)], 2.7, 1.7, c=(-2, 3, 0), grooves=2)
@@ -494,7 +653,13 @@ def juno(r, p, a):
 @boss('jacques', MEN, dict(STAND, W=(.84, .52, .05), hf=(20, -14, 6)),
       dict(open=4, lean=9, bend=3, nod=-3, turn=20, px=4, py=-6.5, fn=(-18, 0, 0, 2), ff=(19, 0, 0, 2), hn=(-17, 3, 13), en=(-.3, -.9, .6), hf=(28, -4, 3), W=(.99, .14, 0), ef=(-.2, .6, .9), jaw=.5, grip=.5, back=9))
 def jacques(r, p, a):
-    with at(r.C @ TR(-16, 6, 10) @ RZ(30) @ RY(36)): anchor_()
+    c = carry(r, p); J = c.J; X = c.X; an = X.get('anchor', 'back') if J and not J['x']['near'] else 'back'; an = 0 if an == 'back' and (getattr(r, 'name', '').endswith('_free') or p.get('bare')) else an
+    if K.DRY[0]: return
+    if an == 'back':
+        with at(r.C @ TR(-16, 6, 10) @ RZ(30) @ RY(36)), Kept(): anchor_()
+    elif an == 'hand':      # he holds it by the shaft, the heavy end away from him
+        v_ = V(*X['av']); v_ = V(v_.x, v_.y, -v_.z).normalized(); h_ = r.arm[1][2] + (r.arm[1][2] - r.arm[1][1]).normalized() * 5
+        with at(frame(V(-v_.y, v_.x, 0) * -1, v_, h_) @ TR(0, 11, 0)), Kept(): anchor_()
     legs3(r, 'qtrs', 'black2', 'black'); coatlow(r, 'qblue', 'qblue2', 'egold', p['back']); t = bulk('qvest', r, 10.2, 6.9, 12.5, 0, .94, .6); paint(t, 'crav', lambda x, y, z: (y > 3.6 + .9 * np.abs(z)) & (x > 1), r.C)
     coatup(r, 'qblue', 'qblue2', 'egold'); belt3(r, 'glove', 'gold')
     with at(r.C):
@@ -507,12 +672,16 @@ def jacques(r, p, a):
         with at(F): [ball('gold', (0, 5.9 * cos(q), 5.9 * sin(q)), .8) for q in (-36, 0, 36)]
         with at(r.C @ TR(-.5, 11.2, 12.2 * sd) @ RX(16 * sd)): flesh('gold', lambda: ball('gold', (0, 0, 0), (5.6, 2.0, 5.0)), vox=.5, smooth=1); [tube('egold', [(5.0 * cos(q), -.6, 4.6 * sin(q) * sd), (5.9 * cos(q), -2.6, 5.7 * sin(q) * sd), (6.0 * cos(q), -5, 5.8 * sin(q) * sd)], .75) for q in range(-40, 221, 20)]
         if sd < 0:
-            S = grab(r, sd, 'glove', p['W'], 'jacques ' + a, k=1.05)
-            with at(S): rapier_()
-        else: hand(r, sd, 'glove', k=1.08)
+            if J: grasp_(r, p, c, sd, 'glove', 1.05); S = c.M
+            else: S = grab(r, sd, 'glove', p['W'], 'jacques ' + a, k=1.05)
+            if S is not None:
+                with at(S), Kept(): rapier_()
+        elif an == 'hand': grab(r, sd, 'glove', v_, '', 1, 1.05)
+        else: grasp_(r, p, c, sd, 'glove', 1.08)
+    others(c, rapier=(rapier_, TR(0, 0, 0)))
     M = headat(r); j = p['jaw']
     with at(M):
-        head3(r, M, j=j, iris='eyeq', brow='gbrow', by=1.2, lift=2, mouth=-32, beard='qgrey', nose=1.15); fullbeard('qgrey', j, 4, 1.05, 1.9)
+        head3(r, M, j=j, iris='eyeq', brow='gbrow', by=1.2, lift=2, mouth=-32, beard='qgrey', nose=1.15, shut=c.shut); fullbeard('qgrey', j, 4, 1.05, 1.9)
         scalp('qgrey2', False); slick('qgrey', 42, range(-96, 97, 16), 3.3); sides('qgrey', (74, 92), -7, 2.4)
         for q in range(3): z = q - 1; lock('qgrey', [(-15, 2, 1 + z), (-19.5, 1, 7 + z), (-21.5, -7, 11 + 1.6 * z), (-20 - .3 * p['back'], -16, 13 + 1.6 * z), (-17.5 - .8 * p['back'], -23 - q, 13 + z)], 3.0, 2.3, c=(-10, 0, 4), grooves=2, root=.6)
         flesh('qblue', lambda: torus('qblue', (-17, 2.4, 3.6), 3.0, 1.5, ry=40), vox=.5); [lock('qblue', [(-17, 3, 5), (-20, 6 - 9 * q, 9), (-22, 5 - 13 * q, 13)], 2.0, .7, c=(0, 0, 0), root=.4, tip=.5) for q in (0, 1)]
@@ -521,23 +690,35 @@ def jacques(r, p, a):
 @boss('jerome', MEN, dict(STAND, hf=(20, -8, 6), bo=(4.4, 5, 0)),
       dict(open=14, lean=6, bend=4, nod=-3, turn=18, px=1, py=-3, fn=(-13, 0, 0, 2), ff=(14, 0, 0, 2), hn=(-9, 11, 17), en=(-.5, -.8, .9), hf=(25, -2, 5), bo=(5, 9, 0), grip=.05, jaw=.6, lit=1, back=8))
 def jerome(r, p, a):
-    lit = p.get('lit', 0); legs3(r); coatlow(r, 'ewhite', 'ewhite2', 'egold', p['back']); t = bulk('eblk', r, 9.9, 6.8, 12.5, 0, .9, .6); coatup(r, 'ewhite', 'ewhite2', 'egold', .98); belt3(r, 'glove', 'gold', .98)
+    c = carry(r, p); J = c.J; X = c.X
+    if K.DRY[0]: return
+    lit = p.get('lit', 0) if not J else int(X.get('open', 0) > .3); holy = 1 if not J else X.get('holy', 0) > .6; strike = c.what and not lit and r.row in ('melee', 'melee2', 'melee3', 'jmelee', 'djatk', 'getup', 'dashatk', 'flip', 'block', 'dead')
+    legs3(r); coatlow(r, 'ewhite', 'ewhite2', 'egold', p['back']); t = bulk('eblk', r, 9.9, 6.8, 12.5, 0, .9, .6); coatup(r, 'ewhite', 'ewhite2', 'egold', .98); belt3(r, 'glove', 'gold', .98)
     with at(r.C):
         flesh('eblk', lambda: torus('eblk', (-.2, 12.6, 0), 5.0, 1.8, rx=84), vox=.55); box('white', (5.6, 12.6, 0), (.9, 1.4, 1.7), bev=.3); [ball('gold', (7.5, y, .2), .7) for y in (4, .4, -3.2, -6.8)]; tube('gold', [(5.6, 10, 2.6), (8.2, 4, 1.6), (8.6, 1, 0), (8.2, 4, -1.6), (5.6, 10, -2.6)], .45)
         with at(TR(9.0, -1.6, 0) @ RY(90)): cross('gold', 1.0)
-    scarf3(r, 'ered', 11.6, 6.8); L_ = r.leg[1]; J = r.pel.inverted(); kx = max(0, min(5, (J @ L_[1]).x * .35))
+    scarf3(r, 'ered', 11.6, 6.8); L_ = r.leg[1]; kx = max(0, min(5, (r.pel.inverted() @ L_[1]).x * .35))
     with at(r.C):      # the two ends of his scarf hang down in front
         for z, q in ((1, 0), (-1, 3)): lock('ered', [(5.4, 12, 4.6 * z), (9.6, 7, 4.8 * z), (10.2, 0, 4.8 * z), (10.0, -9, 4.8 * z), (10.6 + kx, -19 + q, 5.0 * z), (10.6 + kx, -24 + q, 5.0 * z)], 2.6, .9, c=(0, 0, 0), root=.8, tip=.9, grooves=0); M_ = TR(11.5 + kx, -18 + q, 5.0 * z) @ RY(90); STACK.append(STACK[-1] @ M_); cross('gold', .8, .6); box('gold', (0, -4.6, .2), (2.5, .5, .5), bev=.1); STACK.pop()
     for sd in (-1, 1):
-        coatarm(r, sd, 'ewhite', 'ered', 'egold', 'eblk', None); H = hand(r, sd, 'glove', .55 if sd < 0 else None, k=1.06); c = H @ V(6, 0, 0)
-        if sd < 0:
-            with at(TR(c + V(*p['bo'])) @ RY(44) @ RZ(-8) @ sc(1.06)): holybook(lit)
-            if lit: [(STACK.append(STACK[-1] @ TR(c + V(*p['bo']) + V(*o)) @ RY(38)), cross('holy*', k_), STACK.pop()) for *o, k_ in ((-7, 17, 4, .9), (1, 22, 0, 1.3), (8, 16, -3, .8))]
-        elif lit:
-            with at(TR(c + V(2, 12, 2)) @ RY(38)): cross('holy*', 1.7)
+        coatarm(r, sd, 'ewhite', 'ered', 'egold', 'eblk', None); H = grasp_(r, p, c, sd, 'glove', 1.06) if J and (strike or sd > 0 or not c.what) else hand(r, sd, 'glove', .55 if sd < 0 else None, k=1.06); c_ = H @ V(6, 0, 0)
+        if sd < 0 and strike:      # he strikes with the closed book: his hand at its lower edge
+            with at(c.M @ RZ(-90) @ TR(0, 9.5, 0) @ RY(20) @ sc(1.06)), Kept(): holybook()
+        elif sd < 0 and (c.what or not J):
+            bo = V(*(X['off'] if J and X.get('off') else (0, 0, 0))); bo = V(bo.x, bo.y, -bo.z) * .6 + V(*p['bo'])
+            with at(TR(c_ + bo) @ RY(44) @ RZ(-8) @ sc(1.06)), Kept(): holybook(lit)
+            if lit and holy: [(STACK.append(STACK[-1] @ TR(c_ + bo + V(*o)) @ RY(38)), cross('holy*', k_), STACK.pop()) for *o, k_ in ((-7, 17, 4, .9), (1, 22, 0, 1.3), (8, 16, -3, .8))]
+        elif sd > 0 and lit and holy and (not J or c.what) and not (r.H.inverted() @ (c_ + V(2, 12, 2))).length < 21:      # never before his face
+            with at(TR(c_ + V(2, 12, 2)) @ RY(38)): cross('holy*', 1.7)
+    for q in (J['weap'] if J else ()):
+        if q[0] == 'book' and not c.what:      # it hangs in the air before him, or it has fallen
+            with at(TR(*q[1]) @ (RY(44) @ RZ(-8) if r.row == 'srange' else RX(-80)) @ sc(1.06)), Kept(): holybook(int(r.row == 'srange'))
+            if r.row == 'srange' and holy:
+                for *o, k_ in ((-8, 18, 4, 1.0), (1, 24, 0, 1.5), (10, 17, -3, .9)):
+                    with at(TR(V(*q[1]) + V(*o)) @ RY(38)): cross('holy*', k_)
     M = headat(r, nk=4.9); j = p['jaw']
     with at(M):
-        head3(r, M, jaw='slim', j=j, iris='eyee', brow='ebrow', by=.6, mouth=-29, nose=.9, ears=False); r.mark.update(ea=M @ V(-2.0, -2.4, 15.2)); [(flesh('sk', lambda: tube('sk', [(-1.4, -5.6, 12.8 * z), (-1.8, -2.4, 14.4 * z), (-3.0, .8, 14.8 * z)], [1.3, 2.2, 1.7]), vox=.45, smooth=1), tube('eard', [(-1.2, -3.4, 16.3 * z), (-2.0, -.6, 16.4 * z)], .75)) for z in (-1, 1)]; o = flesh('efade', lambda: ball('efade', (-1.7, 3.9, 0), (15.0, 13.8, 15.0)), vox=.6, smooth=2); paint(o, 'ehair2', lambda x, y, z: y > 3.4); paint(o, 'sk', lambda x, y, z: (y < -2.6) | (x > 6.2) & (y < 10.5))      # shaved at the sides: skin, stubble, hair
+        head3(r, M, jaw='slim', j=j, iris='eyee', brow='ebrow', by=.6, mouth=-29, nose=.9, ears=False, shut=c.shut); r.mark.update(ea=M @ V(-2.0, -2.4, 15.2)); [(flesh('sk', lambda: tube('sk', [(-1.4, -5.6, 12.8 * z), (-1.8, -2.4, 14.4 * z), (-3.0, .8, 14.8 * z)], [1.3, 2.2, 1.7]), vox=.45, smooth=1), tube('eard', [(-1.2, -3.4, 16.3 * z), (-2.0, -.6, 16.4 * z)], .75)) for z in (-1, 1)]; o = flesh('efade', lambda: ball('efade', (-1.7, 3.9, 0), (15.0, 13.8, 15.0)), vox=.6, smooth=2); paint(o, 'ehair2', lambda x, y, z: y > 3.4); paint(o, 'sk', lambda x, y, z: (y < -2.6) | (x > 6.2) & (y < 10.5))      # shaved at the sides: skin, stubble, hair
         pz = 7.6; rp = lambda x: V(x, TOP(x) * .93, pz)
         for i, x in enumerate((8.5, 5.5, 2.5, -.5, -3.5, -6.5, -9.5)): k = .03 * (i % 2); lock('ehair', [rp(x), V(x + 1.8, TOP(x) + 3.6 - .2 * abs(x - 5) + 20 * k, 2.5), V(x + 2.6, TOP(x) + 2.4, -4), V(x + 1.6, 12.6, -10.6), V(x + .2, 8.6, -13.6)], 3.1, 2.3, c=(-2, 3, 0), grooves=2, full=.15, root=.85, tip=.05)
         for z, h_ in ((6.5, 1.0), (3, 2.4), (-.5, 3.0), (-4, 2.2), (-7.5, .8)): lock('ehair', [V(6, TOP(6) - .5, z + 1.5), V(11.0, 15.2 + h_, z), V(14.2, 15.4 + h_, z - 2), V(15.2, 12.6 + h_ * .6, z - 5)], 2.8, 2.1, c=(-2, 3, 0), grooves=2, root=.85, full=.15, tip=.05)      # swept up in front
@@ -546,6 +727,8 @@ def jerome(r, p, a):
 @boss('jaggy', dict(MEN, sw=12.4), dict(STAND, lean=5, bend=6, py=-2.2, hn=(3, -24, 10), hf=(21, -11, 7), grip=.3),
       dict(open=8, lean=20, bend=8, nod=-9, turn=20, px=3, py=-7, fn=(-19, 2, -28, 3), ff=(17, 0, 0, 2), hn=(-12, 12, 17), en=(-.6, -.6, 1), hf=(29, 2, 3), grip=.1, jaw=.9))
 def jaggy(r, p, a):
+    c = carry(r, p); J = c.J
+    if K.DRY[0]: return
     legs3(r, 'gpants', 'gboot', 'black', 13, 1.08, strap='black2'); t = bulk('gvest', r, 10.8, 7.4, 12.5, 0, .9, .6); paint(t, 'tan', lambda x, y, z: (y > 5.4 + .9 * np.abs(z)) & (x > 1), r.C)
     with at(r.pel): [shell(m, [(0, 7 - 3.4 * q, 0, 8.8 + .3 * q, 11.0 + .3 * q), (0, 1.6 - 3.6 * q, 0, 9.8 + .5 * q, 12.2 + .5 * q)], a0, a1, 'gvest2', 'gvest2', tw=.8, hem=.9, folds=1, amp=0) for q, m in ((2, 'gvest'), (1, 'gvest'), (0, 'gvest')) for a0, a1 in ((24, 82), (86, 150), (154, 206), (210, 274), (278, 336))]
     belt3(r, 'glove2', 'steel', 1.0, 6.6)
@@ -556,10 +739,10 @@ def jaggy(r, p, a):
         strongarm('tan', r, sd, .98); s, e, w = r.arm[sd]
         with at(r.C @ TR(-.5, 8.6, 12.8 * sd) @ RX(-18 * sd)):
             for q in range(2): o = flesh('gvest', lambda: ball('gvest', (0, 1 - 3 * q, (.6 + q) * sd), (6.8 - .4 * q, 4.2, 5.2 - .4 * q)), vox=.5, smooth=1); paint(o, 'gvest2', lambda x, y, z, q=q: y < -1.0 - 3 * q)
-        tube('gpad', [e.lerp(w, .34), e.lerp(w, .96)], [5.1, 4.2], n=28, round_=False); [tube('glove2', [e.lerp(w, q), e.lerp(w, q + .07)], 5.4 - 1.0 * q, n=28, round_=False) for q in (.36, .6, .86)]; hand(r, sd, 'tan', nail='fclaw', nl=5.4, k=1.15)
+        tube('gpad', [e.lerp(w, .34), e.lerp(w, .96)], [5.1, 4.2], n=28, round_=False); [tube('glove2', [e.lerp(w, q), e.lerp(w, q + .07)], 5.4 - 1.0 * q, n=28, round_=False) for q in (.36, .6, .86)]; (grasp_(r, p, c, sd, 'tan', 1.15, .3, nail='fclaw', nl=5.4) if J else hand(r, sd, 'tan', nail='fclaw', nl=5.4, k=1.15))
     M = headat(r, 'tand', 5.8); j = p['jaw']
     with at(M):
-        head3(r, M, sk='tan', j=j, iris='eyejg', brow='bbrow', by=1.1, mouth=-42, beard='gmane', nose=1.15); fullbeard('gmane', j, 3, 1.1, 1.6); scalp('gmane2'); rnd = random.Random(8)
+        head3(r, M, sk='tan', j=j, iris='eyejg', brow='bbrow', by=1.1, mouth=-42, beard='gmane', nose=1.15, shut=c.shut); fullbeard('gmane', j, 3, 1.1, 1.6); scalp('gmane2'); rnd = random.Random(8)
         spikes('gmane', ((-80, 6, -88, 1.72), (-50, 2, -52, 1.86), (-20, -6, -16, 1.84), (8, 0, 12, 1.98), (36, -4, 42, 1.80), (62, 0, 68, 1.52)), 6.4)      # big spikes, spread over the whole head
         spikes('gmane', ((-66, 34, -78, 1.56), (-32, 38, -38, 1.66), (-2, 34, -2, 1.66), (26, 32, 32, 1.52), (-104, 26, -136, 1.36)), 5.4)
         for s in (-1, 1): [lock('gmane', [EL(az, 40, 1.0, s), EL(az, 14, 1.08, s), EL(az, -8, 1.08, s), EL(az + 4, -26 - q, 1.16, s)], 4.4, 2.4, c=(-2, 3, 0), grooves=2, root=.8, tip=.01, point=True) for az, q in ((74, 6), (96, 0), (118, 8), (142, 2), (166, 6))]      # ragged ends at the sides
@@ -569,6 +752,8 @@ def jaggy(r, p, a):
       dict(STAND, open=30, lean=7, bend=9, nod=-4, turn=18, py=-3, fn=(-7, 0, 0, 4), ff=(12, 0, 0, 3), hn=(7, -28, 9), hf=(24, -18, 7), grip=.25, jaw=.6),
       dict(open=10, lean=24, bend=11, nod=-8, turn=16, px=3, py=-8, fn=(-20, 0, 0, 3), ff=(20, 0, 0, 3), hn=(-10, 20, 16), en=(-.8, .2, .8), hf=(33, -2, 4), grip=.06, jaw=1))
 def jaggy_ww(r, p, a):
+    c = carry(r, p); r.wolf = 1
+    if K.DRY[0]: return
     m, rnd = 'wfur', random.Random(7); b = r.pel @ V(-7, 2, 0)
     for q in range(5): z = q - 2; lock('wfur2' if q % 2 else m, [b, b + V(-10, 1 + z, 3 + z), b + V(-19, -3 + 1.5 * z, 6 + 1.5 * z), b + V(-28, 0 + 1.5 * z, 8 + z), b + V(-34, 7 + z, 9)], 4.6, 3.4, c=tuple(b), grooves=2, root=.4)
     for sd in (-1, 1):
@@ -577,15 +762,15 @@ def jaggy_ww(r, p, a):
     t = muscle(m, 'wfur2', r, 17, 10.6, .75); paint(t, 'wfur3', lambda x, y, z: (np.abs(z) < 7.5 + 1.2 * np.sin(y * 1.5)) & (x > 4) & (y > -15) & (y < 1) & (np.abs(z) > .5) & (np.abs(y + 1.6) > .0), r.T @ TR(0, 16.5, 0))
     with at(r.C):
         for q in range(34):      # the fur on neck and shoulders
-            az = q * 137.5 % 360; u = (q + .5) / 34; R_ = 7 + 9.5 * u; c = V(-1 + R_ * .8 * cos(az), 16 - 7.5 * u * u, R_ * 1.12 * sin(az)); d = V(cos(az) * .8, -.55 - .4 * u, sin(az))
-            if c.x > 8: continue
-            lock(m if q % 3 else 'wfur2', [c + V(0, 1, 0) - d * 2, c + d * 3 + V(0, 1.6, 0), c + d * 9], 3.3, 2.0, c=(-1, 0, 0), grooves=2, tip=.03)
+            az = q * 137.5 % 360; u = (q + .5) / 34; R_ = 7 + 9.5 * u; c_ = V(-1 + R_ * .8 * cos(az), 16 - 7.5 * u * u, R_ * 1.12 * sin(az)); d = V(cos(az) * .8, -.55 - .4 * u, sin(az))
+            if c_.x > 8: continue
+            lock(m if q % 3 else 'wfur2', [c_ + V(0, 1, 0) - d * 2, c_ + d * 3 + V(0, 1.6, 0), c_ + d * 9], 3.3, 2.0, c=(-1, 0, 0), grooves=2, tip=.03)
     with at(r.pel): shell('gpants', [(.3, 7, 0, 9.8, 12), (.3, -2, 0, 10.6, 13.2)], 0, 360, None, None, folds=7, amp=.03)
     with at(r.pel @ Matrix.Diagonal((1.12, 1, 1.1, 1))): shell('black2', [(0, 8.2, 0, 9.4, 11.6), (0, 4.2, 0, 9.8, 12)], 0, 360, folds=1, amp=0); box('steel', (10.2, 6.2, 0), (.9, 2.6, 2.8), bev=.4)
     for sd in (-1, 1):
         strongarm(m, r, sd, 1.52); s, e, w = r.arm[sd]; o_ = (e - s.lerp(w, .5)).normalized(); d = (w - e).normalized()
         with whole(): [lock(m, [e.lerp(w, q) + o_ * 3, e.lerp(w, q) + o_ * 7 - d * 2, e.lerp(w, q) + o_ * 9.5 - d * 7], 2.8, 1.6, c=tuple(e), grooves=2) for q in (.05, .3, .55)]
-        tube('gaunt', [e.lerp(w, .66), e.lerp(w, .96)], [6.4, 5.4], n=28, round_=False); paw(r, sd, 'wfur2', 9.6, 2.9, 2.0, 4.6, p['grip'], 'fclaw', 7)
+        tube('gaunt', [e.lerp(w, .66), e.lerp(w, .96)], [6.4, 5.4], n=28, round_=False); paw(r, sd, 'wfur2', 9.6, 2.9, 2.0, 4.6, p['grip'] if not c.J else .2 + .5 * c.X['gn' if sd > 0 else 'gf'] if 'gn' in c.X else .22, 'fclaw', 7)
     with at(r.H @ TR(3.0, 8, 0) @ RY(-4) @ Matrix.Diagonal((1.02, 1.08, 1.28, 1))):
         j = p['jaw']
         def hd():
@@ -598,7 +783,7 @@ def jaggy_ww(r, p, a):
         with at(TR(4, -5, 0) @ RZ(-5 - 24 * j)):
             flesh(m, lambda: (tube(m, [(0, 0, 0), (8, -1.6, 0), (12.6, -1, 0)], [5.2, 3.8, 2.8])), vox=.6, smooth=2); tube('mouthd', [(1, 1.8, 0), (8, 1.1, 0), (12, 1.2, 0)], [4.1, 2.9, 2.0]); [spike('tooth', (x, 1, zz * z), (.05, 1, .1 * z), L, 1.3, n=3) for z in (-1, 1) for x, zz, L in ((12.6, 1.7, 4.8), (9, 2.9, 2.8))]
         for z in (-1, 1): [spike('tooth', (x, -4.4, zz * z), (.05, -1, .06 * z), L, 1.4, n=3) for x, zz, L in ((17, 2.5, 5.6), (13.4, 3.9, 3))]
-        ball('wnose', (20.6, .4, 0), (2.7, 2.4, 2.8)); eyes('eyew2*', 10.9, 3.6, 4.7, (2.2, 2.1, 3.2), 18, 'white*', 'black')
+        ball('wnose', (20.6, .4, 0), (2.7, 2.4, 2.8)); r.mark.update(en=r.H @ V(14.5, 3.6, 4.7), ef=r.H @ V(14.5, 3.6, -4.7)); eyes('eyew2*', 10.9, 3.6, 4.7, (2.2, 2.1, 3.2), 18, 'white*', 'black')
 
 # ------------------------------------------------------------------------------------------------ Jackson
 def scythehoe():
@@ -610,6 +795,9 @@ def scythehoe():
 @boss('jackson', MEN, dict(STAND, hn=(3, -23, 10), hf=(20, -14, 9), W=(.1, 1, -.05)),
       dict(open=10, lean=11, bend=6, nod=-5, turn=20, px=3, py=-5.5, fn=(-16, 2, -24, 2), ff=(17, 0, 0, 2), ga=(15, -3, 9), W=(.84, .53, -.12), jaw=.6, two=1))
 def jackson(r, p, a):
+    c = carry(r, p); J = c.J; X = c.X; coil_ = not J or X['near'] == 'coil' and not (c.tw or J['rot'] or X['dropped']); hoe_ = lambda: scythehoe()
+    if K.DRY[0]: return
+    if X.get('horse'): horse3(r, J)
     if p.get('two'): Wd, G = two(r, p, (-4, -2, 0), (9, 11, 13, 7))
     legs3(r, 'kden', 'fboot', 'boot2', 5, 1.1)
     for sd in (-1, 1):
@@ -624,19 +812,29 @@ def jackson(r, p, a):
     for sd in (-1, 1):
         s, e, w = r.arm[sd]; creased('kjkt', [s, s.lerp(e, .5), e, e.lerp(w, .5), e.lerp(w, .8)], [6.1, 5.5, 5.0, 5.0, 4.9], ((.34, .5), (.50, .7), (.60, .7), (.74, .5))); tube('kjkt2', [e.lerp(w, .74), e.lerp(w, .92)], [5.2, 5.0], n=28, round_=False)
         if p.get('two'): grab(r, sd, 'tan', Wd, 'jackson ' + a, 1, 1.08)
+        elif J and (sd < 0 or not coil_): grasp_(r, p, c, sd, 'tan', 1.08)
         elif sd < 0:
             S = grab(r, sd, 'tan', p['W'], 'jackson ' + a, k=1.08)
             with at(S @ RX(180)): scythehoe()
         else:
             S = grab(r, sd, 'tan', (.9, .1, .35), 'jackson ' + a, 1, 1.08)
             with at(TR(S.translation + V(0, -7.5, 0)) @ RY(26) @ sc(1.1)): coil()
+    if c.what:
+        with at(c.M @ RX(180)), Kept(): scythehoe()
+    others(c, **({} if X.get('planted') else dict(hoe=(scythehoe, RX(180)))))
+    if X.get('planted'):      # it stands in the ground
+        q = next(q for q in J['weap'] if q[0] == 'hoe'); W = V(*q[2])
+        with at(frame(W, V(-W.y, W.x, 0), V(*q[1])) @ RX(180)): scythehoe()
+        g = V(*q[1]) + W * (q[1][1] / max(.2, -W.y)); [ball('jpad', g + V(x, .6, z), (4.4, 2.6, 3.6)) for x, z in ((-4, 1), (1, -2), (5, 2), (1, 4))]
+    if J and not coil_ and X['near'] != 'grab':
+        with at(r.pel @ TR(-2, -5, 13) @ RY(26)): coil()
     if p.get('two'):
         with at(G @ RX(180)): scythehoe()
         with at(r.pel @ TR(-2, -5, 13) @ RY(26)): coil()
     M = headat(r, 'tand'); j = p['jaw']
     with at(M):
-        head3(r, M, sk='tan', j=j, iris='eyek', brow='bbrow', by=.8, mouth=-32); scalp('khair2', False); mop('khair', lambda az: (17 + 4 * math.sin(az * .11) if abs(az) < 50 else -9 if abs(az) < 100 else -20), 15, 3.2, 11, 12, hat=True, v=5); sides('khair', (68, 84), -6, 2.5); rk = random.Random(5); flesh('khair2', lambda: ball('khair2', (-7, -2, 0), (6, 9, 11)), vox=.7, smooth=2); [lock('khair', [EL(az, 24, 1.03, s), EL(az, -4, 1.08, s), V(EL(az, 0, 1.05, s).x - 1, -9, EL(az, 0, 1.05, s).z), V(EL(az, 0, 1.0, s).x - 2.5 - rk.uniform(0, 2), -13 - rk.uniform(0, 2), EL(az, 0, 1.02, s).z * 1.05 + 1.5 * s)], 3.3, 2.1, c=(-2, 3, 0), grooves=2, tip=.05) for s in (-1, 1) for az in (94, 110, 126, 142, 158, 174)]
-        mp = S_at(1, -35); tube('fstraw', [mp + V(-.8, .2, 0), mp + V(6, -1.0, -1.5), mp + V(14, -3.2, -4)], [.9, 1.0, 1.1]); [spike('fstraw', mp + V(11 + 1.6 * q, -2.4 - .6 * q, -3.0 - .5 * q), (1, .7 * (-1) ** q, .1), 3.8, 1.1) for q in range(4)]
+        head3(r, M, sk='tan', j=j, iris='eyek', brow='bbrow', by=.8, mouth=-32, shut=c.shut); scalp('khair2', False); mop('khair', lambda az: (17 + 4 * math.sin(az * .11) if abs(az) < 50 else -9 if abs(az) < 100 else -20), 15, 3.2, 11, 12, hat=True, v=5); sides('khair', (68, 84), -6, 2.5); rk = random.Random(5); flesh('khair2', lambda: ball('khair2', (-7, -2, 0), (6, 9, 11)), vox=.7, smooth=2); [lock('khair', [EL(az, 24, 1.03, s), EL(az, -4, 1.08, s), V(EL(az, 0, 1.05, s).x - 1, -9, EL(az, 0, 1.05, s).z), V(EL(az, 0, 1.0, s).x - 2.5 - rk.uniform(0, 2), -13 - rk.uniform(0, 2), EL(az, 0, 1.02, s).z * 1.05 + 1.5 * s)], 3.3, 2.1, c=(-2, 3, 0), grooves=2, tip=.05) for s in (-1, 1) for az in (94, 110, 126, 142, 158, 174)]
+        mp = S_at(1, -35) if not X.get('nostraw') else V(-4, 0, 0); k_ = .02 if X.get('nostraw') else 1; tube('fstraw', [mp] * 2 if k_ < 1 else [mp + V(-.8, .2, 0), mp + V(6, -1.0, -1.5), mp + V(14, -3.2, -4)], [.9, 1.0, 1.1]); [spike('fstraw', mp + V(0, 0, 0) if k_ < 1 else mp + V(11 + 1.6 * q, -2.4 - .6 * q, -3.0 - .5 * q), (1, .7 * (-1) ** q, .1), 3.8, 1.1) for q in range(4)]
         with at(TR(-1.8, 11.4, 0) @ RZ(6)):
             with whole(): lathe('khat', [(0, -1), (13, -.6), (19, .3), (24, -.8), (24.8, 0), (24, .8), (19, 1.7), (13.4, 1.5), (13.4, 5), (12.4, 10), (9.6, 13.2), (5, 14.9), (0, 15.3)], 56)
             [torus('khat2', (0, .9 - .5 * (R_ > 21), 0), R_, .35, rx=90) for R_ in (17, 20.4)]; lathe('kjkt2', [(13.8, 1.4), (13.7, 4.4), (12.6, 4.6)], 48)
@@ -646,22 +844,37 @@ def jackson(r, p, a):
 @boss('jragon', BIG, dict(STAND, lean=4, bend=5, py=-1.4, hn=(4, -25, 9), hf=(21, -13, 9), W=(.42, .9, 0), fn=(-7, 0, 0, 2), ff=(10, 0, 0, 2), grip=.9),
       dict(open=8, lean=13, bend=7, nod=-5, turn=20, px=3, py=-6, fn=(-18, 2, -26, 3), ff=(18, 0, 0, 2), ga=(18, -3, 9), W=(.84, .54, -.1), jaw=.9, two=1))
 def jragon(r, p, a):
+    c = carry(r, p); J = c.J; X = c.X; hot = J and (r.row == 'melee3' and 1 <= r.i <= 10 or r.row in ('smelee', 'djatk'))
+    if K.DRY[0]: return
     if p.get('two'): Wd, G = two(r, p, (-12, -10, -8), (2, 4, 6, 0))
     legs3(r, 'dpant', 'gboot', 'black', 12, 1.2, strap='dlea'); muscle('dred', 'dred2', r, 14.4, 9.2, cut=1.7)
     with at(r.pel): shell('dpant', [(0, 5, 0, 8.8, 11), (.2, -4, 0, 9.2, 12)], 0, 360, folds=5, amp=.02); shell('dlea', [(0, 7.2, 0, 9.2, 11.4), (0, 3, 0, 9.6, 11.9)], 0, 360, folds=1, amp=0, th=1.3); flesh('dbrz', lambda: ball('dbrz', (10.2, 5, 0), (1.3, 3.2, 3.6)), vox=.5, smooth=1); [ball('black', (11.4, 5.5, 1.3 * z), (.4, .9, .8)) for z in (-1, 1)]
     for sd in (-1, 1):
         o = strongarm('dred', r, sd, 1.36); s, e, w = r.arm[sd]; tube('dlea', [e.lerp(w, .4), e.lerp(w, .96)], [6.0, 4.9], n=28, round_=False); [tube('dbrz', [e.lerp(w, q), e.lerp(w, q + .1)], rr, n=28, round_=False) for q, rr in ((.38, 6.4), (.86, 5.3))]
         with at(frame(w - e, V(.3, .2, 1), e.lerp(w, .66))): [spike('dbrz', (x, 5.2, 0), (0, 1, 0), 2.6, 1.3) for x in (-1.6, 1.6)]
-        if p.get('two'): grab(r, sd, 'dred', Wd, 'jragon ' + a, 1, 1.18)
+        if J: grasp_(r, p, c, sd, 'dred', 1.18)
+        elif p.get('two'): grab(r, sd, 'dred', Wd, 'jragon ' + a, 1, 1.18)
         elif sd < 0:
             S = grab(r, sd, 'dred', p['W'], 'jragon ' + a, k=1.18)
             with at(S @ RX(180) @ sc(1.12)): axe_()
         else: hand(r, sd, 'dred', k=1.2)
     if p.get('two'):
         with at(G @ RX(180) @ sc(1.12)): axe_(1)
+    if c.what:
+        with at(c.M @ RX(180) @ sc(1.12)), Kept():
+            axe_(1 if hot else 0)
+            if hot: [blaze3(V(x, y, 0), 4.2, c.M.to_3x3().inverted() @ V(-.5, -1, 0) if 0 else V(-.5, 1, 0), r.i * 7 + x, 6, False) for x, y in ((18, 15), (27, 18), (34, 13))]
+    if J and r.row.startswith('combo'):      # on all fours it lies flat on his back
+        B3 = r.C.to_3x3(); W_ = (B3 @ V(-.10, 1, .10)).normalized()
+        with at(frame(W_, B3 @ V(0, 0, 1), r.C @ V(-14.5, -20, 3)) @ RX(180) @ sc(1.12)), Kept(): axe_()
+    else: others(c, axe=(axe_, RX(180) @ sc(1.12)))
+    if X.get('bfire'): w_, e_ = r.arm[1][2], r.arm[1][1]; blaze3(w_ + (w_ - e_).normalized() * 12, 2.6 + .32 * X['bfire'], V(-.2, 1, 0), r.i)
+    if J and r.row == 'dashatk' and 1 <= r.i <= 4:      # he burns while he charges
+        for q, v_ in enumerate((r.H @ V(-13, 24, 4), r.C @ V(-15, 8, 9), r.C @ V(-14, -6, 9), r.arm[1][1] + V(-3, 0, 6), r.leg[1][1] + V(-6, 2, 7), r.leg[-1][1] + V(-8, 3, 7))): blaze3(v_, 6.4 if r.i < 4 else 4.2, V(-1.5, .3, 0), r.i * 5 + q, 7, False)
     M = headat(r, 'dred2', 6.4); j = p['jaw']
     with at(M):
-        head3(r, M, sk='dred', j=j, iris='eyed', brow='kbrow', by=1.1, mouth=-34, ears=False, slant=9, white='eyed')
+        head3(r, M, sk='dred', j=j, iris='eyed', brow='kbrow', by=1.1, mouth=-34, ears=False, slant=9, white='eyed', shut=c.shut)
+        if X.get('mfire'): blaze3(S_at(1, -36) + V(9, -1, 0), 4.4 * X['mfire'], V(1, .1, 0), r.i, 10)
         with whole(): [flesh('dred', lambda: tube('dred', [(-1, -5, 12.8 * z), (-2, -1, 14.6 * z), (-5, 4, 18.4 * z), (-8, 8.6, 22 * z)], [1.3, 2.5, 1.8, .4]), vox=.5, smooth=1) for z in (-1, 1)]; [lock('dhr', [(12.6, -12.6 - 1.5 * j, z), (13.6, -15 - 1.5 * j, z * 1.1), (13.2, -21 - 1.5 * j, 0)], 2.4, 1.7, root=.8, tip=.05) for z in (-1.3, 1.3)]
         flesh('dhr2', lambda: (ball('dhr2', (-4.2, 4.8, 0), (13.2, 13.0, 14.0)), ball('dhr2', (-8, -3, 0), (6.4, 8, 10.6))), vox=.7, smooth=2)
         for i, ph in enumerate(range(-96, 97, 12)):      # slicked back; a peak in the middle of the forehead, bare temples where the horns grow
@@ -682,14 +895,16 @@ def veins(s, e, w, sd):
 @boss('jupiter', BIG, dict(STAND, lean=2, bend=4, py=-1.2, hn=(1, -26, 9), hf=(21, -17, 9), grip=.95, fn=(-7, 0, 0, 2), ff=(10, 0, 0, 2)),
       dict(open=6, lean=11, bend=6, nod=-5, turn=20, px=3, py=-5.5, fn=(-17, 1, -22, 3), ff=(18, 0, 0, 2), hn=(-8, -12, 15), en=(-1, .1, .5), hf=(29, 2, 2), grip=1, jaw=.7, lit=1))
 def jupiter(r, p, a):
+    c = carry(r, p); J = c.J; X = c.X
+    if K.DRY[0]: return
     lit = p.get('lit', 0)
     for sd in (-1, 1):
         h, k, an, _ = r.leg[sd]; creased('pskin', [h, h.lerp(k, .5), k, k.lerp(an, .4) + V(-1, 0, 0), an], [7.4, 6.8, 5.0, 5.4, 3.7], ((.5, -.3),)); boot3(r, sd, 'fboot', 'boot2', 9); [torus('glove2', tuple(k.lerp(an, q)), 5.5, .6, rx=90 + 12 * (-1) ** i) for i, q in enumerate((.24, .36, .48))]
-    t = muscle('pskin', 'pskind', r, 14.4, 8.8); E = lambda x, y, z: y - 3.4 + .95 * z; J = r.C
+    t = muscle('pskin', 'pskind', r, 14.4, 8.8); E = lambda x, y, z: y - 3.4 + .95 * z; C_ = r.C
     with at(r.C):      # the tunic leaves the near shoulder free
         rg = [(-.6, 12.4, 0, 7.4, 9), (-.2, 9.4, 0, 9.0, 13.6), (.4, 4, 0, 10.2, 14.6), (.2, -3, 0, 9.6, 13.6), (0, -13, 0, 9.4, 12.6)]; o = shell('ptoga', rg, 0, 360, None, 'ptoga2', folds=13, amp=.03)
         if o is not None:
-            paint(o, 'ptoga2', lambda x, y, z: np.abs(np.mod(E(x, y, z), 5.4) - 2.7) < .5, J); paint(o, 'egold', lambda x, y, z: E(x, y, z) > -1.7, J); b_ = bmesh.new(); b_.from_mesh(o.data); N_ = V(0, 1, .95).normalized(); bmesh.ops.bisect_plane(b_, geom=b_.verts[:] + b_.edges[:] + b_.faces[:], plane_co=N_ * (3.4 / math.sqrt(1 + .95 ** 2)), plane_no=N_, clear_outer=True); b_.to_mesh(o.data); b_.free()
+            paint(o, 'ptoga2', lambda x, y, z: np.abs(np.mod(E(x, y, z), 5.4) - 2.7) < .5, C_); paint(o, 'egold', lambda x, y, z: E(x, y, z) > -1.7, C_); b_ = bmesh.new(); b_.from_mesh(o.data); N_ = V(0, 1, .95).normalized(); bmesh.ops.bisect_plane(b_, geom=b_.verts[:] + b_.edges[:] + b_.faces[:], plane_co=N_ * (3.4 / math.sqrt(1 + .95 ** 2)), plane_no=N_, clear_outer=True); b_.to_mesh(o.data); b_.free()
         with at(TR(5.8, 9.4, -9.4)): ball('gold', (0, 0, 0), (1.6, 2.6, 2.6)); ball('volt2*', (1.4, .2, .4), (.7, 1.3, 1.3))
     R = legrings(r, 24, 5, 12.2, 1, .8, 1.2); R = [(x, y, z, a_ * (1.24 if i < 3 else 1.1), b_ * (1.16 if i < 3 else 1.06)) for i, (x, y, z, a_, b_) in enumerate(R)]
     with at(r.pel): shell('ptoga', R, 0, 360, 'egold', 'ptoga2', tw=0, hem=2.2, folds=12, amp=.085, seed=3); shell('dlea', [(0, 7.4, 0, 10.2, 13.2), (0, 3.4, 0, 10.7, 13.7)], 0, 360, folds=1, amp=0, th=1.3); flesh('gold', lambda: ball('gold', (11.2, 5.4, 0), (1.2, 3, 3.2)), vox=.5)
@@ -697,13 +912,25 @@ def jupiter(r, p, a):
     for sd in (-1, 1):
         strongarm('pskin', r, sd, 1.3); s, e, w = r.arm[sd]; veins(s, e, w, sd); tube('gold', [e.lerp(w, .42), e.lerp(w, .96)], [6.1, 4.9], n=28, round_=False); [tube('egold', [e.lerp(w, q), e.lerp(w, q + .08)], rr, n=28, round_=False) for q, rr in ((.4, 6.4), (.64, 5.9), (.9, 5.3))]
         Q = [s.lerp(e, q) for q in (.1, .35, .6, .85)]; F = frame(e - s, V(0, 0, 1)); u = F.col[1].xyz; t_ = F.col[2].xyz; [0 for q in ()] if 1 else [zap(Q[q] + u * 7.0 * (1 - .06 * q) + t_ * (1.6 if q % 2 else -1.6), Q[q + 1] + u * 6.6 * (1 - .06 * q) + t_ * (-1.6 if q % 2 else 1.6), q, .6, .5, 2) for q in range(3)] if lit else None
-        H = hand(r, sd, 'pskin', k=1.22)
-        if lit and sd < 0: c = H @ V(5, -1, 0); [zap(c + V(cos(q), sin(q), .3) * 5, c + V(cos(q), sin(q), .2) * (19 if q % 80 else 26), q, 1.35, 3) for q in (0, 45, 80, 130, 205, 260, 315)]; ball('white*', c + V(4.5, 0, 2), 2.4)
+        H = grasp_(r, p, c, sd, 'pskin', 1.22, 1) if J else hand(r, sd, 'pskin', k=1.22); z_ = X.get('zn' if sd > 0 else 'zf', 0) if J else 0
+        if z_ > .3: c_ = H @ V(5, -1, 0); [zap(c_ + V(cos(q), sin(q), .3) * 5, c_ + V(cos(q + 9 * r.i), sin(q + 9 * r.i), .3) * (8 + 9 * z_ + (4 if q % 120 else 0)), q + 31 * r.i, .6 + .5 * z_, 3) for q in range(int(17 * r.i) % 60, 360, 60) if (STACK[-1].to_3x3() @ (c_ + V(cos(q), sin(q), 0) * (6 + 7 * z_) - r.H @ V(8, 11, 0))).xy.length > 15]
+        if X.get('jbolt') and sd > 0: v_ = V(*X['jbolt']).normalized(); c_ = H @ V(5, -1, 0); zap(c_ - v_ * 21, c_ + v_ * 27, 5 + r.i, 2.6, 3.4, 7); zap(c_ + v_ * 27, c_ - v_ * 21, 9 + r.i, 1.6, 3.4, 6)
+        if lit and sd < 0: o_ = H @ V(5, -1, 0); [zap(o_ + V(cos(q), sin(q), .3) * 5, o_ + V(cos(q), sin(q), .2) * (19 if q % 80 else 26), q, 1.35, 3) for q in (0, 45, 80, 130, 205, 260, 315)]; ball('white*', o_ + V(4.5, 0, 2), 2.4)
     M = headat(r, 'pskind', 6.2); j = p['jaw']
     with at(M):
-        head3(r, M, sk='pskin', j=j, iris='eyep', brow='gbrow', by=1.4, lift=3, mouth=-32, beard='phair', nose=1.2); fullbeard('phair', j, 11, 1.2, 2.1)
+        head3(r, M, sk='pskin', j=j, iris='eyep', brow='gbrow', by=1.4, lift=3, mouth=-32, beard='phair', nose=1.2, shut=bool(J and J['shut'])); fullbeard('phair', j, 11, 1.2, 2.1)
         for q in range(-2, 3): lock('phair', [(11.4 - .6 * abs(q), -12 - 1.5 * j, 2.6 * q), (13.4 - .7 * abs(q), -17 - j, 2.7 * q), (12.2 - .5 * abs(q), -22 - j, 2.2 * q), (11, -27 + 1.6 * abs(q) - j, 1.4 * q)], 2.6, 1.9, c=(0, -10, 0), grooves=2, tip=.05)
         flesh('phair2', lambda: (ball('phair2', (-2.6, 4.6, 0), (14.0, 13.4, 14.5)), ball('phair2', (-7.4, -8, 0), (7.4, 13.5, 12.4))), vox=.7, smooth=2); curtain('phair', 20, -3 * lit, 9, wave=1.9)
         with at(TR(-1.4, 10.6, 0) @ RZ(7)):      # the laurel
             torus('egold', (0, 0, 0), 15.4, 1.5, rx=90)
             for q in range(-168, 169, 21): lock('gold', [(15.6 * cos(q), -.4, 15.6 * sin(q)), (16.8 * cos(q + 7 * (1 if q < 0 else -1)), 1.3 * (-1) ** (q // 21), 16.8 * sin(q + 7 * (1 if q < 0 else -1))), (17.0 * cos(q + 17 * (1 if q < 0 else -1)), 1.5 * (-1) ** (q // 21), 17.0 * sin(q + 17 * (1 if q < 0 else -1)))], 1.6, .8, c=(0, 0, 0), root=.3, full=.5, tip=.05, grooves=1)
+
+# ------------------------------------------------------------------------------------------------ what they throw, from the same models as in their hands (bosspix.py --props)
+def flat_(): return STACK[-1].to_3x3().inverted().to_4x4()      # x = to the right, y = up, as on the picture
+def p_kunai(r, p, a):
+    with at(flat_() @ TR(-7, 0, 0) @ RX(24)): kunai_()
+def p_kunaiground(r, p, a):
+    with at(flat_() @ RZ(-52) @ TR(-15, 0, 0) @ RX(20)): kunai_()
+def p_anchor(r, p, a):
+    with at(flat_() @ RZ(22.5 * p['i']) @ RZ(-90) @ RY(24)): anchor_()
+for n_, f_ in (('p_kunai', p_kunai), ('p_kunaiground', p_kunaiground), ('p_anchor', p_anchor)): BOSS[n_] = (dict(), dict(stand={}), f_)

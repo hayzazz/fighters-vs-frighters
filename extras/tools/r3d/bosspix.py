@@ -10,7 +10,7 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..'))
 import alienpix as A, sheets
 from bossrows import NAMES, CAN, COL, ROWS, INFO
-from fighterrows import FNAMES, FCAN, FCOL, FRAMP, FFACE, FROWS, SAME, GOLDS, BASE
+from fighterrows import FNAMES, FCAN, FCOL, FRAMP, FFACE, FROWS, SAME, GOLDS, SOOT, BASE
 ROWS = {**ROWS, **FROWS}; hero = lambda n: BASE(n) in FNAMES
 CAN, COL = {**CAN, **FCAN}, {**COL, **FCOL}
 DIR = os.environ.get('BOSSES') or os.path.expanduser('~/fvf-bosses'); BG = (62, 58, 76)
@@ -35,7 +35,9 @@ def look(n, D):
     if 'blaze' in str(D['mark']):      # the blade in gold: always with the golden sword, else while he is blessed
         g = n.endswith('_gold'); k = g or __import__('json').loads(str(D['mark'])).get('blaze'); D = {q: D[q] for q in D.files}; D['mats'] = np.array([GOLDS.get(m, m) if g or k and m in ('blade', 'bsteel') else m for m in map(str, D['mats'])])
     elif n.endswith('_gold'): D = {q: D[q] for q in D.files}; D['mats'] = np.array([GOLDS.get(m, m) for m in map(str, D['mats'])])
-    import oldpix; im = np.array(oldpix.pixels(D, dict(FFACE[n], skin=FRAMP[FFACE[n].get('sk', 'sk')]) if n in FFACE else None, *CAN[n])); return im, im[..., 3] > 0      # the Fighters are drawn by the method of all older sprites
+    M_ = __import__('json').loads(str(D['mark'])); F_ = None if M_.get('wolf') else FFACE.get(n)
+    if M_.get('soot'): D = {q: D[q] for q in (D if isinstance(D, dict) else D.files)}; D['mats'] = np.array([SOOT.get(m, m) for m in map(str, D['mats'])]); F_ = dict(F_, sk='umask')
+    import oldpix; im = np.array(oldpix.pixels(D, dict(F_, skin=FRAMP[F_.get('sk', 'sk')]) if F_ else None, *CAN[n])); return im, im[..., 3] > 0      # the Fighters are drawn by the method of all older sprites
 def sprite(n, a): return crop(Image.fromarray(look(n, load(n, a))[0], 'RGBA'))
 def model(n, a, z):
     """the render itself, smooth, as it looks before it becomes pixels"""
@@ -106,7 +108,7 @@ def herosheet(n):
             D = load(n, '%s_%d' % (a, i)); M = js.loads(str(D['mark'])); dy = 0
             if M.get('hit'): q = Image.fromarray(look(n, D)[0], 'RGBA').getbbox()[3]; dy = q - (ay + 5 - (7 if M['hit'] == 2 else 0))      # the picture was moved, and with it
             hands[a] += [round(v) for c in ('cf', 'cn') for v in (M[c][0], M[c][1] + dy)]; e = M.get('eyes') or [*M['en'], *M['ef']]; eyes[a] += [round(e[0]), round(e[1] + dy), round(e[2]), round(e[3] + dy)] if M.get('front', 1) > .08 else [999, 0, 999, 0]
-    old = sheets.load('fighters', n)[0]; keep = {q: old[q] for q in ('sf', 'body', 'hit') if q in old}; sheets.save('fighters', n, S, dict(w=w, h=h, ax=ax - x0, ay=ay - y0, res=1.5, rows=[list(r) for r in rows], **keep, hands=hands, eyes=eyes)); print(n, w, h, S.size)
+    old = sheets.load('fighters', n)[0]; keep = {q: old[q] for q in ('sf', 'body', 'hit', 'weapon') if q in old}; sheets.save('fighters', n, S, dict(w=w, h=h, ax=ax - x0, ay=ay - y0, res=1.5, rows=[list(r) for r in rows], **keep, hands=hands, eyes=eyes)); print(n, w, h, S.size)
 def sheet(n):
     if hero(n): return herosheet(n)
     """the sheet of one boss into extras/art/enemies (then run pack.py)"""
@@ -124,6 +126,7 @@ def props(names=()):
         J = jobs_of([n]); F = {j: frame(*j) for j in J}; m, _ = sheets.load('effects', PROPS[n]); W, H, ax, ay = CAN[n]; bb = [f.getbbox() for f in F.values()]
         x0, x1, y0, y1 = min(ax - m['ax'], *(b[0] for b in bb)), max(ax - m['ax'] + m['w'], *(b[2] for b in bb)), min(ay - m['ay'], *(b[1] for b in bb)), max(ay - m['ay'] + m['h'], *(b[3] for b in bb)); w, h = x1 - x0, y1 - y0; rows = ROWS[n]; S = Image.new('RGBA', (w * max(r[1] for r in rows), h * len(rows)))
         if n == 'p_twigseg': x0, x1, w = ax, ax + 32, 32; S = Image.new('RGBA', (w, h))      # one turn of the vine: length after length without a seam
+        if n == 'p_kunaiground': [f.paste((0, 0, 0, 0), (0, ay + 1, f.width, f.height)) for f in F.values()]      # the point is in the soil
         for j, r in enumerate(rows): [S.paste(F[(n, r[0], i)].crop((x0, y0, x1, y1)), (i * w, j * h)) for i in range(r[1])]
         sheets.save('effects', PROPS[n], S, {**m, 'w': w, 'h': h, 'ax': ax - x0, 'ay': ay - y0, 'rows': [list(r) for r in rows]}); print(PROPS[n], w, h)
 def marks(words):

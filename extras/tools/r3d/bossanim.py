@@ -406,5 +406,5 @@ def lurker(a, i, n, B):
     return die_front(B, i, n, (25, 25), 50, 72, deep=21)
 
 # ---------------------------------------------------------------- what flies and falls (bosses3d_e.py)
-@anim('p_shield', 'p_scythe', 'p_cleaver', 'p_sword', 'p_coffin', 'p_twigarm', 'p_twigseg', 'p_boulder')
+@anim('p_shield', 'p_scythe', 'p_cleaver', 'p_sword', 'p_coffin', 'p_twigarm', 'p_twigseg', 'p_boulder', 'p_kunai', 'p_kunaiground', 'p_anchor')
 def prop(a, i, n, B): return dict(B, i=i, air=1, **(dict(sink=.01) if a == 'stuck' else {}))

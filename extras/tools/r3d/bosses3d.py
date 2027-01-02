@@ -7,7 +7,7 @@ from bosskit import *
 import bmesh
 from alienrows import COL as aliens_col
 from bossrows import CAN, COL, HEAD, ROWS
-from fighterrows import FCAN, FCOL, FHEAD, FBODY, FROWS, FTRAIL, BASE
+from fighterrows import FCAN, FCOL, FHEAD, FBODY, FROWS, FTRAIL, FTINT, FTURN, BASE, WHO, ROW
 CAN, COL, HEAD = {**CAN, **FCAN}, {**COL, **FCOL}, {**HEAD, **FHEAD}
 BOSS = {}
 def boss(name, rig, stand, show):
@@ -216,15 +216,18 @@ HPOSE = {}
 def hero(name, a, i, n):
     """a Fighter in a picture of a move"""
     import heroes3d as H
-    rig, poses, fn = BOSS[BASE(name)]
+    who = WHO(name, a, i); rig, poses, fn = BOSS[who]; row = ROW(a)
     if name not in HPOSE: HPOSE[name] = json.load(open(os.path.join(OUT, name + '.json')))
-    if a == 'stand':      # the look the owner approved, and he breathes
-        b = math.sin(2 * math.pi * i / n); c = math.sin(2 * math.pi * (i - .8) / n); s = poses['stand']; q = dict(s, py=s.get('py', 0) + .55 * b, bend=s.get('bend', 0) - 1.0 * b, hn=(s['hn'][0], s['hn'][1] + .5 * c, s['hn'][2]), hf=(s['hf'][0], s['hf'][1] + .7 * c, s['hf'][2]), back=s.get('back', 5) + .8 * c, bare=int('_free' in name)); r = Rig(q, **rig)
-    else: J = HPOSE[name]['%s %d' % (a, max(0, round(i * 12)))]; r, q = H.joints(J, rig, a, dict(Rig.D, **poses['stand'])); r.J = J
-    r.H = r.H @ sc(HEAD[name]); broad(r, BASE(name)); r.rig = rig; r.row, r.i = a, i
-    if name.endswith('_free') and a in ('melee', 'melee2', 'melee3', 'jmelee', 'dashatk', 'djatk', 'getup', 'block'): q['grip'] = 1
+    if row == 'stand' and name not in ('jackson_ride', 'jracula_mad', 'jracula_wild'):      # the look the owner approved, and he breathes
+        b = math.sin(2 * math.pi * i / n); c = math.sin(2 * math.pi * (i - .8) / n); s = poses['stand']; q = dict(s, py=s.get('py', 0) + .55 * b, bend=s.get('bend', 0) - 1.0 * b, hn=(s['hn'][0], s['hn'][1] + .5 * c, s['hn'][2]), hf=(s['hf'][0], s['hf'][1] + .7 * c, s['hf'][2]), back=s.get('back', 5) + .8 * c, bare=int('_free' in name), sword=int('_sw' in a), nk=int('_nk' in a)); r = Rig(q, **rig)
+    else: J = HPOSE[name]['%s %d' % (a, max(0, round(i * 12)))]; r, q = H.joints(J, rig, row, dict(Rig.D, **poses['stand']), name); r.J = J
+    r.H = r.H @ sc(HEAD[who]); broad(r, who); r.rig = rig; r.row, r.i, r.name = row, i, name
+    if name == 'john_free' and a in ('melee', 'melee2', 'melee3', 'jmelee', 'dashatk', 'djatk', 'getup', 'block'): q['grip'] = 1
     with at(r.root): fn(r, dict(Rig.D, **{**poses['stand'], **q}), a)
-    if not K.DRY[0] and a in ('stand', 'walk', 'melee', 'melee2', 'melee3', 'range', 'special', 'combo', 'dashatk', 'hurt', 'block', 'getup', 'srange', 'win', 'grab', 'ghit', 'throw') or a == 'fall' and i >= 3: floor_(-1.0)
+    for sd, c in ((1, 'n'), (-1, 'f')):
+        s, e, w = r.arm[sd]; d = (w - e).normalized(); l = 1.4 if who == 'jaggy_ww' else 1; r.tip['h' + c] = (w + d * 13 * l, w + d * 1); r.tip['c' + c] = (w + d * 17 * l, w - d * 1); k, an = r.leg[sd][1:3]; f = V(cos(r.leg[sd][3]), sin(r.leg[sd][3]), 0); r.tip['k' + c] = (an + f * 15, an.lerp(k, .8) if (BASE(name), a) in FTURN else an - f * 1)
+        if BASE(name) != 'john': r.mark['c' + c] = w + d * 5
+    if not K.DRY[0] and (name != 'jackson_ride' and row not in ('jump', 'jmelee', 'jrange', 'jup', 'flip', 'held', 'dead', 'djump', 'djatk', 'fall', 'melee5', 'melee6') and not (name.startswith('jane') and a == 'smelee' and 1 < i < 7) and not (BASE(name) == 'john' and a == 'combo') or row == 'fall' and i >= 3): floor_(-1.0)
     return r
 def posed(name, a, i, n):
     if name in FROWS: return hero(name, a, i, n)
@@ -246,13 +249,13 @@ def floor_(low=-1.5):
     """what would hang through the floor lies on it"""
     Vw = STACK[-1]; J = Vw.inverted(); bpy.context.view_layer.update()
     for o in list(bpy.context.scene.collection.objects):
-        if o.type != 'MESH' or not o.data.vertices: continue
+        if o.type != 'MESH' or not o.data.vertices or o.get('keep'): continue
         if o.data.materials and o.data.materials[0] and o.data.materials[0].name.split('.')[0] in ('blade', 'bsteel'): continue      # a blade stays as long as it is
         M = np.array(J @ o.matrix_world); c = np.empty(len(o.data.vertices) * 3); o.data.vertices.foreach_get('co', c); w = c.reshape(-1, 3) @ M[:3, :3].T + M[:3, 3]; u = w[:, 1] < low
         if not u.any(): continue
         w[u, 1] = low + .04 * np.maximum(-30, w[u, 1] - low); b = np.linalg.inv(M); o.data.vertices.foreach_set('co', (w @ b[:3, :3].T + b[:3, 3]).ravel()); o.data.update()
 # what leaves a streak of light: row -> first and last picture, the colours, which point (a name in r.tip, set by the model)
-STEEL = ((110, 120, 150), (176, 188, 212), (246, 248, 255)); BONE = ((120, 104, 90), (196, 182, 156), (255, 246, 226)); BLOOD = ((92, 16, 30), (176, 40, 52), (255, 168, 150)); SEAC = ((20, 70, 64), (60, 150, 130), (190, 255, 226)); EMB = ((110, 40, 16), (226, 110, 30), (255, 216, 130)); GOLDC = ((120, 80, 20), (226, 170, 50), (255, 244, 180))
+STEEL = ((110, 120, 150), (176, 188, 212), (246, 248, 255)); BONE = ((120, 104, 90), (196, 182, 156), (255, 246, 226)); BLOOD = ((92, 16, 30), (176, 40, 52), (255, 168, 150)); SEAC = ((20, 70, 64), (60, 150, 130), (190, 255, 226)); EMB = ((110, 40, 16), (226, 110, 30), (255, 216, 130)); GOLDC = ((120, 80, 20), (226, 170, 50), (255, 244, 180)); CLAW = ((130, 30, 44), (216, 70, 80), (255, 236, 226)); RED = ((96, 12, 26), (206, 30, 46), (255, 170, 160)); VOLT = ((30, 70, 170), (80, 160, 250), (226, 244, 255))
 TRAIL = dict(zombie_boss=dict(swing=(3, 3, STEEL, 'cof')), werewolf_boss=dict(swing=(3, 4, BONE, 'n'), leap=(4, 4, BONE, 'n')), vampire_boss=dict(swing=(3, 4, BONE, 'n')), frank=dict(swing=(7, 8, STEEL, 'n'), swing_h=(7, 8, STEEL, 'f')), jack=dict(swing=(3, 4, EMB, 'n')), shinigami=dict(swing=(6, 7, BLOOD, 'wn'), flurry=[(6, 7, BLOOD, 'wn'), (2, 3, BLOOD, 'wf')], whirl=[(0, 11, BLOOD, 'wn'), (0, 11, BLOOD, 'wf')]), abyss_boss=dict(swing=(3, 4, SEAC, 'n')), dragon_boss=dict(swing=(5, 6, BONE, 'n')), p_scythe=dict(spin=(0, 7, BLOOD, 'x')), p_cleaver=dict(rot=(0, 7, BLOOD, 'x')), gargoyle=dict(swoop=(2, 4, BONE, 'n')), reaper=dict(swing=(6, 7, BLOOD, 'ss'), whirl=(0, 11, BLOOD, 'sc')), murderer=dict(swing=(6, 7, BLOOD, 'wn'), swing2=(6, 7, BLOOD, 'wf'), swing3=[(6, 7, BLOOD, 'wn'), (6, 7, BLOOD, 'wf')], whirl=[(0, 11, BLOOD, 'wn'), (0, 11, BLOOD, 'wf')]), lurker=dict(swing=(6, 7, SEAC, 'n')), baron=dict(swing=(6, 7, STEEL, 'ws'), swing_n=(6, 7, STEEL, 'ws'), gold=(6, 7, GOLDC, 'ws'), gold_n=(6, 7, GOLDC, 'ws')), doll=dict(swing=(6, 7, SEAC, 'n')), god=dict(swing=(3, 4, BLOOD, 'n'), swing2=(3, 4, BLOOD, 'f')))
 THICK = dict(god=1.9, dragon_boss=1.5, frank=1.5, abyss_boss=1.4, lurker=1.4, werewolf_boss=1.2)      # how much thicker his striking arm is than a normal one (a near blur never lies on it)
 NEAR = ('n', 'wn', 'ws', 'cof', 'sc', 'ss')      # points on the arm that is nearer to us, or held in both hands
@@ -265,25 +268,37 @@ def curve(P, per=3):
 def trails(name, a, i, n):
     """the way of a claw or a blade during this picture. side: 'near' = the arm nearer to us strikes, its blur lies in FRONT of head and body. 'far' = behind him. 'turn' = he spins: in front or behind, wherever the blade is (z > 0 = in front)"""
     T = TRAIL.get(name, {}).get(a); out = []
-    if name in FROWS: T = FTRAIL.get(name, {}).get(a); T = [(*q, STEEL, 'sw') for q in (T if isinstance(T, list) else [T])] if T else None
+    if name in FROWS: T = FTRAIL.get(name, {}).get(a); G = globals(); T = [(q[0], q[1], G[q[3] if len(q) > 3 else FTINT.get(BASE(name), 'STEEL')], q[2] if len(q) > 2 else 'sw') for q in (T if isinstance(T, list) else [T])] if T else []; T += [(2, 3, G[FTINT.get(BASE(name), 'STEEL')], 'stab')] if (BASE(name), a) in (('jackson', 'dashatk'), ('jones', 'dashatk_sw')) else [(i, i, STEEL, 'stab')] if BASE(name) == 'jacques' and a != 'stand' and HPOSE[name]['%s %d' % (a, i * 12)]['x'].get('stab', 0) > .3 else []
     for first, last, col, who in (T if isinstance(T, list) else [T]) if T else []:
         if not first <= i <= last: continue
+        if who in ('kn', 'kf') and name in FROWS and (BASE(name), a) not in FTURN:      # a kick: the boot comes up in a bow round the hip
+            K.DRY[0] = True; r = posed(name, a, i, n); K.DRY[0] = False; M = STACK[-1] @ r.root; sd = 1 if who == 'kn' else -1; h, t = M @ r.leg[sd][0], M @ Vector(r.tip[who][0]); R_ = math.hypot(t.x - h.x, t.y - h.y) + 2; a1 = math.degrees(math.atan2(t.y - h.y, t.x - h.x)); fl = (M @ V(0, 0, 0)).y - 2
+            a0 = a1 - (78 if i == first else 46); C = [(a0 + (a1 - a0) * t_ / 12) for t_ in range(13)]; C = [q for q in C if h.y + R_ * sin(q) > fl] or C[-3:]; C = [C[0] + (C[-1] - C[0]) * t_ / 12 for t_ in range(13)]
+            out.append(dict(fine=1, a=[(h.x + R_ * cos(q), h.y + R_ * sin(q)) for q in C], b=[(h.x + (R_ - 16) * cos(q), h.y + (R_ - 16) * sin(q)) for q in C], c=col, z=[0] * 13, side='far', limb=[])); continue
+        if who == 'stab':      # a thrust: a lens of light along the weapon
+            K.DRY[0] = True; r = posed(name, a, i, n); K.DRY[0] = False; M = STACK[-1] @ r.root; p, q = (M @ Vector(c) for c in r.tip['sw']); d = V(p.x - q.x, p.y - q.y, 0); d = d.normalized() if d.length > 1 else V(1, 0, 0); s_ = V(-d.y, d.x, 0); e = V(p.x, p.y, 0) + d * (6 if i == first else 2); L = 66 if i == first else 46
+            for k in (-1, 1): C = [e - d * L * (1 - t / 12) for t in range(13)]; out.append(dict(fine=1, a=[tuple(c)[:2] for c in C], b=[tuple(c + s_ * k * 7.5 * math.sin(math.pi * (t / 12) ** 1.6))[:2] for t, c in enumerate(C)], c=col, z=[0] * 13, side='far', limb=[]))
+            continue
         A, B, Z = [], [], []; K.DRY[0] = True
         for k in range(13):
             r = posed(name, a, max(0, i - 1.0 + 1.0 * k / 12), n); M = STACK[-1] @ r.root; p, q = (Vector(c) for c in r.tip[who]); A.append(tuple(M @ p)[:2]); B.append(tuple(M @ q)[:2]); c = r.C.translation; Z.append(round((M @ p).z - (M @ V(c.x, p.y, c.z)).z, 1))
-        K.DRY[0] = False; near = who in NEAR or who == 'sw' and bool(r.J['two']); g = THICK.get(name, 1); L = [M @ Vector(c) for c in r.arm[1 if near else -1]] if r.arm else []; limb = [[*x, *y, 17 * g] for x, y in zip(L, L[1:])] + [[*(M @ q), *(M @ p), 30 if who == 'cof' else 14 * g]] + ([[*L[-1], *(M @ q), 14 * g]] if L else [])
+        K.DRY[0] = False; near = who in NEAR or name in FROWS and who[1] == 'n' or who == 'sw' and bool(r.J['two']); g = THICK.get(name, 1); L = [M @ Vector(c) for c in r.arm[1 if near else -1]] if r.arm else []; limb = [[*x, *y, 17 * g] for x, y in zip(L, L[1:])] + [[*(M @ q), *(M @ p), 30 if who == 'cof' else 14 * g]] + ([[*L[-1], *(M @ q), 14 * g]] if L else [])
         fine = {}
         if name in FROWS: A, B, Z = curve(A), curve(B), [q[0] for q in curve([(z,) for z in Z])]; fine = dict(fine=1)
-        out.append(dict(**fine, a=A, b=B, c=col, z=Z, side='far' if name.startswith('p_') else 'turn' if a in ('whirl', 'combo') else 'near' if near else 'far', limb=limb))
+        if who[0] == 'c' and name in FROWS:      # three claws, three thin lines
+            S3 = [(1.0, .84), (.74, .60), (.50, .38)]; mix = lambda u: [[b_ + (a_ - b_) * u for a_, b_ in zip(x, y)] for x, y in zip(A, B)]
+            for u, v in S3: out.append(dict(**fine, a=mix(u), b=mix(v), c=col, z=Z, side='near' if near else 'far', limb=limb))
+            continue
+        out.append(dict(**fine, a=A, b=B, c=col, z=Z, side='far' if name.startswith('p_') else 'turn' if (BASE(name), a) in FTURN or name not in FROWS and a in ('whirl', 'combo') else 'near' if near else 'far', limb=limb))
     return out
 def heromarks(r, M, far=True):
     """what the step from render to pixels has to know: eyes, nose, mouth, hands, which part is the face, and where the far arm and leg are"""
     k = {k: ([round(c, 2) for c in tuple(M @ Vector(v))[:2]] if k != 'jaw' else list(v)) for k, v in r.mark.items()}; k['face'] = getattr(r, 'face', 0); J = getattr(r, 'J', None)
-    k['far'] = [[*(M @ p), *(M @ q), R_] for p, q, R_ in ([(r.arm[-1][0], r.arm[-1][1], 8.5), (r.arm[-1][1], r.arm[-1][2] + (r.arm[-1][2] - r.arm[-1][1]) * .5, 8), (r.leg[-1][0], r.leg[-1][1], 8.5), (r.leg[-1][1], r.leg[-1][2], 8), (r.leg[-1][2], r.leg[-1][2] + V(10, -2, 0), 7.5)] if far and r.arm else [])]
+    k['wolf'] = int(getattr(r, 'wolf', 0)); k['far'] = [[*(M @ p), *(M @ q), R_] for p, q, R_ in ([(r.arm[-1][0], r.arm[-1][1], 8.5), (r.arm[-1][1], r.arm[-1][2] + (r.arm[-1][2] - r.arm[-1][1]) * .5, 8), (r.leg[-1][0], r.leg[-1][1], 8.5), (r.leg[-1][1], r.leg[-1][2], 8), (r.leg[-1][2], r.leg[-1][2] + V(10, -2, 0), 7.5)] if far and r.arm else [])]
     if J:
-        u = (M.to_3x3() @ r.H.to_3x3() @ V(0, 1, 0)).normalized(); x = (M.to_3x3() @ r.H.to_3x3() @ V(1, 0, 0)).normalized(); k['eyes'] = [*k['en'], *k['ef']]; k['front'] = round(x.z, 2); k['blaze'], k['hit'], k['mad'] = J['blaze'], J['hit'], .45 * J['angry']
-        if J['shut'] or u.y < .86 or x.z < .30: [k.pop(q) for q in ('en', 'ef')]      # the face drawn by hand is for an upright head that looks our way; otherwise the one of the model stays
-        if J['two'] or abs(r.C.translation.z) < 0 or r.row == 'combo': k['far'] = []
+        u = (M.to_3x3() @ r.H.to_3x3() @ V(0, 1, 0)).normalized(); x = (M.to_3x3() @ r.H.to_3x3() @ V(1, 0, 0)).normalized(); k['eyes'] = [*k['en'], *k['ef']] if 'en' in k and 'ef' in k else []; k['front'] = round(x.z, 2); k['blaze'], k['hit'], k['mad'], k['soot'] = J['blaze'], J['hit'], .45 * J['angry'], int(J['x'].get('soot', 0) > .5)
+        if J['shut'] or u.y < .86 or x.z < .30: [k.pop(q, None) for q in ('en', 'ef')]      # the face drawn by hand is for an upright head that looks our way; otherwise the one of the model stays
+        if J['two'] or (BASE(r.name), r.row) in FTURN or r.name == 'jackson_ride': k['far'] = []
     return k
 if __name__ == '__main__':
     sys.modules['bosses3d'] = sys.modules['__main__']
