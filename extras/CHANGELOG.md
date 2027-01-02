@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.134**
+  - Eyes of their own shape for Jane, Jones, Jaggy, Jerome, Juno, Jracula, Jacques, Jupiter and Jackson, on the faces beside the health bar and on their sprites (`SHAPES` in `extras/tools/r3d/faces.py`). John, Jragon and Jasper are unchanged.
+
 - **0.1.133**
   - The hurt faces wince with half-shut eyes instead of squeezing them closed, and the clenched mouth has a soft rim that blends into the face.
 
