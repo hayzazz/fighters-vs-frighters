@@ -207,7 +207,7 @@ class Body:
         HS = b.k * st.get('hs', 1.0); mad = max(g('angry'), e.get('mad', 0)); alm = kind == 'oval'
         for yaw, near in ((-sp - .5, 1), (sp - .5, 0)):
             X, Y, _ = fr(b.surf(yaw, pt))
-            if st.get('hurt'): import faces; faces.wince(int(round(X)), int(round(Y)), 1 - near, put, D); continue
+            if st.get('hurt'): import faces; faces.wince(int(round(X)), int(round(Y)), 1 - near, lambda x, y, c, a=1: put(x, y, c), dict(D=D, W=lt, c=col, P=(26, 18, 26))); continue
             if g('shut') and alm and e.get('soft'):
                 n = 5 if near else 4; x0, y0 = int(round(X - n / 2)), int(round(Y)); [put(x0 + q, y0 + (1 if 0 < q < n - 1 else 0), D) for q in range(n)]; continue
             if alm and e.get('soft') and K < 2:      # the fighters: placed pixel by pixel. Lash line, a darker rim, the colour, a light lower edge, one white glint
@@ -287,8 +287,8 @@ class Body:
         if 'face_planes' not in b.st: b.planes()
         st, g = b.st, b.g; fg = b.face_groups; mo = max(g('mouth'), st.get('mouth0', 0))
         def face(img, mat, grp, dep, fr, ink, eyes=True):
-            def put(x, y, c):
-                if 0 <= y < img.shape[0] and 0 <= x < img.shape[1] and grp[y, x] in fg: img[y, x, :3] = c
+            def put(x, y, c, a=1):
+                if 0 <= y < img.shape[0] and 0 <= x < img.shape[1] and grp[y, x] in fg: img[y, x, :3] = c if a >= 1 else [int(v * a + u * (1 - a)) for v, u in zip(c, img[y, x, :3])]
             if st.get('portrait'): faces.sculpt(b, img, mat, grp, fr, ink)
             if faces.of(b): faces.nose(b, fr, put)
             if eyes and faces.tall(b): faces.eyes(b, fr, put)

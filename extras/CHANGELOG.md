@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.133**
+  - The hurt faces wince with half-shut eyes instead of squeezing them closed, and the clenched mouth has a soft rim that blends into the face.
+
 - **0.1.132**
   - Every face beside the health bar has a hurt version (eyes squeezed shut, teeth clenched, head knocked back; `hurt` row of `portraits`). It shows for almost half a second when the Fighter takes damage, together with the red flash (`ouch` in `js/game.js`).
 
