@@ -82,12 +82,39 @@ def wince(X, Y, side, put, pal):
     for j, row in enumerate(pat):
         for i, q in enumerate(row):
             if q != '.': put(X - w // 2 + i, Y - 2 + j, pal[q], .6 if j == 4 else 1)
+# the shape of the eyes, each Fighter's own: a few small changes made to the patterns above, so that it is the same at every size.
+# John, Jragon and Jasper keep the plain almond.
+SHAPES = dict(jane=('up', 'lash'), juno=('up', 'up', 'narrow', 'lash'), jerome=('flat', 'narrow'), jones=('droop',), jaggy=('round', 'up'), jracula=('long', 'up', 'narrow'),
+              jacques=('droop', 'hooded'), jupiter=('long', 'hooded'), jackson=('round',))
+def shape(pat, ops, side):
+    """-> the new pattern and how many rows it grew upwards. The outer corner is on the left of the near eye (side 0) and on the right of the far one, so the far eye is turned round and back"""
+    g = [list(r[::-1] if side else r) for r in pat]; top = 0
+    for op in ops:
+        w, h = len(g[0]), len(g); out = max(2, w // 3)
+        if op == 'narrow': del g[h // 2]
+        elif op == 'round': g.insert(h // 2, list(g[h // 2]))
+        elif op == 'long':
+            for r in g: r.insert(w // 2, r[w // 2])
+        elif op == 'flat': g[0] = ['D' if c != '.' else '.' for c in g[1]]
+        elif op == 'hooded':
+            for i in range(w * 2 // 3):
+                if g[1][i] != '.': g[1][i] = 'D'
+        elif op == 'lash':
+            i = next(i for i, c in enumerate(g[0]) if c == 'D') if 'D' in g[0] else 1; g = [['.'] + r for r in g]; g.insert(0, ['.'] * (w + 1)); g[0][i] = 'D'; top += 1
+        else:      # up or droop: the outer third of the eye a row higher or lower
+            g = [['.'] * w] + g + [['.'] * w]; d = -1 if op == 'up' else 1; col = [[r[i] for r in g] for i in range(out)]
+            for i in range(out):
+                for j in range(len(g)): g[j][i] = col[i][j - d] if 0 <= j - d < len(g) else '.'
+            if any(c != '.' for c in g[0]): top += 1
+            else: del g[0]
+            if all(c == '.' for c in g[-1]): del g[-1]
+    return [''.join(r[::-1] if side else r) for r in g], top
 def eyes(b, fr, put):
     st, g, f = b.st, b.g, of(b); e = st['eyes']; col = hx(e.get('c', '#4a7c34')); D = (30, 20, 26); big = scale(b) >= 1.12; bc = hx(e.get('brow') or '#7c7e8a'); mad = max(g('angry'), e.get('mad', 0), .45 if st.get('portrait') else 0); sad = g('angry') < 0
     if st.get('portrait'): bc = mix(bc, D, .3)
     pal = dict(D=D, W=(250, 246, 240), w=(206, 196, 204), c=col, d=mix(col, (16, 10, 24), .5), h=mix(col, (255, 255, 225), .42), P=(24, 16, 26))
     for side, yaw in enumerate((-23, 22)):
-        X, Y = spot(b, fr, yaw, -13 + f.get('lift', 11)); pat = (STERN if st.get('portrait') else LARGE if big else EYES)[side]; w, h = len(pat[0]), len(pat); x0, y0 = X - w // 2, Y - h // 2
+        X, Y = spot(b, fr, yaw, -13 + f.get('lift', 11)); pat = (STERN if st.get('portrait') else LARGE if big else EYES)[side]; h = len(pat); pat, top = shape(pat, () if b.st.get('newface') else SHAPES.get(st['id'].split('_')[0], ()), side); w = len(pat[0]); x0, y0 = X - w // 2, Y - h // 2
         if st.get('hurt'): wince(X, Y, side, put, pal)
         elif g('shut'):      # closed: one line, hanging a little in the middle
             n = w - 1 - side
@@ -95,11 +122,11 @@ def eyes(b, fr, put):
         else:
             for j, row in enumerate(pat):
                 for i, q in enumerate(row):
-                    if q != '.': put(x0 + i, y0 + j, pal[q])
+                    if q != '.': put(x0 + i, y0 + j - top, pal[q])
         n = max(w - 1, 5 - side) - (1 if big else 0); th = f.get('brow', 1) + big
         for i in range(n):
             t = i / (n - 1); u = t if side == 0 else 1 - t; dy = round((2.2 * u * mad - .4) * (1.3 if big else 1)) if mad > 0 else -int(1.6 * u + .3) if sad else int(u + .45)      # angry: down towards the nose. Hurt or afraid: up
-            for q in range(th if u > .2 else max(1, th - 1)): put(x0 + i + (0 if side else 1), y0 - 2 - th + (th > 1 and not big) + bool(st.get('portrait')) + dy + q, bc)
+            for q in range(th if u > .2 else max(1, th - 1)): put(x0 + i + (0 if side else 1), y0 - (top > 0) - 2 - th + (th > 1 and not big) + bool(st.get('portrait')) + dy + q, bc)
 def mouth(b, fr, put, mo):
     """False = no face of this kind, or the grin of a vampire: that is drawn in cast.py"""
     st, g, f = b.st, b.g, of(b)
