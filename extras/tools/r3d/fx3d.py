@@ -95,11 +95,11 @@ def oldcoffin(a, i, n):      # the Grave Giant's, falling flat when he dies
 @fx('ankhfall', (120, 110, 60, 92), [('fx', 4, 8, False)])
 def ankhfall(a, i, n):
     import bosses; t = (80, 48, 18, 2)[i]; s = Scene(1.4, 26, 8); m = Mats(dict(ankhg=('#6a4410', '#a8761e', '#e0a934', '#f6d068', '#fff0b0'), blue='#5c2fb0', gem='#ff7ae6')); v = V(-math.cos(math.radians(t)), math.sin(math.radians(t)), 0); bosses.ankh(s, m, V(2, 4 + 26 * math.sin(math.radians(t)), 0), v, V(v[1], -v[0], .9)); return render(s, m.l, 120, 110, 60, 92)
-@fx('blackcoffin', (150, 160, 70, 146), [('fx', 8, 12, False), ('front', 8, 12, False)])
+@fx('blackcoffin', (190, 202, 89, 185), [('fx', 8, 12, False), ('front', 8, 12, False)])
 def blackcoffin(a, i, n):
     """the Count's coffin, standing on its foot: black lacquer, gold edges, red silk inside. The lid swings out on its hinges. 'fx' = box and lid, 'front' = only the open lid (drawn over him while he steps out)"""
-    s = Scene(1.36, 26, 6); m = Mats(dict(black=('#07060a', '#121016', '#211d28', '#37313f', '#5a5264'), gold=('#5a3c10', '#94681c', '#cc9a34', '#ecc866', '#fff0b4'), silk=('#2a060e', '#4e0c18', '#7e1626', '#a82c3a', '#cc5058'), dark='#0a0508')); u = i / (n - 1); u = u * u * (3 - 2 * u)
-    if a == 'front' and u <= .25: return Image.new('RGBA', (150, 160), (0, 0, 0, 0))
+    s = Scene(1.72, 26, 6); m = Mats(dict(black=('#07060a', '#121016', '#211d28', '#37313f', '#5a5264'), gold=('#5a3c10', '#94681c', '#cc9a34', '#ecc866', '#fff0b4'), silk=('#2a060e', '#4e0c18', '#7e1626', '#a82c3a', '#cc5058'), dark='#0a0508')); u = i / (n - 1); u = u * u * (3 - 2 * u)
+    if a == 'front' and u <= .25: return Image.new('RGBA', (190, 202), (0, 0, 0, 0))
     th = math.radians(118 * u); L = 100
     out = [(0, 13.5), (68, 21.5), (L, 13.0)]; D = 11; ny = norm(V(.42, 0, -1)); w = np.cross(V(0, 1, 0), ny); B = lambda t, x, z: V(0, t, 0) + w * x + ny * z
     def panel(mt, Q, th_=1.0, ins=0.0):
@@ -118,7 +118,7 @@ def blackcoffin(a, i, n):
     if a == 'fx' or u > .25:
         s.group(.8); panel('black', lambda t, x: lid(t, x, 1.6), 1.7); s.group(.4); rim('gold', lambda t, x: lid(t, x, 3.4), 1.3, 1.6)
         if u < .75: s.group(.4); s.quad(m('gold'), lid(26, -1.5, 4.2), lid(26, 1.5, 4.2), lid(90, 1.5, 4.2), lid(90, -1.5, 4.2), .7); s.quad(m('gold'), lid(66, -9, 4.2), lid(66, 9, 4.2), lid(69.4, 9, 4.2), lid(69.4, -9, 4.2), .7)
-    return render(s, m.l, 150, 160, 70, 146)
+    return render(s, m.l, 190, 202, 89, 185)
 def _wrapnoise(w, h, cx, cy, seed):      # value noise that repeats from top to bottom
     G = np.random.RandomState(seed).rand(cy, cx + 2); X, Y = np.meshgrid((np.arange(w) + .5) / w * cx, (np.arange(h) + .5) / h * cy); i, j = X.astype(int), Y.astype(int); f = lambda t: t * t * (3 - 2 * t); u, v = f(X - i), f(Y - j); j1 = (j + 1) % cy
     return (G[j, i] * (1 - u) + G[j, i + 1] * u) * (1 - v) + (G[j1, i] * (1 - u) + G[j1, i + 1] * u) * v

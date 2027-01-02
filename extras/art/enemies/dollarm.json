@@ -1,1 +1,1 @@
-{"w": 168, "h": 132, "ax": 84, "ay": 121, "res": 1.5, "rows": [["float", 8, 8, true], ["aim", 4, 8, true], ["fist", 4, 14, true], ["slap", 4, 12, false], ["lie", 1, 6, false]], "sf": 1.5, "body": [52, 40], "hit": {}}
+{"w": 184, "h": 128, "ax": 92, "ay": 120, "rows": [["float", 8, 8, true], ["aim", 4, 8, true], ["fist", 4, 14, true], ["slap", 4, 12, false], ["lie", 1, 6, false]], "res": 1.5, "sf": 1.5, "body": [52, 40], "hit": {}}

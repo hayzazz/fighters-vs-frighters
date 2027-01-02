@@ -26,13 +26,28 @@ def cloth(m, rings, a0=0, a1=360, folds=7, amp=.08, rag=0, seed=1, th=1.1, linin
     if lining and not K.DRY[0]: o.data.materials.append(I.material(lining)); mi = np.zeros(len(F), np.int32); mi[half:2 * half] = 1; o.data.polygons.foreach_set('material_index', mi)
     return o
 
+def handup(d, sd):
+    """where the back of a loose hand looks: outwards and a little up, the thumb in front; the higher the hand is raised the more it turns its palm forwards"""
+    return V(-.1 - 1.6 * max(0, d.y), .6, .9 * sd)
 def paw(r, sd, m, L=10, w=2.8, rad=1.6, palm=4.2, grip=.35, nail=None, nl=4, n=4, up=None, spread=1.0):
-    """a hand; nail = the colour of its claws"""
-    F = r.hand(sd, up)
+    """a hand like a real one: a flat palm, knuckles in a bow, fingers of four lengths with three joints, the thumb on the inner side; it lies across the fingers when the hand is a fist. grip 0 = stretched out, 1 = a fist. nail = the colour of its claws.
+    -> its frame: x = along the forearm, y = the back of the hand"""
+    s_, e_, w_ = r.arm[sd]; d_ = (w_ - e_).normalized(); up = up if up is not None else r.p.get('un' if sd > 0 else 'uf'); F = frame(d_, V(*up) if up is not None else handup(d_, sd), w_); g = max(0, min(1, grip)); z = -sd; W = w * (n - 1) / 2; pl = palm * 1.5; f = []
+    for k in range(n):      # 0 = the forefinger
+        u = k / max(1, n - 1); l = L * (.93, 1, .95, .78)[min(3, round(u * 3))]; c = (.5 - u) * 2; q = V(pl + palm * (.12 - .22 * (u - .38) ** 2 * 3), palm * .05, c * W * z); az = c * 13 * spread * (1 - g) * z; P = [q]; an = 4
+        for ln, bend in ((.45, 6 + 74 * g), (.31, 12 + 84 * g), (.24, 8 + 46 * g)): an -= bend; P.append(P[-1] + V(cos(an) * cos(az), sin(an), cos(an) * sin(az)) * l * ln)
+        f.append(P)
+    B = V(palm * .3, -palm * .2, palm * .5 * z); e = W + rad
+    O = [B, V(palm * .95, -palm * .42, (e * .98) * z)]; O.append(O[1] + V(.74, -.30, .60 * z) * L * .36); O.append(O[2] + V(.90, -.34, .22 * z) * L * .30)
+    C = [B, V(palm * 1.0, -palm * .62, (e * .86) * z), V(pl + L * .10, -L * .44 - rad * .5, (W * .95) * z), V(pl + L * .17, -L * .47 - rad * 1.1, (W * .05) * z)]; t_ = max(0, (g - .25) / .75); T = [o.lerp(c, t_) for o, c in zip(O, C)]
+    r.fing[sd] = f + [T]; r.tip['n' if sd > 0 else 'f'] = (F @ V(palm * 1.5 + L * .9 + (nl if nail else 0), -L * .2, 0), F @ V(-L * 1.1, 0, 0))
     with at(F):
-        flesh(m, lambda: (ball(m, (palm * .6, 0, 0), (palm * 1.2, palm * .62, palm)), [fing(m, k, n, L, w, grip, rad, spread, palm) for k in range(n)], fing(m, -1, n, L * .74, w, grip * .8, rad * 1.1, spread, palm, sd)), vox=.65, smooth=2)
-        if nail:
-            for k in [*range(n), -1]: P = bones(k, n, L * (.74 if k < 0 else 1), w, grip * (.8 if k < 0 else 1), spread, palm, sd); d = (P[-1] - P[-2]).normalized(); spike(nail, P[-1] - d * .6, d + V(0, -.2, 0), nl, rad, bow=(0, -nl * .3, 0))
+        def f_():
+            tube(m, [(-palm * .5, 0, 0), (palm * .35, 0, 0)], [palm * .56, palm * .6]); [tube(m, [(palm * .15, 0, P[0].z * .55), P[0]], [palm * .5, rad * 1.22]) for P in f]; tube(m, [T[0], T[0].lerp(T[1], .6)], [rad * 1.3, rad * 1.35])
+        flesh(m, f_, vox=max(.6, rad * .24), smooth=3)
+        for P in f: tube(m, P, [rad * 1.12, rad * 1.1, rad, rad * .84], n=12)
+        tube(m, T, [rad * 1.25, rad * 1.25, rad * 1.18, rad * .9], n=12)
+        if nail: [spike(nail, P[-1] - (P[-1] - P[-2]).normalized() * .6, (P[-1] - P[-2]).normalized() + V(0, -.15, 0), nl, rad * .95, bow=(0, -nl * .25, 0)) for P in f + [T]]
     return F
 def grasp(r, sd, W, palm=4.2):
     """a fist round a shaft that points along W: -> the back of the hand for paw(), the frame of the shaft (x = W, the hand at 0)"""

@@ -47,7 +47,7 @@ def flesh(m, fn, vox=.85, smooth=5, k=.5):
     bpy.context.view_layer.update()
     for o in new:
         b = len(vs); M = inv @ o.matrix_world; d = o.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh(); vs += [M @ v.co for v in d.vertices]; fs += [tuple(b + i for i in p.vertices) for p in d.polygons]; me = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(me)
-    IDS[0] = n0 + (0 if was else 0); o = _mesh(m, vs, fs); o.matrix_world = Matrix.Identity(4); r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = vox; r.use_smooth_shade = True
+    IDS[0] = n0 + (0 if was else 0); o = _mesh(m, vs, fs); o.matrix_world = Matrix.Identity(4); r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = vox * (1.5 if os.environ.get('FAST') else 1); r.use_smooth_shade = True
     q = o.modifiers.new('s', 'SMOOTH'); q.factor = k; q.iterations = smooth; bpy.context.view_layer.update(); me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); old_ = o.data; o.modifiers.clear(); o.data = me; bpy.data.meshes.remove(old_)
     me.materials.clear(); me.materials.append(I.material(m)); me.polygons.foreach_set('use_smooth', [True] * len(me.polygons)); o.matrix_world = STACK[-1].copy(); return o
 def paint(o, m, fn, F=None):
@@ -80,7 +80,7 @@ class Rig:
     def __init__(s, p, leg=(26, 26), hip=5, torso=30, chest=.55, sw=11, arm=(24, 24), neck=8, ank=4, drop=0):
         s.p = q = dict(Rig.D, **p); s.root = TR(q['rx'], q['ry'], 0) @ TR(q['px'], leg[0], 0) @ RZ(q['rot']) @ TR(-q['px'], -leg[0], 0); H = leg[0] + leg[1] + ank - 1.5 - drop
         s.pel = P = TR(q['px'], H + q['py'], 0) @ RY(.35 * (q['twist'] - q['open'])); s.T = T = P @ RY(.65 * (q['twist'] - q['open'])) @ RZ(-q['lean']); s.C = C = T @ TR(0, torso * chest, 0) @ RZ(-q['bend']); up = torso * (1 - chest); s.N = C @ TR(0, up, 0); s.H = s.N @ RZ(-q['nod'] + .45 * (q['lean'] + q['bend'])) @ RY(-q['turn'] - .6 * (q['twist'] - q['open'])) @ RX(q['tilt']) @ TR(0, neck, 0)
-        s.leg, s.arm, s.tw = {}, {}, q['twist']
+        s.leg, s.arm, s.tw, s.tip, s.mark, s.fing = {}, {}, q['twist'], {}, {}, {}
         for sd, f, h, e in ((1, q['fn'], q['hn'], q['en']), (-1, q['ff'], q['hf'], q['ef'])):
             f = (*f, 0, 0, 0)[:4]; a = P @ V(0, 0, hip * sd); an = V(f[0], ank + f[1], (hip * 1.15 + f[3]) * sd); k, an = ik(a, an, *leg, V(1, 0, .12 * sd)); s.leg[sd] = (a, k, an, f[2])
             sh = C @ V(0, up * .78, sw * sd); R = RY(.5 * q['twist'] - .25 * q['open']); w = sh + (R @ V(h[0], h[1], h[2] * sd)); el, w = ik(sh, w, *arm, R @ V(e[0], e[1], e[2] * sd)); s.arm[sd] = (sh, el, w)

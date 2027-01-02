@@ -7,6 +7,31 @@ def put(o, M):
     return o
 
 # ------------------------------------------------------------------------------------------------ the Professor's Monster
+def loose(m, f=None, curl=None, k=1.0, pale=0):
+    """his big hand on its own, made like the one on his arm: x = where the fingers go, y = its back, the knuckles at 0. f = where the tips stand (frankhand in bossanim.py), or curl = 0 stretched .. 1 a fist. At its end a bone, and the thread it was sewn on with"""
+    w, rad, pl = 6.6, 4.3, 10.6; z = -1; P = []
+    with at(sc(k)):
+        for q in range(4):
+            u = q / 3; K0 = V(-1.6 * (u - .38) ** 2 * 6, .5, (.5 - u) * 3 * w * z); L = 21 * (.93, 1, .95, .78)[q] * 1.15
+            if curl is None: g = f[q + 1]; T = V(15 + 3 * (q in (1, 2)) + g[0], g[2] + g[1], K0.z * 1.45)
+            else: T = None
+            if T is not None: e, T = K.ik(K0, T, L * .52, L * .56, V(.25, 1, 0)); e2 = e.lerp(T, .55) + V(.8, 1.2, 0); P.append([K0, e, e2, T])
+            else:
+                an = 6; R_ = [K0]
+                for ln, b in ((.45, 6 + 70 * curl), (.31, 12 + 70 * curl), (.24, 8 + 42 * curl)): an -= b; R_.append(R_[-1] + V(cos(an), sin(an), .10 * (.5 - u) * 2 * z * (1 - curl)) * L * ln)
+                P.append(R_)
+        B_ = V(-15, -2.4, 5.4 * z)
+        if curl is None: g = f[0]; e, T = K.ik(B_, V(-1 + g[0], g[2] + g[1], 20 * z), 13, 12, V(.2, .8, z)); TH = [B_, e, e.lerp(T, .6) + V(.6, .8, 0), T]
+        else: TH = [B_, V(-7, -6, 14 * z), V(1, -9 - 5 * curl, (17 - 9 * curl) * z), V(6, -10 - 8 * curl, (17 - 15 * curl) * z)]
+        def body(): tube(m, [(-27, 0, 0), (-19, .4, 0), (-11, .6, 0)], [6.6, 7.2, 7.4]); [tube(m, [V(-15, .4, q[0].z * .55), q[0]], [6.4, rad * 1.24]) for q in P]; tube(m, [TH[0], TH[0].lerp(TH[1], .6)], [rad * 1.35, rad * 1.35])
+        flesh(m, body, vox=.95, smooth=3); [tube(m, q, [rad * 1.12, rad * 1.1, rad, rad * .84], n=12) for q in P]; tube(m, TH, [rad * 1.3, rad * 1.28, rad * 1.15, rad * .9], n=12)
+        tube('blood', [(-29, 0, 0), (-26, 0, 0)], [5.6, 6.9]); tube('bone', [(-35, .6, 0), (-27, 0, 0)], 2.7); ball('bone', (-35.4, 2, 0), 2.6); ball('bone', (-35.4, -1.4, 0), 2.6)
+        with at(TR(-25, 0, 0) @ RY(90)): torus('stitch', (0, 0, 0), 7.2, .9)
+        [tube('stitch', [(-28, 7 * cos(q), 7 * sin(q)), (-22, 7.7 * cos(q), 7.7 * sin(q))], .8) for q in range(0, 360, 45)]; [tube('stitch', [(-26, 6.6 * cos(q), 6.6 * sin(q)), (-32, 8 * cos(q) - 2, 9 * sin(q)), (-37, 8 * cos(q) - 5, 8 * sin(q))], .6) for q in (70, 200)]
+def frankhand(r, p, a):
+    M = TR(p['x'], p['up'], 0) @ RZ(-p['tilt']) @ RX(p['roll'])
+    with at(M): loose('fpale', [(g[0], g[1], -p['up'] + 2.5) for g in p['f']] if p.get('curl') is None and not p.get('fly') else [(g[0], g[1], -18) for g in p['f']], p.get('curl'))
+BOSS['frankhand'] = (dict(leg=(10, 10)), dict(stand={}), frankhand)
 @boss('frank', dict(leg=(31, 31), hip=15, torso=68, chest=.5, sw=32, arm=(42, 43), neck=2, ank=6),
       dict(open=28, lean=10, bend=17, nod=-4, turn=22, py=-4, fn=(-11, 0, 0, 6), ff=(17, 0, 0, 5), hn=(12, -66, 8), hf=(26, -58, 7), grip=.4, jaw=.3),
       dict(open=14, lean=16, bend=12, nod=-6, turn=20, px=4, py=-9, fn=(27, 0, 0, 5), ff=(-22, 0, 0, 4), hn=(-24, 52, 44), hf=(56, -16, 6), en=(-.7, .3, .9), grip=.9, jaw=1))
@@ -25,6 +50,9 @@ def frank(r, p, a):
             with at(TR(-17, 24, z) @ RZ(18) @ RX(z * .8) @ sc(L)): cyl('iron', (0, -14), (0, 6), 7.6); cyl('iron', (0, 6), (0, 9), 8.8); cyl('black2', (0, 8), (0, 34), 3.2); [torus('copper', (0, 11 + 3.5 * q, 0), 5.6 - .45 * q, 1.6, rx=90) for q in range(6)]; ball('steel', (0, 36, 0), 5)
         A_, B_ = TR(-17, 24, 15) @ RZ(18) @ RX(12) @ V(0, 36, 0), TR(-17, 24, -13) @ RZ(18) @ RX(-10.4) @ sc(.9) @ V(0, 36, 0); rnd = random.Random(3); P = [A_.lerp(B_, t / 7) + V(rnd.uniform(-3, 3), 5 * math.sin(math.pi * t / 7) + (rnd.uniform(-5, 5) if 0 < t < 7 else 0), 0) for t in range(8)]; tube('spark*', P, 1.1, soft=False); [tube('spark*', [P[k], P[k] + V(-5, 7, 2), P[k] + V(-4, 11, 1), P[k] + V(-9, 16, 0)], .7, soft=False) for k in (1, 4)]
         [tube('copper', [(-10, 20, 17 * z), (4, 28, 19 * z), (17, 18, 10 * z), (21, 11, 6 * z + 3)], 1.2) for z in (-1, 1)]
+    off = p.get('off') or p.get('rip'); rp = p.get('rip') or 0
+    if p.get('grab'):      # the other hand closes round the wrist
+        s, e, w = r.arm[1]; d = (w - e).normalized(); q = w + d * (4 + rp); s = r.arm[-1][0]; el, w2 = K.ik(s, q + V(1, 15, -6), 42, 43, V(-.3, .5, -1)); r.arm[-1] = (s, el, w2); r.p['uf'] = (.3, .2, -1)
     for sd in (-1, 1):
         s, e, w = r.arm[sd]; d = (w - e).normalized(); m = 'fgreen' if sd > 0 else 'fpale'; hm = 'fpale' if sd > 0 else 'fpurp'; arm(m, r, sd, (16, 15, 11, 13.6, 8.6), 1.1)
         flesh('fcoat', lambda: (tube('fcoat', [s, s.lerp(e, .45), e, e.lerp(w, .18)], [18, 17.4, 14, 14]), ball('fcoat', s + V(0, 2, 0), (18, 16, 16))), vox=1.1, smooth=3); F = frame(d, V(0, 1, 0), e.lerp(w, .18))
@@ -32,7 +60,13 @@ def frank(r, p, a):
         q_ = frame(d, V(0, 1, 0), w - d * 3)
         with at(q_ @ RY(90)): torus('stitch', (0, 0, 0), 9, 1)
         with at(q_): [tube('stitch', [(-4, 9.3 * cos(q), 9.3 * sin(q)), (4, 9.5 * cos(q), 9.5 * sin(q))], .9) for q in range(0, 360, 30)]
-        paw(r, sd, hm, 21 if sd > 0 else 18, 6.6, 4.3 if sd > 0 else 3.4, 10.6 if sd > 0 else 9, p['grip'], None if sd > 0 else 'bone2', 5)
+        if sd > 0 and off: tube('blood', [w - d * 2, w + d * 1.5], [7.6, 6.6]); tube('bone', [w, w + d * 7], 2.7); [ball('bone', w + d * 7.4 + V(0, z * 1.7, z), 2.5) for z in (-1, 1)]; r.mark['stump'] = w
+        if sd > 0 and rp:
+            with at(frame(d, handup(d, 1), w + d * (26 + rp))): loose(hm, curl=.3)
+        elif sd < 0 or not off: F_ = paw(r, sd, hm, 21 if sd > 0 else 18, 6.6, 4.3 if sd > 0 else 3.4, 10.6 if sd > 0 else 9, p['grip'], None if sd > 0 else 'bone2', 5)
+        if sd < 0 and p.get('held'):
+            c = F_ @ V(18, -6, 0); r.mark['held'] = c
+            with at(TR(c) @ RZ(62 if d.y > .3 else 20) @ TR(25, 0, 0)): loose('fpale', curl=.25)
     flesh('fgreen', lambda: tube('fgreen', [r.N @ V(-3, -9, 0), r.H @ V(2, 5, 0)], [14, 12]))
     for sd in (-1, 1): a_, b_ = r.H @ V(1, 2, 9 * sd), r.H @ V(1, 3, 19 * sd); cyl('iron', a_, b_, 2.8); cyl('steel', b_, r.H @ V(1, 3.4, 22 * sd), 5)
     with at(r.H @ TR(6, 15, 0) @ sc(1.46)):
@@ -57,6 +91,14 @@ def vine(m, pts, r, n=3, tw=1.4, ph=0):
             for i in range(13):
                 t = i / 12 * (len(P) - 1); j = min(len(P) - 2, int(t)); c = P[j].lerp(P[j + 1], t - j); F = frame(P[j + 1] - P[j], V(.3, .2, 1)); q_ = math.tau * (k / n + tw * i / 12) + ph; w = r * (1 - .35 * i / 12); Q.append(c + F.col[1].xyz * w * .62 * math.cos(q_) + F.col[2].xyz * w * .62 * math.sin(q_))
             tube(m, Q, [r * .66 * (1 - .35 * i / 12) for i in range(13)], n=10)
+def jackhand(r, p, sd):
+    F = paw(r, sd, 'bark', 13, 3.8, 2.0, 5, p['grip'])
+    if sd > 0: r.tip['n'] = (F @ V(46, -18, 0), F @ V(6, 0, 0))
+    if sd > 0 and p.get('bomb'):
+        r.mark['bomb'] = F @ V(14, 4, 0)
+        with at(TR(F @ V(14, 4, 0)) @ RY(-30)): flesh('pump', lambda: [ball('pump', (4 * cos(q), 0, 4 * sin(q)), (6, 8, 6)) for q in range(0, 360, 60)], vox=.8); [ball('ember*', (9.2, 1.6, 3.4 * z), (1.4, 1.8, 1.9)) for z in (-1, 1)]; ball('ember*', (9.2, -3.4, 0), (1.4, 1.4, 4)); tube('stem', [(0, 7, 0), (-1, 11, 0), (-4, 15, 0)], [2, 1.5, 1]); ball('ember*', (-5, 17, 0), 2.6); ball('white*', (-5, 17, 1.6), 1.4)
+    with at(F):
+        for k in (0, 1, 2, 3, -1): P = r.fing[sd][k]; g = (P[-1] - P[-2]).normalized(); L = 24 if k < 0 else 37 - 3 * abs(k - 1.5); cyl('iron', P[-1] - g * 3, P[-1] + g * 2, 2.5); spike('blade', P[-1], g, L, 2.5, bow=(-2, -L * .34, 0), n=8)
 @boss('jack', dict(leg=(35, 35), hip=7, torso=46, chest=.5, sw=17, arm=(36, 38), neck=7, ank=4),
       dict(open=26, lean=9, bend=16, nod=-4, turn=26, py=-7, fn=(-11, 0, 0, 5), ff=(16, 0, 0, 3), hn=(2, -40, 20), hf=(44, -28, 8), en=(-1, .1, .8), grip=.12, jaw=.3),
       dict(open=8, lean=24, bend=14, nod=-20, turn=30, px=3, py=-14, fn=(30, 0, 0, 4), ff=(-25, 0, 0, 4), hn=(-28, 40, 36), hf=(62, -12, 6), en=(-.7, .5, .9), grip=.04, jaw=.6))
@@ -75,10 +117,10 @@ def jack(r, p, a):
         rnd = random.Random(6); [spike('straw', (-2 + 11 * cos(q), 24, 13 * sin(q)), (cos(q), -.35 + rnd.uniform(-.5, .4), sin(q)), rnd.uniform(8, 13), 1.4, bow=(0, -3, 0)) for q in range(-150, 151, 25)]; tube('rope', [(-4, 26, -11), (8, 24, -8), (11.4, 22, 0), (8, 24, 8), (-4, 26, 11)], 1.8)
     with at(r.pel): cloth('sack', [(0, 8, 0, 9, 12), (0, -2, 0, 12, 15), (0, -22, 0, 15, 19)], folds=7, amp=.1, rag=17, seed=4, th=1.3, lining='sack2'); cloth('rope', [(0, 9, 0, 10, 13), (0, 5.4, 0, 10.6, 13.6)], folds=40, amp=.03, th=2)
     for sd in (-1, 1):
-        s, e, w = r.arm[sd]; vine('bark', [s, s.lerp(e, .5), e], 5.8, ph=sd); vine('bark', [e, e.lerp(w, .5), w], 4.8, ph=1 + sd); ball('bark', e, 4.8); d = (w - e).normalized(); [spike('bark2', e.lerp(w, q) , V(-.4, 1, .5 * sd) - d * .5, 9 - 4 * q, 2) for q in (.05, .45)]
-        F = paw(r, sd, 'bark', 13, 3.8, 2.0, 5, p['grip'])
-        with at(F):
-            for k in (0, 1, 2, 3, -1): P = bones(k, 4, 13 * (.74 if k < 0 else 1), 3.8, p['grip'], 1, 5, sd); g = (P[-1] - P[-2]).normalized(); L = 24 if k < 0 else 37 - 3 * abs(k - 1.5); cyl('iron', P[-1] - g * 3, P[-1] + g * 2, 2.5); spike('blade', P[-1], g, L, 2.5, bow=(-2, -L * .34, 0), n=8)
+        s, e, w = r.arm[sd]
+        if sd > 0 and p.get('gone'): vine('bark', [s, e, w], 5.8, ph=sd); r.mark['arm'] = w; continue      # from the wrist on the game draws it (reachDraw)
+        vine('bark', [s, s.lerp(e, .5), e], 5.8, ph=sd); vine('bark', [e, e.lerp(w, .5), w], 4.8, ph=1 + sd); ball('bark', e, 4.8); d = (w - e).normalized(); [spike('bark2', e.lerp(w, q) , V(-.4, 1, .5 * sd) - d * .5, 9 - 4 * q, 2) for q in (.05, .45)]
+        jackhand(r, p, sd)
     vine('bark', [r.N @ V(-1, -3, 0), r.H @ V(1, 3, 0)], 5)
     with at(r.H @ TR(5, 18, 0) @ RX(-4)):      # the lantern on his shoulders
         j = p['jaw']; R = 20
@@ -112,7 +154,9 @@ def shinigami(r, p, a):
     for sd in (-1, 1):
         s, e, w = r.arm[sd]; d = (w - e).normalized(); tube('mask', [e.lerp(w, .3), w], [3.4, 2.7]); flesh('kimono', lambda: tube('kimono', [s, s.lerp(e, .5), e], [7.6, 7, 7.4]), smooth=3); M = frame(d, V(0, 1, 0), e)      # wide sleeves, open at the wrist
         with at(M @ RZ(90)): cloth('kimono', [(0, 3, 0, 7.4, 7.4), (-1, -7, 0, 9, 8), (-6, -19, 0, 14.5, 9)], folds=5, amp=.07, rag=3, seed=3 + sd, th=1.3, lining='obi')
-        W = V(*p['wn' if sd > 0 else 'wf']); S = fist(r, sd, 'mask', W, 4.3, None, 'shinigami ' + a)
+        W = V(*p['wn' if sd > 0 else 'wf'])
+        if p.get('sw', 1) < .5: paw(r, sd, 'mask', 11, 2.7, 1.5, 4, p['grip']); continue
+        S = fist(r, sd, 'mask', W, 4.3, None, 'shinigami ' + a); r.tip['wn' if sd > 0 else 'wf'] = (S @ V(82, 9, 0), S @ V(22, 1, 0))
         with at(S): katana()
     flesh('mask', lambda: tube('mask', [r.N @ V(0, -4, 0), r.H @ V(0, 5, 0)], [4.6, 4.4]))
     with at(r.H @ TR(2, 10, 0) @ sc(1.06)):

@@ -1,5 +1,12 @@
 # Changelog
 
+- **0.1.140**
+  - All 13 stage bosses and the four monsters of the Road (Gargoyle, Death, the Masked Murderer, the Swamp Lurker) are new: modelled in Blender and turned into pixels like the Cosmic Commander, who stays as he is. Every move has as many pictures as before.
+  - What they throw and drop is made from the same models as what they hold: the Baron's shield, Death's scythe, the Murderer's cleaver, the Shinigami's swords, the Giant's coffin, Jack's arm, the Gargoyle's rock. The Count's coffin in his entrance is taller, because he is.
+  - Attacks start where the new hands, mouths and weapons are: the Witch's acid runs out of her cauldron into the strip on the ground (`POUR`), the shield leaves the Baron's hand and comes back to it, and so on.
+  - Bodies that can be hit and the reach of the blows are as large as on the new pictures (`INFO` in `extras/tools/r3d/bossrows.py`). Most bosses are a little taller; the Monster, the Baron and a few others reach less far.
+  - The Possessed Doll hangs on strings below a wooden cross. At half health the strings snap, cross and hat fall down, and the giant with the torn face, wild hair and red eyes has loose ends of string at the wrists. His glow is purple instead of green.
+
 - **0.1.139**
   - Sinister Sector: a Crawler that is hit in the middle of its jump falls to the ground (`crawlFall`) instead of hanging in the air. It has eight eyes and a mane of small green tendrils.
   - The Infested Soldier's arm and the Cosmic Commander's long tendrils are one picture with their owners now (`infestedlash`, `comstretch`), no longer pieces laid next to each other.

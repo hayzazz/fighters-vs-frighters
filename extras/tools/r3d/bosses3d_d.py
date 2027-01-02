@@ -10,7 +10,7 @@ from bosses3d_c import cracks
 def gargoyle(r, p, a):
     m = 'gstone'; g = p['up']
     for sd in (-1, 1):
-        with at(TR(r.C @ V(-11, 14, 8 * sd)) @ RY((30 if sd > 0 else -108) + 4 * g) @ RZ(-8 - 12 * g)): wing('gwing', 'gstone2', 1.05 + .22 * g, W=(-18, 50), tips=((-42, 88), (-74, 56), (-76, 14), (-50, -20)), r=3, claw='bone2')
+        with at(TR(r.C @ V(-11, 14, 8 * sd)) @ RY((30 if sd > 0 else -108) + 4 * g + p.get('wy', 0) * sd) @ RZ(-8 - 12 * g - p.get('wb', 0))): wing('gwing', 'gstone2', 1.05 + .22 * g, W=(-18, 50), tips=((-42, 88), (-74, 56), (-76, 14), (-50, -20)), r=3, claw='bone2')
     tl = [r.pel @ RZ(p['lean'] * .0) @ V(*q) for q in ((-6, 0, 0), (-22, -10, 6), (-38, -8, 14), (-52, 6, 16), (-58, 20, 14))]; flesh(m, lambda: tube(m, tl, [7, 5.4, 4, 3, 2.4]), smooth=3); d = (tl[-1] - tl[-2]).normalized()
     with at(frame(d, V(0, 1, 0), tl[-1])): ridge('gstone2', [(-3, 0), (4, 7), (16, 0), (4, -7)], 2.6, 4)
     for sd in (-1, 1): l = None; hk, an = digileg(m, r, sd, (13, 11, 8, 5, 5), .75); foot(m, r, sd, 15, 5.6, 3, 'bone2', 6, 4.4)
@@ -20,6 +20,7 @@ def gargoyle(r, p, a):
     chain('iron', [r.N @ V(9, -7, 8), r.N @ V(13, -18, 10), r.N @ V(11 - 8 * g, -31, 12)], 2.8, .95)
     for sd in (-1, 1):
         s, e, w = r.arm[sd]; l = arm(m, r, sd, (10.6, 9.4, 7, 8.2, 5.2)); paint(l, 'gstone2', lambda x, y, z: noise(x, y, z, .3, 4 + sd) > .5); paint(l, 'gcrack', lambda x, y, z: np.abs(noise(x, y, z, .2, 3 + sd)) < .05); flesh(m, lambda: ball(m, s + V(0, 1, 0), (11, 10, 10))); ball('moss', s + V(-1, 9, 1 * sd), (7, 3.4, 6)); o = (e - s.lerp(w, .5)).normalized(); spike('gstone2', e + o * 3, o, 10, 3.4); paw(r, sd, m, 14, 4.4, 2.6, 6, p['grip'], 'bone2', 7)
+    if p.get('rk', 0) > .5: c = r.arm[1][2].lerp(r.arm[-1][2], .5) + V(2, 24, 0); rock('stone', c, 27, 5); rock('stone2', c + V(7, -6, 11), 15, 8); r.mark['rock'] = c
     flesh(m, lambda: tube(m, [r.N @ V(-2, -5, 0), r.H @ V(2, 4, 0)], [8.6, 7.6]))
     with at(r.H @ TR(6, 8, 0) @ sc(1.22)):
         j = p['jaw']
@@ -38,7 +39,7 @@ def scythe_():
       dict(open=30, lean=7, bend=13, nod=-4, turn=18, py=4, fn=(-6, 0, 0, 1), ff=(9, 0, 0, 1), hn=(20, -24, 11), hf=(34, -6, 9), grip=.3, jaw=.15, sw_=0),
       dict(open=8, lean=18, bend=12, nod=-10, turn=22, px=2, py=0, fn=(18, 0, 0, 1), ff=(-14, 0, 0, 1), hn=(-8, -10, 32), hf=(25, -16, -6), en=(-.7, -.5, 1), grip=.9, jaw=1, sw_=1))
 def reaper(r, p, a):
-    q_ = p['sw_']
+    q_ = p['sw_']; hd_ = p.get('held', 2 if q_ > .5 else 1); two = hd_ > 1.5; none = hd_ < .5
     with at(r.pel):
         ribs_ = [(-1, 12, 0, 10, 14), (-2, -6, 0, 14, 18), (-5 - 5 * q_, -32, 0, 20, 24), (-11 - 12 * q_, -66, 0, 27, 30)]; cloth('kimono', [(0, 12, 0, 9, 13), (0, -8, 0, 12, 16), (0, -34, 0, 16, 20), (-4, -58, 0, 20, 24)], folds=9, amp=.1, rag=20, seed=3, th=1.3); cloth('rcloak', ribs_, 30, 330, 12, .11, 30, 7, 1.7, 'rlining'); tube('rope', [(-2, 10, 15), (9, 9, 12), (13, 8, 0), (9, 9, -12), (-2, 10, -15)], 1.9)
         with at(TR(13.6, -4, 9) @ RZ(5)):      # the time that is left
@@ -50,15 +51,17 @@ def reaper(r, p, a):
     for sd in (-1, 1):
         s, e, w = r.arm[sd]; d = (w - e).normalized(); flesh('rcloak', lambda: tube('rcloak', [s, s.lerp(e, .5), e], [8.4, 7.6, 7.6]), smooth=3); [tube('bone', [e.lerp(w, .2) + o * 1.4, e.lerp(w, .6) + o * 1.9, w + o], [1.6, 1.2, 1.5]) for o in (V(0, 1, 0), V(0, -1, 0))]
         with at(frame(d, V(0, 1, 0), e) @ RZ(90)): cloth('rcloak', [(0, 4, 0, 7.6, 7.6), (-1, -7, 0, 9.4, 8.4), (-6, -19, 0, 14.6, 9.6)], folds=6, amp=.09, rag=12, seed=6 + sd, th=1.4, lining='rlining')
-    W = V(.06, 1, .05) if not q_ else V(-.62, .74, .1)
-    if q_:
+    W = V(.06, 1, .05)
+    if two:
         G = r.arm[1][2]; W = (r.arm[1][2] - r.arm[-1][2]).normalized()
     for sd in (-1, 1):
-        if sd < 0 or q_: up, S = grasp(r, sd, W, 4.2); paw(r, sd, 'bone', 11, 2.7, 1.25, 4, .9, up=up, n=4)
+        if none: F_ = paw(r, sd, 'bone', 13, 2.8, 1.25, 4, p['grip'], 'bone2', 3.6); r.mark['hand' if sd > 0 else 'handf'] = F_ @ V(10, 0, 0); continue
+        if sd < 0 or two: up, S = grasp(r, sd, W, 4.2); paw(r, sd, 'bone', 11, 2.7, 1.25, 4, .9, up=up, n=4)
         else: paw(r, sd, 'bone', 13, 2.8, 1.25, 4, p['grip'], 'bone2', 3.6)
-        if sd < 0 and not q_:
+        if sd < 0 and not two:
             with at(frame(W, V(-1, 0, 0), S.translation)): scythe_()
-        if sd > 0 and q_:
+        if sd > 0 and two:
+            q3 = frame(W, V(-W.y, W.x, 0), S.translation); r.tip['sc'] = (q3 @ V(52, -58, 0), q3 @ V(80, -20, 0)); r.mark['scythe'] = S.translation
             with at(frame(W, V(-W.y, W.x, 0), S.translation)): scythe_()
     with at(r.H @ TR(1, 10, 0) @ sc(1.1)):
         j = p['jaw']; h = flesh('bone', lambda: (ball('bone', (-1, 5.4, 0), (10.6, 10, 9.2)), ball('bone', (5, -1.4, 0), (5.8, 6.4, 6.6)), [ball('bone', (6.4, -.8, 5.4 * z), (3, 2, 2.6)) for z in (-1, 1)], [tube('bone', [(10.4, 4.8, 1.6 * z), (9.8, 5.8, 4.6 * z), (6, 5.4, 7.8 * z)], [1.5, 1.7, 1.2]) for z in (-1, 1)]), vox=.7, smooth=2); paint(h, 'socket', lambda x, y, z: (np.hypot((y - 1.6) / 3.0, (np.abs(z) - 4) / 3.0) < 1) & (x > 2) | (np.abs(z) < 1.5 + .25 * (-1 - y)) & (y < -.6) & (y > -4) & (x > 6)); eyes('red*', 9.4, 1.6, 4, (1.5, 1.7, 2.3), 10, 'white*'); [box('tooth', (10, -7.2, 1.7 * q), (.8, 1.6, .75), bev=.2) for q in (-2, -1, 0, 1, 2)]
@@ -92,7 +95,8 @@ def murderer(r, p, a):
         s, e, w = r.arm[sd]; d = (w - e).normalized(); l = arm('mskin', r, sd, (12, 11.4, 8, 9.6, 5.8)); paint(l, 'scar', lambda x, y, z: (np.abs(np.mod(x, 7) - 3.5) < .55) & (x > 7) & (x < 26) & (z * sd > 0) & (y > -4), limb(s, e)); flesh('rcloak2', lambda: ball('rcloak2', s + V(-1, 3, 0), (13.6, 11, 13))); tube('leather', [e.lerp(w, .36), e.lerp(w, .6), e.lerp(w, .96)], [9.8, 9.2, 7], n=24); [torus('leather2', e.lerp(w, q), 1, .1) for q in ()]
         for q in (.46, .8):
             with at(frame(d, V(0, 1, 0), e.lerp(w, q)) @ RY(90)): torus('iron', (0, 0, 0), 9.8 - 3 * (q - .36), 1.3)
-        S = fist(r, sd, 'mskin', V(*p['wn' if sd > 0 else 'wf']), 6, name='murderer ' + a)
+        if not p.get('axe' if sd > 0 else 'clv', 1) > .5: F_ = paw(r, sd, 'mskin', 16, 4.6, 2.9, 6.6, p['grip']); r.mark['hand'] = F_ @ V(14, 0, 0); continue
+        S = fist(r, sd, 'mskin', V(*p['wn' if sd > 0 else 'wf']), 6, name='murderer ' + a); r.tip['wn' if sd > 0 else 'wf'] = (S @ (V(48, -28, 0) if sd > 0 else V(50, -14, 0)), S @ (V(24, -4, 0) if sd > 0 else V(16, -4, 0)))
         with at(S): (waraxe if sd > 0 else cleaver)()
     with at(r.C): cloth('rcloak2', [(-3, 29, 0, 11, 13), (-3, 22, 0, 16, 24), (-4, 10, 0, 19, 31)], 40, 320, 11, .09, 11, 4, 1.7, 'rlining')
     flesh('mskin', lambda: tube('mskin', [r.N @ V(-2, -5, 0), r.H @ V(1, 4, 0)], [10, 8.6]))
@@ -127,7 +131,7 @@ def lurker(r, p, a):
         with at(frame(-(w - e), o, e.lerp(w, .34) + o * 5)): fin(.92, 4)
         F = paw(r, sd, m, 19, 5.8, 2.9, 7.6, p['grip'], 'bone', 9, spread=1.5)
         with at(F):      # skin between the fingers
-            for k in range(3): A_, B_ = bones(k, 4, 19, 5.8, p['grip'], 1.5, 7.6, sd), bones(k + 1, 4, 19, 5.8, p['grip'], 1.5, 7.6, sd); I.mesh('lfin', [*A_[:3], *B_[:3], *[q - V(0, .8, 0) for q in A_[:3]], *[q - V(0, .8, 0) for q in B_[:3]]], [(0, 1, 4, 3), (1, 2, 5, 4), (6, 7, 10, 9), (7, 8, 11, 10), (2, 5, 11, 8)])
+            for k in range(3): A_, B_ = r.fing[sd][k], r.fing[sd][k + 1]; I.mesh('lfin', [*A_[:3], *B_[:3], *[q - V(0, .8, 0) for q in A_[:3]], *[q - V(0, .8, 0) for q in B_[:3]]], [(0, 1, 4, 3), (1, 2, 5, 4), (6, 7, 10, 9), (7, 8, 11, 10), (2, 5, 11, 8)])
     flesh(m, lambda: tube(m, [r.N @ V(-4, -9, 0), r.H @ V(4, 6, 0)], [16, 14]))
     with at(r.H @ TR(8, 8, 0) @ sc(1.42)):
         h = flesh(m, lambda: (ball(m, (-1, 4, 0), (11.6, 9, 11)), tube(m, [(4, 2, 0), (12, 1, 0), (18, 0, 0)], [8.6, 7.4, 5.4]), ball(m, (15, 0, 0), (5.4, 4, 7.4)), [ball(m, (6, 8, 5.8 * z), (4.2, 3.6, 3.8)) for z in (-1, 1)]), vox=.75, smooth=2); paint(h, 'lsk2', lambda x, y, z: (noise(x, y, z, .36, 3) > .35) & (y > 2)); paint(h, 'scar', lambda x, y, z: (np.abs(x - 13 - .5 * (z - 3)) < .5) & (z > 1) & (y > 2)); paint(h, 'lbel', lambda x, y, z: y < -3)

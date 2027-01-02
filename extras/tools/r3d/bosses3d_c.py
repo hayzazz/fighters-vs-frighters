@@ -1,6 +1,6 @@
 """More of the remade bosses, see bosses3d.py: the Drake, the Deity, the Witch, the Baron, the Doll."""
 from bosses3d import *
-from bosses3d_b import put
+from bosses3d_b import *
 
 def cracks(o, m, f=.2, s=0, w=.07, where=None, F=None):
     """thin lines of light all over a body"""
@@ -16,9 +16,9 @@ def bolt(m, a, b, seed=0, r=1.6, jag=6, n=7, twigs=2):
       dict(open=20, lean=8, bend=10, nod=0, turn=0, py=-8, fn=(-14, 0, 0, 12), ff=(26, 0, 0, 8), hn=(34, -36, 14), hf=(46, -28, 10), grip=.25, jaw=.45, nk=((16, 24), (20, 50), (36, 64)), ht=-12, flap=0),
       dict(open=8, lean=18, bend=14, py=-14, fn=(40, 0, 0, 10), ff=(-30, 0, 0, 8), hn=(30, 12, 34), hf=(54, -14, 14), grip=.06, jaw=1.1, nk=((20, 18), (40, 34), (66, 36)), ht=-4, flap=1))
 def dragon_boss(r, p, a):
-    m = 'drake'; U = TR(r.N @ V(0, 0, 0)) @ RY(-p['open'] * .6); f_ = p['flap']; rnd = random.Random(3)
+    m = 'drake'; OWN = STACK[-1].inverted(); U = TR(r.N @ V(0, 0, 0)) @ RY(-p['open'] * .6); f_ = p['flap']; f1 = max(0, min(1, f_)); nk = p['nk'] if len(p['nk']) == 3 else [p['nk'][q:q + 2] for q in (0, 2, 4)]; rnd = random.Random(3)
     for sd in (-1, 1):
-        with at(TR(r.C @ V(-16, 24, 15 * sd)) @ RY((16 if sd > 0 else -128) + 6 * f_) @ RZ(-4 - 8 * f_)): wing('dwing', 'dhorn', 1.55 + .14 * f_, W=(-30, 52), tips=((-60, 84), (-92, 48), (-88, 4), (-58, -28)), r=3.6, claw='bone')
+        with at(TR(r.C @ V(-16, 24, 15 * sd)) @ RY((16 if sd > 0 else -128) + 6 * f_) @ RZ(-4 - (8 if f_ > 0 else 15) * f_)): wing('dwing', 'dhorn', 1.55 + .14 * f1, W=(-30, 52), tips=((-60, 84), (-92, 48), (-88, 4), (-58, -28)), r=3.6, claw='bone')
     tl = [r.pel @ V(*q) for q in ((-8, 2, 0), (-40, -24, 6), (-74, -54, 14), (-112, -66, 20), (-146, -52, 22), (-166, -24, 20))]
     t = flesh(m, lambda: tube(m, tl, [26, 21, 15, 10.5, 7, 3]), vox=1.3, smooth=3); paint(t, 'drake2', lambda x, y, z: noise(x, y, z, .13, 1) > .5); cracks(t, 'lava*', .12, 3, .05)
     for k in range(1, 5):
@@ -28,7 +28,7 @@ def dragon_boss(r, p, a):
         o = []; h, k, an, _ = r.leg[sd]; kn = h.lerp(an, .40) + V(17, 4, 4 * sd); hk = h.lerp(an, .76) + V(-15, 2, 0)
         l = flesh(m, lambda: tube(m, [h, h.lerp(kn, .5) + V(2, 0, 0), kn, kn.lerp(hk, .5), hk, hk.lerp(an, .6), an], [26, 24, 17, 13, 9.6, 8.6, 9]), vox=1.3, smooth=3); paint(l, 'drake2', lambda x, y, z: noise(x, y, z, .14, 2) > .45); cracks(l, 'lava*', .11, 2 + sd, .06); foot(m, r, sd, 30, 11, 3, 'claw2', 12, 8); spike('claw2', hk + V(-6, 0, 0), (-1, -.4, 0), 12, 4)
     b = bulk(m, r, 35, 26, 38, 6, .86, 1.35); paint(b, 'drake2', lambda x, y, z: noise(x, y, z, .12, 4) > .5); cracks(b, 'lava*', .10, 6, .055)
-    hN = V(*p['nk'][2], 0); NP = [V(-6, -18, 0), V(2, 4, 0), V(*p['nk'][0], 0), V(*p['nk'][1], 0), hN]
+    hN = V(*nk[2], 0); NP = [V(-6, -18, 0), V(2, 4, 0), V(*nk[0], 0), V(*nk[1], 0), hN]
     with at(U):
         n_ = flesh(m, lambda: tube(m, NP, [27, 24, 18, 15, 13]), vox=1.2, smooth=3); paint(n_, 'drake2', lambda x, y, z: noise(x, y, z, .15, 7) > .5); cracks(n_, 'lava*', .13, 9, .05)
         for k in range(1, 4):
@@ -43,7 +43,7 @@ def dragon_boss(r, p, a):
     for sd in (-1, 1):
         s, e, w = r.arm[sd]; l = arm(m, r, sd, (17, 14.6, 10.6, 12, 8), 1.15); paint(l, 'drake2', lambda x, y, z: noise(x, y, z, .15, 1) > .5); cracks(l, 'lava*', .14, 4 + sd, .06); flesh(m, lambda: ball(m, s, (18, 17, 16)), vox=1.2); o = (e - s.lerp(w, .5)).normalized(); spike('dhorn', e + o * 6, o, 17, 5); [spike('dhorn', s + V(-4 - 5 * q, 13 - 2 * q, 8 * sd), (-.6, 1, .5 * sd), 17 - 3 * q, 5) for q in range(3)]; paw(r, sd, m, 19, 7, 4, 9.6, p['grip'], 'claw2', 14)
     with at(U @ TR(hN) @ RY(-p['open'] * .2 - 12) @ RZ(p['ht']) @ sc(1.95 * HEAD['dragon_boss'])):
-        j = p['jaw']
+        j = p['jaw']; r.mark['deep'] = OWN @ STACK[-1] @ V(11, -4 - 1.5 * j, 0); r.mark['lips'] = OWN @ STACK[-1] @ V(23, -4.5 - 4 * j, 0)
         def hd():
             ball(m, (0, 3, 0), (10.6, 9, 9.4)); tube(m, [(5, 2, 0), (14, .6, 0), (23, -.4, 0)], [7.4, 6, 4.8]); ball(m, (23, 1.4, 0), (4, 3.8, 5)); [tube(m, [(14, 4.4, 2.6 * z), (9, 8, 5.4 * z), (2, 9.4, 8.4 * z), (-4, 9, 10 * z)], [1.6, 2.6, 2.6, 1.6]) for z in (-1, 1)]
             [spike(m, (-1 - 2 * q, 1 - 4 * q, 8 * z), (-.9, -.05 - .25 * q, .6 * z), 13 - 2 * q, 3) for q in range(3) for z in (-1, 1)]; [spike(m, (20 - 4 * q, 4.6 + .4 * q, 0), (-.5, 1, 0), 3.6 + q, 1.8) for q in range(3)]
@@ -63,13 +63,13 @@ def god(r, p, a):
     m = 'gods'; rnd = random.Random(5)
     with at(r.T): cloth('toga2', [(-10, 90, 0, 18, 42), (-20, 60, 0, 22, 46), (-30, 10, 0, 26, 50), (-38, -40, 0, 30, 54), (-44, -80, 0, 34, 58)], 104, 256, 13, .09, 24, 4, 2.2, 'toga')
     for sd in (-1, 1):
-        l = leg(m, r, sd, (26, 23, 16, 17, 11), 1.5); h, k, an, _ = r.leg[sd]; paint(l, 'tunic', lambda x, y, z: x < (k - h).length * .97, limb(h, k)); d = (k - an).normalized(); flesh('gold2', lambda: tube('gold2', [an + d * 4, an + d * 22 + V(-1, 0, 0), an + d * 40], [13.6, 18.4, 18]), vox=1.2, smooth=2); [tube('gold', [an + d * q + V(0, 0, 0), an + d * (q + 2.6)], 19 - abs(q - 30) * .17, n=28) for q in (8, 37)]; flesh('gold', lambda: ball('gold', k + V(11, 1, 0), (8, 11, 12)), vox=1.0); ball('wrath*', k + V(18.6, 1, 0), (1.8, 4, 3)); shoe('leather', r, sd, 32, 13, 11, 'leather2'); [torus('gold2', an + V(8 + 9 * q, -1, 0), 11.6 - 1.6 * q, 1.5, ry=90) for q in range(3)]
+        l = leg(m, r, sd, (26, 23, 16, 17, 11), 1.5); h, k, an, _ = r.leg[sd]; paint(l, 'tunic', lambda x, y, z: x < (k - h).length * 1.06, limb(h, k)); d = (k - an).normalized(); flesh('gold2', lambda: tube('gold2', [an + d * 4, an + d * 22 + V(-1, 0, 0), an + d * 40], [13.6, 18.4, 18]), vox=1.2, smooth=2); [tube('gold', [an + d * q + V(0, 0, 0), an + d * (q + 2.6)], 19 - abs(q - 30) * .17, n=28) for q in (8, 37)]; flesh('gold', lambda: ball('gold', k + V(9, -7, 0), (8, 9, 11)), vox=1.0); ball('wrath*', k + V(16.6, -7, 0), (1.8, 3.4, 3)); shoe('leather', r, sd, 32, 13, 11, 'leather2'); [torus('gold2', an + V(8 + 9 * q, -1, 0), 11.6 - 1.6 * q, 1.5, ry=90) for q in range(3)]
     b = bulk(m, r, 50, 29, 49, 3, .8, 1.6); paint(b, 'gods2', lambda x, y, z: (np.abs(z) < .9) & (x > 8) & (y > -36) & (y < 34) | (np.abs(y + 2 + .16 * np.abs(z)) < 1.1) & (x > 12) & (np.abs(z) < 34) | (np.abs(np.mod(y + .1 * np.abs(z), 13) - 6.5) < .9) & (x > 8) & (y < -4) & (y > -40) & (np.abs(z) < 19), r.C); cracks(b, 'wrath*', .068, 2, .05)
     neck = lambda y: .62 * (y - 17)      # a tunic, black with gold, from the shoulders to the knees
     paint(b, 'tunic', lambda x, y, z: ~((x > 0) & (np.abs(z) < neck(y))) & (y < 47), r.C); paint(b, 'tgold', lambda x, y, z: (x > 0) & (y < 47) & ((np.abs(np.abs(z) - neck(y) - 2) < 2.2) & (y > 13) | (np.abs(z) < 2.2) & (y < 16) | (np.abs(np.abs(z) - 23 - .12 * y) < 1.3)), r.C)
     with at(r.pel):
         Pi = r.pel.inverted(); LG = [(Pi @ r.leg[q][0], Pi @ r.leg[q][1]) for q in (1, -1)]; rings_ = [(1, 20, 0, 29.5, 36.5), (1, 6, 0, 32, 41)]
-        for q in (.45, .78, 1.0): A_, B_ = LG[0][0].lerp(LG[0][1], q), LG[1][0].lerp(LG[1][1], q); R_ = 33 - 4 * q; rings_.append(((A_.x + B_.x) / 2, (A_.y + B_.y) / 2, (A_.z + B_.z) / 2, abs(A_.x - B_.x) / 2 + R_, abs(A_.z - B_.z) / 2 + R_ + 1))
+        for q in (.45, .78, 1.0): A_, B_ = LG[0][0].lerp(LG[0][1], q), LG[1][0].lerp(LG[1][1], q); R_ = 35 - 3.4 * q; rings_.append(((A_.x + B_.x) / 2, (A_.y + B_.y) / 2, (A_.z + B_.z) / 2, abs(A_.x - B_.x) / 2 + R_, abs(A_.z - B_.z) / 2 + R_ + 1))
         K_ = cloth('tunic', rings_, folds=11, amp=.045, seed=2, th=2.2, n=260, per=22, lining='toga2'); yh, cx, cz = rings_[-1][1], rings_[-1][0], rings_[-1][2]; key = np.array([[int(c) for c in q] for q in ('1111101', '1000101', '1010101', '1011101', '1000001')])
         def trim(x, y, z):
             v = y - yh; u = np.arctan2(z - cz, x - cx) * 48; i, j = np.clip((18.6 - v) / 2.3, 0, 4.99).astype(int), (np.mod(u, 16.1) / 2.3).astype(int) % 7; return (v < 4) | (v > 7) & (v < 18.6) & (key[i, j] > 0) | (v > 20.5) & (v < 22.8)
@@ -81,7 +81,9 @@ def god(r, p, a):
         zap = p['zap'] and sd > 0; F = fist(r, sd, m, V(.94, .18, -.2), 15, name='god') if zap else paw(r, sd, m, 29, 9.6, 6.2, 15, p['grip'])
         with at(frame(d, V(0, 1, 0), w - d * 4) @ RY(90)): torus('iron', (0, 0, 0), 15.6, 3.4)
         if not (p['zap'] and sd > 0): chain('iron', [w - d * 4 + V(0, -14, 8 * sd), w + V(-7, -32, 10 * sd), w + V(-4, -50, 12 * sd)], 5, 1.7)
-        if p['zap'] and sd > 0: c = F.translation; u = V(.94, .18, -.2).normalized(); [bolt('white*' if q else 'wrath*', c - u * 60, c + u * 42, 4, 2.6 if q else 5.2, 9, 8, 3) for q in (0,)]; bolt('white*', c - u * 58 + V(0, 0, 4), c + u * 40 + V(0, 0, 4), 4, 2.2, 9, 8, 0)
+        if p['zap'] and sd > 0: c = F.translation; u = V(.94, .18, -.2).normalized(); [bolt('white*' if q else 'wrath*', c - u * 88, c + u * 66, 4, 2.6 if q else 7, 11, 9, 4) for q in (0,)]; bolt('white*', c - u * 86 + V(0, 0, 5), c + u * 64 + V(0, 0, 5), 4, 3, 11, 9, 0)
+    if p.get('orb'):
+        k_ = p['orb']; c = r.arm[-1][2] + (r.arm[-1][2] - r.arm[-1][1]).normalized() * 52 + V(0, 4, 0); r.mark['orb'] = c; ball('wrath*', c, 9 * k_); ball('white*', c + V(0, 0, 3), 6.4 * k_); [bolt('wrath*', c, c + V(cos(q + 40 * k_), sin(q + 40 * k_), .3) * (30 + 12 * (q % 7) / 6) * k_, int(q + 10 * k_), 1.8, 5, 5, 1) for q in range(0, 360, 60)]
     flesh(m, lambda: tube(m, [r.N @ V(-5, -14, 0), r.H @ V(2, 12, 0)], [26, 22]), vox=1.4)
     with at(r.H @ TR(8, 26, 0) @ sc(2.3)):
         j = p['jaw']; h = head(m, 'gods2', j, (11, 10.4, 10.2), (8.8, 10, 8.8), (6.4, 5, 6.4), 2.8, 2.9, 2.1, .6, 1, 0, 3.2, 4.4, .75); cracks(h, 'wrath*', .2, 8, .06, lambda x, y, z: (z > 0) & (y > 0) | (z < -4)); eyes('wrath*', 10.4, 1.9, 4.4, (1.7, 1.9, 3.0), 16, 'white*')
@@ -106,8 +108,18 @@ def flask(c, k=1.0):
       dict(open=20, lean=16, bend=24, nod=-4, turn=26, py=20, px=-4, fn=(12, 21, -24, 2), ff=(22, 24, -18, 1), hn=(19, -24, 5), hf=(32, -13, 2), grip=.85, jaw=.4, cast=0),
       dict(open=22, lean=4, bend=12, nod=-10, turn=24, py=24, px=-4, fn=(4, 20, -34, 3), ff=(18, 26, -24, 2), hn=(-20, 15, 34), hf=(30, -20, 2), en=(-.6, -.2, 1), grip=.5, jaw=1, cast=1))
 def witch(r, p, a):
-    c = p['cast']; Y = r.pel.translation.y - 7; rnd = random.Random(9); tlt = 5 + 8 * c
-    with at(TR(p['px'], Y, 0) @ RZ(tlt)):      # the broom is a living branch, with a lantern in front
+    c = p['cast']; free = p.get('free', c); fl_ = p.get('flask', c); sp_ = p.get('spell'); pot = p.get('pot'); dr = p.get('drop') or 0; Y = r.pel.translation.y - 7; rnd = random.Random(9); tlt = 5 + 8 * min(1, c)
+    if pot:      # the cauldron hangs at her right side, past the broom, so that what runs out of it falls free
+        PM = TR(p['px'] + pot[0], Y + 7 + pot[1], 17) @ RZ(-pot[2]); r.mark['lip'] = PM @ V(12.6, 9.4, 0)
+        with at(PM):
+            put(lathe('iron', [(.1, -12.6), (7, -11.6), (12, -7), (13.8, 0), (12, 6), (10.6, 8), (13, 9.6), (12.4, 11), (9.6, 10), (9.4, 7)]), STACK[-1]); [spike('iron', (8 * cos(q), -9.6, 8 * sin(q)), (.3 * cos(q), -1, .3 * sin(q)), 7, 2) for q in (30, 150, 270)]; torus('iron', (0, 1, 0), 13.6, .9, rx=90)
+            if pot[3] > .5: cyl('glassg*', (0, 7.6), (0, 8.8), 9.8); [ball('glassg*', (5 * cos(q), 9, 5 * sin(q)), 1.6 + .6 * (q % 3)) for q in (20, 130, 250)]
+            if pot[2] > 50: ball('glassg*', (10.4, 9, 0), (3.4, 2.6, 5.4));
+            for z in (-1, 1): tube('iron', [(-6, 3, 13 * z), (-4.6, 3, 16.6 * z), (4.6, 3, 16.6 * z), (6, 3, 13 * z)], 1.2)
+        for sd in (-1, 1): s = r.arm[sd][0]; w = PM @ V(-4, 3, 16.6 * sd) + V(-2.5, 1.5, .8 * sd); el, w = K.ik(s, w, 22, 24, V(-.7, -.5, .9 * sd)); r.arm[sd] = (s, el, w)
+    bm = TR(p['px'], Y, 0) @ RZ(tlt)
+    if dr: bm = r.root.inverted() @ TR(p['px'] + 10 * dr, Y * (1 - dr) + 4 * dr, 34 * dr) @ RZ(tlt * (1 - dr))
+    with at(bm):      # the broom is a living branch, with a lantern in front
         tube('bwood', [(-30, 0, 0), (-10, .8, 0), (16, -1, 0), (40, 1.5, 0), (62, 0, 0), (70, 7, 0), (66, 13, 0)], [3, 2.8, 2.7, 2.6, 2.4, 2, .8]); tube('bwood', [(36, 1, 0), (44, 8, 2), (51, 9, 3)], [1.7, 1.3, .4]); [spike('bwood', (26, -1, 1), (.3, -1, .2), 7, 1.4)]
         with whole(): [tube('broom', [(-28, 1.8 * cos(q * 40), 1.8 * sin(q * 40)), (-42, 5.6 * cos(q * 40), 6 * sin(q * 40)), (-58, 9 * cos(q * 40) - 1, 9 * sin(q * 40)), (-74 - 7 * (q % 3), 9.6 * cos(q * 40) + 3 * (q % 2), 9 * sin(q * 40))], [1.6, 3, 2.8, .5]) for q in range(9)]; tube('broom', [(-30, 0, 0), (-50, 0, 0), (-76, 2, 0)], [3, 8, 2])
         [torus('obi', (-32 - 4 * q, 0, 0), 4 + .9 * q, 1.1, ry=90) for q in range(3)]
@@ -125,12 +137,16 @@ def witch(r, p, a):
         for x, z, s in ((-9, 9, 1), (-12, 4, .7)): cyl('bone', (x, 15, z), (x, 22 * s + 1, z), 1.4); put(lathe('shroom', [(5 * s, 0), (4.6 * s, 2 * s), (2.6 * s, 4 * s), (.1, 4.8 * s)]), STACK[-1] @ TR(x, 20 * s + 2, z)); [ball('white', (x + 3 * s * cos(q), 22 * s + 3, z + 3 * s * sin(q)), .9) for q in (40, 110, 170)]
     BW = V(1, math.tan(math.radians(tlt)), 0).normalized()
     for sd in (-1, 1):
-        if sd < 0 or not c: hold(r, sd, V(p['px'], Y, 0), BW, range(20, 31, 2) if sd > 0 else range(34, 47, 2), 22, 24, 3.9, [(x, y, z * sd) for x in (-.6, 0, .6) for y in (.2, .8) for z in (.4, 1)])
+        if not pot and not dr and not p.get('dead') and (sd < 0 or not free): hold(r, sd, V(p['px'], Y, 0), BW, range(20, 31, 2) if sd > 0 else range(34, 47, 2), 22, 24, 3.9, [(x, y, z * sd) for x in (-.6, 0, .6) for y in (.2, .8) for z in (.4, 1)])
         s, e, w = r.arm[sd]; d = (w - e).normalized(); tube('hag', [e.lerp(w, .2), w], [3, 2.3]); flesh('robe', lambda: tube('robe', [s, s.lerp(e, .5), e], [5.6, 5, 5.2]), smooth=3)
         with at(frame(d, V(0, 1, 0), e) @ RZ(90)): cloth('robe', [(0, 2, 0, 5.4, 5.4), (-1, -7, 0, 7, 6.4), (-3.4, -15, 0, 10, 7.6)], folds=5, amp=.08, rag=6, seed=5 + sd, th=1.1, lining='robe2')
-        if sd > 0 and c: F = paw(r, sd, 'hag', 11, 2.4, 1.4, 3.5, p['grip'], 'bone2', 4)
+        if pot: paw(r, sd, 'hag', 11, 2.4, 1.4, 3.5, .6, 'bone2', 4); F = None
+        elif p.get('dead'): paw(r, sd, 'hag', 11, 2.4, 1.4, 3.5, p['grip'], 'bone2', 4); F = None
+        elif sd > 0 and free: F = paw(r, sd, 'hag', 11, 2.4, 1.4, 3.5, p['grip'], 'bone2', 4)
         else: fist(r, sd, 'hag', BW, 3.9, 'bone2', 'witch ' + a, 1); F = None
-        if F:
+        if F and sp_: q = F @ V(15, -3, 0); r.mark['spell'] = q; ball('dspell*', q, 5 * sp_); ball('white*', q + V(0, 0, 2.6 * sp_), 2.8 * sp_); [tube('dspell*', [q + V(cos(x), sin(x), .2) * 6 * sp_, q + V(cos(x + 30), sin(x + 30), .2) * 10 * sp_], [.9, .3]) for x in range(0, 360, 72)]
+        if F and fl_:
+            r.mark['flask'] = F @ V(9, -1, 0)
             with at(TR(F @ V(9, -1, 0)) @ TR(0, 3, 0) @ RZ(18)): flask('glassg*', 1.5); [ball('glassg*', (-4 + 4 * q, 16 + 4 * q, 1), 2.2 - .5 * q) for q in range(3)]
     flesh('hag', lambda: tube('hag', [r.N @ V(-2, -3, 0), r.H @ V(1, 4, 0)], [4, 4]))
     with at(r.H @ TR(4, 9, 0) @ sc(1.08)):
@@ -144,8 +160,9 @@ def witch(r, p, a):
             for x, z, s in ((-2, 17, 1), (4, 19, .7), (-9, 15, .8)): cyl('bone', (x, 0, z), (x, 5 * s, z), 1.2); put(lathe('shroom', [(4.6 * s, 0), (4.2 * s, 2 * s), (2.4 * s, 3.8 * s), (.1, 4.4 * s)]), STACK[-1] @ TR(x, 4.4 * s, z)); ball('white', (x + 1.6 * s, 7.4 * s, z + 2.4 * s), .8)
 
 # ------------------------------------------------------------------------------------------------ the Betrayed Baron
-def longsword():
-    ridge('blade', [(8, -4.2), (66, -3.2), (78, 0), (66, 3.2), (8, 4.2)], 2, 3.4); plate('steel2', [(10, -.9), (54, -.6), (54, .6), (10, .9)], .7, z=1.7); tube('gold', [(9, -13, 0), (6, -7, 0), (6, 0, 0), (6, 7, 0), (9, 13, 0)], [2.3, 1.9, 2.6, 1.9, 2.3]); ball('ice*', (6.6, 0, 2), 1.9); cyl('bcape2', (5, 0), (-9, 0), 2.1); [torus('gold', (x, 0, 0), 2.1, .6, ry=90) for x in (1, -3, -7)]; ball('gold', (-11, 0, 0), 3.3)
+def longsword(lit=0):
+    if lit: tube('ember*', [(12, 0, 0), (66, 0, 0), (78, 0, 0)], [5.6, 4.6, 1.2], soft=False)
+    ridge('swordg*' if lit else 'blade', [(8, -4.2), (66, -3.2), (78, 0), (66, 3.2), (8, 4.2)], 2, 3.4); plate('steel2', [(10, -.9), (54, -.6), (54, .6), (10, .9)], .7, z=1.7); tube('gold', [(9, -13, 0), (6, -7, 0), (6, 0, 0), (6, 7, 0), (9, 13, 0)], [2.3, 1.9, 2.6, 1.9, 2.3]); ball('ice*', (6.6, 0, 2), 1.9); cyl('bcape2', (5, 0), (-9, 0), 2.1); [torus('gold', (x, 0, 0), 2.1, .6, ry=90) for x in (1, -3, -7)]; ball('gold', (-11, 0, 0), 3.3)
 def shield_():
     """looks along z"""
     lx = lambda m, prof: put(lathe(m, prof, 40), STACK[-1] @ RX(90)); lx('plate_', [(25, -1), (24, 1.6), (17, 4.6), (9, 6.4), (.1, 7)]); torus('gold', (0, 0, .4), 25, 2.1); torus('plated', (0, 0, 4.6), 16.6, 1.1); [put(ridge('gold', [(6, -2.4), (23, -3.4), (23, 3.4), (6, 2.4)], 1.5, 2.4), STACK[-1] @ RZ(q) @ TR(0, 0, 4.2) @ RY(15)) for q in range(0, 360, 90)]; ball('gold', (0, 0, 6.6), (7, 7, 3)); ball('ice*', (0, 0, 8.6), (3.6, 3.6, 2.2)); [ball('gold2', (25 * cos(q), 25 * sin(q), 1.8), 1.3) for q in range(0, 360, 45)]; tube('plated', [(-14, 13, 4.8), (-9, 8, 6.4), (-6, 9, 6.6)], .6)
@@ -176,10 +193,12 @@ def baron(r, p, a):
             torus('gold', (0, 1.4, 2.2 * sd), 10, 1.2, rx=78 * sd); spike(pl, (-1, 7, 3 * sd), (-.25, 1, .5 * sd), 9, 3)
         if sd > 0:
             S = fist(r, sd, pl, V(*p['ws']), 4.8, name='baron ' + a)
-            with at(S): longsword()
+            r.tip['ws'] = (S @ V(76, 0, 0), S @ V(16, 0, 0))
+            with at(S): longsword(p.get('lit', 0) > .5)
+        elif p.get('bare'): F_ = paw(r, sd, pl, 9, 2.8, 1.8, 4.2, .15 if a == 'toss' else .6); r.mark['hand'] = F_ @ V(10, 0, 0)
         else:
-            paw(r, sd, pl, 9, 2.8, 1.8, 4.2, .9)
-            with at(TR(w + V(p['sh'][0], p['sh'][1], 0)) @ RY(66 if a == 'stand' else 52) @ RX(-4)): shield_()
+            paw(r, sd, pl, 9, 2.8, 1.8, 4.2, .9); r.mark['shield'] = w + V(p['sh'][0], p['sh'][1], 0)
+            with at(TR(w + V(p['sh'][0], p['sh'][1], 0)) @ RY(p.get('sr', 66 if a == 'stand' else 52)) @ RX(-4)): shield_()
     flesh('bskin2', lambda: tube('bskin2', [r.N @ V(0, -3, 0), r.H @ V(0, 5, 0)], [5.4, 5]))
     with at(r.H @ TR(2, 10, 0) @ sc(1.08)):
         j = p['jaw']; h = head('bskin', 'bskin2', j, (10.8, 10.6, 9.8), (8.4, 10.2, 8.2), (6.2, 4.8, 6), 3, 2.2, 1.7, .5, 1, 1.0, 3.1); eyes('ice*', 10.3, 1.9, 4.3, (1.6, 1.8, 2.8), 14, 'white*', 'bhair')
@@ -196,42 +215,80 @@ def baron(r, p, a):
       dict(open=34, lean=2, bend=3, nod=0, turn=34, tilt=8, py=-2, fn=(-8, 0, 0, 3), ff=(12, 0, 0, 3), hn=(-3, -17, 35), hf=(31, -14, 12), en=(-.3, .8, 1), ef=(-.4, .5, .9), grip=.3, jaw=.35),
       dict(open=20, lean=14, bend=6, nod=-6, turn=34, tilt=-9, px=2, py=-5, fn=(20, 0, 0, 3), ff=(-16, 0, 0, 3), hn=(-16, 12, 38), hf=(44, 2, 12), en=(-.4, .8, 1), ef=(-.3, .9, .6), grip=.1, jaw=1))
 def doll(r, p, a):
-    j = p['jaw']
+    BASE = STACK[-1] @ r.root.inverted(); j = p['jaw']; cut_, mad, big, out, gap = p.get('cut', 0), p.get('mad', 0), p.get('big', 0), p.get('out', 0), p.get('gap', 0); jn = 'hex*' if big and not out else 'pegs'; g0, g1 = (.05 + .05 * gap, .80 - .05 * gap) if big else (.02, .84); red = 'socket' if out else 'red*'
     with at(r.C):      # coat-tails
         for z in (-1, 1): cloth('dcoat', [(-3, 0, 2 * z, 11, 13), (-6, -18, 3 * z, 13, 14), (-12, -44, 6 * z, 14, 14)], *((112, 176) if z > 0 else (184, 248)), 5, .05, 7, 3, 1.5, 'obi')
     for sd in (-1, 1):
         h, k, an, _ = r.leg[sd]
-        for a_, b_, q in ((h, k, 7), (k, an, 6)): flesh('dtrous', lambda: tube('dtrous', [a_.lerp(b_, .02), a_.lerp(b_, .5), a_.lerp(b_, .84)], [q, q * .98, q * .9]), smooth=2)
-        ball('pegs', k, 5); cyl('gold', k + V(0, 0, 4.6 * sd), k + V(0, 0, 5.8 * sd), 2); ball('pegs', an + V(0, 3, 0), 4); shoe('black2', r, sd, 17, 6, 5.4, 'black'); ball('white', an + V(4, 1.4, 0), (5, 4, 5.4))
+        for a_, b_, q in ((h, k, 7), (k, an, 6)): flesh('dtrous', lambda: tube('dtrous', [a_.lerp(b_, g0), a_.lerp(b_, .5), a_.lerp(b_, g1)], [q, q * .98, q * .9]), smooth=2)
+        [tube('hex*', [x.lerp(y, .8) + V(0, 0, q), x.lerp(y, 1.0) + V(2 * q, 0, -q), y.lerp(z_, .12) + V(0, 0, q)], 1.5, soft=False) for x, y, z_ in ((h, k, an), (k, an, an + V(3, -2, 0))) for q in (-2, 2)] if big and gap > .1 and not out else None; ball(jn, k, 4.2 if big else 5); cyl('gold', k + V(0, 0, 4.6 * sd), k + V(0, 0, 5.8 * sd), 2); ball(jn, an + V(0, 3, 0), 4); shoe('black2', r, sd, 17, 6, 5.4, 'black'); ball('white', an + V(4, 1.4, 0), (5, 4, 5.4))
     flesh('dcoat', lambda: ([ball('dcoat', r.C @ V(0, 5, 0), (10.4, 13, 14))], tube('dcoat', [r.pel @ V(0, 1, 0), r.C @ V(0, -2, 0)], [10, 9.6]), tube('dcoat', [r.C @ V(-1, 13, -12), r.C @ V(-1, 15, 0), r.C @ V(-1, 13, 12)], [5.4, 6, 5.4])), smooth=3)
     with at(r.C):
         flesh('dshirt', lambda: ball('dshirt', (5, 3, 0), (7.4, 13.6, 6.6)), vox=.7, smooth=2); [ball('black', (12.2 - .05 * (y - 4) ** 2, y, 0), 1.3) for y in (7, 1, -5)]
         for z in (-1, 1): put(plate('dcoat2', [(0, 15), (5, 12), (6, 3), (1.5, -11), (-1, -2)], 1.0), STACK[-1] @ TR(10.6, 1, 5.4 * z) @ RY(90 - 24 * z) @ Matrix.Scale(-z, 4, (1, 0, 0))); [ball('gold', (11.4, y, 6.6 * z), 1.2) for y in (-9,)]
         [flesh('obi', lambda: (ball('obi', (12, 17, 5.4 * z), (3, 5.2, 5.2)), ball('obi', (12, 17, 2 * z), (2.4, 2.6, 3))), vox=.6, smooth=1) for z in (-1, 1)]; ball('obi', (13.6, 17, 0), (2.6, 3, 2.6)); ball('gold', (11, 7, 9), (1.4, 2, 2)); [tube('hex*', q, .7, soft=False) for q in ([(11.6, -1, 2), (11.4, -5, 4), (10.4, -7, 1.6), (9.4, -12, 3)],)]
-    TOP = V(p['px'] + 4, 226, 0); S_end = []
-    for sd in (-1, 1):
+    TOP = V(p['px'] + 4 + p.get('cx', 0), 226, 0); S_end = []
+    for sd in (-1, 1) if not big else ():
         s, e, w = r.arm[sd]; d = (w - e).normalized(); ball('dcoat', s, (7.4, 7.4, 7))
         flesh('dcoat', lambda: tube('dcoat', [s, s.lerp(e, .8)], [6.6, 5.4]), smooth=2); ball('pegs', e, 4.6); cyl('gold', e + V(0, 0, 4.2 * sd), e + V(0, 0, 5.4 * sd), 1.8); flesh('dcoat', lambda: tube('dcoat', [e.lerp(w, .18), e.lerp(w, .62)], [5.2, 6]), smooth=2); tube('dshirt', [e.lerp(w, .62), e.lerp(w, .80)], 6.2, n=24); ball('gold', e.lerp(w, .71) + V(0, 0, 6 * sd), 1.4); ball('pegs', w - d, 3.6)
         F = r.hand(sd); paw(r, sd, 'porc', 12.5, 3.3, 2.0, 5, p['grip']); [ball('porc2', F @ V(7, 2.4, z), .8) for z in (-3.3, 0, 3.3)]; S_end.append(F @ V(3, 3, 0))
-    flesh('porc2', lambda: tube('porc2', [r.N @ V(0, -4, 0), r.H @ V(0, 6, 0)], [5.2, 5])); torus('pegs', r.N @ V(0, 3, 0), 5.2, 1.4, rx=90)
-    with at(r.H @ TR(3, 17, 0) @ sc(1.62)):
+    if big:      # the coat hangs in rags where his arms were torn out, and his head floats on what holds him together
+        for sd in (-1, 1):
+            s = r.arm[sd][0]; ball('dcoat', s + V(0, 0, -1.5 * sd), (7.6, 7.8, 6)); ball('pegs', s + V(0, 0, 3.4 * sd), (4.6, 4.8, 3)); [spike('dcoat', s + V(6 * cos(q), 6.4 * sin(q), 2 * sd), (.5 * cos(q), .5 * sin(q) - .2, 1 * sd), 6 + 2 * (q % 7) / 6, 2.2) for q in range(0, 360, 45)]
+            if not out: ball('hex*', s + V(0, 0, 6 * sd), 2.8); [tube('hex*', [s + V(0, 0, 5 * sd), s + V(3 * q, 3, 10 * sd), s + V(6 * q, -1 + 4 * q, 15 * sd)], [1.5, 1.1, .2], soft=False) for q in (-1, 1)]
+        nb, nt = r.N @ V(0, -2, 0), r.H @ V(2, 2, 0); F_ = frame(nt - nb); Ln = (nt - nb).length
+        with whole():
+            for q in range(4): tube('hexd*' if q % 2 else 'hex*', [nb + F_.col[0].xyz * Ln * t / 8 + (F_.col[1].xyz * cos(q * 90 + t * 42) + F_.col[2].xyz * sin(q * 90 + t * 42)) * (4.6 - .25 * t) for t in range(9)], 1.9, soft=False) if not out else None
+        [ball('porc2', nb.lerp(nt, t), (2.6, 3.4, 3.4)) for t in (.1, .36, .62, .88)]
+    else: flesh('porc2', lambda: tube('porc2', [r.N @ V(0, -4, 0), r.H @ V(0, 6, 0)], [5.2, 5])); torus('pegs', r.N @ V(0, 3, 0), 5.2, 1.4, rx=90)
+    with at(r.H @ TR(3, 17, 0) @ sc(1.62 if not big else 1.42)):
         h = flesh('porc', lambda: (ball('porc', (-1, 4, 0), (12.4, 13, 12)), ball('porc', (2, -3, 0), (9.6, 8.6, 9.6)), [ball('porc', (6.4, -2.6, 6 * z), (3.6, 3.4, 3.4)) for z in (-1, 1)], ball('porc', (12, 0, 0), (2.6, 2.4, 2.2)), [ball('porc', (-1, 1, 12 * z), (2.4, 3.6, 1.7)) for z in (-1, 1)]), vox=.7, smooth=2)
         paint(h, 'blush', lambda x, y, z: (np.hypot((y + 1.8) / 1.9, (np.abs(z) - 8) / 2.0) < 1) & (x > 4)); paint(h, 'mouthd', lambda x, y, z: (x > 2) & (y < -5.6) & (np.abs(z) < 6.2)); paint(h, 'hex*', lambda x, y, z: (x > -2) & (z > .5) & (np.abs(z - 3.4 - .34 * (y - 5) - 1.1 * np.sign(np.sin(y * 1.5))) < .5) & (y > 5) | (x > 2) & (y > 9) & (np.abs(y - 11 - .5 * (z - 5) * np.sign(np.sin(z * 1.9))) < .5) & (z > 2) & (z < 11) | (x > 0) & (np.abs(z + 8 + .3 * (y + 4)) < .45) & (y < 1) & (y > -9))
         for z in (-1, 1):
             e_ = TR(9.2, 4.4, 4.7 * z) @ RY(-24 * z)
             with at(e_):
-                if z > 0: ball('socket', (0, 0, 0), (2.2, 4.4, 4.0)); ball('hex*', (1.4, 0, 0), (1.4, 2.4, 2.2)); ball('white*', (2.5, .3, 0), .8)      # where an eye fell out something else looks out
+                if mad: ball('socket', (0, 0, 0), (2.4, 5.0, 4.6)); ball(red, (1.3, 0, 0), (1.9, 3.8 if z > 0 else 3.0, 3.6 if z > 0 else 2.8)); ball('white*' if not out else 'socket', (2.9, .2, -.4 * z), 1.1 if z > 0 else .8); ball('black', (3.2, .2, -.4 * z), .45)      # red, and not the same size
+                elif z > 0: ball('socket', (0, 0, 0), (2.2, 4.4, 4.0)); ball('hex*', (1.4, 0, 0), (1.4, 2.4, 2.2)); ball('white*', (2.5, .3, 0), .8)      # where an eye fell out something else looks out
                 else: ball('white', (0, 0, 0), (2.4, 4.4, 4.0)); ball('black', (1.2, -.2, 0), (1.7, 2.7, 2.5)); ball('white*', (2.6, 1, .8), .9)
-            tube('dhair', [(11.2, 9.6 + (1.8 if z > 0 else 0), 2 * z), (10.2, 11.4 + (1.2 if z > 0 else 0), 5.4 * z), (6.6, 10.4, 8.8 * z)], [.8, 1.2, .5])
+            if mad: tube('dhair', [(13, 6.4, 1.2 * z), (12, 9.6, 5 * z), (8, 13, 8.4 * z)], [1.3, 1.6, .5])      # his brows meet in rage
+            else: tube('dhair', [(11.2, 9.6 + (1.8 if z > 0 else 0), 2 * z), (10.2, 11.4 + (1.2 if z > 0 else 0), 5.4 * z), (6.6, 10.4, 8.8 * z)], [.8, 1.2, .5])
         with at(TR(0, -2.8 * j, 0)):      # the jaw hangs on its hinge
-            jw = flesh('porc', lambda: (ball('porc', (3.6, -8.6, 0), (7.8, 4.4, 6.2))), vox=.6, smooth=1); tube('lips', [(9.4, -6, -5), (11.6, -6.6, -2), (11.8, -6.8, 0), (11.6, -6.6, 2), (9.4, -6, 5)], [.5, .9, 1.0, .9, .5]); [box('tooth', (10.4, -4.6, 1.9 * q), (.8, 1.5, .8), bev=.2) for q in (-1.5, -.5, .5, 1.5)]
-        tube('lips', [(9, -2.4, -7), (11.2, -4.6, -4), (12, -4.8, 0), (11.2, -4.6, 4), (9, -2.4, 7)], [.5, .8, .9, .8, .5]); [box('tooth', (11, -6.1, 1.9 * q), (.8, 1.1, .8), bev=.2) for q in (-1.5, -.5, .5, 1.5)]; [tube('socket', [(10.4, -3.8, 6.7 * z), (8.4, -9 - 3 * j, 6.5 * z), (5, -12.4 - 3 * j, 6.2 * z)], .5) for z in (-1, 1)]
+            jw = flesh('porc', lambda: (ball('porc', (3.6, -8.6, 0), (7.8, 4.4, 6.2))), vox=.6, smooth=1); tube('lips', [(9.4, -6, -5), (11.6, -6.6, -2), (11.8, -6.8, 0), (11.6, -6.6, 2), (9.4, -6, 5)], [.5, .9, 1.0, .9, .5]); [spike('tooth', (10.6, -5.2, 1.9 * q), (.1, 1, .1 * q), 3.6 + (q * 2) % 3 * .5, 1.1, n=4) for q in (-2, -1, 0, 1, 2)] if mad else [box('tooth', (10.4, -4.6, 1.9 * q), (.8, 1.5, .8), bev=.2) for q in (-1.5, -.5, .5, 1.5)]
+        if mad: ball('mouthd', (6.6, -5.6 - 1.4 * j, 0), (4.4, 2 + 1.5 * j, 5.6)); [tube('porc2', [(9.4, -4.4, 6.2 * z), (9.6, -6 - 1.4 * j, 5.8 * z), (9, -7 - 2.8 * j, 5.6 * z)], [1, .5, .9]) for z in (-1, 1)]      # torn open from ear to ear
+        elif j > 1.1: ball('mouthd', (6.6, -5.6 - 1.4 * j, 0), (4.4, 2 + 1.5 * j, 5.6))
+        tube('lips', [(9, -2.4, -7), (11.2, -4.6, -4), (12, -4.8, 0), (11.2, -4.6, 4), (9, -2.4, 7)], [.5, .8, .9, .8, .5]); [spike('tooth', (11.2, -4.8, 1.9 * q), (.05, -1, .1 * q), 4.2 + (q * 2 + 1) % 3 * .5, 1.15, n=4) for q in (-2, -1, 0, 1, 2)] if mad else [box('tooth', (11, -6.1, 1.9 * q), (.8, 1.1, .8), bev=.2) for q in (-1.5, -.5, .5, 1.5)]; [tube('socket', [(10.4, -3.8, 6.7 * z), (8.4, -9 - 3 * j, 6.5 * z), (5, -12.4 - 3 * j, 6.2 * z)], .5) for z in (-1, 1)]
         with whole():
             g = flesh('dhair', lambda: (ball('dhair', (-3.4, 7.6, 0), (12.6, 12.6, 12.6)), tube('dhair', [(4, 16, -6), (8, 16.4, 0), (6, 15, 8), (0, 11, 12)], [2.6, 3.4, 3, 2])), vox=.75, smooth=2)
             if g: cut(g, lambda c: not (c.x > 2 and c.y < 11.4) and c.y > -3)
-        with at(TR(-4, 19, 1) @ RX(8) @ RZ(8)): cyl('black2', (0, 0), (0, 1.6), 9); cyl('black2', (0, 1), (0, 12), 5.6, 6.6); cyl('obi', (0, 1.6), (0, 4.6), 5.9, 6.1)      # the showman's hat, far too small
+            if mad:      # his parting is gone, the hair stands up and hangs into his face
+                rnd = random.Random(7)
+                for q in range(22): an_ = q * 137.5; t = ((q + .5) / 22) ** .5; spike('dhair', (-3.4 + 10.5 * t * cos(an_), 19 - 7.5 * t * t, 10.5 * t * sin(an_)), (.8 * t * cos(an_) - .15 + rnd.uniform(-.3, .3), .95 - .5 * t, t * sin(an_) + rnd.uniform(-.3, .3)), rnd.uniform(8, 15), 2.5, bow=(rnd.uniform(-3, 4), -3, rnd.uniform(-4, 4)))
+                [tube('dhair', [(7, 17.4, z0), (12, 15, z0 * 1.1), (13.6, 10.4, z1)], [2, 1.5, .3]) for z0, z1 in ((-7, -8.6), (-1, -.4), (7, 9.4))]
+        ht = p.get('hat', 0); HT = TR(-4, 19, 1) @ RX(8) @ RZ(8)
+        if ht: HT = STACK[-1].inverted() @ (BASE @ TR(*V(*(BASE.inverted() @ STACK[-1] @ HT).translation).lerp(V(p['px'] + 76, 8, 12), min(1, ht)) + V(0, 150 * ht * (1 - min(1, ht)), 0)) @ RY(-20) @ RZ(-250 * min(1, ht) + 160 * min(1, ht)) @ sc(1.62))
+        if ht <= 1:
+          with at(HT): cyl('black2', (0, 0), (0, 1.6), 9); cyl('black2', (0, 1), (0, 12), 5.6, 6.6); cyl('obi', (0, 1.6), (0, 4.6), 5.9, 6.1)      # the showman's hat, far too small
         S_end.append(STACK[-1] @ V(-4, 19, -4))
-    R0 = STACK[-1].inverted(); ends = [S_end[0], S_end[1], R0 @ S_end[2]]; C_ = TR(TOP) @ RY(-32) @ RZ(8 if a == 'stand' else -12)
+    if cut_:      # torn strings: short ends at his wrists, long ones on the cross
+        if not big: [tube('bone2', [S_end[q], S_end[q] + V(-3, -7, 2), S_end[q] + V(1, -14, 1), S_end[q] + V(-2, -20, 3)], .55, n=8) for q in (0, 1)]
+        if big: return
+        f_ = p.get('fall', 0); C_ = BASE.inverted() @ BASE @ (r.root.inverted() @ TR(p['px'] + 4 - 66 * f_, 226 + (5 - 226) * f_ * f_, 30 * f_) @ RY(-32 - 20 * f_) @ RZ(p.get('ct', 8) * (1 - f_) + 30 * f_ * (1 - f_)))
+        with at(C_): box('wood', (0, 0, 0), (27, 1.9, 2.6), bev=.7); box('wood2', (0, 2.6, 0), (2.6, 1.6, 41), bev=.7); box('wood', (17, 2.4, 0), (1.9, 1.5, 11), bev=.5); ball('hex*', (0, 5, 0), 2)
+        for q, v in (((0, 1, -40), (6, -1, 4)), ((0, 1, 40), (-6, -1, 3)), ((-4, 0, 0), (-4, -1, 6)), ((17, 1, 10), (5, -1, 5)), ((-26, 0, 0), (-5, -1, 2))): t = C_ @ V(*q); k_ = 1 - f_; tube('bone2', [t, t + V(v[0] * .5 - 2, -14 * k_ - 1, v[2]), t + V(v[0] * 1.6, -30 * k_ - 1.5, v[2] * 2), t + V(v[0] * 3, -46 * k_ - 2, v[2] * 2.4)], .5, n=8)
+        return
+    R0 = STACK[-1].inverted(); ends = [S_end[0], S_end[1], R0 @ S_end[2]]; C_ = TR(TOP) @ RY(p.get('cy', -32)) @ RZ(p.get('ct', 8 if a == 'stand' else -12))
     with at(C_): box('wood', (0, 0, 0), (27, 1.9, 2.6), bev=.7); box('wood2', (0, 2.6, 0), (2.6, 1.6, 41), bev=.7); box('wood', (17, 2.4, 0), (1.9, 1.5, 11), bev=.5); ball('hex*', (0, 5, 0), 2)
     for q, t in ((ends[0], V(0, 2, -40)), (ends[1], V(0, 2, 40)), (ends[2], V(-4, 0, 0))): t = C_ @ t; tube('bone2', [t, t.lerp(q, .5) + V(1, 0, 0), q], .5, n=8)
     t = C_ @ V(17, 2, 10); tube('bone2', [t, t + V(1, -12, 1), t + V(-2, -24, 2), t + V(2, -33, 2)], .5, n=8); t = C_ @ V(-26, 0, 0); tube('bone2', [t, t + V(-1, -14, 1), t + V(2, -27, 2)], .5, n=8)
+BOSS['doll2'] = (dict(leg=(36, 36), hip=7.5, torso=42, chest=.5, sw=14, arm=(25, 26), neck=27, ank=5), dict(stand=dict(open=30, lean=4, bend=3, nod=-6, turn=32, tilt=-5, py=-3, fn=(-13, 0, 0, 3), ff=(15, 0, 0, 3), jaw=.7, big=1, mad=1, cut=1, hat=2, gap=1)), lambda r, p, a: big_(r, p, a))
+def big_(r, p, a):
+    with at(sc(1.34)): doll(r, p, a)
+def dollarm(r, p, a):
+    """one arm of the giant: shoulder, elbow, wrist are given as they stand on the picture"""
+    k = .79; s, e, w = (V(q[0] / k, q[1], q[2]) for q in (p['S'], p['E'], p['H'])); d = (w - e).normalized(); f = 1.34; out = p.get('out'); jn = 'pegs' if out else 'hex*'; r.arm[1] = (s, e, w)
+    with whole(): tube('dcoat', [s.lerp(e, .06), s.lerp(e, .45), s.lerp(e, .84)], [9.2, 9.6, 7.6]); tube('dcoat', [e.lerp(w, .16), e.lerp(w, .58)], [7.4, 8.4])
+    u = (e - s).normalized(); ball('pegs', s, 6); [spike('dcoat', s.lerp(e, .09) + (frame(u) @ V(0, 8 * cos(q), 8 * sin(q))), -u + (frame(u) @ V(0, cos(q), sin(q))) * .35, 7 + 2 * (q % 7) / 6, 2.8) for q in range(0, 360, 45)]; ball(jn, e, 5.4); cyl('gold', e + V(0, 0, 5.4), e + V(0, 0, 7), 2.4)
+    if not out: ball('hex*', s - u * 5, 3.4); [tube('hex*', [s - u * 4, s - u * 10 + V(0, 4 * q, 2), s - u * 17 + V(0, 2 * q, 0)], [1.9, 1.3, .2], soft=False) for q in (-1, 1)]; [tube('hex*', [s.lerp(e, .84) + V(0, 0, q), e + V(0, 1, -q), e.lerp(w, .16) + V(0, 0, q)], 1.7, soft=False) for q in (-3, 3)]
+    tube('dshirt', [e.lerp(w, .58), e.lerp(w, .80)], 8.6, n=24); ball('gold', e.lerp(w, .69) + V(0, 0, 8.4), 1.9); ball(jn, w - d * 1.5, 4.8)
+    F = paw(r, 1, 'porc', 12.5 * f, 3.3 * f, 2.0 * f, 5 * f, p['grip']); [ball('porc2', F @ V(9.4, 3.2, z), 1.1) for z in (-4.4, 0, 4.4)]; t = F @ V(2, 1, 7); q = 3 * math.sin(math.tau * p.get('str_', 0)); tube('bone2', [t, t + V(-5 + q, -9, 2), t + V(1 - q, -19, 1), t + V(-5 - q, -28, 3)], .65, n=8)
+BOSS['dollarm'] = (dict(), dict(stand=dict(S=(-34, 98, 0), E=(-13, 56, 5), H=(24, 66, 2))), dollarm)

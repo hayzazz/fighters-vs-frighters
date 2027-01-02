@@ -39,7 +39,8 @@ Fighters (the player's characters). Frighters (all enemies); one that is no boss
 Sprites are drawn by Python from 3D models: `extras/tools/r3d/*.py` -> `extras/art/` -> `extras/tools/pack.py` -> `sprites/`. Never edit `sprites/` by hand, and commit `extras/art/` and `sprites/` together.
 
     python3 extras/tools/view/model.py /tmp/a.png 2 5 baron charge:*     try a pose, fast
-    python3 extras/tools/r3d/build3d.py baron                            draw the sheets of one character
+    python3 extras/tools/r3d/build3d.py zombie                           draw the sheets of one character (not of a boss)
+    python3 extras/tools/r3d/bosspix.py --anim /tmp/a.png 1 baron:toss   the bosses: Blender models, see README.md "The bosses"
     python3 extras/tools/pack.py                                         put them into the game
     python3 extras/tools/view/sprites.py /tmp/a.png 3 5 e:baron:charge:*
     python3 extras/tools/r3d/stages.py 3                                 a background, by its number

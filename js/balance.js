@@ -627,7 +627,7 @@ window.BALANCE = {
     /* a box that jumps after people. near = when what is inside comes out; bite = its neck shoots out `reach` px (a fifth of the screen); far = when it goes back in and the box jumps on */
     jackbox:       { sprite: 'jackbox',        speed: 118, dmg: 0, hpMult: 1.7, ai: 'chase', box: { near: 165, far: 330, hop: 0.62, open: 0.5, windup: 0.62, reach: 192, depth: 22, dmg: 18, rest: [0.6, 1.1] } },
     doll:          { sprite: 'doll', boss: true, title: 'THE POSSESSED DOLL',
-                     phase2: { at: 0.5, aura: '110,255,150', kind: 'armfly', every: 5.2, first: 2.6, windup: 1.0, lock: 0.28, gap: 0.62, speed: 820, back: 900, depth: 20, dmg: 19 },      // both arms leave him, one after the other, and go right across the street; his head and body stay where they are
+                     phase2: { at: 0.5, aura: '190,110,255', kind: 'armfly', every: 5.2, first: 2.6, windup: 1.0, lock: 0.28, gap: 0.62, speed: 820, back: 900, depth: 20, dmg: 19 },      // both arms leave him, one after the other, and go right across the street; his head and body stay where they are
                      big: { sprite: 'doll2', reach: 250, limb: 0.5, legs: 100, windup: 0.62, dmg: 18, dollturn: 2.3 },      // what he is after half his strength: reach = of his fists, limb = share of the damage that arrives when somebody hits an arm or a leg, legs = how high up his legs reach (whoever stands on the ground hits those)
                      speed: 66, dmg: 0, ai: 'chase', swing: { windup: 0.6, recover: 0.5, dmg: 18, cooldown: 1.0 },
                      abilities: [ { type: 'gas', interval: [3.6, 5.2], windup: 0.8, reach: 480, speed: 640, depth: 30, time: 1.15, dmg: 8, dot: 3, dotT: 4 } ] },
