@@ -1,5 +1,11 @@
 # Fighters vs Frighters audio
 
+## Sinister Sector and Werewolf howls (0.1.138)
+
+OpenAI Sound supplied original creature, movement, weapon and energy recordings, a wolf call and two instrumental beds. The new effects use edited variations, original synthesis and timed layers. The Commander’s orders use nonverbal pulses shaped from his roar. The four howl cues mix the game’s existing Sound howl with the new call. The Worm’s emergence and the Commander’s armour break retain the game's live synthesis.
+
+The original C-sharp minor signal (G-sharp, A, C-sharp, F-sharp), radar ping, bass, percussion, brass and power cuts were sequenced and mixed with Python and NumPy. FFmpeg encoded the stereo music using libmp3lame at 192 kb/s. The effects use 24 kHz mono PCM. Sound output is used under the account’s applicable OpenAI terms. No third-party recordings were added. Python (PSF), NumPy (BSD-3-Clause), FFmpeg (LGPL/GPL depending on build) and LAME (LGPL) were production tools only.
+
 ## Stereo stage remasters
 
 All 15 stage and tutorial tracks and 14 boss tracks use the original score generators at 48 kHz. The new mix adds stereo room reflections, gentle tonal balancing and peak control. The game streams one 192 kb/s stereo MP3 pack at a time and blends both channels at the loop point. The live menu, map and fallback themes are unchanged.

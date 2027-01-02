@@ -1,5 +1,9 @@
 # Changelog
 
+- **0.1.138**
+  - Sinister Sector now has 29 recorded effects and two original music loops. Listen for the same radar call during the waves and the Cosmic Commander fight. The Worm's emergence and the Commander's armour break still use the original live effects.
+  - Louder, layered howls for the Werewolf and his pack.
+
 - **0.1.137**
   - **New middle stage: Sinister Sector.** A dirt road along the fence of a secret airfield at night, with a crashed spaceship far away. Grey Aliens, Crawlers that climb the edge and the top of the screen and drop on the Fighter, Infested Soldiers with an arm that shoots out as a black limb, and the Alien Worm that digs under the road. All of them are modelled in Blender.
   - **New boss: The Cosmic Commander.** He is teleported in and speaks a language of his own, different every time. First a laser rifle; below half health tendrils, claws, a long attack along the street and the EMP Cube, which paralyses for half a second every 5 seconds unless the Fighter dashes at that moment.
