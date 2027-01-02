@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.135**
+  - All 167 icons of perks, stat upgrades and skills are new and made one way (`extras/tools/r3d/iconset.py`): shaded flat shapes on a framed tile. The frame colour says whose icon it is: each Fighter their own, slate for perks, red for perks from bosses, teal for those from the road.
+
 - **0.1.134**
   - Eyes of their own shape for Jane, Jones, Jaggy, Jerome, Juno, Jracula, Jacques, Jupiter and Jackson, on the faces beside the health bar and on their sprites (`SHAPES` in `extras/tools/r3d/faces.py`). John, Jragon and Jasper are unchanged.
 

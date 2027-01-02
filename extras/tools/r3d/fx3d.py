@@ -693,6 +693,8 @@ def ic89(k):
         d.line([21, 16, 27, 16], fill=edge)
         return _star(big, 40, 9, 3.6, (255, 240, 180))
 def _icon(k):
+    import iconset; return iconset.icon(k, iconset.owners().get(k, 'perk'))      # every icon is made the same way now: iconset.py
+def _icon_old(k):
     if k in ('blessing', 'mirror', 'magicskin', 'decoy', 'emp'): return ic89(k)
     if k in skillicons.I: return skillicons.icon(k)      # skills
     if k in NEW71: return ic71(k)
