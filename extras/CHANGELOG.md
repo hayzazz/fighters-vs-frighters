@@ -1,5 +1,8 @@
 # Changelog
 
+- **0.1.136**
+  - All 167 icons of perks, stat upgrades and skills are new: each is a 3D model rendered in Blender (`extras/tools/r3d/icons3d.py`) and turned into pixel art with the colour ramps, inner lines and 1 px outline of all other sprites (`iconpix.py`). They are 64 x 64 pixels instead of 48, the same size in the game. The colours of the frames mean what they did before.
+
 - **0.1.135**
   - All 167 icons of perks, stat upgrades and skills are new and made one way (`extras/tools/r3d/iconset.py`): shaded flat shapes on a framed tile. The frame colour says whose icon it is: each Fighter their own, slate for perks, red for perks from bosses, teal for those from the road.
 

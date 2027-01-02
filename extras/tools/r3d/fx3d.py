@@ -934,8 +934,7 @@ def ic92(k):      # v0.1.92: the third perk of every fighter
 TAU_ = 2 * math.pi
 def _rescene(k, m):      # one wing, folded to fit the frame
     s = wing_scene(k, -1, .15, .54)[0]; return render(s, m.l, 48, 48, *((43, 31) if k != 'demon' else (41, 29)), 5)
-@fx('perk_icons', (48, 48, 24, 24), [('icons', len(ICONS3), 1, False)])
-def perk_icons(a, i, n): return _icon(ICONS3[i])
+# the sheet perk_icons is made by iconpix.py (models in icons3d.py, rendered by Blender)
 # ------------------------------------------------------------------------------------------------ v62: Jacques' anchor, Jupiter's lightning (blue, and red for his other look), the pirate's bullet, the Reaper's scythe
 def _anchorpic(cols):
     def f(a, i, n):

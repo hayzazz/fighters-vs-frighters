@@ -240,6 +240,7 @@
   body.pt #btnBlock { left:5vw; bottom:66vw; width:22vw; height:22vw; font-size:4vw; }
   body.pt #btnSpec  { right:14vw; bottom:66vw; width:22vw; height:22vw; font-size:3.6vw; }
   .pic { image-rendering:pixelated; width:1.25em; height:1.25em; vertical-align:middle; }
+  @media (max-width:2000px) { .bsk .pic { image-rendering:auto; } }      /* drawn smaller than it is: no lost pixels */
   .rw .ic .pic { width:1.2em; height:1.2em; vertical-align:top; display:inline-block; }
   /* ---- test room menu ---- */
   #tmenu .col { display:flex; flex-direction:column; gap:calc(1*var(--uh)); width:calc(27*var(--u)); text-align:left; } #tmenu .col.wide { width:calc(56*var(--u)); }
